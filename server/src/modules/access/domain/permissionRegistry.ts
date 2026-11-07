@@ -1,0 +1,240 @@
+import type { PermissionScope, SystemRoleKey } from '../../../shared/domain/types.js';
+
+export interface PermissionDefinition {
+  key: string;
+  module: string;
+  description: string;
+  defaultScopes: PermissionScope[];
+}
+
+export interface SystemRoleDefinition {
+  key: SystemRoleKey;
+  name: string;
+  description: string;
+  isLocked: boolean;
+  permissions: Array<{ key: string; scope: PermissionScope }>;
+}
+
+/**
+ * Canonical permission keys. New modules append here.
+ * Admins assign these keys to roles; they cannot invent unknown keys.
+ */
+export const PERMISSION_REGISTRY: PermissionDefinition[] = [
+  // Organization & settings
+  { key: 'org.view', module: 'organization', description: 'View company profile', defaultScopes: ['organization'] },
+  { key: 'org.update', module: 'organization', description: 'Update company profile', defaultScopes: ['organization'] },
+  { key: 'locations.view', module: 'organization', description: 'View locations', defaultScopes: ['organization', 'location'] },
+  { key: 'locations.manage', module: 'organization', description: 'Create and update locations', defaultScopes: ['organization'] },
+  { key: 'divisions.manage', module: 'organization', description: 'Manage divisions', defaultScopes: ['organization'] },
+  { key: 'settings.view', module: 'organization', description: 'View settings', defaultScopes: ['organization'] },
+  { key: 'settings.manage', module: 'organization', description: 'Manage company settings', defaultScopes: ['organization'] },
+
+  // Identity & access
+  { key: 'users.view', module: 'access', description: 'View team members', defaultScopes: ['organization', 'location'] },
+  { key: 'users.invite', module: 'access', description: 'Invite team members', defaultScopes: ['organization', 'location'] },
+  { key: 'users.manage', module: 'access', description: 'Update and disable team members', defaultScopes: ['organization'] },
+  { key: 'roles.view', module: 'access', description: 'View roles', defaultScopes: ['organization'] },
+  { key: 'roles.manage', module: 'access', description: 'Create and edit custom roles', defaultScopes: ['organization'] },
+  { key: 'approvals.view', module: 'access', description: 'View approval queue', defaultScopes: ['organization', 'location'] },
+  { key: 'approvals.decide', module: 'access', description: 'Approve or reject pending items', defaultScopes: ['organization'] },
+  { key: 'approval_limits.manage', module: 'access', description: 'Configure approval limits', defaultScopes: ['organization'] },
+  { key: 'audit.view', module: 'access', description: 'View audit log', defaultScopes: ['organization'] },
+
+  // Clients (reserved for next Phase 1 slice)
+  { key: 'clients.view', module: 'clients', description: 'View clients', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'clients.create', module: 'clients', description: 'Create clients', defaultScopes: ['organization', 'location'] },
+  { key: 'clients.update', module: 'clients', description: 'Update clients', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'leads.view', module: 'clients', description: 'View leads', defaultScopes: ['organization', 'location', 'own'] },
+  { key: 'leads.manage', module: 'clients', description: 'Manage leads', defaultScopes: ['organization', 'location', 'own'] },
+
+  // Catalog & quotes
+  { key: 'catalog.view', module: 'catalog', description: 'View price sheet', defaultScopes: ['organization', 'location'] },
+  { key: 'catalog.manage', module: 'catalog', description: 'Manage price sheet', defaultScopes: ['organization'] },
+  { key: 'quotes.view', module: 'quotes', description: 'View quotes', defaultScopes: ['organization', 'location', 'assigned', 'own'] },
+  { key: 'quotes.create', module: 'quotes', description: 'Create quotes', defaultScopes: ['organization', 'location'] },
+  { key: 'quotes.update', module: 'quotes', description: 'Update quotes', defaultScopes: ['organization', 'location', 'own'] },
+  { key: 'quotes.discount.apply', module: 'quotes', description: 'Apply discounts within limit', defaultScopes: ['organization', 'location'] },
+  { key: 'quotes.send', module: 'quotes', description: 'Send quotes', defaultScopes: ['organization', 'location'] },
+
+  // Contracts
+  { key: 'contracts.view', module: 'contracts', description: 'View contracts', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'contracts.manage', module: 'contracts', description: 'Upload and manage contracts', defaultScopes: ['organization', 'location'] },
+  { key: 'change_orders.manage', module: 'contracts', description: 'Create change orders within limit', defaultScopes: ['organization', 'location', 'assigned'] },
+
+  // Projects
+  { key: 'projects.view', module: 'projects', description: 'View projects', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'projects.manage', module: 'projects', description: 'Create and update projects', defaultScopes: ['organization', 'location'] },
+  { key: 'projects.assign', module: 'projects', description: 'Assign staff to projects', defaultScopes: ['organization', 'location'] },
+  { key: 'stages.manage', module: 'projects', description: 'Manage project stages', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'tasks.view', module: 'projects', description: 'View tasks', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'tasks.manage', module: 'projects', description: 'Manage tasks', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'media.upload', module: 'projects', description: 'Upload progress media', defaultScopes: ['assigned'] },
+
+  // Finance
+  { key: 'payments.view', module: 'payments', description: 'View payments and receivables', defaultScopes: ['organization', 'location'] },
+  { key: 'payments.record', module: 'payments', description: 'Record payments', defaultScopes: ['organization', 'location'] },
+  { key: 'costs.view', module: 'payments', description: 'View project costs', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'costs.manage', module: 'payments', description: 'Record project costs', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'financials.view', module: 'payments', description: 'View margins and financial summaries', defaultScopes: ['organization', 'location'] },
+
+  // Communications
+  { key: 'communications.view', module: 'communications', description: 'View message logs', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'communications.send', module: 'communications', description: 'Send client updates', defaultScopes: ['organization', 'location', 'assigned'] },
+
+  // Future modules (keys reserved)
+  { key: 'vendors.view', module: 'vendors', description: 'View vendors', defaultScopes: ['organization', 'location'] },
+  { key: 'vendors.manage', module: 'vendors', description: 'Manage vendors', defaultScopes: ['organization'] },
+  { key: 'drawings.view', module: 'drawings', description: 'View drawings', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'drawings.upload', module: 'drawings', description: 'Upload drawings', defaultScopes: ['assigned'] },
+  { key: 'drawings.approve', module: 'drawings', description: 'Approve drawings', defaultScopes: ['assigned'] },
+  { key: 'reports.view', module: 'reports', description: 'View reports and dashboards', defaultScopes: ['organization', 'location'] },
+  { key: 'portal.access', module: 'portal', description: 'Access client portal', defaultScopes: ['own'] },
+];
+
+const allKeys = PERMISSION_REGISTRY.map((p) => p.key);
+
+function grants(
+  keys: string[],
+  scope: PermissionScope = 'organization',
+): Array<{ key: string; scope: PermissionScope }> {
+  return keys.map((key) => ({ key, scope }));
+}
+
+const FULL_ORG = allKeys.filter((key) => key !== 'portal.access');
+
+export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
+  {
+    key: 'owner',
+    name: 'Owner',
+    description: 'Full company control. Permissions cannot be reduced.',
+    isLocked: true,
+    permissions: grants(FULL_ORG, 'organization'),
+  },
+  {
+    key: 'admin',
+    name: 'Admin',
+    description: 'Full operations including users, roles, locations, and settings.',
+    isLocked: true,
+    permissions: grants(FULL_ORG, 'organization'),
+  },
+  {
+    key: 'estimator',
+    name: 'Estimator',
+    description: 'Builds quotes and applies discounts within limit.',
+    isLocked: false,
+    permissions: [
+      ...grants(['org.view', 'locations.view', 'settings.view', 'catalog.view', 'clients.view', 'leads.view', 'leads.manage'], 'organization'),
+      ...grants(['clients.create', 'clients.update', 'quotes.view', 'quotes.create', 'quotes.update', 'quotes.discount.apply', 'quotes.send'], 'location'),
+    ],
+  },
+  {
+    key: 'project_manager',
+    name: 'Project Manager',
+    description: 'Runs projects, stages, staff assignment, and client updates.',
+    isLocked: false,
+    permissions: [
+      ...grants(['org.view', 'locations.view', 'settings.view', 'users.view', 'clients.view', 'quotes.view', 'contracts.view', 'catalog.view', 'communications.view', 'costs.view'], 'organization'),
+      ...grants(
+        [
+          'projects.view',
+          'projects.manage',
+          'projects.assign',
+          'stages.manage',
+          'tasks.view',
+          'tasks.manage',
+          'change_orders.manage',
+          'communications.send',
+          'media.upload',
+        ],
+        'location',
+      ),
+    ],
+  },
+  {
+    key: 'site_supervisor',
+    name: 'Site Supervisor',
+    description: 'Oversees field execution on assigned projects.',
+    isLocked: false,
+    permissions: [
+      ...grants(['org.view', 'locations.view'], 'organization'),
+      ...grants(['projects.view', 'stages.manage', 'tasks.view', 'tasks.manage', 'media.upload', 'costs.manage', 'communications.view'], 'assigned'),
+    ],
+  },
+  {
+    key: 'field_staff',
+    name: 'Field Staff',
+    description: 'Executes assigned tasks. No financial access.',
+    isLocked: false,
+    permissions: [
+      ...grants(['org.view'], 'organization'),
+      ...grants(['projects.view', 'tasks.view', 'tasks.manage', 'media.upload'], 'assigned'),
+    ],
+  },
+  {
+    key: 'finance',
+    name: 'Finance',
+    description: 'Records payments and views receivables and costs.',
+    isLocked: false,
+    permissions: [
+      ...grants(
+        [
+          'org.view',
+          'locations.view',
+          'settings.view',
+          'clients.view',
+          'contracts.view',
+          'projects.view',
+          'payments.view',
+          'payments.record',
+          'costs.view',
+          'financials.view',
+          'reports.view',
+        ],
+        'organization',
+      ),
+    ],
+  },
+  {
+    key: 'designer',
+    name: 'Designer',
+    description: 'Uploads and manages project drawings.',
+    isLocked: false,
+    permissions: [
+      ...grants(['org.view', 'locations.view', 'projects.view', 'drawings.view'], 'organization'),
+      ...grants(['drawings.upload', 'media.upload'], 'assigned'),
+    ],
+  },
+  {
+    key: 'architect',
+    name: 'Architect',
+    description: 'Reviews and approves project drawings.',
+    isLocked: false,
+    permissions: [
+      ...grants(['org.view', 'locations.view', 'projects.view', 'drawings.view'], 'organization'),
+      ...grants(['drawings.approve'], 'assigned'),
+    ],
+  },
+];
+
+export function getPermissionDefinition(key: string) {
+  return PERMISSION_REGISTRY.find((item) => item.key === key);
+}
+
+export function assertKnownPermissionKeys(keys: string[]) {
+  const unknown = keys.filter((key) => !PERMISSION_REGISTRY.some((item) => item.key === key));
+  if (unknown.length) {
+    throw new Error(`Unknown permission keys: ${unknown.join(', ')}`);
+  }
+}
+
+/** Wider scope wins when merging duplicate permission keys. */
+const SCOPE_RANK: Record<PermissionScope, number> = {
+  organization: 4,
+  location: 3,
+  assigned: 2,
+  own: 1,
+};
+
+export function mergePermissionScopes(a: PermissionScope, b: PermissionScope): PermissionScope {
+  return SCOPE_RANK[a] >= SCOPE_RANK[b] ? a : b;
+}

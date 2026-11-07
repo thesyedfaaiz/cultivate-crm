@@ -1,0 +1,149 @@
+import { Router } from 'express';
+import type { AppContainer } from '../../../container.js';
+import { asyncHandler } from '../../../shared/http/asyncHandler.js';
+import { created, ok } from '../../../shared/http/ApiResponse.js';
+import {
+  createAuthMiddleware,
+  requireTenant,
+} from '../../../shared/http/authMiddleware.js';
+import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
+import { paramId } from '../../../shared/http/params.js';
+
+export function createProjectRoutes(container: AppContainer) {
+  const router = Router();
+  const auth = createAuthMiddleware(container.permissionResolver);
+
+  router.use(auth, requireTenant);
+
+  router.get(
+    '/',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const projects = await container.projectService.list(req.tenant!, {
+        clientId: typeof req.query.clientId === 'string' ? req.query.clientId : undefined,
+        contractId: typeof req.query.contractId === 'string' ? req.query.contractId : undefined,
+        status: typeof req.query.status === 'string' ? req.query.status : undefined,
+        projectType: typeof req.query.projectType === 'string' ? req.query.projectType : undefined,
+        q: typeof req.query.q === 'string' ? req.query.q : undefined,
+        locationId: typeof req.query.locationId === 'string' ? req.query.locationId : undefined,
+      });
+      return ok(res, projects);
+    }),
+  );
+
+  router.get(
+    '/:projectId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.getById(
+        req.tenant!,
+        paramId(req, 'projectId'),
+      );
+      return ok(res, project);
+    }),
+  );
+
+  router.post(
+    '/from-contract',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.createFromContract(req.tenant!, req.body);
+      return created(res, project);
+    }),
+  );
+
+  router.patch(
+    '/:projectId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.update(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        req.body,
+      );
+      return ok(res, project);
+    }),
+  );
+
+  router.post(
+    '/:projectId/stages',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.addStage(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        req.body,
+      );
+      return created(res, project);
+    }),
+  );
+
+  router.patch(
+    '/:projectId/stages/:stageId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.updateStage(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        paramId(req, 'stageId'),
+        req.body,
+      );
+      return ok(res, project);
+    }),
+  );
+
+  router.delete(
+    '/:projectId/stages/:stageId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.deleteStage(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        paramId(req, 'stageId'),
+      );
+      return ok(res, project);
+    }),
+  );
+
+  router.post(
+    '/:projectId/punch-list',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.addPunchItem(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        req.body,
+      );
+      return created(res, project);
+    }),
+  );
+
+  router.patch(
+    '/:projectId/punch-list/:itemId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.updatePunchItem(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        paramId(req, 'itemId'),
+        req.body,
+      );
+      return ok(res, project);
+    }),
+  );
+
+  router.post(
+    '/:projectId/close',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.closeProject(
+        req.tenant!,
+        paramId(req, 'projectId'),
+      );
+      return ok(res, project);
+    }),
+  );
+
+  router.delete(
+    '/:projectId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const result = await container.projectService.softDelete(
+        req.tenant!,
+        paramId(req, 'projectId'),
+      );
+      return ok(res, result);
+    }),
+  );
+
+  return router;
+}

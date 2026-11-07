@@ -1,0 +1,113 @@
+import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
+
+export const QUOTE_STATUSES = [
+  'draft',
+  'pending_approval',
+  'approved',
+  'sent',
+  'accepted',
+  'declined',
+  'expired',
+] as const;
+
+export const PROJECT_TYPES = [
+  'landscape',
+  'hardscape',
+  'construction',
+  'inspection',
+  'maintenance',
+  'other',
+] as const;
+
+const materialSchema = new Schema(
+  {
+    materialName: { type: String, required: true },
+    qtyPerUnit: { type: Number, required: true },
+    materialUnit: { type: String, default: 'EA' },
+    wastagePercent: { type: Number, default: 0 },
+    materialQty: { type: Number, default: 0 },
+    rate: { type: Number, default: 0 },
+    cost: { type: Number, default: 0 },
+    vendorName: { type: String },
+  },
+  { _id: false },
+);
+
+const extraSchema = new Schema(
+  {
+    label: { type: String, required: true },
+    amount: { type: Number, required: true, min: 0 },
+  },
+  { _id: false },
+);
+
+const lineSchema = new Schema(
+  {
+    kind: { type: String, enum: ['simple', 'material', 'stage', 'custom'], required: true },
+    serviceId: { type: Schema.Types.ObjectId, ref: 'Service' },
+    name: { type: String, required: true, trim: true },
+    description: { type: String, trim: true },
+    unit: { type: String, default: 'EA' },
+    quantity: { type: Number, default: 1, min: 0 },
+    unitCost: { type: Number, default: 0 },
+    unitSell: { type: Number, default: 0 },
+    materials: { type: [materialSchema], default: [] },
+    materialsCost: { type: Number, default: 0 },
+    labourCost: { type: Number, default: 0 },
+    extras: { type: [extraSchema], default: [] },
+    extrasTotal: { type: Number, default: 0 },
+    overheadPercent: { type: Number, default: 0 },
+    overheadAmount: { type: Number, default: 0 },
+    lineCost: { type: Number, default: 0 },
+    discountType: { type: String, enum: ['none', 'percent', 'amount'], default: 'none' },
+    discountValue: { type: Number, default: 0 },
+    discountAmount: { type: Number, default: 0 },
+    sellBeforeDiscount: { type: Number, default: 0 },
+    lineSell: { type: Number, default: 0 },
+    marginAmount: { type: Number, default: 0 },
+    marginPercent: { type: Number, default: 0 },
+    lowMargin: { type: Boolean, default: false },
+    clientLabel: { type: String },
+    clientScope: { type: String },
+  },
+  { _id: true },
+);
+
+const quoteSchema = new Schema(
+  {
+    organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
+    locationId: { type: Schema.Types.ObjectId, ref: 'Location', required: true, index: true },
+    clientId: { type: Schema.Types.ObjectId, ref: 'Client', required: true, index: true },
+    quoteNumber: { type: String, required: true, trim: true },
+    title: { type: String, required: true, trim: true },
+    projectType: { type: String, enum: PROJECT_TYPES, default: 'landscape' },
+    status: { type: String, enum: QUOTE_STATUSES, default: 'draft', required: true },
+    quoteDate: { type: Date, default: () => new Date() },
+    validUntil: { type: Date },
+    lines: { type: [lineSchema], default: [] },
+    taxPercent: { type: Number, default: 0 },
+    taxAmount: { type: Number, default: 0 },
+    subtotal: { type: Number, default: 0 },
+    totalDiscount: { type: Number, default: 0 },
+    totalCost: { type: Number, default: 0 },
+    totalMargin: { type: Number, default: 0 },
+    averageMarginPercent: { type: Number, default: 0 },
+    grandTotal: { type: Number, default: 0 },
+    needsApproval: { type: Boolean, default: false },
+    notes: { type: String, trim: true, maxlength: 4000 },
+    terms: { type: String, trim: true, maxlength: 8000 },
+    createdByUserId: { type: Schema.Types.ObjectId, ref: 'User' },
+    sentAt: { type: Date },
+    acceptedAt: { type: Date },
+    deletedAt: { type: Date },
+  },
+  { timestamps: true },
+);
+
+quoteSchema.index({ organizationId: 1, quoteNumber: 1 }, { unique: true });
+quoteSchema.index({ organizationId: 1, clientId: 1, status: 1 });
+quoteSchema.index({ organizationId: 1, updatedAt: -1 });
+
+export type QuoteDocument = InferSchemaType<typeof quoteSchema> & { _id: Types.ObjectId };
+
+export const QuoteModel = model('Quote', quoteSchema);
