@@ -34,5 +34,5 @@ export interface ProjectsService {
     patch: { status?: 'open' | 'done'; assignedToUserId?: string | null },
   ): Promise<ProjectRecord>
   close(projectId: string): Promise<ProjectRecord>
-  createFromContract(payload: { contractId: string }): Promise<{ _id: string }>
+  createFromContract(payload: { contractId: string; startDate?: string }): Promise<{ _id: string }>
 }

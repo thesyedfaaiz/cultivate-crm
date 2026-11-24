@@ -54,7 +54,7 @@ export const projectsApi: ProjectsService = {
   close(projectId: string) {
     return post<ProjectRecord>(`/projects/${projectId}/close`)
   },
-  createFromContract(payload: { contractId: string }) {
+  createFromContract(payload: { contractId: string; startDate?: string }) {
     return post<{ _id: string }>('/projects/from-contract', payload)
   },
 }
