@@ -1,9 +1,17 @@
-import type { ClientRecord } from '../types/client'
-import { formatClientAddress } from '../types/client'
+import type { ClientRecord, LatLng } from '../types/client'
+import { addressLatLng, formatClientAddress } from '../types/client'
 import type { ContractRecord } from '../types/contract'
-import type { ProjectRecord, ProjectStage } from '../types/project'
-import { stageProgress } from '../types/project'
+import type { ProjectRecord, ProjectServiceItem, StageStatus } from '../types/project'
+import { projectProgress, serviceStatus } from '../types/project'
 import type { QuoteRecord } from '../types/quote'
+import {
+  DISTRIBUTION_TONE,
+  distributionLeaves,
+  isWorkTypeId,
+  recordLeaves,
+  type WorkFilter,
+  type WorkTypeId,
+} from './workCatalog'
 
 export type PortfolioHealth = 'on_track' | 'attention' | 'at_risk'
 
@@ -23,12 +31,21 @@ export type PortfolioItem = {
   projectTitle?: string
   startDate?: string
   targetCompletionDate?: string
-  stages: ProjectStage[]
+  services: Array<{
+    _id: string
+    name: string
+    status: StageStatus
+    progressPercent: number
+    completedAt?: string
+    dueDate?: string
+  }>
   contractId?: string
   contractNumber?: string
   contractStatus?: string
   quoteCount: number
   contractValue: number
+  /** Null until the client's address has been pinned or geocoded. */
+  coordinates: LatLng | null
 }
 
 export const HEALTH_META: Record<
@@ -67,6 +84,112 @@ function typeLabel(type: ClientRecord['type']) {
 
 function clientIdOf(value: { clientId: string | { _id: string } }) {
   return typeof value.clientId === 'string' ? value.clientId : value.clientId._id
+}
+
+function recordId(value: string | { _id: string } | null | undefined) {
+  if (!value) return ''
+  return typeof value === 'string' ? value : value._id
+}
+
+export type WorkCategory = WorkTypeId
+
+export function isWorkCategory(value: string | undefined): value is WorkCategory {
+  return isWorkTypeId(value)
+}
+
+function quoteWork(quote: QuoteRecord): WorkTypeId | undefined {
+  return isWorkTypeId(quote.workType) ? quote.workType : undefined
+}
+
+function contractWork(contract: ContractRecord, quotes: Map<string, QuoteRecord>) {
+  const linked = quotes.get(recordId(contract.quoteId))
+  if (linked) return quoteWork(linked)
+  if (typeof contract.quoteId === 'object' && isWorkTypeId(contract.quoteId.workType)) {
+    return contract.quoteId.workType
+  }
+  return undefined
+}
+
+function projectWork(project: ProjectRecord, quotes: Map<string, QuoteRecord>) {
+  if (isWorkTypeId(project.workType)) return project.workType
+  const linked = quotes.get(recordId(project.quoteId))
+  if (linked) return quoteWork(linked)
+  if (typeof project.quoteId === 'object' && isWorkTypeId(project.quoteId.workType)) {
+    return project.quoteId.workType
+  }
+  return undefined
+}
+
+/**
+ * Keep quotes, contracts, projects, and the clients that own them for one work
+ * type. A project uses its own work type. A contract follows the quote it came from.
+ */
+export function recordsForWorkCategory(input: {
+  clients: ClientRecord[]
+  contracts: ContractRecord[]
+  quotes: QuoteRecord[]
+  projects: ProjectRecord[]
+  category: WorkFilter
+}) {
+  if (input.category === 'all') return input
+  const quotesById = new Map(input.quotes.map((quote) => [quote._id, quote]))
+  const quotes = input.quotes.filter((quote) => quoteWork(quote) === input.category)
+  const contracts = input.contracts.filter(
+    (contract) => contractWork(contract, quotesById) === input.category,
+  )
+  const projects = input.projects.filter(
+    (project) => projectWork(project, quotesById) === input.category,
+  )
+  const clientIds = new Set<string>()
+  for (const record of [...quotes, ...contracts, ...projects]) clientIds.add(clientIdOf(record))
+  return {
+    clients: input.clients.filter((client) => clientIds.has(client._id)),
+    contracts,
+    quotes,
+    projects,
+  }
+}
+
+/**
+ * Counts jobs on the leaves of the work catalog. A job tagged with two
+ * subtypes counts in both slices. The job total is the number of quotes and
+ * projects, not the sum of the slices. A quote that already became a project
+ * is counted on the project only.
+ */
+export function workDistribution(input: {
+  quotes: QuoteRecord[]
+  projects: ProjectRecord[]
+  workType: WorkFilter
+}) {
+  const leaves = distributionLeaves(input.workType)
+  const counts = new Map(leaves.map((leaf) => [leaf.id, 0]))
+  const projectQuoteIds = new Set(
+    input.projects.map((project) => recordId(project.quoteId)).filter(Boolean),
+  )
+  let jobs = 0
+
+  const add = (workType: string | undefined, projectTypes: string[] | undefined) => {
+    const keys = recordLeaves(workType, projectTypes).filter((key) => counts.has(key))
+    if (!keys.length) return
+    jobs += 1
+    for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+
+  for (const project of input.projects) add(project.workType, project.projectTypes)
+  for (const quote of input.quotes) {
+    if (projectQuoteIds.has(quote._id)) continue
+    add(quote.workType, quote.projectTypes)
+  }
+
+  return {
+    jobs,
+    slices: leaves.map((leaf) => ({
+      id: leaf.id,
+      label: leaf.label,
+      value: counts.get(leaf.id) ?? 0,
+      tone: DISTRIBUTION_TONE[leaf.id] ?? 'forest',
+    })),
+  }
 }
 
 export function buildPortfolio(input: {
@@ -126,8 +249,11 @@ export function buildPortfolio(input: {
       health = 'attention'
     }
 
-    const stages = activeProject?.stages ?? []
-    const progressPercent = activeProject ? stageProgress(activeProject) : 0
+    const services = (activeProject?.services ?? [])
+      .slice()
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+      .map(serviceStep)
+    const progressPercent = activeProject ? projectProgress(activeProject) : 0
 
     return {
       id: client._id,
@@ -139,18 +265,19 @@ export function buildPortfolio(input: {
       locationId: locationId(client),
       health,
       progressPercent,
-      hasProgress: stages.length > 0,
+      hasProgress: services.length > 0,
       projectId: activeProject?._id,
       projectNumber: activeProject?.projectNumber,
       projectTitle: activeProject?.title,
       startDate: activeProject?.startDate,
       targetCompletionDate: activeProject?.targetCompletionDate,
-      stages: [...stages].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
+      services,
       contractId: activeContract?._id,
       contractNumber: activeContract?.contractNumber,
       contractStatus: activeContract?.status,
       quoteCount: clientQuotes.length,
       contractValue: activeContract?.currentValue ?? 0,
+      coordinates: addressLatLng(client.address),
     }
   })
 }
@@ -182,41 +309,58 @@ export function portfolioStats(items: PortfolioItem[]) {
   }
 }
 
-/** Average progress by stage name across live projects (real stages only). */
-export function aggregateStageProgress(projects: ProjectRecord[]) {
-  const buckets = new Map<
-    string,
-    { id: string; label: string; total: number; count: number }
-  >()
+const OPEN_QUOTE_STATUSES = ['draft', 'pending_approval', 'approved', 'sent']
 
-  for (const project of projects) {
-    if (project.status === 'done') continue
-    for (const stage of project.stages ?? []) {
-      const key = stage.name.trim().toLowerCase()
-      if (!key) continue
-      const current = buckets.get(key)
-      if (current) {
-        current.total += stage.progressPercent || 0
-        current.count += 1
-      } else {
-        buckets.set(key, {
-          id: key,
-          label: stage.name.trim(),
-          total: stage.progressPercent || 0,
-          count: 1,
-        })
-      }
-    }
-  }
+export type PipelineStage = {
+  id: string
+  label: string
+  count: number
+  value: number
+  tone: 'gold' | 'forest' | 'blue'
+}
 
-  return [...buckets.values()]
-    .map((item) => ({
-      id: item.id,
-      label: item.label,
-      value: Math.round(item.total / item.count),
-    }))
-    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
-    .slice(0, 6)
+/**
+ * Money moving through the funnel: quoted work, what has been signed, and what
+ * is currently being delivered.
+ */
+export function pipelineValue({
+  quotes,
+  contracts,
+  projects,
+}: {
+  quotes: QuoteRecord[]
+  contracts: ContractRecord[]
+  projects: ProjectRecord[]
+}): PipelineStage[] {
+  const openQuotes = quotes.filter((item) => OPEN_QUOTE_STATUSES.includes(item.status))
+  const liveContracts = contracts.filter(
+    (item) => item.status === 'signed' || item.status === 'active',
+  )
+  const activeProjects = projects.filter((item) => item.status !== 'done')
+
+  return [
+    {
+      id: 'quoted',
+      label: 'Open quotes',
+      count: openQuotes.length,
+      value: openQuotes.reduce((sum, item) => sum + (item.grandTotal || 0), 0),
+      tone: 'gold',
+    },
+    {
+      id: 'signed',
+      label: 'Signed contracts',
+      count: liveContracts.length,
+      value: liveContracts.reduce((sum, item) => sum + (item.currentValue || 0), 0),
+      tone: 'forest',
+    },
+    {
+      id: 'delivering',
+      label: 'In delivery',
+      count: activeProjects.length,
+      value: activeProjects.reduce((sum, item) => sum + (item.budget || 0), 0),
+      tone: 'blue',
+    },
+  ]
 }
 
 export function clientsByLocation(items: PortfolioItem[]) {
@@ -246,26 +390,49 @@ export function daysRemaining(targetCompletionDate?: string) {
   return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
 }
 
-export function stageStepperSteps(stages: ProjectStage[]) {
-  return stages.map((stage) => {
-    const doneDate = formatShortDate(stage.completedAt || stage.dueDate)
-    const dueDate = formatShortDate(stage.dueDate)
+function serviceStep(service: ProjectServiceItem) {
+  const status = serviceStatus(service)
+  const open = service.stages.find((stage) => stage.status !== 'done')
+  const finished = [...service.stages].reverse().find((stage) => stage.status === 'done')
+  return {
+    _id: service._id,
+    name: service.name,
+    status,
+    progressPercent: service.progressPercent,
+    completedAt: status === 'done' ? finished?.completedAt : undefined,
+    dueDate: open?.dueDate ?? finished?.dueDate,
+  }
+}
+
+export function stageStepperSteps(
+  services: Array<{
+    _id: string
+    name: string
+    status: StageStatus
+    progressPercent: number
+    completedAt?: string
+    dueDate?: string
+  }>,
+) {
+  return services.map((service) => {
+    const doneDate = formatShortDate(service.completedAt || service.dueDate)
+    const dueDate = formatShortDate(service.dueDate)
     return {
-      id: stage._id,
-      label: stage.name,
+      id: service._id,
+      label: service.name,
       status:
-        stage.status === 'done'
+        service.status === 'done'
           ? ('completed' as const)
-          : stage.status === 'in_progress'
+          : service.status === 'in_progress'
             ? ('current' as const)
             : ('pending' as const),
       detail:
-        stage.status === 'done'
+        service.status === 'done'
           ? doneDate
             ? `Completed ${doneDate}`
             : 'Completed'
-          : stage.status === 'in_progress'
-            ? `In Progress ${stage.progressPercent || 0}% Complete`
+          : service.status === 'in_progress'
+            ? `In Progress ${service.progressPercent || 0}% Complete`
             : dueDate
               ? `Pending ${dueDate}`
               : 'Pending',

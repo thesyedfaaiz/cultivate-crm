@@ -1,3 +1,5 @@
+import type { ClientAddress } from './client'
+
 export type PermissionScope = 'organization' | 'location' | 'assigned' | 'own'
 
 export interface PermissionGrant {
@@ -23,6 +25,7 @@ export interface AuthOrganization {
   slug: string
   currency: string
   timezone: string
+  logoUrl?: string | null
 }
 
 export interface AuthMembership {
@@ -85,14 +88,7 @@ export interface LocationRecord {
   email?: string
   isPrimary?: boolean
   isActive?: boolean
-  address?: {
-    line1?: string
-    line2?: string
-    city?: string
-    state?: string
-    postalCode?: string
-    country?: string
-  }
+  address?: ClientAddress
 }
 
 export interface MemberRecord {
@@ -111,6 +107,57 @@ export interface MemberRecord {
   }
   roleIds: Array<{ _id: string; name: string; key: string; systemKey?: string }>
   locationIds: Array<{ _id: string; name: string; code?: string }>
+}
+
+export interface InviteRecord {
+  _id: string
+  email: string
+  status: string
+  expiresAt: string
+  inviteUrl?: string
+  roleIds: Array<{ _id: string; name: string }>
+  locationIds: Array<{ _id: string; name: string }>
+}
+
+export interface OrganizationDetails {
+  _id: string
+  name: string
+  legalName?: string
+  timezone?: string
+  currency?: string
+  primaryEmail?: string
+  primaryPhone?: string
+  website?: string
+  logoUrl?: string | null
+  address?: ClientAddress
+  slug: string
+  settings?: {
+    quoteValidityDays?: number
+    taxPercent?: number
+    overheadPercent?: number
+    minMarginPercent?: number
+    defaultWastagePercent?: number
+    rateStaleDays?: number
+  }
+}
+
+export interface ApprovalRequestRecord {
+  _id: string
+  status: 'pending' | 'approved' | 'rejected'
+  limitType: 'quote.discount' | 'change_order'
+  resourceType: string
+  resourceId: string
+  reason?: string
+  requestedAmountCents?: number
+  decisionNote?: string
+  createdAt?: string
+  metadata?: {
+    contractId?: string
+    contractNumber?: string
+    changeOrderId?: string
+    value?: number
+    description?: string
+  }
 }
 
 export interface ApprovalLimitRecord {

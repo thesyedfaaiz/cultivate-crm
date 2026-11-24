@@ -1,27 +1,52 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
-
-export const PROJECT_TYPES = [
-  'landscape',
-  'construction',
-  'inspection',
-  'maintenance',
-  'other',
-] as const;
+import { PROJECT_SUBTYPE_IDS, WORK_TYPE_IDS } from '../../../shared/workCatalog.js';
 
 export const PROJECT_STATUSES = ['active', 'on_hold', 'done'] as const;
 export const STAGE_STATUSES = ['not_started', 'in_progress', 'done'] as const;
 export const PUNCH_STATUSES = ['open', 'done'] as const;
 
-const stageSchema = new Schema(
+const serviceStageSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
+    weight: { type: Number, required: true, min: 1, max: 100 },
     status: { type: String, enum: STAGE_STATUSES, default: 'not_started', required: true },
-    progressPercent: { type: Number, default: 0, min: 0, max: 100 },
     dueDate: { type: Date },
     assignedUserIds: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     notes: { type: String, trim: true, maxlength: 2000 },
+    photos: {
+      type: [
+        new Schema(
+          {
+            fileId: { type: Schema.Types.ObjectId, ref: 'StoredFile', required: true },
+            name: { type: String, required: true, trim: true, maxlength: 240 },
+          },
+          { timestamps: true },
+        ),
+      ],
+      default: [],
+    },
     sortOrder: { type: Number, default: 0 },
     completedAt: { type: Date },
+  },
+  { timestamps: true },
+);
+
+const projectServiceSchema = new Schema(
+  {
+    serviceId: { type: Schema.Types.ObjectId, ref: 'Service' },
+    name: { type: String, required: true, trim: true },
+    /** Expected cost from the quote line. Fixed for the life of the project. */
+    cost: { type: Number, required: true, min: 0, default: 0 },
+    /**
+     * Actual cost incurred for this service. Recorded when the service is
+     * complete so expected vs actual can be tracked.
+     */
+    actualCost: { type: Number, min: 0 },
+    actualCostRecordedAt: { type: Date },
+    actualCostRecordedByUserId: { type: Schema.Types.ObjectId, ref: 'User' },
+    progressPercent: { type: Number, default: 0, min: 0, max: 100 },
+    sortOrder: { type: Number, default: 0 },
+    stages: { type: [serviceStageSchema], default: [] },
   },
   { timestamps: true },
 );
@@ -58,7 +83,8 @@ const projectSchema = new Schema(
     quoteId: { type: Schema.Types.ObjectId, ref: 'Quote', required: true, index: true },
     projectNumber: { type: String, required: true, trim: true },
     title: { type: String, required: true, trim: true },
-    projectType: { type: String, enum: PROJECT_TYPES, default: 'landscape', required: true },
+    workType: { type: String, enum: WORK_TYPE_IDS, required: true },
+    projectTypes: { type: [{ type: String, enum: PROJECT_SUBTYPE_IDS }], default: [] },
     status: { type: String, enum: PROJECT_STATUSES, default: 'active', required: true },
     /** Internal quote cost — not contract sell value. */
     budget: { type: Number, required: true, min: 0 },
@@ -70,7 +96,8 @@ const projectSchema = new Schema(
     completedAt: { type: Date },
     notes: { type: String, trim: true, maxlength: 4000 },
     recurringBilling: { type: recurringBillingSchema, default: () => ({ enabled: false }) },
-    stages: { type: [stageSchema], default: [] },
+    progressPercent: { type: Number, default: 0, min: 0, max: 100 },
+    services: { type: [projectServiceSchema], default: [] },
     punchList: { type: [punchItemSchema], default: [] },
     createdByUserId: { type: Schema.Types.ObjectId, ref: 'User' },
     deletedAt: { type: Date },

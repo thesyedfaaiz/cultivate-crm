@@ -1,0 +1,25 @@
+import type { MaterialRecord, ServiceRecord, VendorRecord } from '../types/catalog'
+import type { Page, PageParams } from './pagination'
+
+export type ServicePayload = Record<string, unknown>
+export type MaterialPayload = Record<string, unknown>
+export type VendorPayload = Record<string, unknown>
+
+export interface CatalogListParams {
+  q?: string
+  activeOnly?: boolean
+}
+
+export interface CatalogService {
+  listServices(options?: { activeOnly?: boolean; q?: string; workType?: string } & PageParams): Promise<Page<ServiceRecord>>
+  getService(serviceId: string): Promise<ServiceRecord>
+  createService(payload: ServicePayload): Promise<ServiceRecord>
+  updateService(serviceId: string, payload: ServicePayload): Promise<ServiceRecord>
+  listMaterials(options?: CatalogListParams & PageParams): Promise<Page<MaterialRecord>>
+  createMaterial(payload: MaterialPayload): Promise<MaterialRecord>
+  updateMaterial(materialId: string, payload: MaterialPayload): Promise<MaterialRecord>
+  listVendors(options?: CatalogListParams & PageParams): Promise<Page<VendorRecord>>
+  getVendor(vendorId: string): Promise<VendorRecord>
+  createVendor(payload: VendorPayload): Promise<VendorRecord>
+  updateVendor(vendorId: string, payload: VendorPayload): Promise<VendorRecord>
+}

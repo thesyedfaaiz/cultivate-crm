@@ -62,7 +62,7 @@ export function LoginPage() {
           />
         </div>
 
-        <div className="mt-4 mb-5 flex items-center justify-between gap-3">
+        <div className="mt-4 mb-5 flex flex-wrap items-center justify-between gap-3">
           <Toggle checked={remember} onChange={setRemember} label="Remember me" size="sm" />
           <Link
             to="/forgot-password"

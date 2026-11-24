@@ -1,14 +1,16 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
+  Check,
   FileText,
-  FolderOpen,
+  FolderKanban,
+  LayoutDashboard,
+  Wallet,
   Mail,
   MapPin,
   Pencil,
   Phone,
   Plus,
-  Receipt,
-  ScrollText,
+  Users,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -18,16 +20,25 @@ import {
   DataTable,
   EmptyState,
   FormErrorAlert,
-  Modal,
+  Drawer,
   PageHeader,
   Panel,
+  RecordSkeleton,
   Stack,
+  TableName,
   Tabs,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { useFormErrors } from '../../hooks/useFormErrors'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { getErrorMessage } from '../../lib/api'
+import { clientsService, paymentsService, projectsService, quotesService } from '../../services'
+import type { PaymentPage } from '../../services/payments.types'
+import type { ClientDocumentRecord } from '../../types/document'
+import type { PaymentRecord } from '../../types/payment'
+import { ClientDocumentsTab } from './ClientDocumentsTab'
+import { ClientPaymentsTab } from './ClientPaymentsTab'
 import { useAuthStore } from '../../store/authStore'
 import {
   CLIENT_SOURCE_OPTIONS,
@@ -40,7 +51,6 @@ import {
   type ClientFormValues,
   type ClientRecord,
 } from '../../types/client'
-import { money as contractMoney, type ContractRecord } from '../../types/contract'
 import { money as projectMoney, type ProjectRecord } from '../../types/project'
 import { money, type QuoteRecord } from '../../types/quote'
 import { ClientFormFields } from './ClientFormFields'
@@ -75,6 +85,8 @@ export function ClientDetailPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const locations = useAuthStore((state) => state.locations)
   const canUpdate = hasPermission('clients.update')
+  const canViewPayments = hasPermission('payments.view')
+  const canRecordPayments = hasPermission('payments.record')
 
   const [client, setClient] = useState<ClientRecord | null>(null)
   const [loading, setLoading] = useState(true)
@@ -92,22 +104,34 @@ export function ClientDetailPage() {
   const [editOpen, setEditOpen] = useState(false)
   const [tab, setTab] = useState('overview')
   const [form, setForm] = useState<ClientFormValues | null>(null)
-  const [quotes, setQuotes] = useState<QuoteRecord[]>([])
-  const [quotesLoading, setQuotesLoading] = useState(false)
-  const [contracts, setContracts] = useState<ContractRecord[]>([])
-  const [contractsLoading, setContractsLoading] = useState(false)
-  const [projects, setProjects] = useState<ProjectRecord[]>([])
-  const [projectsLoading, setProjectsLoading] = useState(false)
+  const quotes = usePagedList<QuoteRecord>({
+    enabled: Boolean(clientId),
+    filters: { clientId, unassigned: true },
+    load: (paging) => quotesService.list({ clientId, unassigned: true, ...paging }),
+  })
+  const projects = usePagedList<ProjectRecord>({
+    enabled: Boolean(clientId),
+    filters: { clientId },
+    load: (paging) => projectsService.list({ clientId, ...paging }),
+  })
+  const payments = usePagedList<PaymentRecord, PaymentPage>({
+    enabled: Boolean(clientId) && canViewPayments,
+    filters: { clientId },
+    load: (paging) => paymentsService.list({ clientId, ...paging }),
+  })
+  const documents = usePagedList<ClientDocumentRecord>({
+    enabled: Boolean(clientId),
+    filters: { clientId, unassigned: true },
+    load: (paging) => clientsService.listDocuments(clientId, { ...paging, unassigned: true }),
+  })
   const canCreateQuote = hasPermission('quotes.create')
 
   async function load() {
     setLoading(true)
     try {
-      const { data } = await api.get<{ success: boolean; data: ClientRecord }>(
-        `/clients/${clientId}`,
-      )
-      setClient(data.data)
-      setForm(clientToForm(data.data))
+      const data = await clientsService.get(clientId)
+      setClient(data)
+      setForm(clientToForm(data))
       setError('')
     } catch (err) {
       setError(getErrorMessage(err))
@@ -117,74 +141,21 @@ export function ClientDetailPage() {
     }
   }
 
-  async function loadQuotes() {
-    setQuotesLoading(true)
-    try {
-      const { data } = await api.get<{ success: boolean; data: QuoteRecord[] }>(
-        `/quotes?clientId=${clientId}`,
-      )
-      setQuotes(data.data)
-    } catch {
-      setQuotes([])
-    } finally {
-      setQuotesLoading(false)
-    }
-  }
-
-  async function loadContracts() {
-    setContractsLoading(true)
-    try {
-      const { data } = await api.get<{ success: boolean; data: ContractRecord[] }>(
-        `/contracts?clientId=${clientId}`,
-      )
-      setContracts(data.data)
-    } catch {
-      setContracts([])
-    } finally {
-      setContractsLoading(false)
-    }
-  }
-
-  async function loadProjects() {
-    setProjectsLoading(true)
-    try {
-      const { data } = await api.get<{ success: boolean; data: ProjectRecord[] }>(
-        `/projects?clientId=${clientId}`,
-      )
-      setProjects(data.data)
-    } catch {
-      setProjects([])
-    } finally {
-      setProjectsLoading(false)
-    }
-  }
-
   useEffect(() => {
     void load()
-    void loadQuotes()
-    void loadContracts()
-    void loadProjects()
   }, [clientId])
 
   const hubTabs = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'quotes', label: 'Quotes', count: quotes.length },
-    { id: 'contracts', label: 'Contracts', count: contracts.length },
-    { id: 'projects', label: 'Projects', count: projects.length },
-    { id: 'payments', label: 'Payments', count: 0 },
-    { id: 'documents', label: 'Documents', count: 0 },
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="size-4" /> },
+    { id: 'projects', label: 'Projects', count: projects.total, icon: <FolderKanban className="size-4" /> },
+    { id: 'payments', label: 'Payments', count: canViewPayments ? payments.total : 0, icon: <Wallet className="size-4" /> },
   ]
 
   const quoteColumns: Array<DataTableColumn<QuoteRecord>> = [
     {
       id: 'number',
       header: 'Quote',
-      cell: (quote) => (
-        <div>
-          <strong>{quote.quoteNumber}</strong>
-          <div className="text-sm text-muted">{quote.title}</div>
-        </div>
-      ),
+      cell: (quote) => <TableName name={quote.quoteNumber} description={quote.title} />,
     },
     {
       id: 'total',
@@ -200,41 +171,11 @@ export function ClientDetailPage() {
     },
   ]
 
-  const contractColumns: Array<DataTableColumn<ContractRecord>> = [
-    {
-      id: 'number',
-      header: 'Contract',
-      cell: (contract) => (
-        <div>
-          <strong>{contract.contractNumber}</strong>
-          <div className="text-sm text-muted">{contract.title}</div>
-        </div>
-      ),
-    },
-    {
-      id: 'value',
-      header: 'Current value',
-      cell: (contract) => contractMoney(contract.currentValue),
-      className: 'w-32',
-    },
-    {
-      id: 'status',
-      header: 'Status',
-      cell: (contract) => <Badge variant="muted">{contract.status}</Badge>,
-      className: 'w-28',
-    },
-  ]
-
   const projectColumns: Array<DataTableColumn<ProjectRecord>> = [
     {
       id: 'number',
       header: 'Project',
-      cell: (project) => (
-        <div>
-          <strong>{project.projectNumber}</strong>
-          <div className="text-sm text-muted">{project.title}</div>
-        </div>
-      ),
+      cell: (project) => <TableName name={project.projectNumber} description={project.title} />,
     },
     {
       id: 'budget',
@@ -256,12 +197,9 @@ export function ClientDetailPage() {
     setSaving(true)
     editErrors.clear()
     try {
-      const { data } = await api.patch<{ success: boolean; data: ClientRecord }>(
-        `/clients/${clientId}`,
-        formToPayload(form),
-      )
-      setClient(data.data)
-      setForm(clientToForm(data.data))
+      const data = await clientsService.update(clientId, formToPayload(form))
+      setClient(data)
+      setForm(clientToForm(data))
       setEditOpen(false)
     } catch (err) {
       editErrors.capture(err)
@@ -270,11 +208,15 @@ export function ClientDetailPage() {
     }
   }
 
-  if (loading) {
+  if (loading && !client) {
     return (
-      <Stack className="gap-5">
-        <PageHeader title="Client" description="Loading profile…" />
-      </Stack>
+      <RecordSkeleton
+        layout="detail"
+        breadcrumbs={[crumb.crm, crumb.clients, crumb.here('Client')]}
+        icon={<Users className="size-5" />}
+        title="Client"
+        description="Client profile, projects, and files."
+      />
     )
   }
 
@@ -291,12 +233,21 @@ export function ClientDetailPage() {
   }
 
   return (
-    <Stack className="gap-5">
+    <Stack className="cultivate-reveal gap-5">
       <div>
         <PageHeader
           breadcrumbs={[crumb.crm, crumb.clients, crumb.here(client.name)]}
+          icon={<Users className="size-5" />}
           title={client.name}
           description={formatClientAddress(client.address)}
+          onRefresh={() => {
+            void load()
+            quotes.reload()
+            projects.reload()
+            documents.reload()
+            if (canViewPayments) payments.reload()
+          }}
+          refreshing={loading || quotes.loading || projects.loading || documents.loading}
           actions={
             canUpdate ? (
               <Button
@@ -337,10 +288,10 @@ export function ClientDetailPage() {
       <Tabs items={hubTabs} value={tab} onChange={setTab} />
 
       {tab === 'overview' ? (
-        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <Panel>
             <h3 className="mb-4 text-base font-bold">Contact & address</h3>
-            <dl className="grid gap-4 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Email</dt>
                 <dd className="mt-1 flex items-center gap-2 text-sm text-ink">
@@ -380,96 +331,90 @@ export function ClientDetailPage() {
               {client.notes?.trim() || 'No notes yet.'}
             </p>
           </Panel>
+          <Stack className="gap-3 lg:col-span-2">
+            <div className="cultivate-bar">
+              <div className="flex items-center gap-2 text-forest-700 dark:text-forest-300">
+                <FileText className="size-5" />
+                <div>
+                  <h3 className="text-base font-bold text-ink">Quotes not on a project</h3>
+                  <p className="text-sm text-muted">Open a project to see the quote it was built from.</p>
+                </div>
+              </div>
+              {canCreateQuote ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => navigate(`/app/quotes/new?clientId=${client._id}`)}
+                >
+                  <Plus className="size-4" />
+                  New quote
+                </Button>
+              ) : null}
+            </div>
+            <DataTable
+              columns={quoteColumns}
+              data={quotes.items}
+              getRowId={(quote) => quote._id}
+              loading={quotes.loading}
+              pagination={quotes.pagination}
+              emptyMessage="Every quote for this client is already on a project."
+              onRowClick={(quote) => navigate(`/app/quotes/${quote._id}`)}
+            />
+          </Stack>
+          <Stack className="gap-3 lg:col-span-2">
+            <h3 className="text-base font-bold">Files not on a project</h3>
+            <ClientDocumentsTab
+              clientId={clientId}
+              canUpdate={canUpdate}
+              documents={documents}
+              emptyMessage="Files move onto a project once that project starts."
+            />
+          </Stack>
         </div>
       ) : null}
 
-      {tab === 'quotes' ? (
-        <Stack className="gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-forest-700 dark:text-forest-300">
-              <FileText className="size-5" />
-              <h3 className="text-base font-bold text-ink">Quotes</h3>
-            </div>
-            {canCreateQuote ? (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => navigate(`/app/quotes/new?clientId=${client._id}`)}
-              >
-                <Plus className="size-4" />
-                New quote
-              </Button>
-            ) : null}
-          </div>
-          <DataTable
-            columns={quoteColumns}
-            data={quotes}
-            getRowId={(quote) => quote._id}
-            loading={quotesLoading}
-            emptyMessage="No quotes for this client yet."
-            onRowClick={(quote) => navigate(`/app/quotes/${quote._id}`)}
-          />
-        </Stack>
-      ) : null}
-      {tab === 'contracts' ? (
-        <Stack className="gap-3">
-          <div className="flex items-center gap-2 text-forest-700 dark:text-forest-300">
-            <ScrollText className="size-5" />
-            <h3 className="text-base font-bold text-ink">Contracts</h3>
-          </div>
-          <DataTable
-            columns={contractColumns}
-            data={contracts}
-            getRowId={(contract) => contract._id}
-            loading={contractsLoading}
-            emptyMessage="No contracts for this client yet. Convert an approved or sent quote."
-            onRowClick={(contract) => navigate(`/app/contracts/${contract._id}`)}
-          />
-        </Stack>
-      ) : null}
       {tab === 'projects' ? (
         <Stack className="gap-3">
           <div className="flex items-center gap-2 text-forest-700 dark:text-forest-300">
-            <FolderOpen className="size-5" />
+            <FolderKanban className="size-5" />
             <h3 className="text-base font-bold text-ink">Projects</h3>
           </div>
           <DataTable
             columns={projectColumns}
-            data={projects}
+            data={projects.items}
             getRowId={(project) => project._id}
-            loading={projectsLoading}
+            loading={projects.loading}
+            pagination={projects.pagination}
             emptyMessage="No projects for this client yet. Start one from a signed or active contract."
             onRowClick={(project) => navigate(`/app/projects/${project._id}`)}
           />
         </Stack>
       ) : null}
       {tab === 'payments' ? (
-        <ComingHub
-          icon={<Receipt className="size-5" />}
-          title="Payments"
-          body="Invoices, received, and outstanding balances will hang off this client record."
-        />
-      ) : null}
-      {tab === 'documents' ? (
-        <ComingHub
-          icon={<FolderOpen className="size-5" />}
-          title="Documents"
-          body="Files, photos, and uploads for this relationship will live in this tab."
-        />
+        canViewPayments ? (
+          <ClientPaymentsTab clientId={clientId} canRecord={canRecordPayments} payments={payments} />
+        ) : (
+          <Panel>
+            <EmptyState icon={<Wallet className="size-5" />}>
+              Payment records are available to roles that can view payments.
+            </EmptyState>
+          </Panel>
+        )
       ) : null}
 
-      <Modal
+      <Drawer
         open={editOpen}
         onClose={() => !saving && setEditOpen(false)}
+        icon={<Users className="size-5" />}
         title="Edit client"
         description="Update the hub profile for this relationship."
-        size="lg"
+        width="lg"
         footer={
           <>
             <Button type="button" variant="ghost" disabled={saving} onClick={() => setEditOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" form="client-edit-form" disabled={saving}>
+            <Button type="submit" form="client-edit-form" disabled={saving} icon={<Check className="size-4" />}>
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
           </>
@@ -481,33 +426,16 @@ export function ClientDetailPage() {
             <ClientFormFields
               form={form}
               locations={locations}
+              locationLabel={
+                client && typeof client.locationId !== 'string' ? client.locationId.name : undefined
+              }
               onChange={setForm}
               errorFor={editErrors.errorFor}
               clearField={editErrors.clearField}
             />
           </form>
         ) : null}
-      </Modal>
+      </Drawer>
     </Stack>
-  )
-}
-
-function ComingHub({
-  icon,
-  title,
-  body,
-}: {
-  icon: ReactNode
-  title: string
-  body: string
-}) {
-  return (
-    <Panel>
-      <div className="mb-3 flex items-center gap-2 text-forest-700 dark:text-forest-300">
-        {icon}
-        <h3 className="text-base font-bold text-ink">{title}</h3>
-      </div>
-      <EmptyState className="border-0 bg-transparent px-0 py-8">{body}</EmptyState>
-    </Panel>
   )
 }

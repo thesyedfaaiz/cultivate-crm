@@ -8,6 +8,7 @@ import {
 } from '../../../shared/http/authMiddleware.js';
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { paramId } from '../../../shared/http/params.js';
+import { readPageQuery } from '../../../shared/http/pagination.js';
 
 export function createAccessRoutes(container: AppContainer) {
   const router = Router();
@@ -62,7 +63,10 @@ export function createAccessRoutes(container: AppContainer) {
   router.get(
     '/members',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const members = await container.accessService.listMembers(req.tenant!);
+      const members = await container.accessService.listMembers(
+        req.tenant!,
+        readPageQuery(req.query),
+      );
       return ok(res, members);
     }),
   );
@@ -82,7 +86,10 @@ export function createAccessRoutes(container: AppContainer) {
   router.get(
     '/invites',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const invites = await container.accessService.listInvites(req.tenant!);
+      const invites = await container.accessService.listInvites(
+        req.tenant!,
+        readPageQuery(req.query),
+      );
       return ok(res, invites);
     }),
   );
@@ -115,7 +122,14 @@ export function createAccessRoutes(container: AppContainer) {
     '/approvals',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const status = typeof req.query.status === 'string' ? req.query.status : undefined;
-      const approvals = await container.accessService.listApprovals(req.tenant!, status);
+      const resourceType =
+        typeof req.query.resourceType === 'string' ? req.query.resourceType : undefined;
+      const approvals = await container.accessService.listApprovals(
+        req.tenant!,
+        status,
+        readPageQuery(req.query),
+        resourceType,
+      );
       return ok(res, approvals);
     }),
   );
@@ -136,7 +150,10 @@ export function createAccessRoutes(container: AppContainer) {
     '/audit',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       container.permissionResolver.requirePermission(req.tenant!, 'audit.view');
-      const entries = await container.auditService.listForOrganization(req.organizationId!);
+      const entries = await container.auditService.listForOrganization(
+        req.organizationId!,
+        readPageQuery(req.query),
+      );
       return ok(res, entries);
     }),
   );

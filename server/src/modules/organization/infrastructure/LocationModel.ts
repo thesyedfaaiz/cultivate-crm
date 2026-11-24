@@ -1,16 +1,7 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
+import { createAddressSchema } from '../../../shared/domain/geo.js';
 
-const addressSchema = new Schema(
-  {
-    line1: { type: String, trim: true },
-    line2: { type: String, trim: true },
-    city: { type: String, trim: true },
-    state: { type: String, trim: true },
-    postalCode: { type: String, trim: true },
-    country: { type: String, trim: true, default: 'US' },
-  },
-  { _id: false },
-);
+const addressSchema = createAddressSchema();
 
 const locationSchema = new Schema(
   {
@@ -29,6 +20,7 @@ const locationSchema = new Schema(
 );
 
 locationSchema.index({ organizationId: 1, name: 1 }, { unique: true });
+locationSchema.index({ 'address.geo': '2dsphere' });
 locationSchema.index({ organizationId: 1, code: 1 }, { unique: true, sparse: true });
 
 export type LocationDocument = InferSchemaType<typeof locationSchema> & { _id: Types.ObjectId };

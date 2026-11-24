@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
+import { RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
+import { IconButton } from './IconButton'
 
 export type BreadcrumbItem = {
   label: string
@@ -16,6 +18,7 @@ export const crumb = {
   contracts: { label: 'Contracts', href: '/app/contracts' } satisfies BreadcrumbItem,
   projects: { label: 'Projects', href: '/app/projects' } satisfies BreadcrumbItem,
   services: { label: 'Services', href: '/app/services' } satisfies BreadcrumbItem,
+  vendors: { label: 'Vendors', href: '/app/vendors' } satisfies BreadcrumbItem,
   here: (label: string): BreadcrumbItem => ({ label }),
 }
 
@@ -70,6 +73,8 @@ export function PageHeader({
   actions,
   breadcrumbs,
   icon,
+  onRefresh,
+  refreshing = false,
   className,
 }: {
   title: string
@@ -77,35 +82,55 @@ export function PageHeader({
   actions?: ReactNode
   breadcrumbs?: BreadcrumbItem[]
   icon?: ReactNode
+  onRefresh?: () => void
+  refreshing?: boolean
   className?: string
 }) {
   return (
     <div
       className={cn(
-        'mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between',
+        /* No bottom margin — the parent Stack's gap owns spacing to the next
+           section, otherwise the two stack up. */
+        'flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between',
         className,
       )}
     >
       <div className="min-w-0">
         {breadcrumbs?.length ? <Breadcrumbs items={pageCrumbs(...breadcrumbs)} /> : null}
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           {icon ? (
-            <div className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gold-100 text-gold-700">
+            <div className="cultivate-icon-badge size-12 shrink-0 rounded-full border-[1.5px] border-[#8ed99a] bg-[#d6f6da] text-[#0b7a12] dark:border-[#1c8a3c] dark:bg-[#0b7a12]/30 dark:text-[#7dce86]">
               {icon}
             </div>
           ) : null}
-          <div>
-            <h1 className="text-[1.85rem] leading-tight font-extrabold tracking-tight text-ink">
+          <div className="min-w-0">
+            <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words text-ink sm:text-[1.85rem]">
               {title}
             </h1>
+            {/* Single line by contract — keep copy short; long strings ellipsize. */}
             {description ? (
-              <p className="mt-1.5 max-w-[64ch] text-sm text-muted">{description}</p>
+              <p className="mt-1 max-w-[72ch] truncate text-sm text-muted" title={description}>
+                {description}
+              </p>
             ) : null}
           </div>
         </div>
       </div>
-      {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>
+      {onRefresh || actions ? (
+        <div className="cultivate-actions">
+          {onRefresh ? (
+            <IconButton
+              aria-label="Refresh"
+              title="Refresh"
+              onClick={() => {
+                if (!refreshing) onRefresh()
+              }}
+            >
+              <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} />
+            </IconButton>
+          ) : null}
+          {actions}
+        </div>
       ) : null}
     </div>
   )

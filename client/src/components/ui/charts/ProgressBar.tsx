@@ -1,5 +1,5 @@
 import { cn } from '../../../lib/cn'
-import { chartTrack, formatChartPercent, toneColor, useChartTheme, type ChartTone } from './chartTheme'
+import { chartTrack, formatChartPercent, toneGradientStops, useChartTheme, type ChartTone } from './chartTheme'
 
 export function ProgressBar({
   value,
@@ -24,6 +24,7 @@ export function ProgressBar({
   empty?: boolean
 }) {
   const theme = useChartTheme()
+  const stops = toneGradientStops(theme, tone)
   const safeMax = max > 0 ? max : 100
   const pct = empty ? 0 : Math.max(0, Math.min(100, (value / safeMax) * 100))
 
@@ -62,7 +63,10 @@ export function ProgressBar({
           )}
           style={{
             width: `${pct}%`,
-            backgroundColor: empty || pct === 0 ? 'transparent' : toneColor(theme, tone),
+            backgroundImage:
+              empty || pct === 0
+                ? undefined
+                : `linear-gradient(90deg, ${stops.to} 0%, ${stops.from} 100%)`,
           }}
         />
       </div>

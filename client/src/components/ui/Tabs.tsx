@@ -20,7 +20,12 @@ export function Tabs({
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-wrap gap-1 border-b border-line', className)}>
+    <div
+      className={cn(
+        'flex gap-1 overflow-x-auto border-b border-white/40 [scrollbar-width:thin] dark:border-white/10',
+        className,
+      )}
+    >
       {items.map((item) => {
         const active = item.id === value
         return (
@@ -30,16 +35,18 @@ export function Tabs({
             onClick={() => onChange(item.id)}
             className={cn(
               'relative inline-flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-semibold transition',
-              active ? 'text-gold-700' : 'text-muted hover:text-ink',
+              active ? 'text-forest-700 dark:text-forest-300' : 'text-muted hover:text-ink',
             )}
           >
             {item.icon}
             {item.label}
             {typeof item.count === 'number' ? (
-              <span className="rounded-full bg-cream-200 px-1.5 py-0.5 text-[11px]">{item.count}</span>
+              <span className="rounded-full bg-white/45 px-1.5 py-0.5 text-[11px] backdrop-blur-sm dark:bg-white/10">
+                {item.count}
+              </span>
             ) : null}
             {active ? (
-              <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-gold-500" />
+              <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-brand" />
             ) : null}
           </button>
         )
@@ -54,7 +61,7 @@ export function SegmentedControl({
   onChange,
   className,
 }: {
-  items: Array<{ id: string; label: string }>
+  items: Array<{ id: string; label: string; icon?: ReactNode }>
   value: string
   onChange: (id: string) => void
   className?: string
@@ -62,7 +69,7 @@ export function SegmentedControl({
   return (
     <div
       className={cn(
-        'inline-flex rounded-full border border-line bg-cream-100 p-1',
+        'cultivate-glass-soft flex w-full max-w-full rounded-full p-1 sm:inline-flex sm:w-auto',
         className,
       )}
     >
@@ -74,12 +81,13 @@ export function SegmentedControl({
             type="button"
             onClick={() => onChange(item.id)}
             className={cn(
-              'cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition',
+              'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition sm:flex-none',
               active
-                ? 'bg-forest-700 text-white shadow-sm'
+                ? 'bg-brand text-white shadow-[0_1px_2px_rgba(16,24,40,0.08),0_4px_10px_rgba(0,100,28,0.28)]'
                 : 'text-muted hover:text-ink',
             )}
           >
+            {item.icon}
             {item.label}
           </button>
         )

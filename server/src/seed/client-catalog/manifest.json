@@ -1,0 +1,31 @@
+{
+  "generatedFrom": [
+    "Cultivate_Master_Pricing_Proposal_Calculator.xlsx \u2014 PRICE LIBRARY, 96 services, every price cell blank",
+    "Cultivate Landscape, Hardscape & Pools Complete List of Services.txt \u2014 shorter list of the same outdoor work",
+    "WhatsApp service list screenshot \u2014 20 shorthand names already covered by the price library",
+    "Cultivate_Master_Cost_and_Supplier_Procurement_Manual.pdf \u2014 20 divisions, 242 unpriced cost-book lines",
+    "MS_Global_Luxury_Home_Master_Cost_Proposal_Calculator.pdf \u2014 130 luxury-home construction scopes, unpriced",
+    "WhatsApp catalog photos \u2014 plants, aggregates, pavers, stone, lighting, and decking. No prices."
+  ],
+  "notSeededUntilReviewed": false,
+  "counts": {
+    "services": 96,
+    "materials": 217,
+    "vendors": 8,
+    "constructionScopes": 130,
+    "costBookLines": 242
+  },
+  "prices": "Sell prices and material costs are assumed 2026 US contractor prices, weighted toward coastal California. They are not supplier quotes. Outdoor services keep about a 36 percent margin. Design is higher. Maintenance labor is tighter. Construction scopes are one lump-sum allowance for a luxury home, with about a 22 percent margin. The procurement cost book is still not a catalog.",
+  "choicesMade": [
+    "The 96-row price library is the service catalog. The text list and the 20-item call list are not added again.",
+    "All 96 services are Outdoor Living. Design deliverables are marked isDesign. Maintenance services use the Maintenance project type.",
+    "A service whose client unit is a pair, such as SF / Zone, keeps the first measurable unit. Project and Monthly become LS. The original unit stays on the record.",
+    "No stage weights were in the files, so stages are empty. A project will use one stage named after the service until stages are added.",
+    "Photo products are materials. Plants are EA and keep the botanical name in the material name. Sun and water notes stay in this file because a material record has no description field. Bulk rock and mulch are CY. Pavers, stone, and decking colors are SF. Lighting fixtures are EA.",
+    "Swimming Pool stays square feet. The sheet says Project / SF.",
+    "The 242-line procurement cost book stays in cost-book.json. It is not a catalog.",
+    "No clients, quotes, contracts, projects, or users are in the files, so none are invented.",
+    "Inspection has no client list, so no inspection services are included.",
+    "Loaded for the company: 96 outdoor services, 217 materials, 8 vendors, and 130 construction scopes. Prices are assumed US figures on the client item list."
+  ]
+}

@@ -1,5 +1,8 @@
 import { Types } from 'mongoose';
 import { z } from 'zod';
+import { addressInputSchema, type StoredAddress } from '../../../shared/domain/geo.js';
+import { paginate, readPageQuery } from '../../../shared/http/pagination.js';
+import { resolveAddress } from '../../../shared/domain/resolveAddress.js';
 import { AppError } from '../../../shared/errors/AppError.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
@@ -12,16 +15,7 @@ import {
   ClientModel,
 } from '../infrastructure/ClientModel.js';
 
-const addressSchema = z
-  .object({
-    line1: z.string().max(160).optional(),
-    line2: z.string().max(160).optional(),
-    city: z.string().max(80).optional(),
-    state: z.string().max(80).optional(),
-    postalCode: z.string().max(30).optional(),
-    country: z.string().max(80).optional(),
-  })
-  .optional();
+const addressSchema = addressInputSchema.optional();
 
 export const createClientSchema = z.object({
   name: z.string().min(1).max(160),
@@ -109,6 +103,7 @@ export class ClientService {
 
   async list(actor: TenantContext, rawQuery: unknown) {
     this.permissionResolver.requirePermission(actor, 'clients.view');
+    const paging = readPageQuery(rawQuery);
     const query = listClientsQuerySchema.parse(rawQuery);
     const filter: Record<string, unknown> = {
       organizationId: actor.organizationId,
@@ -130,10 +125,14 @@ export class ClientService {
       ];
     }
 
-    return ClientModel.find(filter)
-      .populate('locationId', 'name code address')
-      .sort({ updatedAt: -1 })
-      .lean();
+    return paginate(
+      ClientModel.find(filter)
+        .populate('locationId', 'name code address')
+        .sort({ updatedAt: -1 })
+        .lean(),
+      filter,
+      paging,
+    );
   }
 
   async getById(actor: TenantContext, clientId: string) {
@@ -165,6 +164,11 @@ export class ClientService {
       locationId: input.locationId,
     });
 
+    const [address, billingAddress] = await Promise.all([
+      resolveAddress(input.address),
+      resolveAddress(input.billingAddress),
+    ]);
+
     const client = await ClientModel.create({
       organizationId: actor.organizationId,
       locationId: input.locationId,
@@ -175,8 +179,8 @@ export class ClientService {
       email: input.email || undefined,
       phone: input.phone || undefined,
       secondaryPhone: input.secondaryPhone || undefined,
-      address: input.address ?? {},
-      billingAddress: input.billingAddress,
+      address: address ?? {},
+      billingAddress,
       notes: input.notes || undefined,
       tags: input.tags ?? [],
       createdByUserId: actor.userId,
@@ -227,10 +231,16 @@ export class ClientService {
     if (input.phone !== undefined) existing.phone = input.phone || undefined;
     if (input.secondaryPhone !== undefined) existing.secondaryPhone = input.secondaryPhone || undefined;
     if (input.address !== undefined) {
-      existing.address = { country: 'US', ...input.address };
+      existing.address = await resolveAddress(
+        input.address,
+        existing.address as StoredAddress | undefined,
+      );
     }
     if (input.billingAddress !== undefined) {
-      existing.billingAddress = { country: 'US', ...input.billingAddress };
+      existing.billingAddress = await resolveAddress(
+        input.billingAddress,
+        existing.billingAddress as StoredAddress | undefined,
+      );
     }
     if (input.notes !== undefined) existing.notes = input.notes || undefined;
     if (input.tags !== undefined) existing.tags = input.tags;

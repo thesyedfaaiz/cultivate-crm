@@ -1,23 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { CultivateLogo, CultivateMark } from '../components/brand/CultivateLogo'
 import { ThemeToggle } from '../components/theme/ThemeToggle'
 import { cn } from '../lib/cn'
 
 export function AuthBrand() {
   return (
     <div className="mb-6 text-center">
-      <div className="mb-3 inline-flex items-center gap-2">
-        <div className="flex size-10 items-center justify-center rounded-full bg-forest-800 text-gold-300 dark:bg-forest-600 dark:ring-1 dark:ring-gold-400/40">
-          C
-        </div>
-        <div className="text-left">
-          <div className="text-lg font-extrabold tracking-[0.06em] text-forest-800 dark:text-forest-200">
-            CULTIVATE
-          </div>
-          <div className="text-[11px] text-forest-600 dark:text-forest-300">
-            Maintenance & Preservation
-          </div>
-        </div>
+      <div className="mb-3 flex justify-center">
+        <CultivateLogo variant="full" size="lg" className="justify-center text-left" />
       </div>
       <div className="mx-auto h-px w-24 bg-gold-400/70" />
     </div>
@@ -38,7 +29,7 @@ export function AuthLayout({
   maxWidth?: 'md' | 'lg'
 }) {
   return (
-    <div className="relative grid min-h-screen place-items-center overflow-hidden p-4">
+    <div className="relative grid min-h-screen min-w-0 place-items-center overflow-x-hidden p-4">
       <div className="cultivate-auth-shell absolute inset-0" />
       <div className="absolute inset-0 bg-forest-950/30 dark:bg-forest-950/45" />
       <div className="absolute top-4 right-4 z-10">
@@ -47,7 +38,7 @@ export function AuthLayout({
 
       <div
         className={cn(
-          'cultivate-glass relative z-10 w-full rounded-[32px] px-7 py-8 shadow-[0_30px_80px_rgba(21,47,18,0.28)] sm:px-8 sm:py-9',
+          'cultivate-glass-strong relative z-10 w-full min-w-0 rounded-[32px] px-5 py-8 sm:px-8 sm:py-9',
           maxWidth === 'lg' ? 'max-w-2xl' : 'max-w-md',
         )}
       >
@@ -62,9 +53,7 @@ export function AuthLayout({
         {footer}
 
         <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted">
-          <span className="flex size-5 items-center justify-center rounded-full bg-forest-100 text-[10px] font-bold text-forest-700 dark:bg-forest-500/20 dark:text-forest-300">
-            C
-          </span>
+          <CultivateMark className="size-5" title="Cultivate" />
           © Cultivate Maintenance & Preservation
         </div>
       </div>
@@ -84,7 +73,10 @@ export function AuthFooterLink({
   return (
     <p className="mt-5 text-center text-sm text-muted">
       {prompt}{' '}
-      <Link to={to} className="font-semibold text-forest-700 underline-offset-2 hover:underline dark:text-gold-300">
+      <Link
+        to={to}
+        className="font-semibold text-forest-700 underline-offset-2 hover:underline dark:text-gold-300"
+      >
         {label}
       </Link>
     </p>

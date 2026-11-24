@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { countBy, paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
@@ -8,28 +9,49 @@ import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { LocationModel } from '../../organization/infrastructure/LocationModel.js';
 import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
 import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
+import { VendorModel } from '../../catalog/infrastructure/VendorModel.js';
 import {
   computeQuoteTotals,
   type QuoteLineInput,
 } from '../domain/quoteMath.js';
-import { PROJECT_TYPES, QUOTE_STATUSES, QuoteModel } from '../infrastructure/QuoteModel.js';
+import { QUOTE_STATUSES, QuoteModel } from '../infrastructure/QuoteModel.js';
+import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
+import { assertDesignServicePresent } from '../domain/designWork.js';
+import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
+import {
+  PROJECT_SUBTYPE_IDS,
+  WORK_TYPE_IDS,
+  lineKindError,
+  quoteLinePriceError,
+  serviceFitsWork,
+  servicePriceError,
+  workSelectionError,
+  type WorkTypeId,
+} from '../../../shared/workCatalog.js';
 
 const materialSchema = z.object({
+  materialId: z.string().optional(),
   materialName: z.string().min(1),
   qtyPerUnit: z.number().min(0),
   materialUnit: z.string().optional(),
   wastagePercent: z.number().min(0).max(100).optional(),
   rate: z.number().min(0),
+  rateSource: z.enum(['manual', 'vendor']).optional(),
+  vendorId: z.string().optional(),
   vendorName: z.string().optional(),
+  rateUpdatedAt: z.string().optional(),
+  added: z.boolean().optional(),
 });
 
 const extraSchema = z.object({
   label: z.string().min(1),
   amount: z.number().min(0),
+  source: z.enum(['manual', 'freight']).optional(),
+  vendorId: z.string().optional(),
 });
 
 const lineSchema = z.object({
-  kind: z.enum(['simple', 'material', 'stage', 'custom']),
+  kind: z.enum(['simple', 'material', 'custom']),
   serviceId: z.string().optional(),
   name: z.string().min(1).max(200),
   description: z.string().max(2000).optional(),
@@ -53,7 +75,8 @@ export const upsertQuoteSchema = z.object({
   clientId: z.string().min(1),
   locationId: z.string().min(1),
   title: z.string().min(1).max(200),
-  projectType: z.enum(PROJECT_TYPES).optional(),
+  workType: z.enum(WORK_TYPE_IDS),
+  projectTypes: z.array(z.enum(PROJECT_SUBTYPE_IDS)).max(8).optional(),
   quoteDate: z.string().datetime().optional().or(z.string().optional()),
   validUntil: z.string().datetime().optional().or(z.string().optional()),
   taxPercent: z.number().min(0).max(100).optional(),
@@ -61,6 +84,7 @@ export const upsertQuoteSchema = z.object({
   terms: z.string().max(8000).optional(),
   lines: z.array(lineSchema).max(100),
   status: z.enum(['draft', 'pending_approval', 'approved', 'sent']).optional(),
+  designAvailable: z.boolean().optional(),
 });
 
 function toObjectId(id: string, label: string) {
@@ -76,10 +100,17 @@ function parseDate(value?: string) {
 }
 
 export class QuoteService {
+  private pdfBuilder?: (actor: TenantContext, quoteId: string) => Promise<Buffer>;
+
   constructor(
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
+    private readonly notifications: NotificationPort,
   ) {}
+
+  attachPdf(builder: (actor: TenantContext, quoteId: string) => Promise<Buffer>) {
+    this.pdfBuilder = builder;
+  }
 
   private async orgSettings(organizationId: string) {
     const org = await OrganizationModel.findById(organizationId).lean();
@@ -91,6 +122,8 @@ export class QuoteService {
       minMarginPercent: org.settings?.minMarginPercent ?? 30,
       quoteValidityDays: org.settings?.quoteValidityDays ?? 30,
       defaultPaymentTerms: org.settings?.defaultPaymentTerms ?? 'Net 30',
+      defaultWastagePercent: org.settings?.defaultWastagePercent ?? 0,
+      rateStaleDays: org.settings?.rateStaleDays ?? 30,
     };
   }
 
@@ -165,8 +198,22 @@ export class QuoteService {
     return { client, location };
   }
 
+  private assertWorkLines(input: z.infer<typeof upsertQuoteSchema>) {
+    const selection = workSelectionError(input.workType, input.projectTypes);
+    if (selection) throw AppError.badRequest(selection);
+    const workType = input.workType as WorkTypeId;
+    for (const line of input.lines) {
+      const kind = lineKindError(workType, line.kind);
+      if (kind) throw AppError.badRequest(kind);
+      const price = quoteLinePriceError(workType, line);
+      if (price) throw AppError.badRequest(price);
+    }
+  }
+
   private async hydrateLinesFromServices(
     organizationId: string,
+    workType: WorkTypeId,
+    projectTypes: string[],
     lines: z.infer<typeof lineSchema>[],
     defaultOverhead: number,
   ): Promise<QuoteLineInput[]> {
@@ -184,6 +231,10 @@ export class QuoteService {
 
     return lines.map((line): QuoteLineInput => {
       const service = line.serviceId ? byId.get(line.serviceId) : undefined;
+      if (service) {
+        const price = servicePriceError(service.workType, service.pricingMode, service.unit);
+        if (price) throw AppError.badRequest(price);
+      }
       if (line.kind === 'simple' && service) {
         return {
           ...line,
@@ -199,11 +250,13 @@ export class QuoteService {
           line.materials && line.materials.length
             ? line.materials
             : (service.recipe ?? []).map((item) => ({
+                ...(item.materialId ? { materialId: String(item.materialId) } : {}),
                 materialName: item.materialName,
                 qtyPerUnit: item.qtyPerUnit,
                 materialUnit: item.materialUnit ?? 'EA',
                 wastagePercent: item.wastagePercent ?? 0,
                 rate: item.manualCost ?? 0,
+                rateSource: 'manual' as const,
               }));
         return {
           ...line,
@@ -218,11 +271,68 @@ export class QuoteService {
     });
   }
 
+  /** One flat delivery charge per vendor, once on the line, whenever a material uses that vendor. */
+  private async applyVendorFreight(
+    organizationId: string,
+    lines: QuoteLineInput[],
+  ): Promise<QuoteLineInput[]> {
+    const vendorIds = [
+      ...new Set(
+        lines.flatMap((line) =>
+          (line.materials ?? [])
+            .map((item) => item.vendorId)
+            .filter((id): id is string => typeof id === 'string' && Types.ObjectId.isValid(id)),
+        ),
+      ),
+    ];
+    const vendors = vendorIds.length
+      ? await VendorModel.find({
+          organizationId,
+          _id: { $in: vendorIds.map((id) => toObjectId(id, 'vendorId')) },
+          deletedAt: null,
+        })
+          .select('name freightAmount')
+          .lean()
+      : [];
+    const byId = new Map(vendors.map((vendor) => [String(vendor._id), vendor]));
+
+    return lines.map((line) => {
+      if (line.kind !== 'material') return line;
+      const materials = (line.materials ?? []).map((item) => {
+        if (!item.vendorId || !byId.has(item.vendorId)) {
+          return { ...item, rateSource: item.rateSource ?? 'manual' };
+        }
+        const vendor = byId.get(item.vendorId);
+        return {
+          ...item,
+          rateSource: 'vendor' as const,
+          vendorName: vendor?.name ?? item.vendorName,
+        };
+      });
+      const extras = (line.extras ?? []).filter((item) => item.source !== 'freight');
+      const seen = new Set<string>();
+      for (const item of materials) {
+        if (!item.vendorId || seen.has(item.vendorId)) continue;
+        seen.add(item.vendorId);
+        const vendor = byId.get(item.vendorId);
+        const amount = vendor?.freightAmount ?? 0;
+        if (!vendor || amount <= 0) continue;
+        extras.push({
+          label: `Delivery — ${vendor.name}`,
+          amount,
+          source: 'freight',
+          vendorId: item.vendorId,
+        });
+      }
+      return { ...line, materials, extras };
+    });
+  }
+
   private buildPersistPayload(
     computed: ReturnType<typeof computeQuoteTotals>,
     input: z.infer<typeof upsertQuoteSchema>,
     actor: TenantContext,
-    extras: { quoteNumber?: string; existingStatus?: string },
+    extras: { quoteNumber?: string; existingStatus?: string; existingDesignAvailable?: boolean },
   ) {
     const status =
       (input.status as (typeof QUOTE_STATUSES)[number] | undefined) ??
@@ -236,7 +346,8 @@ export class QuoteService {
       locationId: toObjectId(input.locationId, 'locationId'),
       clientId: toObjectId(input.clientId, 'clientId'),
       title: input.title,
-      projectType: input.projectType ?? 'landscape',
+      workType: input.workType,
+      projectTypes: input.projectTypes ?? [],
       status: status as (typeof QUOTE_STATUSES)[number],
       quoteDate: parseDate(input.quoteDate) ?? new Date(),
       validUntil: parseDate(input.validUntil),
@@ -251,6 +362,15 @@ export class QuoteService {
       averageMarginPercent: computed.averageMarginPercent,
       grandTotal: computed.grandTotal,
       needsApproval: computed.needsApproval,
+      ...(typeof input.designAvailable === 'boolean' ||
+      typeof extras.existingDesignAvailable === 'boolean'
+        ? {
+            designAvailable:
+              typeof input.designAvailable === 'boolean'
+                ? input.designAvailable
+                : extras.existingDesignAvailable,
+          }
+        : {}),
       lines: computed.lines.map((line) => ({
         kind: line.kind,
         serviceId: line.serviceId,
@@ -285,7 +405,13 @@ export class QuoteService {
 
   async list(
     actor: TenantContext,
-    query: { clientId?: string; status?: string; q?: string; locationId?: string },
+    query: {
+      clientId?: string;
+      status?: string;
+      q?: string;
+      locationId?: string;
+      unassigned?: boolean;
+    } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'quotes.view');
     const filter: Record<string, unknown> = {
@@ -295,6 +421,16 @@ export class QuoteService {
     };
     if (query.clientId) filter.clientId = toObjectId(query.clientId, 'clientId');
     if (query.status) filter.status = query.status;
+    if (query.unassigned) {
+      const used = await ProjectModel.find({
+        organizationId: actor.organizationId,
+        deletedAt: null,
+        ...(query.clientId ? { clientId: toObjectId(query.clientId, 'clientId') } : {}),
+      })
+        .select('quoteId')
+        .lean();
+      filter._id = { $nin: used.map((project) => project.quoteId).filter(Boolean) };
+    }
     if (query.q?.trim()) {
       filter.$or = [
         { title: { $regex: query.q.trim(), $options: 'i' } },
@@ -302,11 +438,20 @@ export class QuoteService {
       ];
     }
 
-    return QuoteModel.find(filter)
-      .populate('clientId', 'name email phone type')
-      .populate('locationId', 'name code')
-      .sort({ updatedAt: -1 })
-      .lean();
+    const paging = { page: query.page, pageSize: query.pageSize };
+    const [page, counts] = await Promise.all([
+      paginate(
+        QuoteModel.find(filter)
+          .populate('clientId', 'name email phone type')
+          .populate('locationId', 'name code')
+          .sort({ updatedAt: -1 })
+          .lean(),
+        filter,
+        paging,
+      ),
+      countBy(QuoteModel, filter, 'status', QUOTE_STATUSES),
+    ]);
+    return { ...page, counts };
   }
 
   async getById(actor: TenantContext, quoteId: string) {
@@ -331,10 +476,16 @@ export class QuoteService {
     const input = upsertQuoteSchema.parse(raw);
     await this.assertClientAndLocation(actor, input.clientId, input.locationId, 'quotes.create');
     const settings = await this.orgSettings(actor.organizationId);
-    const hydrated = await this.hydrateLinesFromServices(
+    this.assertWorkLines(input);
+    const hydrated = await this.applyVendorFreight(
       actor.organizationId,
-      input.lines,
-      settings.overheadPercent,
+      await this.hydrateLinesFromServices(
+        actor.organizationId,
+        input.workType,
+        input.projectTypes ?? [],
+        input.lines,
+        settings.overheadPercent,
+      ),
     );
     const taxPercent = input.taxPercent ?? settings.taxPercent;
     const computed = computeQuoteTotals(hydrated, {
@@ -351,6 +502,9 @@ export class QuoteService {
 
     const quoteNumber = await this.nextQuoteNumber(actor.organizationId);
     const payload = this.buildPersistPayload(computed, input, actor, { quoteNumber });
+    if (payload.designAvailable === false && payload.status !== 'draft') {
+      await assertDesignServicePresent(actor.organizationId, hydrated);
+    }
     const quote = await QuoteModel.create({
       ...payload,
       createdByUserId: actor.userId,
@@ -387,10 +541,16 @@ export class QuoteService {
 
     await this.assertClientAndLocation(actor, input.clientId, input.locationId, 'quotes.update');
     const settings = await this.orgSettings(actor.organizationId);
-    const hydrated = await this.hydrateLinesFromServices(
+    this.assertWorkLines(input);
+    const hydrated = await this.applyVendorFreight(
       actor.organizationId,
-      input.lines,
-      settings.overheadPercent,
+      await this.hydrateLinesFromServices(
+        actor.organizationId,
+        input.workType,
+        input.projectTypes ?? [],
+        input.lines,
+        settings.overheadPercent,
+      ),
     );
     const computed = computeQuoteTotals(hydrated, {
       taxPercent: input.taxPercent ?? existing.taxPercent ?? settings.taxPercent,
@@ -400,7 +560,12 @@ export class QuoteService {
 
     const payload = this.buildPersistPayload(computed, input, actor, {
       existingStatus: existing.status,
+      existingDesignAvailable:
+        typeof existing.designAvailable === 'boolean' ? existing.designAvailable : undefined,
     });
+    if (payload.designAvailable === false && payload.status !== 'draft') {
+      await assertDesignServicePresent(actor.organizationId, hydrated);
+    }
     Object.assign(existing, payload);
     await existing.save();
 
@@ -416,6 +581,58 @@ export class QuoteService {
     return this.getById(actor, String(existing._id));
   }
 
+  async decide(actor: TenantContext, quoteId: string, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'approvals.decide');
+    const input = z
+      .object({
+        decision: z.enum(['approved', 'rejected']),
+        decisionNote: z.string().max(500).optional(),
+      })
+      .parse(raw);
+
+    const quote = await QuoteModel.findOne({
+      _id: toObjectId(quoteId, 'quoteId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!quote) throw AppError.notFound('Quote not found');
+    this.permissionResolver.assertResourceAccess(actor, 'approvals.decide', {
+      locationId: String(quote.locationId),
+    });
+    if (quote.status !== 'pending_approval') {
+      throw AppError.conflict('Quote is not waiting for approval');
+    }
+    if (input.decision === 'approved' && quote.designAvailable === false) {
+      await assertDesignServicePresent(actor.organizationId, quote.lines);
+    }
+
+    quote.status = input.decision === 'approved' ? 'approved' : 'draft';
+    await quote.save();
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: `quotes.${input.decision}`,
+      resourceType: 'quote',
+      resourceId: String(quote._id),
+      summary:
+        input.decision === 'approved'
+          ? `Approved quote ${quote.quoteNumber}`
+          : `Returned quote ${quote.quoteNumber} to draft`,
+      metadata: input.decisionNote ? { decisionNote: input.decisionNote } : undefined,
+    });
+
+    const decided = await QuoteModel.findOne({
+      _id: quote._id,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    })
+      .populate('clientId', 'name email phone type address')
+      .populate('locationId', 'name code address')
+      .lean();
+    return decided;
+  }
+
   async markSent(actor: TenantContext, quoteId: string) {
     this.permissionResolver.requirePermission(actor, 'quotes.send');
     const quote = await QuoteModel.findOne({
@@ -427,11 +644,60 @@ export class QuoteService {
     this.permissionResolver.assertResourceAccess(actor, 'quotes.send', {
       locationId: String(quote.locationId),
     });
+    if (['accepted', 'declined'].includes(quote.status)) {
+      throw AppError.badRequest('Accepted or declined quotes cannot be sent again');
+    }
     if (quote.needsApproval && quote.status === 'pending_approval') {
       throw AppError.badRequest('Quote needs approval before sending');
     }
+    if (quote.designAvailable === false) {
+      await assertDesignServicePresent(actor.organizationId, quote.lines);
+    }
+    if (!this.pdfBuilder) {
+      throw AppError.badRequest('Quote PDF is not available.');
+    }
+    const client = await ClientModel.findOne({
+      _id: quote.clientId,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    })
+      .select('name email')
+      .lean();
+    const clientEmail = client?.email?.trim();
+    if (!clientEmail) {
+      throw AppError.badRequest('Add an email on the client before sending this quote.');
+    }
+    const org = await OrganizationModel.findById(actor.organizationId).select('name').lean();
+    const company = org?.name || 'Cultivate';
+    const pdf = await this.pdfBuilder(actor, String(quote._id));
+    const emailDelivery = this.notifications.canDeliverEmail() ? 'smtp' : 'console';
+    try {
+      await this.notifications.sendEmail({
+        to: clientEmail,
+        subject: `Quote ${quote.quoteNumber} from ${company}`,
+        text: [
+          `Hello ${client?.name || 'there'},`,
+          '',
+          `Your quote ${quote.quoteNumber}${quote.title ? ` for ${quote.title}` : ''} is attached as a PDF.`,
+          '',
+          company,
+        ].join('\n'),
+        attachments: [
+          {
+            filename: `${quote.quoteNumber}.pdf`,
+            content: pdf,
+            contentType: 'application/pdf',
+          },
+        ],
+      });
+    } catch (error) {
+      console.error('[email] quote send failed', error);
+      throw AppError.badRequest(
+        'The quote email could not be sent. Check the Gmail app password and try again.',
+      );
+    }
     quote.status = 'sent';
-    quote.sentAt = new Date();
+    quote.sentAt = quote.sentAt ?? new Date();
     await quote.save();
 
     await this.auditService.record({
@@ -440,10 +706,16 @@ export class QuoteService {
       action: 'quotes.send',
       resourceType: 'quote',
       resourceId: String(quote._id),
-      summary: `Marked quote ${quote.quoteNumber} as sent`,
+      summary:
+        emailDelivery === 'smtp'
+          ? `Emailed quote ${quote.quoteNumber} to ${clientEmail}`
+          : `Logged quote ${quote.quoteNumber} email to ${clientEmail}`,
     });
 
-    return this.getById(actor, String(quote._id));
+    return {
+      quote: await this.getById(actor, String(quote._id)),
+      email: { to: clientEmail, delivery: emailDelivery },
+    };
   }
 
   async softDelete(actor: TenantContext, quoteId: string) {
@@ -466,10 +738,16 @@ export class QuoteService {
     this.permissionResolver.requirePermission(actor, 'quotes.create');
     const input = upsertQuoteSchema.parse(raw);
     const settings = await this.orgSettings(actor.organizationId);
-    const hydrated = await this.hydrateLinesFromServices(
+    this.assertWorkLines(input);
+    const hydrated = await this.applyVendorFreight(
       actor.organizationId,
-      input.lines,
-      settings.overheadPercent,
+      await this.hydrateLinesFromServices(
+        actor.organizationId,
+        input.workType,
+        input.projectTypes ?? [],
+        input.lines,
+        settings.overheadPercent,
+      ),
     );
     return computeQuoteTotals(hydrated, {
       taxPercent: input.taxPercent ?? settings.taxPercent,

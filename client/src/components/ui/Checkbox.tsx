@@ -18,7 +18,7 @@ export function Checkbox({ className, label, id, ...props }: CheckboxProps) {
         id={id}
         type="checkbox"
         className={cn(
-          'size-4 cursor-pointer rounded border-line text-forest-700 accent-forest-700 focus:ring-forest-500/30 disabled:cursor-not-allowed',
+          'size-4 cursor-pointer rounded border-line text-forest-700 accent-forest-700 focus:ring-0 focus-visible:ring-1 focus-visible:ring-forest-500/20 disabled:cursor-not-allowed',
           className,
         )}
         {...props}

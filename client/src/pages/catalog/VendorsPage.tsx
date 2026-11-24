@@ -1,0 +1,145 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Plus, Store, ToggleLeft, Truck } from 'lucide-react'
+import {
+  Alert,
+  Badge,
+  Button,
+  DataTable,
+  PageHeader,
+  PageKpis,
+  SearchInput,
+  Stack,
+  TableName,
+  crumb,
+  type DataTableColumn,
+} from '../../components/ui'
+import { usePagedList } from '../../hooks/usePagedList'
+import { catalogService } from '../../services'
+import { useAuthStore } from '../../store/authStore'
+import type { VendorRecord } from '../../types/catalog'
+import { money } from '../../types/quote'
+
+export function VendorsPage() {
+  const navigate = useNavigate()
+  const hasPermission = useAuthStore((state) => state.hasPermission)
+  const canManage = hasPermission('vendors.manage')
+  const canView = hasPermission('vendors.view')
+  const [query, setQuery] = useState('')
+  const vendors = usePagedList<VendorRecord>({
+    enabled: canView,
+    filters: query,
+    load: (paging) => catalogService.listVendors({ activeOnly: false, q: query, ...paging }),
+  })
+
+  const kpis = useMemo(
+    () => [
+      {
+        id: 'total',
+        label: 'Vendors',
+        value: vendors.total,
+        icon: <Store className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'active',
+        label: 'Active',
+        value: vendors.counts.active ?? 0,
+        icon: <ToggleLeft className="size-5" />,
+        tone: 'gold' as const,
+      },
+      {
+        id: 'rates',
+        label: 'With rates',
+        value: vendors.counts.withRates ?? 0,
+        icon: <Truck className="size-5" />,
+        tone: 'blue' as const,
+      },
+    ],
+    [vendors.counts.active, vendors.counts.withRates, vendors.total],
+  )
+
+  const columns: Array<DataTableColumn<VendorRecord>> = [
+    {
+      id: 'name',
+      header: 'Vendor',
+      cell: (vendor) => (
+        <TableName name={vendor.name} description={vendor.region || vendor.contactName || '—'} />
+      ),
+    },
+    {
+      id: 'rates',
+      header: 'Rates',
+      cell: (vendor) => vendor.materials.length,
+    },
+    {
+      id: 'freight',
+      header: 'Delivery',
+      cell: (vendor) => (vendor.freightAmount > 0 ? money(vendor.freightAmount) : '—'),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (vendor) => (
+        <Badge
+          variant={vendor.isActive ? 'forest' : 'cream'}
+          icon={
+            vendor.isActive ? <ToggleLeft className="size-3" /> : <Store className="size-3" />
+          }
+        >
+          {vendor.isActive ? 'Active' : 'Archived'}
+        </Badge>
+      ),
+    },
+  ]
+
+  if (!canView) {
+    return (
+      <PageHeader
+        title="Vendors"
+        description="You do not have permission to view vendors."
+      />
+    )
+  }
+
+  return (
+    <Stack className="gap-5">
+      <PageHeader
+        breadcrumbs={[crumb.crm, crumb.here('Vendors')]}
+        icon={<Store className="size-5" />}
+        title="Vendors"
+        description="Rates and stock the estimator can pick on a material line. Delivery is one flat charge per vendor."
+        onRefresh={() => vendors.reload()}
+        refreshing={vendors.loading}
+        actions={
+          canManage ? (
+            <Button onClick={() => navigate('/app/vendors/new')}>
+              <Plus className="size-4" />
+              Add vendor
+            </Button>
+          ) : null
+        }
+      />
+      <PageKpis loading={vendors.initialLoading} items={kpis} />
+      <div className="cultivate-filters">
+        <SearchInput
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search vendors"
+          className="min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1"
+        />
+      </div>
+      {vendors.error ? <Alert variant="error">{vendors.error}</Alert> : null}
+      <DataTable
+        columns={columns}
+        data={vendors.items}
+        getRowId={(vendor) => vendor._id}
+        loading={vendors.loading}
+        pagination={vendors.pagination}
+        emptyIcon={<Store className="size-5" />}
+        emptyMessage="No vendors yet. Add a supplier and their material rates."
+        onRowClick={canManage ? (vendor) => navigate(`/app/vendors/${vendor._id}`) : undefined}
+      />
+    </Stack>
+  )
+}

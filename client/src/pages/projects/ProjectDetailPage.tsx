@@ -1,17 +1,50 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CheckCircle2, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
+import {
+  Calendar,
+  Camera,
+  Check,
+  CheckCircle2,
+  Circle,
+  ClipboardList,
+  Clock,
+  ChevronDown,
+  DollarSign,
+  Droplets,
+  FileSignature,
+  FileText,
+  FolderKanban,
+  HardHat,
+  Layers3,
+  LayoutDashboard,
+  MoreHorizontal,
+  ScrollText,
+  Play,
+  Plus,
+  Shovel,
+  Sparkles,
+  Sprout,
+  Tag,
+  Trees,
+  Users,
+  X,
+} from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert,
+  Avatar,
   Badge,
   Button,
   DataTable,
   Field,
   IconButton,
   Input,
-  Modal,
+  Drawer,
   PageHeader,
   Panel,
+  RecordSkeleton,
+  Tabs,
+  Toggle,
   ProgressBar,
   Select,
   Stack,
@@ -19,25 +52,46 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { getErrorMessage } from '../../lib/api'
+import { cn } from '../../lib/cn'
+import { formatWorkLabel } from '../../lib/workCatalog'
+import { accessService, clientsService, projectsService, quotesService } from '../../services'
+import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
+import type { ClientDocumentRecord } from '../../types/document'
+import type { QuoteRecord } from '../../types/quote'
+import { collectPages } from '../../services/pagination'
+import { StoredImage } from '../../components/files/StoredFile'
 import { useAuthStore } from '../../store/authStore'
+import type { MemberRecord } from '../../types/auth'
 import {
   PROJECT_STATUS_OPTIONS,
-  PROJECT_TYPE_OPTIONS,
   STAGE_STATUS_OPTIONS,
+  isStageLate,
   money,
   openPunchCount,
   projectClientName,
   projectContractLabel,
+  projectCostSummary,
+  projectProgress,
   projectUserName,
-  stageProgress,
+  serviceHasActualCost,
+  serviceIsComplete,
+  userIdOf,
   type ProjectRecord,
+  type ProjectServiceItem,
+  type ProjectServiceStage,
   type ProjectStatus,
-  type ProjectType,
   type PunchItem,
   type StageStatus,
-  type ProjectStage,
 } from '../../types/project'
+
+function costVarianceLabel(expected: number, actual: number) {
+  const delta = actual - expected
+  if (Math.abs(delta) < 0.005) return { text: 'On budget', tone: 'success' as const }
+  if (delta > 0) return { text: `Over by ${money(delta)}`, tone: 'warning' as const }
+  return { text: `Under by ${money(Math.abs(delta))}`, tone: 'success' as const }
+}
 
 function statusVariant(status: ProjectRecord['status']) {
   switch (status) {
@@ -52,6 +106,11 @@ function statusVariant(status: ProjectRecord['status']) {
   }
 }
 
+function memberLabel(member: MemberRecord) {
+  const name = `${member.userId.firstName} ${member.userId.lastName}`.trim()
+  return name || member.userId.email
+}
+
 function stageVariant(status: StageStatus) {
   switch (status) {
     case 'done':
@@ -63,47 +122,182 @@ function stageVariant(status: StageStatus) {
   }
 }
 
+function stageMark(name: string) {
+  const value = name.toLowerCase()
+  if (/dig|excav|demo|grad|prep/.test(value)) return Shovel
+  if (/plant|irrig|lawn|garden|landscape|turf/.test(value)) return Sprout
+  if (/tree|shrub/.test(value)) return Trees
+  if (/pool|water|plumb/.test(value)) return Droplets
+  if (/clean|finish|final|handover/.test(value)) return Sparkles
+  return Layers3
+}
+
+function formatStageDate(value?: string) {
+  if (!value) return '—'
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
+  if (!year || !month || !day) return value.slice(0, 10)
+  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+function StageStatusPill({ status }: { status: StageStatus }) {
+  const label = STAGE_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? status
+  const icon =
+    status === 'done' ? (
+      <Check className="size-3" />
+    ) : status === 'in_progress' ? (
+      <Play className="size-3" />
+    ) : (
+      <Circle className="size-3" />
+    )
+  return (
+    <Badge variant={stageVariant(status)} icon={icon}>
+      {label}
+    </Badge>
+  )
+}
+
+
+function ServiceProgressDonut({ value, empty }: { value: number; empty: boolean }) {
+  const pct = empty ? 0 : Math.max(0, Math.min(100, Math.round(value)))
+  const size = 46
+  const stroke = 5
+  const radius = (size - stroke) / 2
+  const circumference = 2 * Math.PI * radius
+  const dash = (pct / 100) * circumference
+  const gradientId = `donut-${useId().replace(/:/g, '')}`
+  return (
+    <span
+      className="relative grid size-[46px] shrink-0 place-items-center"
+      role="progressbar"
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={`${pct} percent`}
+    >
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#7ef0a0" />
+            <stop offset="100%" stopColor="#16803c" />
+          </linearGradient>
+        </defs>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          strokeWidth={stroke}
+          className="stroke-forest-700/20 dark:stroke-white/15"
+        />
+        {pct > 0 ? (
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={`url(#${gradientId})`}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={`${dash} ${circumference - dash}`}
+          />
+        ) : null}
+      </svg>
+      <span className="absolute text-[10px] font-bold tabular-nums leading-none text-ink">{pct}%</span>
+    </span>
+  )
+}
+
+function StaffFaces({ users }: { users: ProjectServiceStage['assignedUserIds'] }) {
+  const people = (users ?? []).filter((user): user is NonNullable<typeof user> => Boolean(user))
+  const shown = people.slice(0, 3)
+  const extra = people.length - shown.length
+  if (people.length === 0) return <span className="text-sm text-muted">—</span>
+  return (
+    <div className="flex items-center">
+      {shown.map((user, index) => (
+        <span key={userIdOf(user) || projectUserName(user)} title={projectUserName(user)} className={index > 0 ? '-ml-2' : ''}>
+          <Avatar
+            name={projectUserName(user)}
+            size="sm"
+            className="size-7 text-[10px] ring-2 ring-white dark:ring-cream-100"
+          />
+        </span>
+      ))}
+      {extra > 0 ? (
+        <span className="-ml-2 inline-flex size-7 items-center justify-center rounded-full bg-gold-500/25 text-[10px] font-bold text-gold-800 ring-2 ring-white dark:text-gold-200 dark:ring-cream-100">
+          +{extra}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
 export function ProjectDetailPage() {
   const { projectId = '' } = useParams()
   const navigate = useNavigate()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canManage = hasPermission('projects.manage')
   const canStages = hasPermission('stages.manage')
+  const canPhotos = canStages || hasPermission('media.upload')
+  const photoInput = useRef<HTMLInputElement>(null)
+  const photoTarget = useRef<{ serviceId: string; stageId: string } | null>(null)
+  const canAssign = hasPermission('projects.assign')
+  const canEditDocuments = hasPermission('clients.update')
+  const canPickPeople = hasPermission('users.view')
+  const canViewCosts = hasPermission('costs.view') || hasPermission('costs.manage')
+  const canManageCosts = hasPermission('costs.manage')
 
   const [project, setProject] = useState<ProjectRecord | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [modalError, setModalError] = useState('')
+  const [actualCostDrafts, setActualCostDrafts] = useState<Record<string, string>>({})
+  const [savingCostId, setSavingCostId] = useState('')
 
   const [title, setTitle] = useState('')
-  const [projectType, setProjectType] = useState<ProjectType>('landscape')
   const [status, setStatus] = useState<ProjectStatus>('active')
   const [notes, setNotes] = useState('')
   const [startDate, setStartDate] = useState('')
   const [targetCompletionDate, setTargetCompletionDate] = useState('')
+  const [supervisorId, setSupervisorId] = useState('')
+  const [people, setPeople] = useState<MemberRecord[]>([])
 
-  const [stageOpen, setStageOpen] = useState(false)
-  const [stageForm, setStageForm] = useState({ name: '', dueDate: '' })
+  const [stageTarget, setStageTarget] = useState<{ serviceId: string; stageId: string } | null>(null)
+  const [stageDraft, setStageDraft] = useState({
+    status: 'not_started' as StageStatus,
+    dueDate: '',
+    notes: '',
+    assignedUserIds: [] as string[],
+  })
+  const [stageMenu, setStageMenu] = useState<{
+    serviceId: string
+    stageId: string
+    top: number
+    left: number
+  } | null>(null)
   const [punchOpen, setPunchOpen] = useState(false)
-  const [punchForm, setPunchForm] = useState({ description: '' })
+  const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
+  const [tab, setTab] = useState('overview')
+  const [openServiceIds, setOpenServiceIds] = useState<string[] | null>(null)
 
   async function load() {
     setLoading(true)
     try {
-      const { data } = await api.get<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}`,
-      )
-      const next = data.data
+      const next = await projectsService.get(projectId)
       setProject(next)
       setTitle(next.title)
-      setProjectType(next.projectType)
       setStatus(next.status === 'done' ? 'done' : next.status)
       setNotes(next.notes ?? '')
       setStartDate(next.startDate ? next.startDate.slice(0, 10) : '')
       setTargetCompletionDate(
         next.targetCompletionDate ? next.targetCompletionDate.slice(0, 10) : '',
       )
+      setSupervisorId(userIdOf(next.siteSupervisorUserId))
       setError('')
     } catch (err) {
       setError(getErrorMessage(err))
@@ -114,19 +308,87 @@ export function ProjectDetailPage() {
   }
 
   useEffect(() => {
+    setTab('overview')
+    setOpenServiceIds(null)
     void load()
   }, [projectId])
 
-  const sortedStages = useMemo(() => {
+  useEffect(() => {
+    if (!canPickPeople) return
+    let cancelled = false
+    void collectPages((paging) => accessService.listMembers(paging))
+      .then((rows) => {
+        if (cancelled) return
+        setPeople(
+          rows
+            .filter((member) => member.status === 'active' && member.userId.status === 'active')
+            .sort((a, b) => memberLabel(a).localeCompare(memberLabel(b))),
+        )
+      })
+      .catch(() => {
+        if (!cancelled) setPeople([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [canPickPeople])
+
+  const sortedServices = useMemo(() => {
     if (!project) return []
-    return [...project.stages].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    return [...project.services].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
   }, [project])
+
+  function serviceIsOpen(serviceId: string) {
+    if (openServiceIds) return openServiceIds.includes(serviceId)
+    return sortedServices[0]?._id === serviceId
+  }
+
+  function toggleService(serviceId: string) {
+    setOpenServiceIds((current) => {
+      const base = current ?? (sortedServices[0] ? [sortedServices[0]._id] : [])
+      return base.includes(serviceId) ? base.filter((id) => id !== serviceId) : [...base, serviceId]
+    })
+  }
 
   const contractId = !project
     ? undefined
     : typeof project.contractId === 'string'
       ? project.contractId
       : project.contractId._id
+  const projectClientId = !project
+    ? ''
+    : typeof project.clientId === 'string'
+      ? project.clientId
+      : project.clientId._id
+  const projectQuoteId = !project
+    ? ''
+    : typeof project.quoteId === 'string'
+      ? project.quoteId
+      : project.quoteId._id
+  const [linkedQuote, setLinkedQuote] = useState<QuoteRecord | null>(null)
+  useEffect(() => {
+    if (!projectQuoteId) {
+      setLinkedQuote(null)
+      return
+    }
+    let cancelled = false
+    void quotesService
+      .get(projectQuoteId)
+      .then((quote) => {
+        if (!cancelled) setLinkedQuote(quote)
+      })
+      .catch(() => {
+        if (!cancelled) setLinkedQuote(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [projectQuoteId])
+  const projectDocuments = usePagedList<ClientDocumentRecord>({
+    enabled: Boolean(projectClientId),
+    filters: { projectClientId, projectId },
+    load: (paging) => clientsService.listDocuments(projectClientId, { ...paging, projectId }),
+  })
 
   async function saveProject(event: FormEvent) {
     event.preventDefault()
@@ -134,18 +396,18 @@ export function ProjectDetailPage() {
     setSaving(true)
     setError('')
     try {
-      const { data } = await api.patch<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}`,
-        {
-          title,
-          projectType,
-          status: status === 'done' ? undefined : status,
-          notes,
-          startDate: startDate || null,
-          targetCompletionDate: targetCompletionDate || null,
-        },
-      )
-      setProject(data.data)
+      const saved = await projectsService.update(projectId, {
+        title,
+        status: status === 'done' ? undefined : status,
+        notes,
+        startDate: startDate || null,
+        targetCompletionDate: targetCompletionDate || null,
+          ...(canAssign && supervisorId !== userIdOf(project.siteSupervisorUserId)
+            ? { siteSupervisorUserId: supervisorId }
+            : {}),
+      })
+      setProject(saved)
+      setSupervisorId(userIdOf(saved.siteSupervisorUserId))
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -153,21 +415,33 @@ export function ProjectDetailPage() {
     }
   }
 
-  async function addStage(event: FormEvent) {
+  function openStage(serviceId: string, stage: ProjectServiceStage) {
+    setStageMenu(null)
+    setStageTarget({ serviceId, stageId: stage._id })
+    setStageDraft({
+      status: stage.status,
+      dueDate: stage.dueDate ? stage.dueDate.slice(0, 10) : '',
+      notes: stage.notes ?? '',
+      assignedUserIds: (stage.assignedUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean),
+    })
+    setModalError('')
+  }
+
+  async function saveStage(event: FormEvent) {
     event.preventDefault()
+    if (!stageTarget || !canStages) return
     setModalError('')
     setSaving(true)
     try {
-      const { data } = await api.post<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}/stages`,
-        {
-          name: stageForm.name,
-          dueDate: stageForm.dueDate || undefined,
-        },
+      setProject(
+        await projectsService.updateStage(projectId, stageTarget.serviceId, stageTarget.stageId, {
+          status: stageDraft.status,
+          dueDate: stageDraft.dueDate || null,
+          notes: stageDraft.notes,
+          ...(canPickPeople ? { assignedUserIds: stageDraft.assignedUserIds } : {}),
+        }),
       )
-      setProject(data.data)
-      setStageOpen(false)
-      setStageForm({ name: '', dueDate: '' })
+      setStageTarget(null)
     } catch (err) {
       setModalError(getErrorMessage(err))
     } finally {
@@ -175,32 +449,38 @@ export function ProjectDetailPage() {
     }
   }
 
-  async function updateStage(stageId: string, patch: Partial<{ status: StageStatus; progressPercent: number }>) {
+  function pickPhoto(serviceId: string, stageId: string) {
+    photoTarget.current = { serviceId, stageId }
+    photoInput.current?.click()
+  }
+
+  async function onPhotoPicked(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    const target = photoTarget.current
+    event.target.value = ''
+    if (!file || !target) return
     setSaving(true)
     setError('')
     try {
-      const { data } = await api.patch<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}/stages/${stageId}`,
-        patch,
-      )
-      setProject(data.data)
+      setProject(await projectsService.addStagePhoto(projectId, target.serviceId, target.stageId, file))
     } catch (err) {
-      setError(getErrorMessage(err))
+      const message = getErrorMessage(err)
+      if (stageTarget) setModalError(message)
+      else setError(message)
     } finally {
       setSaving(false)
     }
   }
 
-  async function removeStage(stageId: string) {
+  async function removePhoto(serviceId: string, stageId: string, photoId: string) {
     setSaving(true)
     setError('')
     try {
-      const { data } = await api.delete<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}/stages/${stageId}`,
-      )
-      setProject(data.data)
+      setProject(await projectsService.removeStagePhoto(projectId, serviceId, stageId, photoId))
     } catch (err) {
-      setError(getErrorMessage(err))
+      const message = getErrorMessage(err)
+      if (stageTarget) setModalError(message)
+      else setError(message)
     } finally {
       setSaving(false)
     }
@@ -211,13 +491,14 @@ export function ProjectDetailPage() {
     setModalError('')
     setSaving(true)
     try {
-      const { data } = await api.post<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}/punch-list`,
-        { description: punchForm.description },
+      setProject(
+        await projectsService.addPunchItem(projectId, {
+          description: punchForm.description,
+          assignedToUserId: punchForm.assignedToUserId || undefined,
+        }),
       )
-      setProject(data.data)
       setPunchOpen(false)
-      setPunchForm({ description: '' })
+      setPunchForm({ description: '', assignedToUserId: '' })
     } catch (err) {
       setModalError(getErrorMessage(err))
     } finally {
@@ -229,11 +510,7 @@ export function ProjectDetailPage() {
     setSaving(true)
     setError('')
     try {
-      const { data } = await api.patch<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}/punch-list/${itemId}`,
-        { status: 'done' },
-      )
-      setProject(data.data)
+      setProject(await projectsService.updatePunchItem(projectId, itemId, { status: 'done' }))
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -246,10 +523,7 @@ export function ProjectDetailPage() {
     setSaving(true)
     setError('')
     try {
-      const { data } = await api.post<{ success: boolean; data: ProjectRecord }>(
-        `/projects/${projectId}/close`,
-      )
-      setProject(data.data)
+      setProject(await projectsService.close(projectId))
       setStatus('done')
     } catch (err) {
       setError(getErrorMessage(err))
@@ -258,15 +532,82 @@ export function ProjectDetailPage() {
     }
   }
 
-  const stageColumns: Array<DataTableColumn<ProjectStage>> = [
+  function actualCostDraftValue(service: ProjectServiceItem) {
+    if (actualCostDrafts[service._id] !== undefined) return actualCostDrafts[service._id]
+    if (serviceHasActualCost(service)) return String(service.actualCost)
+    return ''
+  }
+
+  async function saveServiceActualCost(service: ProjectServiceItem) {
+    if (!canManageCosts || !project || project.status === 'done') return
+    const raw = actualCostDraftValue(service).trim()
+    const actualCost = Number(raw)
+    if (!Number.isFinite(actualCost) || actualCost < 0) {
+      setError('Enter a valid actual cost of zero or more.')
+      return
+    }
+    setSavingCostId(service._id)
+    setError('')
+    try {
+      const next = await projectsService.updateServiceActualCost(projectId, service._id, actualCost)
+      setProject(next)
+      setActualCostDrafts((current) => {
+        const nextDrafts = { ...current }
+        delete nextDrafts[service._id]
+        return nextDrafts
+      })
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setSavingCostId('')
+    }
+  }
+
+  function stageColumns(service: ProjectServiceItem): Array<DataTableColumn<ProjectServiceStage>> {
+    const rows = [...service.stages].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    return [
+    {
+      id: 'index',
+      header: '#',
+      className: 'w-14',
+      cell: (stage) => (
+        <span className="inline-flex size-7 items-center justify-center rounded-lg bg-gold-500/15 text-xs font-bold text-gold-800 dark:text-gold-200">
+          {rows.findIndex((item) => item._id === stage._id) + 1}
+        </span>
+      ),
+    },
     {
       id: 'name',
       header: 'Stage',
+      cell: (stage) => {
+        const Icon = stageMark(stage.name)
+        return (
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-forest-500/15 text-forest-700 dark:text-forest-300">
+              <Icon className="size-4" />
+            </span>
+            <strong className="text-ink">{stage.name}</strong>
+          </div>
+        )
+      },
+    },
+    {
+      id: 'staff',
+      header: 'Assigned staff',
+      cell: (stage) => <StaffFaces users={stage.assignedUserIds} />,
+    },
+    {
+      id: 'due',
+      header: 'Due date',
+      className: 'whitespace-nowrap',
       cell: (stage) => (
-        <div>
-          <strong>{stage.name}</strong>
-          {stage.dueDate ? (
-            <div className="text-sm text-muted">Due {stage.dueDate.slice(0, 10)}</div>
+        <div className="flex items-center gap-2">
+          <Calendar className="size-4 text-muted" />
+          <span>{formatStageDate(stage.dueDate)}</span>
+          {isStageLate(stage) ? (
+            <Badge variant="warning" icon={<Clock className="size-3" />}>
+              Late
+            </Badge>
           ) : null}
         </div>
       ),
@@ -274,59 +615,114 @@ export function ProjectDetailPage() {
     {
       id: 'status',
       header: 'Status',
-      className: 'w-40',
-      cell: (stage) =>
-        canStages && project?.status !== 'done' ? (
-          <Select
-            value={stage.status}
-            onChange={(event) =>
-              void updateStage(stage._id, { status: event.target.value as StageStatus })
-            }
-            onClick={(event) => event.stopPropagation()}
-          >
-            {STAGE_STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        ) : (
-          <Badge variant={stageVariant(stage.status)}>
-            {STAGE_STATUS_OPTIONS.find((item) => item.value === stage.status)?.label}
-          </Badge>
-        ),
+      className: 'whitespace-nowrap',
+      cell: (stage) => <StageStatusPill status={stage.status} />,
     },
     {
-      id: 'progress',
-      header: 'Progress',
-      className: 'w-44',
-      cell: (stage) => <ProgressBar value={stage.progressPercent} size="sm" />,
+      id: 'weight',
+      header: 'Weight',
+      className: 'w-28',
+      cell: (stage) => (
+        <span className="text-sm font-semibold tabular-nums text-ink">{stage.weight}%</span>
+      ),
+    },
+    {
+      id: 'photo',
+      header: 'Photo',
+      className: 'w-20',
+      cell: (stage) => {
+        const photo = stage.photos?.[0]
+        const extra = (stage.photos?.length ?? 0) - 1
+        if (!photo) {
+          return (
+            <span className="inline-flex size-10 items-center justify-center rounded-lg border border-dashed border-white/40 text-muted dark:border-white/15">
+              <Camera className="size-4" />
+            </span>
+          )
+        }
+        return (
+          <span className="relative inline-flex">
+            <StoredImage fileId={photo.fileId} alt={photo.name} className="size-10 rounded-lg object-cover" />
+            {extra > 0 ? (
+              <span className="absolute -right-1 -bottom-1 rounded-full bg-ink px-1 text-[10px] font-bold text-white">
+                +{extra}
+              </span>
+            ) : null}
+          </span>
+        )
+      },
     },
     {
       id: 'actions',
       header: '',
-      className: 'w-16',
-      cell: (stage) =>
-        canStages && project?.status !== 'done' ? (
-          <IconButton
-            aria-label="Remove stage"
-            tone="danger"
-            onClick={(event) => {
-              event.stopPropagation()
-              void removeStage(stage._id)
-            }}
-          >
-            <Trash2 className="size-3.5" />
-          </IconButton>
-        ) : null,
+      className: 'w-12',
+      cell: (stage) => (
+        <IconButton
+          aria-label={`Actions for ${stage.name}`}
+          onClick={(event) => {
+            event.stopPropagation()
+            const rect = event.currentTarget.getBoundingClientRect()
+            const menuHeight = 132
+            const top =
+              rect.bottom + 6 + menuHeight > window.innerHeight ? rect.top - 6 - menuHeight : rect.bottom + 6
+            setStageMenu((current) =>
+              current?.stageId === stage._id
+                ? null
+                : { serviceId: service._id, stageId: stage._id, top, left: rect.right - 176 },
+            )
+          }}
+        >
+          <MoreHorizontal className="size-4" />
+        </IconButton>
+      ),
     },
   ]
+  }
 
   const punchColumns: Array<DataTableColumn<PunchItem>> = [
     {
       id: 'description',
       header: 'Item',
       cell: (item) => item.description,
+    },
+    {
+      id: 'assigned',
+      header: 'Assigned',
+      className: 'w-48',
+      cell: (item) =>
+        canManage && canPickPeople && project?.status !== 'done' && item.status !== 'done' ? (
+          <Select
+            leadingIcon={<Users className="size-4" />}
+            value={userIdOf(item.assignedToUserId)}
+            onClick={(event) => event.stopPropagation()}
+            onChange={(event) =>
+              void (async () => {
+                setSaving(true)
+                setError('')
+                try {
+                  setProject(
+                    await projectsService.updatePunchItem(projectId, item._id, {
+                      assignedToUserId: event.target.value || null,
+                    }),
+                  )
+                } catch (err) {
+                  setError(getErrorMessage(err))
+                } finally {
+                  setSaving(false)
+                }
+              })()
+            }
+          >
+            <option value="">Unassigned</option>
+            {people.map((member) => (
+              <option key={member.userId._id} value={member.userId._id}>
+                {memberLabel(member)}
+              </option>
+            ))}
+          </Select>
+        ) : (
+          projectUserName(item.assignedToUserId)
+        ),
     },
     {
       id: 'status',
@@ -341,26 +737,35 @@ export function ProjectDetailPage() {
     {
       id: 'actions',
       header: '',
-      className: 'w-32',
+      className: 'w-36',
       cell: (item) =>
         item.status !== 'done' && canManage && project?.status !== 'done' ? (
           <Button
             type="button"
             size="sm"
-            variant="secondary"
+            variant="outline"
             onClick={(event) => {
               event.stopPropagation()
               void markPunchDone(item._id)
             }}
           >
+            <Check className="size-3.5" />
             Mark done
           </Button>
         ) : null,
     },
   ]
 
-  if (loading) {
-    return <PageHeader title="Project" description="Loading…" />
+  if (loading && !project) {
+    return (
+      <RecordSkeleton
+        layout="detail"
+        breadcrumbs={[crumb.crm, crumb.projects, crumb.here('Project')]}
+        icon={<FolderKanban className="size-5" />}
+        title="Project"
+        description="Project overview, services, and documents."
+      />
+    )
   }
 
   if (!project) {
@@ -373,24 +778,60 @@ export function ProjectDetailPage() {
     )
   }
 
-  const progress = stageProgress(project)
+  const progress = projectProgress(project)
+  const selectedService = stageTarget
+    ? sortedServices.find((service) => service._id === stageTarget.serviceId) ?? null
+    : null
+  const selectedStage = selectedService?.stages.find((stage) => stage._id === stageTarget?.stageId) ?? null
+  const stageEditable = canStages && project.status !== 'done' && !project.recurringBilling?.enabled
+  const menuService = stageMenu
+    ? sortedServices.find((service) => service._id === stageMenu.serviceId)
+    : undefined
+  const menuStage = menuService?.stages.find((stage) => stage._id === stageMenu?.stageId)
   const openPunch = openPunchCount(project)
+  const projectStages = project.services.flatMap((service) => service.stages)
+  const costSummary = projectCostSummary(project)
+  const missingActualCosts = costSummary.pendingActual
+  const stagesComplete =
+    projectStages.length > 0 && projectStages.every((stage) => stage.status === 'done')
+  const actualsReady =
+    project.recurringBilling?.enabled ||
+    (stagesComplete && missingActualCosts.length === 0)
   const canClose =
     canManage &&
     project.status !== 'done' &&
-    (project.recurringBilling?.enabled ||
-      (project.stages.length > 0 && project.stages.every((stage) => stage.status === 'done'))) &&
+    (project.recurringBilling?.enabled || stagesComplete) &&
+    actualsReady &&
     openPunch === 0
+  const closeBlockedReason = (() => {
+    if (project.status === 'done' || project.recurringBilling?.enabled) return ''
+    if (!stagesComplete) return 'Close-out requires every service stage done and an empty punch list.'
+    if (missingActualCosts.length > 0) {
+      return `Record actual cost for: ${missingActualCosts.map((service) => service.name).join(', ')}.`
+    }
+    if (openPunch > 0) return 'Clear the punch list before closing the project.'
+    return ''
+  })()
 
   return (
-    <Stack className="gap-5">
+    <Stack className="cultivate-reveal gap-5">
+      <input
+        ref={photoInput}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={(event) => void onPhotoPicked(event)}
+      />
       <div>
         <PageHeader
           breadcrumbs={[crumb.crm, crumb.projects, crumb.here(project.projectNumber)]}
+          icon={<FolderKanban className="size-5" />}
           title={project.title}
           description={`${projectClientName(project)} · from ${projectContractLabel(project)}`}
+          onRefresh={() => void load()}
+          refreshing={loading}
           actions={
-            <div className="flex flex-wrap gap-2">
+            <>
               {contractId ? (
                 <Button
                   type="button"
@@ -406,7 +847,7 @@ export function ProjectDetailPage() {
                   Close project
                 </Button>
               ) : null}
-            </div>
+            </>
           }
         />
         <div className="mt-2 flex flex-wrap gap-2">
@@ -415,6 +856,11 @@ export function ProjectDetailPage() {
           </Badge>
           <Badge variant="forest">{project.projectNumber}</Badge>
           <Badge variant="gold">Budget {money(project.budget)}</Badge>
+          {canViewCosts && costSummary.recordedCount > 0 ? (
+            <Badge variant={costSummary.variance > 0.005 ? 'warning' : 'success'}>
+              Actual {money(costSummary.actual)}
+            </Badge>
+          ) : null}
           <Badge variant="muted">Progress {progress}%</Badge>
           {openPunch > 0 ? <Badge variant="warning">{openPunch} punch open</Badge> : null}
         </div>
@@ -422,13 +868,110 @@ export function ProjectDetailPage() {
 
       {error ? <Alert variant="error">{error}</Alert> : null}
 
-      <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+      <Tabs
+        items={[
+          { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="size-4" /> },
+          { id: 'quote', label: 'Quote', icon: <FileText className="size-4" /> },
+          { id: 'contract', label: 'Contract', icon: <FileSignature className="size-4" /> },
+          { id: 'stages', label: 'Services', count: project.services.length, icon: <Layers3 className="size-4" /> },
+          { id: 'punch', label: 'Punch list', count: project.punchList?.length ?? 0, icon: <ClipboardList className="size-4" /> },
+          { id: 'documents', label: 'Documents', count: projectDocuments.total, icon: <ScrollText className="size-4" /> },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === 'quote' ? (
+        <Panel className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold">
+                {linkedQuote?.quoteNumber ?? (typeof project.quoteId === 'string' ? 'Quote' : project.quoteId.quoteNumber)}
+              </h3>
+              <p className="text-sm text-muted">
+                {linkedQuote?.title ?? (typeof project.quoteId === 'string' ? '' : project.quoteId.title)}
+              </p>
+            </div>
+            {projectQuoteId ? (
+              <Button type="button" variant="outline" onClick={() => navigate(`/app/quotes/${projectQuoteId}`)}>
+                Open quote
+              </Button>
+            ) : null}
+          </div>
+          {linkedQuote ? (
+            <div className="space-y-2">
+              {linkedQuote.lines.map((line) => (
+                <div key={line._id ?? line.name} className="flex items-center justify-between gap-3 text-sm">
+                  <span>{line.name}</span>
+                  <span className="font-semibold">{money(line.lineSell)}</span>
+                </div>
+              ))}
+              <div className="flex items-center justify-between gap-3 border-t border-white/40 pt-2 text-base dark:border-white/10">
+                <span className="font-bold">Total</span>
+                <span className="font-extrabold">{money(linkedQuote.grandTotal)}</span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted">Loading the quote…</p>
+          )}
+        </Panel>
+      ) : null}
+
+      {tab === 'contract' ? (
+        <Panel className="space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold">
+                {typeof project.contractId === 'string' ? 'Contract' : project.contractId.contractNumber}
+              </h3>
+              <p className="text-sm text-muted">
+                {typeof project.contractId === 'string' ? '' : project.contractId.title}
+              </p>
+            </div>
+            {contractId ? (
+              <Button type="button" variant="outline" onClick={() => navigate(`/app/contracts/${contractId}`)}>
+                Open contract
+              </Button>
+            ) : null}
+          </div>
+          {typeof project.contractId === 'string' ? null : (
+            <dl className="space-y-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Status</dt>
+                <dd className="font-semibold">{project.contractId.status}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Current value</dt>
+                <dd className="font-semibold">{money(project.contractId.currentValue)}</dd>
+              </div>
+            </dl>
+          )}
+          <p className="text-sm text-muted">Contract and design files are on the Documents tab.</p>
+        </Panel>
+      ) : null}
+
+      {tab === 'documents' && projectClientId ? (
+        <ClientDocumentsTab
+          clientId={projectClientId}
+          canUpdate={canEditDocuments}
+          documents={projectDocuments}
+          projectId={projectId}
+          emptyMessage="Files added on the contract appear here after the project starts."
+        />
+      ) : null}
+
+      {tab === 'overview' ? (
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <Panel>
           <form className="space-y-4" onSubmit={saveProject}>
-            <h3 className="text-base font-bold">Project details</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <h3 className="flex items-center gap-2 text-base font-bold">
+              <FolderKanban className="size-4 text-forest-700 dark:text-forest-300" />
+              Project details
+            </h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Title" htmlFor="project-title" requiredMark>
                 <Input
+                  leadingIcon={<FileText className="size-4" />}
                   id="project-title"
                   required
                   value={title}
@@ -436,22 +979,18 @@ export function ProjectDetailPage() {
                   onChange={(event) => setTitle(event.target.value)}
                 />
               </Field>
-              <Field label="Type" htmlFor="project-type">
-                <Select
-                  id="project-type"
-                  value={projectType}
-                  disabled={!canManage || project.status === 'done'}
-                  onChange={(event) => setProjectType(event.target.value as ProjectType)}
-                >
-                  {PROJECT_TYPE_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+              <Field label="Work" htmlFor="project-work">
+                <Input
+                  leadingIcon={<HardHat className="size-4" />}
+                  id="project-work"
+                  value={formatWorkLabel(project.workType, project.projectTypes)}
+                  disabled
+                  readOnly
+                />
               </Field>
               <Field label="Status" htmlFor="project-status">
                 <Select
+                  leadingIcon={<Tag className="size-4" />}
                   id="project-status"
                   value={status === 'done' ? 'done' : status}
                   disabled={!canManage || project.status === 'done'}
@@ -467,11 +1006,31 @@ export function ProjectDetailPage() {
                   {project.status === 'done' ? <option value="done">Done</option> : null}
                 </Select>
               </Field>
-              <Field label="Budget (from quote cost)" htmlFor="project-budget">
-                <Input id="project-budget" value={money(project.budget)} disabled />
+              <Field label="Expected cost (from quote)" htmlFor="project-budget">
+                <Input
+                  id="project-budget"
+                  leadingIcon={<DollarSign className="size-4" />}
+                  value={money(canViewCosts ? costSummary.expected : project.budget)}
+                  disabled
+                />
               </Field>
+              {canViewCosts ? (
+                <Field label="Actual cost recorded" htmlFor="project-actual-cost">
+                  <Input
+                    id="project-actual-cost"
+                    leadingIcon={<DollarSign className="size-4" />}
+                    value={
+                      costSummary.recordedCount > 0
+                        ? `${money(costSummary.actual)} (${costSummary.recordedCount}/${costSummary.serviceCount})`
+                        : 'Not recorded yet'
+                    }
+                    disabled
+                  />
+                </Field>
+              ) : null}
               <Field label="Start date" htmlFor="project-start">
                 <Input
+                  leadingIcon={<Calendar className="size-4" />}
                   id="project-start"
                   type="date"
                   value={startDate}
@@ -481,6 +1040,7 @@ export function ProjectDetailPage() {
               </Field>
               <Field label="Target completion" htmlFor="project-target">
                 <Input
+                  leadingIcon={<Calendar className="size-4" />}
                   id="project-target"
                   type="date"
                   value={targetCompletionDate}
@@ -489,8 +1049,27 @@ export function ProjectDetailPage() {
                 />
               </Field>
             </div>
+            {canAssign && canPickPeople ? (
+              <Field label="Site supervisor" htmlFor="project-supervisor">
+                <Select
+                  leadingIcon={<Users className="size-4" />}
+                  id="project-supervisor"
+                  value={supervisorId}
+                  disabled={!canManage || project.status === 'done'}
+                  onChange={(event) => setSupervisorId(event.target.value)}
+                >
+                  <option value="">Unassigned</option>
+                  {people.map((member) => (
+                    <option key={member.userId._id} value={member.userId._id}>
+                      {memberLabel(member)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
             <Field label="Notes" htmlFor="project-notes">
               <Textarea
+                leadingIcon={<FileText className="size-4" />}
                 id="project-notes"
                 value={notes}
                 disabled={!canManage || project.status === 'done'}
@@ -498,7 +1077,7 @@ export function ProjectDetailPage() {
               />
             </Field>
             {canManage && project.status !== 'done' ? (
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" disabled={saving} icon={<Check className="size-4" />}>
                 {saving ? 'Saving…' : 'Save project'}
               </Button>
             ) : null}
@@ -526,49 +1105,204 @@ export function ProjectDetailPage() {
             </div>
             <div>
               <div className="mb-1.5 flex justify-between gap-3">
-                <dt className="text-muted">Stage progress</dt>
+                <dt className="text-muted">Project progress</dt>
                 <dd className="font-semibold">{progress}%</dd>
               </div>
-              <ProgressBar value={progress} empty={project.stages.length === 0} />
+              <ProgressBar value={progress} empty={project.services.length === 0} />
             </div>
             {project.recurringBilling?.enabled ? (
               <Alert variant="info">
-                Recurring maintenance is on — stages are skipped; billing alerts come later.
+                Recurring maintenance does not track service stages. Billing alerts come later.
               </Alert>
             ) : null}
-            {!canClose && project.status !== 'done' ? (
-              <p className="text-xs text-muted">
-                Close-out requires all stages done and an empty punch list.
-              </p>
+            {canViewCosts && !project.recurringBilling?.enabled ? (
+              <div className="rounded-xl border border-white/50 bg-white/40 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Cost rollup</p>
+                <div className="space-y-1.5 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted">Expected</span>
+                    <span className="font-semibold">{money(costSummary.expected)}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted">Actual</span>
+                    <span className="font-semibold">
+                      {costSummary.recordedCount > 0 ? money(costSummary.actual) : '—'}
+                    </span>
+                  </div>
+                  {costSummary.recordedCount > 0 ? (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-muted">
+                        Variance
+                        {costSummary.partial ? ' (recorded only)' : ''}
+                      </span>
+                      <Badge
+                        variant={costVarianceLabel(costSummary.expectedCompared, costSummary.actual).tone}
+                      >
+                        {costVarianceLabel(costSummary.expectedCompared, costSummary.actual).text}
+                      </Badge>
+                    </div>
+                  ) : null}
+                  {missingActualCosts.length > 0 ? (
+                    <p className="pt-1 text-xs text-amber-800 dark:text-amber-200">
+                      Still need actual cost on {missingActualCosts.length} completed service
+                      {missingActualCosts.length === 1 ? '' : 's'}.
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+            {closeBlockedReason ? (
+              <p className="text-xs text-muted">{closeBlockedReason}</p>
             ) : null}
           </dl>
         </Panel>
       </div>
+      ) : null}
 
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold">Stages</h3>
-          {canStages && project.status !== 'done' && !project.recurringBilling?.enabled ? (
-            <Button type="button" size="sm" variant="outline" onClick={() => setStageOpen(true)}>
-              <Plus className="size-4" />
-              Add stage
-            </Button>
-          ) : null}
-        </div>
-        <DataTable
-          columns={stageColumns}
-          data={sortedStages}
-          getRowId={(stage) => stage._id}
-          emptyMessage={
-            project.recurringBilling?.enabled
-              ? 'Recurring maintenance projects do not use stages.'
-              : 'No stages yet. Add custom stages for this project.'
-          }
-        />
-      </div>
+      {tab === 'stages' ? (
+      <Stack className="gap-3">
+        {sortedServices.length === 0 ? (
+          <Panel>
+            <p className="text-sm text-muted">
+              {project.recurringBilling?.enabled
+                ? 'Recurring maintenance projects do not use service stages.'
+                : 'This project has no services yet.'}
+            </p>
+          </Panel>
+        ) : (
+          sortedServices.map((service) => {
+            const rows = [...service.stages].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+            const complete = serviceIsComplete(service)
+            const hasActual = serviceHasActualCost(service)
+            const expected = Math.max(0, service.cost || 0)
+            const actual = hasActual ? Number(service.actualCost) || 0 : null
+            const variance = actual === null ? null : costVarianceLabel(expected, actual)
+            const canEnterActual =
+              canManageCosts &&
+              complete &&
+              project.status !== 'done' &&
+              !project.recurringBilling?.enabled
+            return (
+              <Panel key={service._id} className="overflow-hidden p-0">
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/35 dark:hover:bg-white/5"
+                  aria-expanded={serviceIsOpen(service._id)}
+                  onClick={() => toggleService(service._id)}
+                >
+                  <ChevronDown
+                    className={cn(
+                      'size-4 shrink-0 text-muted transition',
+                      serviceIsOpen(service._id) && 'rotate-180',
+                    )}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-base font-bold text-ink">{service.name}</h3>
+                    {canViewCosts ? (
+                      <p className="mt-0.5 truncate text-xs text-muted">
+                        Expected {money(expected)}
+                        {actual !== null ? ` · Actual ${money(actual)}` : complete ? ' · Actual pending' : ''}
+                      </p>
+                    ) : null}
+                  </div>
+                  {canViewCosts && variance ? (
+                    <Badge variant={variance.tone} className="hidden sm:inline-flex">
+                      {variance.text}
+                    </Badge>
+                  ) : null}
+                  <ServiceProgressDonut value={service.progressPercent} empty={rows.length === 0} />
+                </button>
+                {serviceIsOpen(service._id) ? (
+                  <div className="border-t border-white/40 px-4 pt-3 pb-4 dark:border-white/10">
+                    {canViewCosts && !project.recurringBilling?.enabled ? (
+                      <div className="mb-4 rounded-xl border border-white/50 bg-white/35 px-3 py-3 dark:border-white/10 dark:bg-white/5">
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-sm font-semibold text-ink">Service cost</p>
+                          {variance ? <Badge variant={variance.tone}>{variance.text}</Badge> : null}
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                          <Field label="Expected" htmlFor={`expected-cost-${service._id}`}>
+                            <Input
+                              id={`expected-cost-${service._id}`}
+                              leadingIcon={<DollarSign className="size-4" />}
+                              value={money(expected)}
+                              disabled
+                            />
+                          </Field>
+                          <Field label="Actual" htmlFor={`actual-cost-${service._id}`}>
+                            {canEnterActual ? (
+                              <Input
+                                id={`actual-cost-${service._id}`}
+                                leadingIcon={<DollarSign className="size-4" />}
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                inputMode="decimal"
+                                placeholder="Enter actual cost"
+                                value={actualCostDraftValue(service)}
+                                disabled={savingCostId === service._id}
+                                onChange={(event) =>
+                                  setActualCostDrafts((current) => ({
+                                    ...current,
+                                    [service._id]: event.target.value,
+                                  }))
+                                }
+                              />
+                            ) : (
+                              <Input
+                                id={`actual-cost-${service._id}`}
+                                leadingIcon={<DollarSign className="size-4" />}
+                                value={hasActual ? money(actual ?? 0) : complete ? 'Pending' : 'Finish stages first'}
+                                disabled
+                              />
+                            )}
+                          </Field>
+                          <div className="flex items-end">
+                            {canEnterActual ? (
+                              <Button
+                                type="button"
+                                variant={hasActual ? 'outline' : 'secondary'}
+                                disabled={savingCostId === service._id}
+                                onClick={() => void saveServiceActualCost(service)}
+                              >
+                                <Check className="size-4" />
+                                {savingCostId === service._id
+                                  ? 'Saving…'
+                                  : hasActual
+                                    ? 'Update actual'
+                                    : 'Save actual'}
+                              </Button>
+                            ) : hasActual && typeof service.actualCostRecordedByUserId !== 'string' ? (
+                              <p className="pb-2 text-xs text-muted">
+                                Recorded by {projectUserName(service.actualCostRecordedByUserId)}
+                                {service.actualCostRecordedAt
+                                  ? ` · ${service.actualCostRecordedAt.slice(0, 10)}`
+                                  : ''}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
+                    <DataTable
+                      columns={stageColumns(service)}
+                      data={rows}
+                      getRowId={(stage) => stage._id}
+                      onRowClick={(stage) => openStage(service._id, stage)}
+                      emptyMessage="This service has no stages."
+                    />
+                  </div>
+                ) : null}
+              </Panel>
+            )
+          })
+        )}
+      </Stack>
+      ) : null}
 
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {tab === 'punch' ? (
+      <Stack className="gap-3">
+        <div className="cultivate-bar">
           <h3 className="text-base font-bold">Punch list</h3>
           {canManage && project.status !== 'done' ? (
             <Button type="button" size="sm" variant="outline" onClick={() => setPunchOpen(true)}>
@@ -583,51 +1317,202 @@ export function ProjectDetailPage() {
           getRowId={(item) => item._id}
           emptyMessage="Punch list is clear. Add final fix items before hand-over."
         />
-      </div>
+      </Stack>
+      ) : null}
 
-      <Modal
-        open={stageOpen}
-        onClose={() => setStageOpen(false)}
-        title="Add stage"
-        description="Stages are custom per project — nothing is locked."
+      <Drawer
+        open={Boolean(selectedStage)}
+        onClose={() => !saving && setStageTarget(null)}
+        width="lg"
+        icon={<Layers3 className="size-5" />}
+        title={selectedStage?.name ?? 'Stage'}
+        description={
+          selectedService
+            ? `${selectedStage?.weight ?? 0}% of ${selectedService.name}. It counts when this stage is done.`
+            : 'Status, people, and photos for this stage.'
+        }
         footer={
           <>
-            <Button type="button" variant="ghost" onClick={() => setStageOpen(false)}>
-              Cancel
+            <Button type="button" variant="ghost" disabled={saving} onClick={() => setStageTarget(null)}>
+              Close
             </Button>
-            <Button type="submit" form="add-stage-form" disabled={saving}>
-              Add stage
-            </Button>
+            {stageEditable ? (
+              <Button type="submit" form="stage-detail-form" disabled={saving} icon={<Check className="size-4" />}>
+                {saving ? 'Saving…' : 'Save stage'}
+              </Button>
+            ) : null}
           </>
         }
       >
-        <form id="add-stage-form" className="space-y-3" onSubmit={addStage}>
-          {modalError ? <Alert variant="error">{modalError}</Alert> : null}
-          <Field label="Stage name" htmlFor="stage-name" requiredMark>
-            <Input
-              id="stage-name"
-              required
-              value={stageForm.name}
-              onChange={(event) => setStageForm((current) => ({ ...current, name: event.target.value }))}
-              placeholder="Site prep"
-            />
-          </Field>
-          <Field label="Due date" htmlFor="stage-due">
-            <Input
-              id="stage-due"
-              type="date"
-              value={stageForm.dueDate}
-              onChange={(event) =>
-                setStageForm((current) => ({ ...current, dueDate: event.target.value }))
-              }
-            />
-          </Field>
-        </form>
-      </Modal>
+        {selectedStage ? (
+          <form id="stage-detail-form" className="space-y-4" onSubmit={saveStage}>
+            {modalError ? <Alert variant="error">{modalError}</Alert> : null}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Status" htmlFor="stage-detail-status">
+                <Select
+                  leadingIcon={<Tag className="size-4" />}
+                  id="stage-detail-status"
+                  value={stageDraft.status}
+                  disabled={!stageEditable}
+                  onChange={(event) =>
+                    setStageDraft((current) => ({
+                      ...current,
+                      status: event.target.value as StageStatus,
+                    }))
+                  }
+                >
+                  {STAGE_STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Due date" htmlFor="stage-detail-due">
+                <Input
+                  leadingIcon={<Calendar className="size-4" />}
+                  id="stage-detail-due"
+                  type="date"
+                  value={stageDraft.dueDate}
+                  disabled={!stageEditable}
+                  onChange={(event) =>
+                    setStageDraft((current) => ({ ...current, dueDate: event.target.value }))
+                  }
+                />
+              </Field>
+            </div>
+            <Field label="Notes" htmlFor="stage-detail-notes">
+              <Textarea
+                leadingIcon={<FileText className="size-4" />}
+                id="stage-detail-notes"
+                value={stageDraft.notes}
+                disabled={!stageEditable}
+                onChange={(event) => setStageDraft((current) => ({ ...current, notes: event.target.value }))}
+              />
+            </Field>
+            {canPickPeople ? (
+              <div className="space-y-2">
+                <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                  <Users className="size-4" />
+                  Assigned staff
+                </p>
+                {people.length === 0 ? <p className="text-sm text-muted">No active people to assign.</p> : null}
+                {people.map((member) => (
+                  <Toggle
+                    key={member.userId._id}
+                    label={memberLabel(member)}
+                    checked={stageDraft.assignedUserIds.includes(member.userId._id)}
+                    disabled={!stageEditable}
+                    onChange={(checked) =>
+                      setStageDraft((current) => ({
+                        ...current,
+                        assignedUserIds: checked
+                          ? [...current.assignedUserIds, member.userId._id]
+                          : current.assignedUserIds.filter((id) => id !== member.userId._id),
+                      }))
+                    }
+                  />
+                ))}
+              </div>
+            ) : (
+              <div>
+                <p className="mb-2 text-sm font-medium text-ink">Assigned staff</p>
+                <StaffFaces users={selectedStage.assignedUserIds} />
+              </div>
+            )}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                  <Camera className="size-4" />
+                  Photos
+                </p>
+                {canPhotos && project.status !== 'done' ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={saving}
+                    icon={<Camera className="size-4" />}
+                    onClick={() => stageTarget && pickPhoto(stageTarget.serviceId, selectedStage._id)}
+                  >
+                    Add photo
+                  </Button>
+                ) : null}
+              </div>
+              {(selectedStage.photos ?? []).length === 0 ? (
+                <p className="text-sm text-muted">No photos on this stage yet.</p>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  {(selectedStage.photos ?? []).map((photo) => (
+                    <div key={photo._id} className="relative">
+                      <StoredImage
+                        fileId={photo.fileId}
+                        alt={photo.name}
+                        className="aspect-square w-full rounded-xl object-cover"
+                      />
+                      {canPhotos && project.status !== 'done' ? (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${photo.name}`}
+                          className="absolute top-1 right-1 rounded-full bg-ink/80 p-1 text-white"
+                          onClick={() =>
+                            stageTarget && void removePhoto(stageTarget.serviceId, selectedStage._id, photo._id)
+                          }
+                        >
+                          <X className="size-3" />
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </form>
+        ) : null}
+      </Drawer>
 
-      <Modal
+      {stageMenu && menuStage
+        ? createPortal(
+            <>
+              <button
+                type="button"
+                className="fixed inset-0 z-40 cursor-default"
+                aria-label="Close stage menu"
+                onClick={() => setStageMenu(null)}
+              />
+              <div
+                className="fixed z-50 w-44 overflow-hidden rounded-xl border border-white/50 bg-white/90 p-1 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-cream-100/95"
+                style={{ top: stageMenu.top, left: Math.max(8, stageMenu.left) }}
+              >
+                <button
+                  type="button"
+                  className="flex w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-forest-500/10"
+                  onClick={() => menuService && openStage(menuService._id, menuStage)}
+                >
+                  Open stage
+                </button>
+                {canPhotos && project.status !== 'done' && menuService ? (
+                  <button
+                    type="button"
+                    className="flex w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-forest-500/10"
+                    onClick={() => {
+                      setStageMenu(null)
+                      pickPhoto(menuService._id, menuStage._id)
+                    }}
+                  >
+                    Add photo
+                  </button>
+                ) : null}
+              </div>
+            </>,
+            document.body,
+          )
+        : null}
+
+      <Drawer
         open={punchOpen}
         onClose={() => setPunchOpen(false)}
+        icon={<ClipboardList className="size-5" />}
         title="Add punch item"
         description="Final items to fix before hand-over. Open items block project close-out."
         footer={
@@ -635,7 +1520,7 @@ export function ProjectDetailPage() {
             <Button type="button" variant="ghost" onClick={() => setPunchOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" form="add-punch-form" disabled={saving}>
+            <Button type="submit" form="add-punch-form" disabled={saving} icon={<Check className="size-4" />}>
               Add item
             </Button>
           </>
@@ -645,15 +1530,37 @@ export function ProjectDetailPage() {
           {modalError ? <Alert variant="error">{modalError}</Alert> : null}
           <Field label="Description" htmlFor="punch-desc" requiredMark>
             <Textarea
+              leadingIcon={<ClipboardList className="size-4" />}
               id="punch-desc"
               required
               value={punchForm.description}
-              onChange={(event) => setPunchForm({ description: event.target.value })}
+              onChange={(event) =>
+                setPunchForm((current) => ({ ...current, description: event.target.value }))
+              }
               placeholder="Touch up paint on north wall"
             />
           </Field>
+          {canPickPeople ? (
+            <Field label="Assigned to" htmlFor="punch-assignee">
+              <Select
+                leadingIcon={<Users className="size-4" />}
+                id="punch-assignee"
+                value={punchForm.assignedToUserId}
+                onChange={(event) =>
+                  setPunchForm((current) => ({ ...current, assignedToUserId: event.target.value }))
+                }
+              >
+                <option value="">Unassigned</option>
+                {people.map((member) => (
+                  <option key={member.userId._id} value={member.userId._id}>
+                    {memberLabel(member)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : null}
         </form>
-      </Modal>
+      </Drawer>
     </Stack>
   )
 }

@@ -11,11 +11,13 @@ import { UserModel } from '../../identity/infrastructure/UserModel.js';
 import {
   assertKnownPermissionKeys,
   PERMISSION_REGISTRY,
+  SYSTEM_ROLE_DEFINITIONS,
 } from '../domain/permissionRegistry.js';
 import { PermissionResolver, type TenantContext } from './PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import { env } from '../../../config/env.js';
 import type { PermissionScope } from '../../../shared/domain/types.js';
 
@@ -99,7 +101,8 @@ export class AccessService {
   }
 
   listPermissions() {
-    return PERMISSION_REGISTRY;
+    // portal.access stays in the registry for a later client-login portal.
+    return PERMISSION_REGISTRY.filter((item) => item.key !== 'portal.access');
   }
 
   async listRoles(organizationId: string) {
@@ -234,14 +237,24 @@ export class AccessService {
     return { deleted: true };
   }
 
-  async listMembers(actor: TenantContext) {
+  async listMembers(actor: TenantContext, paging: PageQuery) {
     this.permissionResolver.requirePermission(actor, 'users.view');
-    return MembershipModel.find({ organizationId: actor.organizationId })
-      .populate('userId', 'firstName lastName email phone status lastLoginAt')
-      .populate('roleIds', 'name key systemKey isSystem')
-      .populate('locationIds', 'name code')
-      .sort({ createdAt: -1 })
-      .lean();
+    const filter = { organizationId: actor.organizationId };
+    const [page, owners, active] = await Promise.all([
+      paginate(
+        MembershipModel.find(filter)
+          .populate('userId', 'firstName lastName email phone status lastLoginAt')
+          .populate('roleIds', 'name key systemKey isSystem')
+          .populate('locationIds', 'name code')
+          .sort({ createdAt: -1 })
+          .lean(),
+        filter,
+        paging,
+      ),
+      MembershipModel.countDocuments({ ...filter, isOwner: true }),
+      MembershipModel.countDocuments({ ...filter, status: { $ne: 'disabled' } }),
+    ]);
+    return { ...page, counts: { owners, active } };
   }
 
   async inviteMember(actor: TenantContext, raw: unknown) {
@@ -329,13 +342,22 @@ export class AccessService {
     };
   }
 
-  async listInvites(actor: TenantContext) {
+  async listInvites(actor: TenantContext, paging: PageQuery) {
     this.permissionResolver.requirePermission(actor, 'users.view');
-    return InviteModel.find({ organizationId: actor.organizationId })
-      .populate('roleIds', 'name key')
-      .populate('locationIds', 'name code')
-      .sort({ createdAt: -1 })
-      .lean();
+    const filter = { organizationId: actor.organizationId };
+    const [page, pending] = await Promise.all([
+      paginate(
+        InviteModel.find(filter)
+          .populate('roleIds', 'name key')
+          .populate('locationIds', 'name code')
+          .sort({ createdAt: -1 })
+          .lean(),
+        filter,
+        paging,
+      ),
+      InviteModel.countDocuments({ ...filter, status: 'pending' }),
+    ]);
+    return { ...page, counts: { pending } };
   }
 
   async updateMembership(actor: TenantContext, membershipId: string, raw: unknown) {
@@ -463,13 +485,25 @@ export class AccessService {
     return limit;
   }
 
-  async listApprovals(actor: TenantContext, status?: string) {
+  async listApprovals(
+    actor: TenantContext,
+    status: string | undefined,
+    paging: PageQuery,
+    resourceType?: string,
+  ) {
     this.permissionResolver.requirePermission(actor, 'approvals.view');
     const filter: Record<string, unknown> = { organizationId: actor.organizationId };
     if (status) {
       filter.status = status;
     }
-    return ApprovalRequestModel.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+    if (resourceType) {
+      filter.resourceType = resourceType;
+    }
+    return paginate(
+      ApprovalRequestModel.find(filter).sort({ createdAt: -1 }).lean(),
+      filter,
+      paging,
+    );
   }
 
   async decideApproval(actor: TenantContext, approvalId: string, raw: unknown) {
@@ -486,12 +520,6 @@ export class AccessService {
       throw AppError.conflict('Approval request already decided');
     }
 
-    approval.status = input.decision;
-    approval.decidedByUserId = new Types.ObjectId(actor.userId);
-    approval.decidedAt = new Date();
-    approval.decisionNote = input.decisionNote;
-    await approval.save();
-
     if (this.decisionHandler) {
       await this.decisionHandler(
         actor.organizationId,
@@ -501,6 +529,12 @@ export class AccessService {
         actor.userId,
       );
     }
+
+    approval.status = input.decision;
+    approval.decidedByUserId = new Types.ObjectId(actor.userId);
+    approval.decidedAt = new Date();
+    approval.decisionNote = input.decisionNote;
+    await approval.save();
 
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -552,5 +586,21 @@ export class AccessService {
     }
 
     return { allowed: false, requiresApproval: true as const, reason: 'Exceeds approval limit' };
+  }
+
+  /** Adds grants that system roles gained after the company was created. Does not remove grants. */
+  async syncSystemGrants() {
+    for (const definition of SYSTEM_ROLE_DEFINITIONS) {
+      const roles = await RoleModel.find({ systemKey: definition.key, deletedAt: null });
+      for (const role of roles) {
+        const have = new Set(role.permissions.map((item) => item.permissionKey));
+        const missing = definition.permissions.filter((item) => !have.has(item.key));
+        if (!missing.length) continue;
+        role.permissions.push(
+          ...missing.map((item) => ({ permissionKey: item.key, scope: item.scope })),
+        );
+        await role.save();
+      }
+    }
   }
 }

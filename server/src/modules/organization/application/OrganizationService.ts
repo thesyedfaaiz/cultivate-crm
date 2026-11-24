@@ -5,7 +5,10 @@ import { DivisionModel } from '../infrastructure/DivisionModel.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
+import { addressInputSchema, type StoredAddress } from '../../../shared/domain/geo.js';
+import { resolveAddress } from '../../../shared/domain/resolveAddress.js';
 import { AppError } from '../../../shared/errors/AppError.js';
+import type { StoragePort } from '../../../infrastructure/storage/StoragePort.js';
 
 export const updateOrganizationSchema = z.object({
   name: z.string().min(2).max(160).optional(),
@@ -15,6 +18,14 @@ export const updateOrganizationSchema = z.object({
   primaryEmail: z.string().email().optional(),
   primaryPhone: z.string().max(40).optional(),
   website: z.string().url().optional().or(z.literal('')),
+  address: addressInputSchema.optional(),
+  settings: z
+    .object({
+      rateStaleDays: z.number().int().min(1).max(3650).optional(),
+      defaultWastagePercent: z.number().min(0).max(100).optional(),
+      taxPercent: z.number().min(0).max(100).optional(),
+    })
+    .optional(),
 });
 
 export const createLocationSchema = z.object({
@@ -24,26 +35,40 @@ export const createLocationSchema = z.object({
   email: z.string().email().optional(),
   timezone: z.string().max(80).optional(),
   isPrimary: z.boolean().optional(),
-  address: z
-    .object({
-      line1: z.string().max(160).optional(),
-      line2: z.string().max(160).optional(),
-      city: z.string().max(80).optional(),
-      state: z.string().max(80).optional(),
-      postalCode: z.string().max(30).optional(),
-      country: z.string().max(80).optional(),
-    })
-    .optional(),
+  address: addressInputSchema.optional(),
 });
 
 export const updateLocationSchema = createLocationSchema.partial().extend({
   isActive: z.boolean().optional(),
 });
 
+const LOGO_EXTENSION: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+};
+
+/** Rejects a file whose bytes do not match the image type it claims to be. */
+function sniffedLogoType(buffer: Buffer): 'image/png' | 'image/jpeg' | null {
+  if (
+    buffer.length >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47
+  ) {
+    return 'image/png';
+  }
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  return null;
+}
+
 export class OrganizationService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
+    private readonly storage: StoragePort,
   ) {}
 
   async getOrganization(actor: TenantContext) {
@@ -58,14 +83,39 @@ export class OrganizationService {
   async updateOrganization(actor: TenantContext, raw: unknown) {
     this.permissionResolver.requirePermission(actor, 'org.update');
     const input = updateOrganizationSchema.parse(raw);
+    const existing = await OrganizationModel.findById(actor.organizationId);
+    if (!existing) {
+      throw AppError.notFound('Organization not found');
+    }
+    const { settings, address, ...profile } = input;
+    const $set: Record<string, unknown> = { ...profile };
+    if (address) {
+      $set.address = await resolveAddress(
+        address,
+        (existing.address ?? undefined) as StoredAddress | undefined,
+      );
+    }
+    if (settings?.rateStaleDays !== undefined) $set['settings.rateStaleDays'] = settings.rateStaleDays;
+    if (settings?.defaultWastagePercent !== undefined) {
+      $set['settings.defaultWastagePercent'] = settings.defaultWastagePercent;
+    }
+    if (settings?.taxPercent !== undefined) {
+      $set['settings.taxPercent'] = Math.round(settings.taxPercent * 100) / 100;
+    }
     const organization = await OrganizationModel.findByIdAndUpdate(
       actor.organizationId,
-      { $set: input },
+      { $set },
       { new: true },
     );
     if (!organization) {
       throw AppError.notFound('Organization not found');
     }
+
+    const taxOnly =
+      settings?.taxPercent !== undefined &&
+      Object.keys(settings).every((key) => key === 'taxPercent') &&
+      Object.keys(profile).length === 0 &&
+      address === undefined;
 
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -73,9 +123,78 @@ export class OrganizationService {
       action: 'org.update',
       resourceType: 'organization',
       resourceId: actor.organizationId,
-      summary: 'Updated company profile',
+      summary: taxOnly
+        ? `Set the default quote tax to ${$set['settings.taxPercent']}%`
+        : 'Updated company profile',
     });
 
+    return organization;
+  }
+
+  async setLogo(actor: TenantContext, declaredType: string, buffer: Buffer) {
+    this.permissionResolver.requirePermission(actor, 'org.update');
+    const sniffed = sniffedLogoType(buffer);
+    if (!sniffed || sniffed !== declaredType) {
+      throw AppError.badRequest('Upload a PNG or JPEG logo');
+    }
+    const existing = await OrganizationModel.findById(actor.organizationId).select('logoKey');
+    if (!existing) {
+      throw AppError.notFound('Organization not found');
+    }
+    const stored = await this.storage.put({
+      organizationId: actor.organizationId,
+      folder: 'brand',
+      fileName: `logo.${LOGO_EXTENSION[sniffed]}`,
+      contentType: sniffed,
+      buffer,
+    });
+    const organization = await OrganizationModel.findByIdAndUpdate(
+      actor.organizationId,
+      { $set: { logoUrl: stored.url, logoKey: stored.key } },
+      { new: true },
+    );
+    if (!organization) {
+      throw AppError.notFound('Organization not found');
+    }
+    if (existing.logoKey && existing.logoKey !== stored.key) {
+      await this.storage.delete(existing.logoKey);
+    }
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'org.update',
+      resourceType: 'organization',
+      resourceId: actor.organizationId,
+      summary: 'Updated company logo',
+    });
+    return organization;
+  }
+
+  async clearLogo(actor: TenantContext) {
+    this.permissionResolver.requirePermission(actor, 'org.update');
+    const existing = await OrganizationModel.findById(actor.organizationId).select('logoKey');
+    if (!existing) {
+      throw AppError.notFound('Organization not found');
+    }
+    const organization = await OrganizationModel.findByIdAndUpdate(
+      actor.organizationId,
+      { $unset: { logoUrl: 1, logoKey: 1 } },
+      { new: true },
+    );
+    if (!organization) {
+      throw AppError.notFound('Organization not found');
+    }
+    if (existing.logoKey) {
+      await this.storage.delete(existing.logoKey);
+    }
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'org.update',
+      resourceType: 'organization',
+      resourceId: actor.organizationId,
+      summary: 'Removed company logo',
+    });
     return organization;
   }
 
@@ -103,6 +222,7 @@ export class OrganizationService {
     const location = await LocationModel.create({
       organizationId: actor.organizationId,
       ...input,
+      address: await resolveAddress(input.address),
       isPrimary: input.isPrimary ?? false,
     });
 
@@ -137,7 +257,14 @@ export class OrganizationService {
       );
     }
 
-    Object.assign(location, input);
+    const { address, ...rest } = input;
+    Object.assign(location, rest);
+    if (address !== undefined) {
+      location.address = await resolveAddress(
+        address,
+        location.address as StoredAddress | undefined,
+      );
+    }
     await location.save();
 
     await this.auditService.record({

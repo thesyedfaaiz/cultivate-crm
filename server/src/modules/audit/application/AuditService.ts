@@ -1,3 +1,4 @@
+import { paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import { AuditLogModel } from '../infrastructure/AuditLogModel.js';
 
 export interface AuditEntryInput {
@@ -27,11 +28,25 @@ export class AuditService {
     });
   }
 
-  async listForOrganization(organizationId: string, limit = 50) {
-    return AuditLogModel.find({ organizationId })
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .populate('actorUserId', 'firstName lastName email')
-      .lean();
+  async listForOrganization(organizationId: string, paging: PageQuery) {
+    const filter = { organizationId };
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const [page, last24h, actors, actions] = await Promise.all([
+      paginate(
+        AuditLogModel.find(filter)
+          .sort({ createdAt: -1 })
+          .populate('actorUserId', 'firstName lastName email')
+          .lean(),
+        filter,
+        paging,
+      ),
+      AuditLogModel.countDocuments({ organizationId, createdAt: { $gte: since } }),
+      AuditLogModel.distinct('actorUserId', { organizationId }),
+      AuditLogModel.distinct('action', { organizationId }),
+    ]);
+    return {
+      ...page,
+      counts: { last24h, actors: actors.length, actions: actions.length },
+    };
   }
 }

@@ -1,16 +1,11 @@
-export type ServiceCategory =
-  | 'landscape'
-  | 'hardscape'
-  | 'pool'
-  | 'construction'
-  | 'inspection'
-  | 'other'
+import type { ProjectSubtypeId, WorkTypeId } from '../lib/workCatalog'
 
 export type ServiceUnit = 'SF' | 'LF' | 'EA' | 'CY' | 'HR' | 'LS' | 'JOB'
-export type PricingMode = 'simple' | 'material' | 'stage'
+export type PricingMode = 'simple' | 'material'
 
 export interface ServiceRecipeItem {
   _id?: string
+  materialId?: string
   materialName: string
   qtyPerUnit: number
   materialUnit?: string
@@ -18,32 +13,64 @@ export interface ServiceRecipeItem {
   manualCost?: number
 }
 
+export interface MaterialRecord {
+  _id: string
+  name: string
+  defaultUnit: ServiceUnit
+  manualCost: number
+  isActive: boolean
+}
+
+export interface VendorRate {
+  _id?: string
+  materialId: string
+  materialName: string
+  rate: number
+  stock: number
+  unit: string
+  rateUpdatedAt?: string
+}
+
+export interface VendorRecord {
+  _id: string
+  name: string
+  contactName?: string
+  phone?: string
+  email?: string
+  region?: string
+  freightAmount: number
+  notes?: string
+  isActive: boolean
+  materials: VendorRate[]
+}
+
+/** Named steps copied onto a project when this service is sold. Weights sum to 100. */
+export interface ServiceStageTemplate {
+  name: string
+  weight: number
+  sortOrder?: number
+}
+
 export interface ServiceRecord {
   _id: string
   name: string
-  category: ServiceCategory
+  workType: WorkTypeId
+  projectTypes: ProjectSubtypeId[]
   unit: ServiceUnit
   pricingMode: PricingMode
   description?: string
   costPrice: number
   sellPrice: number
   recipe: ServiceRecipeItem[]
+  /** Empty means the project starts with one stage named after the service. */
+  stages?: ServiceStageTemplate[]
+  isDesign?: boolean
   isActive: boolean
 }
-
-export const SERVICE_CATEGORY_OPTIONS: Array<{ value: ServiceCategory; label: string }> = [
-  { value: 'landscape', label: 'Landscape' },
-  { value: 'hardscape', label: 'Hardscape' },
-  { value: 'pool', label: 'Pool' },
-  { value: 'construction', label: 'Construction' },
-  { value: 'inspection', label: 'Inspection' },
-  { value: 'other', label: 'Other' },
-]
 
 export const SERVICE_UNIT_OPTIONS: ServiceUnit[] = ['SF', 'LF', 'EA', 'CY', 'HR', 'LS', 'JOB']
 
 export const PRICING_MODE_OPTIONS: Array<{ value: PricingMode; label: string }> = [
   { value: 'simple', label: 'Simple rate' },
   { value: 'material', label: 'Material-based' },
-  { value: 'stage', label: 'Stage-based' },
 ]

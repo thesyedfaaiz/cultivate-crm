@@ -1,0 +1,165 @@
+import { Types } from 'mongoose';
+import { AppError } from '../../../shared/errors/AppError.js';
+import type { StoragePort } from '../../../infrastructure/storage/StoragePort.js';
+import type { TenantContext } from '../../access/application/PermissionResolver.js';
+import { PermissionResolver } from '../../access/application/PermissionResolver.js';
+import {
+  extensionFor,
+  sniffedType,
+  uploadPermission,
+  viewPermission,
+  type FilePurpose,
+} from '../domain/fileKinds.js';
+import { FileModel } from '../infrastructure/FileModel.js';
+import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
+import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
+import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
+
+const MAX_BYTES = 12 * 1024 * 1024;
+
+function safeOriginalName(name: string, extension: string) {
+  const base = (name.split(/[/\\]/).pop() || 'file').replace(/[^\w.\- ()]+/g, '').slice(0, 180);
+  return base || `file.${extension}`;
+}
+
+export class FileService {
+  constructor(
+    private readonly permissionResolver: PermissionResolver,
+    private readonly storage: StoragePort,
+  ) {}
+
+  async store(
+    actor: TenantContext,
+    purpose: FilePurpose,
+    declaredType: string,
+    originalName: string,
+    buffer: Buffer,
+  ) {
+    if (purpose === 'stage_photo') {
+      const allowed =
+        this.permissionResolver.hasPermission(actor, 'media.upload') ||
+        this.permissionResolver.hasPermission(actor, 'stages.manage');
+      if (!allowed) throw AppError.forbidden('Missing permission: media.upload');
+    } else {
+      this.permissionResolver.requirePermission(actor, uploadPermission(purpose));
+    }
+    if (buffer.length === 0) throw AppError.badRequest('Choose a file');
+    if (buffer.length > MAX_BYTES) throw AppError.badRequest('File must be 12 MB or smaller');
+    const sniffed = sniffedType(buffer);
+    const extension = sniffed ? extensionFor(purpose, sniffed) : null;
+    if (!sniffed || sniffed !== declaredType || !extension) {
+      throw AppError.badRequest(
+        purpose === 'stage_photo'
+          ? 'Upload a PNG, JPEG, or WebP image'
+          : 'Upload a PNG, JPEG, WebP, or PDF file',
+      );
+    }
+
+    const stored = await this.storage.put({
+      organizationId: actor.organizationId,
+      folder: purpose,
+      fileName: `file.${extension}`,
+      contentType: sniffed,
+      buffer,
+    });
+    const file = await FileModel.create({
+      organizationId: actor.organizationId,
+      key: stored.key,
+      originalName: safeOriginalName(originalName, extension),
+      contentType: sniffed,
+      size: buffer.length,
+      purpose,
+      createdByUserId: actor.userId,
+    });
+    return file.toObject();
+  }
+
+  async open(actor: TenantContext, fileId: string) {
+    if (!Types.ObjectId.isValid(fileId)) throw AppError.badRequest('Invalid file');
+    const file = await FileModel.findOne({
+      _id: fileId,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    }).lean();
+    if (!file) throw AppError.notFound('File not found');
+    const purpose = file.purpose as FilePurpose;
+    this.permissionResolver.requirePermission(actor, viewPermission(purpose));
+    await this.assertParentAccess(actor, purpose, String(file._id));
+    const buffer = await this.storage.read(file.key);
+    if (!buffer) throw AppError.notFound('File not found');
+    return { file, buffer };
+  }
+
+  private async assertParentAccess(actor: TenantContext, purpose: FilePurpose, fileId: string) {
+    if (purpose === 'stage_photo') {
+      const project = await ProjectModel.findOne({
+        organizationId: actor.organizationId,
+        deletedAt: null,
+        'stages.photos.fileId': fileId,
+      })
+        .select('locationId siteSupervisorUserId projectManagerUserId fieldStaffUserIds createdByUserId')
+        .lean();
+      if (!project) throw AppError.notFound('File not found');
+      const assignedUserIds = [
+        project.siteSupervisorUserId,
+        project.projectManagerUserId,
+        project.createdByUserId,
+        ...(project.fieldStaffUserIds ?? []),
+      ]
+        .filter(Boolean)
+        .map((id) => String(id));
+      this.permissionResolver.assertResourceAccess(actor, 'projects.view', {
+        locationId: String(project.locationId),
+        assignedUserIds,
+      });
+      return;
+    }
+
+    if (purpose === 'client_document') {
+      const document = await ClientDocumentModel.findOne({
+        organizationId: actor.organizationId,
+        fileId,
+        deletedAt: null,
+      }).lean();
+      if (!document) throw AppError.notFound('File not found');
+      const client = await ClientModel.findOne({
+        _id: document.clientId,
+        organizationId: actor.organizationId,
+        deletedAt: null,
+      })
+        .select('locationId')
+        .lean();
+      if (!client) throw AppError.notFound('File not found');
+      this.permissionResolver.assertResourceAccess(actor, 'clients.view', {
+        locationId: String(client.locationId),
+      });
+      return;
+    }
+
+    const contract = await ContractModel.findOne({
+      organizationId: actor.organizationId,
+      deletedAt: null,
+      'files.fileId': fileId,
+    })
+      .select('locationId')
+      .lean();
+    if (!contract) throw AppError.notFound('File not found');
+    this.permissionResolver.assertResourceAccess(actor, 'contracts.view', {
+      locationId: String(contract.locationId),
+    });
+  }
+
+  async discard(actor: TenantContext, fileId: string) {
+    if (!Types.ObjectId.isValid(fileId)) return;
+    const file = await FileModel.findOne({
+      _id: fileId,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!file) return;
+    file.deletedAt = new Date();
+    await file.save();
+    await this.storage.delete(file.key);
+  }
+}

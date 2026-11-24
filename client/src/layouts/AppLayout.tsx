@@ -1,25 +1,38 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
-  Bell,
   Building2,
+  ChevronDown,
+  ClipboardCheck,
   ContactRound,
   FileSignature,
   FileText,
   FolderKanban,
   LayoutDashboard,
+  MessageSquare,
   LogOut,
   MapPin,
+  Menu,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Scale,
   ScrollText,
-  Settings2,
   Shield,
   Shovel,
+  Store,
   Users,
+  X,
 } from 'lucide-react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { CompanyNameMark } from '../components/brand/CompanyNameMark'
+import { CultivateLogo } from '../components/brand/CultivateLogo'
+import { useCompanyFavicon } from '../components/brand/useCompanyFavicon'
 import { ThemeToggle } from '../components/theme/ThemeToggle'
-import { Avatar, Button, Modal, SearchInput, Select } from '../components/ui'
+import { Avatar, Button, IconButton, Modal, Select, outlineIconButtonClass } from '../components/ui'
 import { cn } from '../lib/cn'
 import { useAuthStore } from '../store/authStore'
+
+const SIDEBAR_COLLAPSED_KEY = 'cultivate-sidebar-collapsed'
 
 const links = [
   { to: '/app', label: 'Command Center', icon: LayoutDashboard, end: true },
@@ -27,25 +40,78 @@ const links = [
   { to: '/app/quotes', label: 'Quotes', icon: FileText },
   { to: '/app/contracts', label: 'Contracts', icon: FileSignature },
   { to: '/app/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/app/messages', label: 'Messages', icon: MessageSquare },
   { to: '/app/services', label: 'Services', icon: Shovel },
+  { to: '/app/materials', label: 'Materials', icon: Package },
+  { to: '/app/vendors', label: 'Vendors', icon: Store },
   { to: '/app/settings/company', label: 'Company', icon: Building2 },
   { to: '/app/settings/locations', label: 'Locations', icon: MapPin },
   { to: '/app/settings/users', label: 'Users', icon: Users },
   { to: '/app/settings/roles', label: 'Roles', icon: Shield },
-  { to: '/app/settings/approvals', label: 'Approvals', icon: Settings2 },
+  { to: '/app/settings/approval-limits', label: 'Approval limits', icon: Scale },
+  { to: '/app/settings/approvals', label: 'Approvals', icon: ClipboardCheck },
   { to: '/app/settings/audit', label: 'Audit Log', icon: ScrollText },
 ]
 
 export function AppLayout() {
   const navigate = useNavigate()
+  const location = useLocation()
   const user = useAuthStore((state) => state.user)
   const organization = useAuthStore((state) => state.organization)
+  useCompanyFavicon(organization?.logoUrl)
+  const membership = useAuthStore((state) => state.membership)
   const memberships = useAuthStore((state) => state.memberships)
   const logout = useAuthStore((state) => state.logout)
   const switchOrganization = useAuthStore((state) => state.switchOrganization)
   const fullName = `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || 'User'
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
+  const [collapsed, setCollapsed] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1'
+  })
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  useEffect(() => {
+    setMobileOpen(false)
+    setProfileOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0')
+  }, [collapsed])
+
+  useEffect(() => {
+    if (!profileOpen) return
+
+    function onPointerDown(event: MouseEvent) {
+      if (!profileMenuRef.current?.contains(event.target as Node)) {
+        setProfileOpen(false)
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setProfileOpen(false)
+    }
+
+    window.addEventListener('mousedown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [profileOpen])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [mobileOpen])
 
   async function confirmLogout() {
     setLoggingOut(true)
@@ -59,95 +125,234 @@ export function AppLayout() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[248px_1fr]">
-      <aside className="cultivate-sidebar relative flex flex-col overflow-hidden text-white lg:sticky lg:top-0 lg:h-screen">
-        <div className="px-5 pt-6 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-10 items-center justify-center rounded-full bg-white/10 ring-1 ring-gold-400/50">
-              <span className="text-lg font-black text-gold-300">C</span>
-            </div>
-            <div>
-              <strong className="block text-[15px] tracking-[0.08em] text-white">CULTIVATE</strong>
-              <span className="text-[11px] text-white/65">Maintenance & Preservation</span>
-            </div>
-          </div>
+    <div
+      className={cn(
+        'cultivate-app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300',
+        collapsed
+          ? 'lg:grid-cols-[76px_minmax(0,1fr)]'
+          : 'lg:grid-cols-[248px_minmax(0,1fr)]',
+      )}
+    >
+      {mobileOpen ? (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          className="fixed inset-0 z-40 bg-forest-950/45 backdrop-blur-[4px] lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      ) : null}
+
+      <aside
+        className={cn(
+          'cultivate-sidebar relative z-50 flex flex-col',
+          'fixed inset-y-0 left-0 h-dvh w-[248px] overflow-hidden transition-transform duration-300',
+          'lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-auto lg:self-start lg:overflow-visible',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+        )}
+      >
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-2 pt-4 pb-3',
+            collapsed ? 'justify-center px-2' : 'px-4',
+          )}
+        >
+          {organization?.logoUrl ? (
+            <CultivateLogo
+              variant={collapsed ? 'mark' : 'full'}
+              size="md"
+              src={organization.logoUrl}
+              title={organization.name}
+              className={cn(!collapsed && 'min-w-0 flex-1')}
+            />
+          ) : (
+            <>
+              <CompanyNameMark
+                name={organization?.name || 'Company'}
+                className={cn('min-w-0 flex-1', collapsed && 'lg:hidden')}
+              />
+              <CompanyNameMark
+                name={organization?.name || 'Company'}
+                compact
+                className={cn('hidden', collapsed && 'lg:flex')}
+              />
+            </>
+          )}
+          <button
+            type="button"
+            className="cultivate-glass-soft cursor-pointer rounded-full p-2 text-muted hover:text-ink lg:hidden"
+            aria-label="Close menu"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X className="size-4" />
+          </button>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 px-3 pb-6">
-          {links.map((link) => {
-            const Icon = link.icon
-            return (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex cursor-pointer items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition',
-                    isActive
-                      ? 'bg-gradient-to-r from-gold-500 to-gold-600 text-forest-950 shadow-[0_8px_20px_rgba(157,127,48,0.35)]'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white',
-                  )
-                }
-              >
-                <Icon className="size-4 shrink-0" />
-                {link.label}
-              </NavLink>
-            )
-          })}
+        <nav
+          className={cn(
+            'min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 [scrollbar-width:thin]',
+            collapsed ? 'px-2 lg:px-1.5' : 'px-2.5',
+          )}
+        >
+          <div className={cn('flex flex-col gap-1', collapsed && 'lg:items-center lg:gap-1.5')}>
+            {links.map((link) => {
+              const Icon = link.icon
+              return (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.end}
+                  title={collapsed ? link.label : undefined}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex cursor-pointer items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition',
+                      collapsed &&
+                        'lg:size-11 lg:shrink-0 lg:justify-center lg:gap-0 lg:p-0 lg:px-0 lg:py-0',
+                      isActive
+                        ? 'cultivate-nav-active cultivate-brand-fill'
+                        : 'text-muted hover:bg-white/35 hover:text-ink dark:hover:bg-white/8',
+                    )
+                  }
+                >
+                  <Icon className={cn('shrink-0', collapsed ? 'size-4 lg:size-5' : 'size-4')} />
+                  <span className={cn(collapsed && 'lg:hidden')}>{link.label}</span>
+                </NavLink>
+              )
+            })}
+          </div>
         </nav>
 
-        <div className="relative mt-auto h-36 overflow-hidden">
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=60')] bg-cover bg-center opacity-50" />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-900/40 to-transparent" />
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-1 border-t border-white/30 p-2 dark:border-white/10',
+            collapsed && 'lg:flex-col lg:items-center lg:px-1.5',
+          )}
+        >
+          <div className={cn('relative min-w-0 flex-1', collapsed && 'lg:flex-none')} ref={profileMenuRef}>
+            <button
+              type="button"
+              className={cn(
+                'flex w-full cursor-pointer items-center gap-2.5 rounded-full py-1 pr-2 pl-1 text-left transition hover:bg-white/35 dark:hover:bg-white/8',
+                collapsed && 'lg:size-11 lg:justify-center lg:p-0',
+              )}
+              aria-haspopup="menu"
+              aria-expanded={profileOpen}
+              aria-label="Account"
+              title={fullName}
+              onClick={() => setProfileOpen((value) => !value)}
+            >
+              <Avatar name={fullName} size="sm" />
+              <div className={cn('min-w-0 flex-1', collapsed && 'lg:hidden')}>
+                <div className="truncate text-sm font-semibold text-ink">{fullName}</div>
+                <div className="truncate text-[11px] text-muted">
+                  {organization?.name ?? 'Workspace'}
+                </div>
+              </div>
+              <ChevronDown
+                className={cn(
+                  'size-3.5 shrink-0 text-muted transition',
+                  collapsed && 'lg:hidden',
+                  profileOpen && 'rotate-180',
+                )}
+              />
+            </button>
+
+            {profileOpen ? (
+              <div
+                role="menu"
+                className={cn(
+                  'absolute z-50 overflow-hidden rounded-[18px] border border-line/80 bg-cream-50 p-1.5 shadow-[0_18px_48px_rgba(21,47,18,0.28)] dark:border-white/10 dark:bg-cream-100',
+                  'bottom-[calc(100%+0.5rem)] left-0 w-[232px]',
+                  collapsed && 'lg:bottom-0 lg:left-[calc(100%+0.5rem)] lg:w-64',
+                )}
+              >
+                <div className="px-3 py-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar name={fullName} size="md" />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-bold text-ink">{fullName}</div>
+                      <div className="truncate text-xs text-muted">{user?.email}</div>
+                    </div>
+                  </div>
+                  {memberships.length > 1 ? (
+                    <div className="mt-3">
+                      <Select
+                        className="w-full"
+                        value={organization?.id}
+                        onChange={(event) => void switchOrganization(event.target.value)}
+                        aria-label="Switch organization"
+                      >
+                        {memberships.map((item) => (
+                          <option key={item.organizationId} value={item.organizationId}>
+                            {item.organizationName}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                  ) : null}
+                  <div className="mt-3 space-y-1.5 rounded-2xl border border-line/60 bg-cream-100/90 px-3 py-2.5 text-xs dark:border-white/8 dark:bg-white/5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-muted">Organization</span>
+                      <span className="max-w-[9.5rem] text-right font-semibold text-ink">
+                        {organization?.name ?? '—'}
+                      </span>
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-muted">Role</span>
+                      <span className="font-semibold text-ink">
+                        {membership?.isOwner ? 'Owner' : 'Member'}
+                      </span>
+                    </div>
+                    {user?.phone ? (
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="text-muted">Phone</span>
+                        <span className="font-semibold text-ink">{user.phone}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-danger transition hover:bg-red-500/10"
+                  onClick={() => {
+                    setProfileOpen(false)
+                    setLogoutOpen(true)
+                  }}
+                >
+                  <LogOut className="size-4" />
+                  Sign out
+                </button>
+              </div>
+            ) : null}
+          </div>
+          <ThemeToggle />
+          <IconButton
+            className={cn(outlineIconButtonClass, 'hidden shrink-0 lg:inline-flex')}
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="size-4" />
+            ) : (
+              <PanelLeftClose className="size-4" />
+            )}
+          </IconButton>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-line/80 bg-cream-50/85 px-5 py-3.5 backdrop-blur-md lg:px-7">
-          <SearchInput placeholder="Search clients, projects, quotes…" className="hidden md:block" />
-          <div className="flex items-center gap-3">
-            {memberships.length > 1 ? (
-              <Select
-                className="w-auto min-w-40"
-                value={organization?.id}
-                onChange={(event) => void switchOrganization(event.target.value)}
-                aria-label="Switch organization"
-              >
-                {memberships.map((item) => (
-                  <option key={item.organizationId} value={item.organizationId}>
-                    {item.organizationName}
-                  </option>
-                ))}
-              </Select>
-            ) : null}
-            <ThemeToggle />
-            <button
-              type="button"
-              className="relative cursor-pointer rounded-full border border-line bg-cream-50 p-2 text-muted hover:text-ink"
-              aria-label="Notifications"
-            >
-              <Bell className="size-4" />
-              <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-danger" />
-            </button>
-            <div className="flex items-center gap-2.5 rounded-full border border-line bg-cream-50 py-1 pr-3 pl-1">
-              <Avatar name={fullName} size="sm" />
-              <div className="hidden sm:block">
-                <div className="text-sm font-semibold text-ink">{fullName}</div>
-                <div className="text-[11px] text-muted">{organization?.name ?? 'Administrator'}</div>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="cursor-pointer rounded-full border border-line bg-cream-50 p-2 text-muted hover:text-ink"
-              aria-label="Sign out"
-              onClick={() => setLogoutOpen(true)}
-            >
-              <LogOut className="size-4" />
-            </button>
-          </div>
-        </header>
-        <main className="flex-1 px-5 py-6 lg:px-7">
+      <div className="flex min-w-0 flex-col overflow-x-clip">
+        <div className="px-4 pt-4 lg:hidden">
+          <button
+            type="button"
+            className="inline-flex cursor-pointer rounded-full p-2 text-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/8"
+            aria-label="Open menu"
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu className="size-4" />
+          </button>
+        </div>
+        <main className="flex-1 px-4 pt-3 pb-6 sm:px-5 lg:px-7 lg:py-6">
           <Outlet />
         </main>
       </div>

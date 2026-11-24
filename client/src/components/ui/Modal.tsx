@@ -9,7 +9,6 @@ const sizeClasses = {
   md: 'max-w-xl',
   lg: 'max-w-3xl',
   xl: 'max-w-5xl',
-  drawer: 'ml-auto h-full max-w-xl rounded-none sm:rounded-l-[24px]',
 } as const
 
 export function Modal({
@@ -34,7 +33,6 @@ export function Modal({
   className?: string
 }) {
   const titleId = useId()
-  const isDrawer = size === 'drawer'
   /** Prevents the opening click from immediately closing via the backdrop. */
   const allowBackdropCloseRef = useRef(false)
   const backdropPointerDownRef = useRef(false)
@@ -68,16 +66,11 @@ export function Modal({
   if (!open || typeof document === 'undefined') return null
 
   return createPortal(
-    <div
-      className={cn(
-        'fixed inset-0 z-50',
-        isDrawer ? 'flex justify-end' : 'flex items-center justify-center p-4',
-      )}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 cursor-pointer bg-forest-950/45 backdrop-blur-[2px]"
+        className="absolute inset-0 cursor-pointer bg-forest-950/40 backdrop-blur-[6px]"
         onPointerDown={(event) => {
           backdropPointerDownRef.current = event.target === event.currentTarget
         }}
@@ -92,19 +85,16 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          'relative z-10 flex w-full flex-col overflow-hidden border border-line bg-cream-50 shadow-[0_24px_80px_rgba(21,47,18,0.28)]',
-          isDrawer
-            ? 'h-full max-h-none rounded-none sm:rounded-l-[24px]'
-            : 'max-h-[min(880px,calc(100vh-2rem))] rounded-[24px]',
+          'cultivate-glass-strong relative z-10 flex w-full max-h-[min(880px,calc(100vh-2rem))] flex-col overflow-hidden rounded-[24px]',
           sizeClasses[size],
           className,
         )}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+        <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
           <div className="flex min-w-0 items-start gap-3">
             {icon ? (
-              <div className="flex size-10 items-center justify-center rounded-full bg-forest-100 text-forest-700 dark:bg-forest-500/20 dark:text-forest-300">
+              <div className="flex size-10 items-center justify-center rounded-full bg-forest-500/15 text-forest-700 ring-1 ring-white/40 dark:bg-forest-500/20 dark:text-forest-300 dark:ring-white/10">
                 {icon}
               </div>
             ) : null}
@@ -121,7 +111,7 @@ export function Modal({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer ? (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-line bg-cream-100/70 px-5 py-4">
+          <div className="cultivate-actions cultivate-actions-end bg-white/20 px-5 py-4 backdrop-blur-md dark:bg-white/[0.04]">
             {footer}
           </div>
         ) : null}

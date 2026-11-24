@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   Building2,
@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   Clock3,
   Home,
+  HardHat,
+  LayoutDashboard,
   MapPin,
   TriangleAlert,
   Users,
@@ -16,36 +18,53 @@ import {
   BarChart,
   Button,
   ChartFrame,
+  Alert,
   DataTable,
   DonutChart,
-  HorizontalBarList,
-  LoadingState,
-  MetricCard,
+  MarkerMap,
   PageHeader,
+  PageKpis,
+  PanelSkeleton,
   PhaseStepper,
   ProgressBar,
-  RadialProgress,
   SegmentedControl,
+  Select,
   Stack,
+  TableName,
   crumb,
   type DataTableColumn,
+  type MapMarker,
 } from '../components/ui'
-import { api, getErrorMessage } from '../lib/api'
+import { getErrorMessage } from '../lib/api'
+import { collectPages } from '../services/pagination'
+import { cn } from '../lib/cn'
+import {
+  clientsService,
+  contractsService,
+  projectsService,
+  quotesService,
+} from '../services'
 import {
   HEALTH_META,
-  aggregateStageProgress,
   buildPortfolio,
   clientsByLocation,
   daysRemaining,
+  isWorkCategory,
+  pipelineValue,
   portfolioStats,
+  recordsForWorkCategory,
   stageStepperSteps,
+  workDistribution,
+  type PipelineStage,
   type PortfolioHealth,
   type PortfolioItem,
+  type WorkCategory,
 } from '../lib/commandCenter'
 import { useAuthStore } from '../store/authStore'
 import type { ClientRecord } from '../types/client'
 import { money, type ContractRecord } from '../types/contract'
 import type { ProjectRecord } from '../types/project'
+import { WORK_CATALOG } from '../lib/workCatalog'
 import type { QuoteRecord } from '../types/quote'
 
 type ViewMode = 'grid' | 'analytical'
@@ -66,20 +85,22 @@ function PortfolioThumb({ item, large = false }: { item: PortfolioItem; large?: 
     <div
       className={
         large
-          ? 'relative flex aspect-[4/3] w-full items-end overflow-hidden rounded-[18px] bg-gradient-to-br from-forest-800 via-forest-700 to-forest-900 p-4 text-white'
-          : 'flex size-12 shrink-0 items-center justify-center rounded-xl bg-forest-100 text-sm font-bold text-forest-700 dark:bg-forest-500/20 dark:text-forest-300'
+          ? 'relative flex aspect-[4/3] w-full items-end overflow-hidden rounded-[18px] border border-forest-300/40 bg-gradient-to-br from-forest-50 via-forest-100 to-forest-200/80 p-4 text-forest-800 dark:border-forest-400/20 dark:from-forest-800 dark:via-forest-900 dark:to-forest-950 dark:text-forest-50'
+          : 'flex size-12 shrink-0 items-center justify-center rounded-xl border border-forest-300/35 bg-forest-100/70 text-sm font-bold text-forest-700 backdrop-blur-md dark:border-forest-400/25 dark:bg-forest-500/20 dark:text-forest-300'
       }
     >
       {large ? (
         <>
-          <span className="absolute top-3 left-3 rounded-full bg-forest-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+          <span className="absolute top-3 left-3 rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-white shadow-sm">
             #{String(item.index).padStart(2, '0')}
           </span>
           <div>
             <div className="text-lg font-extrabold tracking-tight">
               {item.projectNumber ?? item.name}
             </div>
-            <div className="text-sm text-white/75">{item.typeLabel}</div>
+            <div className="text-sm text-forest-700/75 dark:text-forest-100/70">
+              {item.typeLabel}
+            </div>
           </div>
         </>
       ) : (
@@ -108,8 +129,11 @@ export function DashboardPage() {
   const canViewProjects = hasPermission('projects.view')
 
   const [view, setView] = useState<ViewMode>('grid')
+  const [workCategory, setWorkCategory] = useState<WorkCategory | 'all'>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [ready, setReady] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [error, setError] = useState('')
   const [clients, setClients] = useState<ClientRecord[]>([])
   const [contracts, setContracts] = useState<ContractRecord[]>([])
@@ -123,33 +147,29 @@ export function DashboardPage() {
         const requests: Array<Promise<unknown>> = []
         if (canViewClients) {
           requests.push(
-            api
-              .get<{ success: boolean; data: ClientRecord[] }>('/clients')
-              .then((res) => setClients(res.data.data))
+            collectPages((paging) => clientsService.list(paging))
+              .then(setClients)
               .catch(() => setClients([])),
           )
         }
         if (canViewContracts) {
           requests.push(
-            api
-              .get<{ success: boolean; data: ContractRecord[] }>('/contracts')
-              .then((res) => setContracts(res.data.data))
+            collectPages((paging) => contractsService.list(paging))
+              .then(setContracts)
               .catch(() => setContracts([])),
           )
         }
         if (canViewQuotes) {
           requests.push(
-            api
-              .get<{ success: boolean; data: QuoteRecord[] }>('/quotes')
-              .then((res) => setQuotes(res.data.data))
+            collectPages((paging) => quotesService.list(paging))
+              .then(setQuotes)
               .catch(() => setQuotes([])),
           )
         }
         if (canViewProjects) {
           requests.push(
-            api
-              .get<{ success: boolean; data: ProjectRecord[] }>('/projects')
-              .then((res) => setProjects(res.data.data))
+            collectPages((paging) => projectsService.list(paging))
+              .then(setProjects)
               .catch(() => setProjects([])),
           )
         }
@@ -159,18 +179,34 @@ export function DashboardPage() {
         setError(getErrorMessage(err))
       } finally {
         setLoading(false)
+        setReady(true)
       }
     }
     void load()
-  }, [canViewClients, canViewContracts, canViewQuotes, canViewProjects])
+  }, [canViewClients, canViewContracts, canViewQuotes, canViewProjects, reloadKey])
 
-  const portfolio = useMemo(
-    () => buildPortfolio({ clients, contracts, quotes, projects }),
-    [clients, contracts, quotes, projects],
+  const scoped = useMemo(
+    () => recordsForWorkCategory({ clients, contracts, quotes, projects, category: workCategory }),
+    [clients, contracts, quotes, projects, workCategory],
   )
+  const portfolio = useMemo(() => buildPortfolio(scoped), [scoped])
   const stats = useMemo(() => portfolioStats(portfolio), [portfolio])
   const locationBars = useMemo(() => clientsByLocation(portfolio), [portfolio])
-  const stageBars = useMemo(() => aggregateStageProgress(projects), [projects])
+  const pipeline = useMemo(
+    () => pipelineValue({ quotes: scoped.quotes, contracts: scoped.contracts, projects: scoped.projects }),
+    [scoped],
+  )
+  const workLabel =
+    WORK_CATALOG.find((option) => option.id === workCategory)?.label ?? 'All work'
+  const workMix = useMemo(
+    () =>
+      workDistribution({
+        quotes: scoped.quotes,
+        projects: scoped.projects,
+        workType: workCategory,
+      }),
+    [scoped, workCategory],
+  )
 
   useEffect(() => {
     if (!portfolio.length) {
@@ -197,12 +233,10 @@ export function DashboardPage() {
       id: 'name',
       header: 'Client / project',
       cell: (item) => (
-        <div className="min-w-0">
-          <strong className="block truncate">{item.name}</strong>
-          <div className="truncate text-sm text-muted">
-            {item.projectNumber ? `${item.projectNumber} · ${item.typeLabel}` : item.typeLabel}
-          </div>
-        </div>
+        <TableName
+          name={item.name}
+          description={item.projectNumber ? `${item.projectNumber} · ${item.typeLabel}` : item.typeLabel}
+        />
       ),
     },
     {
@@ -229,88 +263,104 @@ export function DashboardPage() {
       className: 'w-32',
       cell: (item) => healthBadge(item.health),
     },
-    {
-      id: 'location',
-      header: 'Location',
-      className: 'w-36',
-      cell: (item) => <span className="truncate">{item.locationName}</span>,
-    },
   ]
-
-  if (loading) {
-    return (
-      <Stack className="gap-5">
-        <PageHeader
-          breadcrumbs={[crumb.crm, crumb.here('Command Center')]}
-          title="Command Center"
-          description="Loading portfolio…"
-        />
-        <LoadingState label="Loading command center…" />
-      </Stack>
-    )
-  }
 
   return (
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.crm, crumb.here('Command Center')]}
+        icon={<LayoutDashboard className="size-5" />}
         title="Command Center"
-        description={`Portfolio overview for ${organization?.name ?? 'your workspace'}${
-          user?.firstName ? ` · ${user.firstName}` : ''
-        }`}
+        description={
+          ready
+            ? `Portfolio overview for ${organization?.name ?? 'your workspace'}${
+                user?.firstName ? ` · ${user.firstName}` : ''
+              }`
+            : 'Loading portfolio…'
+        }
+        onRefresh={() => setReloadKey((value) => value + 1)}
+        refreshing={loading}
         actions={
-          <SegmentedControl
-            value={view}
-            onChange={(id) => setView(id as ViewMode)}
-            items={[
-              { id: 'grid', label: 'Grid' },
-              { id: 'analytical', label: 'Analytical' },
-            ]}
-          />
+          <>
+            <Select
+              id="work-type"
+              aria-label="Work type"
+              leadingIcon={<HardHat className="size-4" />}
+              className="w-64"
+              value={workCategory}
+              onChange={(event) => {
+                const next = event.target.value
+                setWorkCategory(isWorkCategory(next) ? next : 'all')
+              }}
+            >
+              <option value="all">All work</option>
+              {WORK_CATALOG.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+            <SegmentedControl
+              value={view}
+              onChange={(id) => setView(id as ViewMode)}
+              items={[
+                { id: 'grid', label: 'Grid' },
+                { id: 'analytical', label: 'Analytical' },
+              ]}
+            />
+          </>
         }
       />
 
       {error ? <AlertBanner message={error} /> : null}
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Residences"
-          value={stats.total}
-          hint="Clients in portfolio"
-          icon={<Home className="size-5" />}
-          tone="forest"
-          highlight
-        />
-        <MetricCard
-          label="On Track"
-          value={stats.onTrack}
-          hint={`${stats.onTrackPct}% of total`}
-          icon={<CheckCircle2 className="size-5" />}
-          tone="forest"
-          emptySpark
-        />
-        <MetricCard
-          label="Attention"
-          value={stats.attention}
-          hint={`${stats.attentionPct}% of total`}
-          icon={<AlertTriangle className="size-5" />}
-          tone="orange"
-          emptySpark
-        />
-        <MetricCard
-          label="At Risk"
-          value={stats.atRisk}
-          hint={`${stats.atRiskPct}% of total`}
-          icon={<TriangleAlert className="size-5" />}
-          tone="danger"
-          emptySpark
-        />
-      </div>
+      <PageKpis
+        loading={!ready}
+        items={[
+          {
+            id: 'residences',
+            label: 'Residences',
+            value: stats.total,
+            hint: workCategory === 'all' ? 'Clients in portfolio' : `${workLabel} clients`,
+            icon: <Home className="size-5" />,
+            tone: 'forest',
+          },
+          {
+            id: 'on-track',
+            label: 'On Track',
+            value: stats.onTrack,
+            hint: `${stats.onTrackPct}% of total`,
+            icon: <CheckCircle2 className="size-5" />,
+            tone: 'success',
+          },
+          {
+            id: 'attention',
+            label: 'Attention',
+            value: stats.attention,
+            hint: `${stats.attentionPct}% of total`,
+            icon: <AlertTriangle className="size-5" />,
+            tone: 'orange',
+          },
+          {
+            id: 'at-risk',
+            label: 'At Risk',
+            value: stats.atRisk,
+            hint: `${stats.atRiskPct}% of total`,
+            icon: <TriangleAlert className="size-5" />,
+            tone: 'danger',
+          },
+        ]}
+      />
 
-      {view === 'grid' ? (
+      {!ready ? (
+        <PanelSkeleton lines={8} />
+      ) : (
+        <div className="cultivate-reveal">
+          {view === 'grid' ? (
         <GridView
           items={portfolio}
           selected={selected}
+          workLabel={workCategory === 'all' ? undefined : workLabel}
           onSelect={setSelectedId}
           onOpenClient={(id) => navigate(`/app/clients/${id}`)}
           onOpenProject={(id) => navigate(`/app/projects/${id}`)}
@@ -319,33 +369,35 @@ export function DashboardPage() {
         <AnalyticalView
           stats={stats}
           items={portfolio}
+          workLabel={workCategory === 'all' ? undefined : workLabel}
+          workMix={workMix}
           locationBars={locationBars}
-          stageBars={stageBars}
+          pipeline={pipeline}
           columns={recentColumns}
           onRowClick={(item) => navigate(`/app/clients/${item.id}`)}
         />
+          )}
+        </div>
       )}
     </Stack>
   )
 }
 
 function AlertBanner({ message }: { message: string }) {
-  return (
-    <div className="rounded-[18px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
-      {message}
-    </div>
-  )
+  return <Alert variant="error">{message}</Alert>
 }
 
 function GridView({
   items,
   selected,
+  workLabel,
   onSelect,
   onOpenClient,
   onOpenProject,
 }: {
   items: PortfolioItem[]
   selected: PortfolioItem | null
+  workLabel?: string
   onSelect: (id: string) => void
   onOpenClient: (id: string) => void
   onOpenProject: (id: string) => void
@@ -353,14 +405,21 @@ function GridView({
   return (
     <Stack className="gap-5">
       {items.length === 0 ? (
-        <ChartFrame title="Portfolio grid" description="No clients in the portfolio yet.">
+        <ChartFrame
+          title="Portfolio grid"
+          description={
+            workLabel ? `No ${workLabel.toLowerCase()} work in the portfolio.` : 'No clients in the portfolio yet.'
+          }
+        >
           <p className="text-sm text-muted">
-            Add clients and start projects from signed contracts to populate the command center.
+            {workLabel
+              ? `Quotes, contracts, and projects tagged ${workLabel.toLowerCase()} show up here.`
+              : 'Add clients and start projects from signed contracts to populate the command center.'}
           </p>
           <div className="mt-4">
             <Link
               to="/app/clients"
-              className="inline-flex rounded-full bg-forest-700 px-4 py-2 text-sm font-semibold text-white"
+              className="inline-flex rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white"
             >
               Go to clients
             </Link>
@@ -376,11 +435,12 @@ function GridView({
                 key={item.id}
                 type="button"
                 onClick={() => onSelect(item.id)}
-                className={
+                className={cn(
+                  'cultivate-glass rounded-2xl p-2.5 text-left transition',
                   active
-                    ? 'rounded-2xl border-2 border-forest-600 bg-forest-50 p-2.5 text-left shadow-[0_10px_24px_rgba(21,47,18,0.12)] dark:bg-forest-500/10'
-                    : 'rounded-2xl border border-line/80 bg-cream-50 p-2.5 text-left transition hover:border-gold-400/50'
-                }
+                    ? 'border-forest-600 bg-forest-100/80 shadow-[0_12px_28px_rgba(36,80,34,0.22)] dark:bg-forest-500/20'
+                    : 'hover:border-forest-400/40',
+                )}
               >
                 <div className="flex items-start gap-2.5">
                   <PortfolioThumb item={item} />
@@ -426,13 +486,13 @@ function SelectedPortfolioCard({
   onOpenProject: (id: string) => void
 }) {
   const remaining = daysRemaining(selected.targetCompletionDate)
-  const currentStage = selected.stages.find((stage) => stage.status === 'in_progress')
+  const currentStage = selected.services.find((stage) => stage.status === 'in_progress')
   const meta = HEALTH_META[selected.health]
 
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line/80 bg-cream-50 shadow-[0_14px_40px_rgba(21,47,18,0.1)]">
-      <div className="grid gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="border-b border-line/70 p-4 lg:border-r lg:border-b-0">
+    <div className="cultivate-glass overflow-hidden rounded-[22px]">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="border-b border-white/40 p-4 lg:border-r lg:border-b-0 dark:border-white/10">
           <PortfolioThumb item={selected} large />
         </div>
 
@@ -480,7 +540,7 @@ function SelectedPortfolioCard({
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] md:items-end">
+          <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] md:items-end">
             <div>
               <div className="text-xs font-semibold tracking-wide text-muted uppercase">
                 Project Progress
@@ -540,13 +600,12 @@ function SelectedPortfolioCard({
             </div>
           </div>
 
-          <div className="border-t border-line/70 pt-4">
-            {selected.stages.length > 0 ? (
-              <PhaseStepper steps={stageStepperSteps(selected.stages)} />
+          <div className="border-t border-white/40 pt-4 dark:border-white/10">
+            {selected.services.length > 0 ? (
+              <PhaseStepper steps={stageStepperSteps(selected.services)} />
             ) : (
-              <p className="rounded-2xl border border-dashed border-line/80 bg-cream-100/60 px-4 py-5 text-sm text-muted">
-                No stages on this project yet. Add stages on the project page to populate this
-                timeline.
+              <p className="cultivate-glass-soft rounded-2xl border-dashed px-4 py-5 text-sm text-muted">
+                No services on this project yet.
               </p>
             )}
           </div>
@@ -559,22 +618,53 @@ function SelectedPortfolioCard({
 function AnalyticalView({
   stats,
   items,
+  workLabel,
+  workMix,
   locationBars,
-  stageBars,
+  pipeline,
   columns,
   onRowClick,
 }: {
   stats: ReturnType<typeof portfolioStats>
   items: PortfolioItem[]
+  workLabel?: string
+  workMix: ReturnType<typeof workDistribution>
   locationBars: Array<{ id: string; label: string; value: number }>
-  stageBars: Array<{ id: string; label: string; value: number }>
+  pipeline: PipelineStage[]
   columns: Array<DataTableColumn<PortfolioItem>>
   onRowClick: (item: PortfolioItem) => void
 }) {
+  const pipelineMax = Math.max(...pipeline.map((stage) => stage.value), 0)
+
+  const mapMarkers: MapMarker[] = items
+    .filter((item) => item.coordinates)
+    .map((item) => ({
+      id: item.id,
+      lat: item.coordinates!.lat,
+      lng: item.coordinates!.lng,
+      tone: HEALTH_META[item.health].tone,
+      popup: (
+        <div className="min-w-44">
+          <strong className="block text-sm text-ink">{item.name}</strong>
+          <span className="block text-xs text-muted">{item.address}</span>
+          <span className="mt-1 block text-xs text-muted">
+            {HEALTH_META[item.health].label}
+            {item.projectNumber ? ` · ${item.projectNumber}` : ''}
+          </span>
+        </div>
+      ),
+    }))
+  const unmappedCount = items.length - mapMarkers.length
+
   return (
     <Stack className="gap-5">
-      <div className="grid gap-4 xl:grid-cols-3">
-        <ChartFrame title="Status distribution" description="Portfolio health from live CRM data">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+        <ChartFrame
+          title="Status distribution"
+          description={
+            workLabel ? `${workLabel} clients by health` : 'Portfolio health from live CRM data'
+          }
+        >
           <DonutChart
             slices={[
               {
@@ -597,36 +687,53 @@ function AnalyticalView({
               },
             ]}
             centerLabel="Total"
-            emptyMessage="No residences yet"
+            emptyMessage={workLabel ? `No ${workLabel.toLowerCase()} clients` : 'No residences yet'}
           />
         </ChartFrame>
 
         <ChartFrame
-          title="Completion progress"
-          description="Average progress across real project stages in the portfolio"
+          title="Project types"
+          description={
+            workLabel
+              ? `${workLabel} jobs by project type`
+              : 'Subtypes, plus work types that have none. A job with two subtypes counts in both.'
+          }
         >
-          <div className="grid gap-5 sm:grid-cols-[160px_minmax(0,1fr)] sm:items-center">
-            <RadialProgress
-              value={stats.portfolioCompletion}
-              empty={stats.projectsWithStages === 0}
-              label="Portfolio completion"
-            />
-            {stageBars.length > 0 ? (
-              <HorizontalBarList
-                items={stageBars.map((stage) => ({
-                  id: stage.id,
-                  label: stage.label,
-                  value: stage.value,
-                  tone: 'forest',
-                }))}
-              />
-            ) : (
-              <p className="rounded-2xl border border-dashed border-line/80 bg-cream-100/60 px-4 py-6 text-sm text-muted">
-                No project stages yet. When projects have stages, this card shows average completion
-                by stage name across the portfolio.
-              </p>
-            )}
-          </div>
+          <DonutChart
+            slices={workMix.slices}
+            centerLabel="Jobs"
+            centerValue={workMix.jobs}
+            emptyMessage="No jobs in this view"
+          />
+        </ChartFrame>
+
+        <ChartFrame
+          title="Pipeline value"
+          description={
+            workLabel ? `${workLabel} quotes, contracts, and projects` : 'Quoted, signed, and in delivery'
+          }
+        >
+          {pipelineMax === 0 ? (
+            <p className="text-sm text-muted">
+              {workLabel ? `No ${workLabel.toLowerCase()} money in the pipeline.` : 'No quoted work yet.'}
+            </p>
+          ) : (
+            <ul className="flex flex-1 flex-col justify-center gap-5">
+              {pipeline.map((stage) => (
+                <li key={stage.id}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="truncate text-sm font-semibold text-ink">{stage.label}</span>
+                    <span className="shrink-0 text-sm font-bold text-ink">
+                      {money(stage.value)}
+                    </span>
+                  </div>
+                  <div className="mt-2">
+                    <ProgressBar value={stage.value} max={pipelineMax} tone={stage.tone} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </ChartFrame>
 
         <ChartFrame title="Clients by location" description="Distribution across operating locations">
@@ -642,39 +749,32 @@ function AnalyticalView({
         </ChartFrame>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <ChartFrame
           title="Project locations"
-          description="Map pins arrive with project geo data later"
+          description={
+            unmappedCount > 0
+              ? `${mapMarkers.length} mapped · ${unmappedCount} without a pin`
+              : 'Every client site, coloured by health'
+          }
           actions={
             <span className="inline-flex items-center gap-1.5 text-sm text-muted">
               <MapPin className="size-4" />
-              Locations summary
+              {mapMarkers.length} pinned
             </span>
           }
+          bodyClassName="p-3"
         >
-          {locationBars.length === 0 ? (
-            <p className="text-sm text-muted">No locations with clients yet.</p>
-          ) : (
-            <ul className="space-y-3">
-              {locationBars.map((location) => (
-                <li
-                  key={location.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-line/70 bg-cream-100/70 px-3.5 py-3"
-                >
-                  <div className="inline-flex min-w-0 items-center gap-2">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-100 text-forest-700 dark:bg-forest-500/20 dark:text-forest-300">
-                      <MapPin className="size-4" />
-                    </span>
-                    <span className="truncate font-semibold text-ink">{location.label}</span>
-                  </div>
-                  <span className="shrink-0 text-sm font-semibold text-muted">
-                    {location.value} client{location.value === 1 ? '' : 's'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <Suspense
+            fallback={
+              <div className="h-full min-h-72 animate-pulse rounded-[18px] bg-cream-200/50 dark:bg-white/5" />
+            }
+          >
+            <MarkerMap
+              markers={mapMarkers}
+              emptyMessage="No client addresses are pinned yet. Add a map location on a client to see it here."
+            />
+          </Suspense>
         </ChartFrame>
 
         <ChartFrame
@@ -692,7 +792,7 @@ function AnalyticalView({
         >
           <DataTable
             columns={columns}
-            data={items.slice(0, 8)}
+            data={items.slice(0, 5)}
             getRowId={(item) => item.id}
             emptyMessage="No clients in the portfolio yet."
             onRowClick={onRowClick}

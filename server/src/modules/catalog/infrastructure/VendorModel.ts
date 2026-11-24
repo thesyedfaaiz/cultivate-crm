@@ -1,0 +1,35 @@
+import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
+
+const vendorRateSchema = new Schema(
+  {
+    materialId: { type: Schema.Types.ObjectId, ref: 'Material', required: true },
+    rate: { type: Number, required: true, min: 0 },
+    stock: { type: Number, min: 0, default: 0 },
+    unit: { type: String, trim: true, default: 'EA' },
+    rateUpdatedAt: { type: Date, required: true },
+  },
+  { _id: true },
+);
+
+const vendorSchema = new Schema(
+  {
+    organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
+    name: { type: String, required: true, trim: true },
+    contactName: { type: String, trim: true },
+    phone: { type: String, trim: true },
+    email: { type: String, trim: true, lowercase: true },
+    region: { type: String, trim: true },
+    freightAmount: { type: Number, min: 0, default: 0 },
+    notes: { type: String, trim: true, maxlength: 2000 },
+    materials: { type: [vendorRateSchema], default: [] },
+    isActive: { type: Boolean, default: true },
+    deletedAt: { type: Date },
+  },
+  { timestamps: true },
+);
+
+vendorSchema.index({ organizationId: 1, name: 1 });
+
+export type VendorDocument = InferSchemaType<typeof vendorSchema> & { _id: Types.ObjectId };
+
+export const VendorModel = model('Vendor', vendorSchema);

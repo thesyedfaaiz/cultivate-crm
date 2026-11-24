@@ -1,0 +1,51 @@
+name: Deploy Lightsail
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: lightsail-prod
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to Lightsail
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Pull, build, restart on server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.LIGHTSAIL_HOST }}
+          username: ${{ secrets.LIGHTSAIL_USER }}
+          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          script_stop: true
+          command_timeout: 20m
+          script: |
+            set -euo pipefail
+            APP=/home/ubuntu/apps/cultivate-crm
+            cd "$APP"
+            git fetch origin main
+            git reset --hard origin/main
+            npm ci --prefix server
+            npm ci --prefix client
+            npm run build --prefix server
+            npm run build --prefix client
+            mkdir -p server/uploads
+            sudo cp scripts/nginx-cultivate-crm.conf /etc/nginx/sites-available/cultivate-crm
+            sudo ln -sfn /etc/nginx/sites-available/cultivate-crm /etc/nginx/sites-enabled/cultivate-crm
+            sudo rm -f /etc/nginx/sites-enabled/default
+            sudo nginx -t
+            sudo systemctl reload nginx
+            cd server
+            if pm2 describe cultivate-crm-api >/dev/null 2>&1; then
+              pm2 restart cultivate-crm-api --update-env
+            else
+              pm2 start dist/server.js --name cultivate-crm-api --cwd "$APP/server"
+            fi
+            pm2 save
+            curl -fsS http://127.0.0.1:5000/health
+            echo
+            echo "Deploy OK"

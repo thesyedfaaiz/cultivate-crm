@@ -28,6 +28,7 @@ interface AuthState {
   login: (payload: { email: string; password: string }) => Promise<void>
   logout: () => Promise<void>
   switchOrganization: (organizationId: string) => Promise<void>
+  patchOrganization: (patch: Partial<AuthOrganization>) => void
   hasPermission: (key: string) => boolean
 }
 
@@ -139,6 +140,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       accessToken: get().accessToken ?? undefined,
     })
     setOrganizationId(organizationId)
+  },
+
+  patchOrganization: (patch) => {
+    const current = get().organization
+    if (!current) return
+    set({ organization: { ...current, ...patch } })
   },
 
   hasPermission: (key) => get().permissions.some((item) => item.permissionKey === key),

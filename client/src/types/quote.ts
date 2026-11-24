@@ -1,4 +1,5 @@
 import type { ClientRecord } from './client'
+import type { ProjectSubtypeId, WorkTypeId } from '../lib/workCatalog'
 
 export type QuoteStatus =
   | 'draft'
@@ -9,17 +10,10 @@ export type QuoteStatus =
   | 'declined'
   | 'expired'
 
-export type QuoteProjectType =
-  | 'landscape'
-  | 'hardscape'
-  | 'construction'
-  | 'inspection'
-  | 'maintenance'
-  | 'other'
-
-export type QuoteLineKind = 'simple' | 'material' | 'stage' | 'custom'
+export type QuoteLineKind = 'simple' | 'material' | 'custom'
 
 export interface QuoteLineMaterial {
+  materialId?: string
   materialName: string
   qtyPerUnit: number
   materialUnit?: string
@@ -27,12 +21,19 @@ export interface QuoteLineMaterial {
   materialQty?: number
   rate: number
   cost?: number
+  rateSource?: 'manual' | 'vendor'
+  vendorId?: string
   vendorName?: string
+  rateUpdatedAt?: string
+  stock?: number
+  added?: boolean
 }
 
 export interface QuoteLineExtra {
   label: string
   amount: number
+  source?: 'manual' | 'freight'
+  vendorId?: string
 }
 
 export interface QuoteLine {
@@ -73,7 +74,8 @@ export interface QuoteRecord {
   _id: string
   quoteNumber: string
   title: string
-  projectType: QuoteProjectType
+  workType: WorkTypeId
+  projectTypes: ProjectSubtypeId[]
   status: QuoteStatus
   quoteDate?: string
   validUntil?: string
@@ -89,10 +91,23 @@ export interface QuoteRecord {
   averageMarginPercent: number
   grandTotal: number
   needsApproval: boolean
+  designAvailable?: boolean
   notes?: string
   terms?: string
   createdAt?: string
   updatedAt?: string
+}
+
+export interface QuotePreview {
+  subtotal: number
+  totalDiscount: number
+  totalCost: number
+  totalMargin: number
+  taxAmount: number
+  grandTotal: number
+  averageMarginPercent: number
+  needsApproval: boolean
+  lines: QuoteLine[]
 }
 
 export interface QuoteSettings {
@@ -101,6 +116,8 @@ export interface QuoteSettings {
   minMarginPercent: number
   quoteValidityDays: number
   defaultPaymentTerms: string
+  defaultWastagePercent: number
+  rateStaleDays: number
 }
 
 export const QUOTE_STATUS_OPTIONS: Array<{ value: QuoteStatus; label: string }> = [
@@ -113,21 +130,12 @@ export const QUOTE_STATUS_OPTIONS: Array<{ value: QuoteStatus; label: string }> 
   { value: 'expired', label: 'Expired' },
 ]
 
-export const PROJECT_TYPE_OPTIONS: Array<{ value: QuoteProjectType; label: string }> = [
-  { value: 'landscape', label: 'Landscape' },
-  { value: 'hardscape', label: 'Hardscape' },
-  { value: 'construction', label: 'Construction' },
-  { value: 'inspection', label: 'Inspection' },
-  { value: 'maintenance', label: 'Maintenance' },
-  { value: 'other', label: 'Other' },
-]
-
 export function money(value: number, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value || 0)
 }
 
 export function emptyQuoteLine(kind: QuoteLineKind = 'simple'): QuoteLine {
-  const usesExplicitSell = kind === 'simple' || kind === 'stage' || kind === 'custom'
+  const usesExplicitSell = kind === 'simple' || kind === 'custom'
   return {
     kind,
     name: '',
@@ -167,23 +175,27 @@ export function toQuotePayload(quote: {
   clientId: string
   locationId: string
   title: string
-  projectType: QuoteProjectType
+  workType: WorkTypeId
+  projectTypes: ProjectSubtypeId[]
   quoteDate?: string
   validUntil?: string
   taxPercent: number
   notes?: string
   terms?: string
   status?: QuoteStatus
+  designAvailable?: boolean
   lines: QuoteLine[]
 }) {
   return {
     clientId: quote.clientId,
     locationId: quote.locationId,
     title: quote.title,
-    projectType: quote.projectType,
+    workType: quote.workType,
+    projectTypes: quote.projectTypes,
     quoteDate: quote.quoteDate,
     validUntil: quote.validUntil,
     taxPercent: quote.taxPercent,
+    ...(typeof quote.designAvailable === 'boolean' ? { designAvailable: quote.designAvailable } : {}),
     notes: quote.notes,
     terms: quote.terms,
     status: quote.status === 'pending_approval' || quote.status === 'approved' || quote.status === 'sent' || quote.status === 'draft'
@@ -209,14 +221,24 @@ export function toQuotePayload(quote: {
         labourCost: line.labourCost,
         overheadPercent: line.overheadPercent,
         materials: line.materials.map((item) => ({
+          materialId: item.materialId,
           materialName: item.materialName,
           qtyPerUnit: item.qtyPerUnit,
           materialUnit: item.materialUnit,
           wastagePercent: item.wastagePercent,
           rate: item.rate,
+          rateSource: item.rateSource,
+          vendorId: item.vendorId,
           vendorName: item.vendorName,
+          rateUpdatedAt: item.rateUpdatedAt,
+          ...(item.added ? { added: true } : {}),
         })),
-        extras: line.extras,
+        extras: line.extras.map((item) => ({
+          label: item.label,
+          amount: item.amount,
+          source: item.source,
+          vendorId: item.vendorId,
+        })),
         discountType: line.discountType,
         discountValue: line.discountValue,
         marginMode,

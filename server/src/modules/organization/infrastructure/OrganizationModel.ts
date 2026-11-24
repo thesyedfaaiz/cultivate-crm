@@ -1,4 +1,5 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
+import { createAddressSchema } from '../../../shared/domain/geo.js';
 
 const organizationSchema = new Schema(
   {
@@ -9,6 +10,9 @@ const organizationSchema = new Schema(
     currency: { type: String, default: 'USD', uppercase: true },
     timezone: { type: String, default: 'America/Chicago' },
     logoUrl: { type: String },
+    /** Storage key for logoUrl, so a replacement can delete the previous file. */
+    logoKey: { type: String },
+    address: { type: createAddressSchema() },
     primaryEmail: { type: String, lowercase: true, trim: true },
     primaryPhone: { type: String, trim: true },
     website: { type: String, trim: true },
@@ -21,6 +25,7 @@ const organizationSchema = new Schema(
       overheadPercent: { type: Number, default: 10 },
       minMarginPercent: { type: Number, default: 30 },
       defaultWastagePercent: { type: Number, default: 0 },
+      rateStaleDays: { type: Number, default: 30 },
     },
   },
   { timestamps: true },

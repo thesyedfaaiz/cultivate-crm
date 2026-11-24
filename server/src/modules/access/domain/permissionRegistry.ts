@@ -65,7 +65,7 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   { key: 'projects.view', module: 'projects', description: 'View projects', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'projects.manage', module: 'projects', description: 'Create and update projects', defaultScopes: ['organization', 'location'] },
   { key: 'projects.assign', module: 'projects', description: 'Assign staff to projects', defaultScopes: ['organization', 'location'] },
-  { key: 'stages.manage', module: 'projects', description: 'Manage project stages', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'stages.manage', module: 'projects', description: 'Update stages inside a project service', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'tasks.view', module: 'projects', description: 'View tasks', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'tasks.manage', module: 'projects', description: 'Manage tasks', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'media.upload', module: 'projects', description: 'Upload progress media', defaultScopes: ['assigned'] },
@@ -73,8 +73,8 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   // Finance
   { key: 'payments.view', module: 'payments', description: 'View payments and receivables', defaultScopes: ['organization', 'location'] },
   { key: 'payments.record', module: 'payments', description: 'Record payments', defaultScopes: ['organization', 'location'] },
-  { key: 'costs.view', module: 'payments', description: 'View project costs', defaultScopes: ['organization', 'location', 'assigned'] },
-  { key: 'costs.manage', module: 'payments', description: 'Record project costs', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'costs.view', module: 'payments', description: 'View expected and actual project service costs', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'costs.manage', module: 'payments', description: 'Record actual cost when a project service is complete', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'financials.view', module: 'payments', description: 'View margins and financial summaries', defaultScopes: ['organization', 'location'] },
 
   // Communications
@@ -88,7 +88,8 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   { key: 'drawings.upload', module: 'drawings', description: 'Upload drawings', defaultScopes: ['assigned'] },
   { key: 'drawings.approve', module: 'drawings', description: 'Approve drawings', defaultScopes: ['assigned'] },
   { key: 'reports.view', module: 'reports', description: 'View reports and dashboards', defaultScopes: ['organization', 'location'] },
-  { key: 'portal.access', module: 'portal', description: 'Access client portal', defaultScopes: ['own'] },
+  // Reserved for a later client-login portal. Not granted to staff roles in Phase 1.
+  { key: 'portal.access', module: 'portal', description: 'Access client portal (future)', defaultScopes: ['own'] },
 ];
 
 const allKeys = PERMISSION_REGISTRY.map((p) => p.key);
@@ -123,14 +124,17 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
     description: 'Builds quotes and applies discounts within limit.',
     isLocked: false,
     permissions: [
-      ...grants(['org.view', 'locations.view', 'settings.view', 'catalog.view', 'clients.view', 'leads.view', 'leads.manage'], 'organization'),
+      ...grants(
+        ['org.view', 'locations.view', 'settings.view', 'catalog.view', 'vendors.view', 'clients.view', 'leads.view', 'leads.manage'],
+        'organization',
+      ),
       ...grants(['clients.create', 'clients.update', 'quotes.view', 'quotes.create', 'quotes.update', 'quotes.discount.apply', 'quotes.send'], 'location'),
     ],
   },
   {
     key: 'project_manager',
     name: 'Project Manager',
-    description: 'Runs projects, stages, staff assignment, and client updates.',
+    description: 'Runs projects, service stages, staff assignment, and client updates.',
     isLocked: false,
     permissions: [
       ...grants(['org.view', 'locations.view', 'settings.view', 'users.view', 'clients.view', 'quotes.view', 'contracts.view', 'catalog.view', 'communications.view', 'costs.view'], 'organization'),
@@ -145,6 +149,7 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
           'change_orders.manage',
           'communications.send',
           'media.upload',
+          'costs.manage',
         ],
         'location',
       ),
@@ -153,10 +158,10 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
   {
     key: 'site_supervisor',
     name: 'Site Supervisor',
-    description: 'Oversees field execution on assigned projects.',
+    description: 'Oversees field execution on assigned projects and records actual service cost when work is done.',
     isLocked: false,
     permissions: [
-      ...grants(['org.view', 'locations.view'], 'organization'),
+      ...grants(['org.view', 'locations.view', 'costs.view'], 'organization'),
       ...grants(['projects.view', 'stages.manage', 'tasks.view', 'tasks.manage', 'media.upload', 'costs.manage', 'communications.view'], 'assigned'),
     ],
   },
@@ -203,6 +208,13 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
       ...grants(['org.view', 'locations.view', 'projects.view', 'drawings.view'], 'organization'),
       ...grants(['drawings.upload', 'media.upload'], 'assigned'),
     ],
+  },
+  {
+    key: 'design_manager',
+    name: 'Design Manager',
+    description: 'Leads design work. Not assigned yet.',
+    isLocked: false,
+    permissions: [],
   },
   {
     key: 'architect',

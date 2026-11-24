@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Check, FileText, KeyRound, Lock, Pencil, Plus, Shield, Trash2 } from 'lucide-react'
 import {
   Alert,
   Badge,
@@ -8,13 +8,17 @@ import {
   DataTable,
   Field,
   Input,
-  Modal,
+  Drawer,
+  Toggle,
   PageHeader,
+  PageKpis,
   Stack,
+  TableName,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
-import { api, getErrorMessage } from '../../lib/api'
+import { getErrorMessage } from '../../lib/api'
+import { accessService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import type { PermissionDefinition, PermissionScope, RoleRecord } from '../../types/auth'
 
@@ -48,22 +52,20 @@ function PermissionPicker({
           <strong className="capitalize text-ink">{moduleName}</strong>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {items.map((permission) => (
-              <label
+              <Toggle
                 key={permission.key}
-                className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5"
-              >
-                <input
-                  type="checkbox"
-                  className="mt-1 accent-brand-500"
-                  disabled={disabled}
-                  checked={selectedKeys.includes(permission.key)}
-                  onChange={() => onToggle(permission.key)}
-                />
-                <span>
-                  <strong className="block text-sm">{permission.key}</strong>
-                  <span className="text-sm text-muted">{permission.description}</span>
-                </span>
-              </label>
+                size="sm"
+                disabled={disabled}
+                checked={selectedKeys.includes(permission.key)}
+                onChange={() => onToggle(permission.key)}
+                className="cultivate-glass-soft w-full items-start gap-3 rounded-xl px-3 py-2.5"
+                label={
+                  <span>
+                    <strong className="block text-sm">{permission.key}</strong>
+                    <span className="block text-sm font-normal text-muted">{permission.description}</span>
+                  </span>
+                }
+              />
             ))}
           </div>
         </Stack>
@@ -93,12 +95,12 @@ export function RolesPage() {
   async function load() {
     setLoading(true)
     try {
-      const [rolesRes, permissionsRes] = await Promise.all([
-        api.get<{ success: boolean; data: RoleRecord[] }>('/access/roles'),
-        api.get<{ success: boolean; data: PermissionDefinition[] }>('/access/permissions'),
+      const [roleList, permissionList] = await Promise.all([
+        accessService.listRoles(),
+        accessService.listPermissions(),
       ])
-      setRoles(rolesRes.data.data)
-      setPermissions(permissionsRes.data.data)
+      setRoles(roleList)
+      setPermissions(permissionList)
       setError('')
     } catch (err) {
       setError(getErrorMessage(err))
@@ -110,6 +112,42 @@ export function RolesPage() {
   useEffect(() => {
     void load()
   }, [])
+
+  const kpis = useMemo(() => {
+    const system = roles.filter((item) => item.isSystem).length
+    const custom = roles.filter((item) => !item.isSystem).length
+    const locked = roles.filter((item) => item.isLocked).length
+    return [
+      {
+        id: 'total',
+        label: 'Total roles',
+        value: roles.length,
+        icon: <Shield className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'system',
+        label: 'System',
+        value: system,
+        icon: <KeyRound className="size-5" />,
+        tone: 'blue' as const,
+      },
+      {
+        id: 'custom',
+        label: 'Custom',
+        value: custom,
+        icon: <Plus className="size-5" />,
+        tone: 'gold' as const,
+      },
+      {
+        id: 'locked',
+        label: 'Locked',
+        value: locked,
+        icon: <Lock className="size-5" />,
+        tone: 'orange' as const,
+      },
+    ]
+  }, [roles])
 
   function openCreateModal() {
     setModalMode('create')
@@ -165,13 +203,13 @@ export function RolesPage() {
 
     try {
       if (modalMode === 'create') {
-        await api.post('/access/roles', {
+        await accessService.createRole({
           name,
           description: description || undefined,
           permissions: permissionPayload,
         })
       } else if (editingRole) {
-        await api.patch(`/access/roles/${editingRole._id}`, {
+        await accessService.updateRole(editingRole._id, {
           name: editingRole.isSystem ? undefined : name,
           description: description || undefined,
           permissions: editingRole.isLocked ? undefined : permissionPayload,
@@ -193,7 +231,7 @@ export function RolesPage() {
 
     setError('')
     try {
-      await api.delete(`/access/roles/${role._id}`)
+      await accessService.deleteRole(role._id)
       await load()
     } catch (err) {
       setError(getErrorMessage(err))
@@ -205,15 +243,17 @@ export function RolesPage() {
       id: 'name',
       header: 'Role',
       cell: (role) => (
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <strong>{role.name}</strong>
-            {role.isLocked ? <Badge variant="locked">Locked</Badge> : null}
-            {role.isSystem && !role.isLocked ? <Badge>System</Badge> : null}
-            {!role.isSystem ? <Badge variant="muted">Custom</Badge> : null}
-          </div>
-          <p className="mt-1 text-sm text-muted">{role.description || role.key}</p>
-        </div>
+        <TableName
+          name={role.name}
+          description={role.description || role.key}
+          addon={
+            <>
+              {role.isLocked ? <Badge variant="locked" icon={<Lock className="size-3" />}>Locked</Badge> : null}
+              {role.isSystem && !role.isLocked ? <Badge>System</Badge> : null}
+              {!role.isSystem ? <Badge variant="muted">Custom</Badge> : null}
+            </>
+          }
+        />
       ),
     },
     {
@@ -266,8 +306,11 @@ export function RolesPage() {
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.admin, crumb.here('Roles')]}
+        icon={<Shield className="size-5" />}
         title="Roles & Permissions"
-        description="Default roles ship with every company. Create custom roles or edit permission bundles in a modal."
+        description="System roles plus any custom permission bundles you add."
+        onRefresh={() => void load()}
+        refreshing={loading}
         actions={
           canManage ? (
             <Button type="button" onClick={openCreateModal}>
@@ -278,6 +321,8 @@ export function RolesPage() {
         }
       />
 
+      <PageKpis loading={loading && roles.length === 0} items={kpis} />
+
       {error ? <Alert variant="error">{error}</Alert> : null}
 
       <DataTable
@@ -285,14 +330,16 @@ export function RolesPage() {
         data={roles}
         getRowId={(role) => role._id}
         loading={loading}
+        emptyIcon={<Shield className="size-5" />}
         emptyMessage="No roles found."
         onRowClick={(role) => openEditModal(role)}
       />
 
-      <Modal
+      <Drawer
         open={modalOpen}
         onClose={closeModal}
-        size="xl"
+        width="xl"
+        icon={<Shield className="size-5" />}
         title={modalMode === 'create' ? 'Create role' : `Edit ${editingRole?.name ?? 'role'}`}
         description={
           isLockedEdit
@@ -305,7 +352,7 @@ export function RolesPage() {
               Cancel
             </Button>
             {canManage && !isLockedEdit ? (
-              <Button type="submit" form="role-form" disabled={saving}>
+              <Button type="submit" form="role-form" disabled={saving} icon={<Check className="size-4" />}>
                 {saving ? 'Saving…' : modalMode === 'create' ? 'Create role' : 'Save changes'}
               </Button>
             ) : null}
@@ -318,6 +365,7 @@ export function RolesPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Role name" htmlFor="roleName">
               <Input
+                leadingIcon={<Shield className="size-4" />}
                 id="roleName"
                 required
                 disabled={isLockedEdit || (modalMode === 'edit' && editingRole?.isSystem)}
@@ -327,6 +375,7 @@ export function RolesPage() {
             </Field>
             <Field label="Description" htmlFor="roleDescription">
               <Input
+                leadingIcon={<FileText className="size-4" />}
                 id="roleDescription"
                 disabled={isLockedEdit}
                 value={description}
@@ -342,7 +391,7 @@ export function RolesPage() {
             onToggle={toggleKey}
           />
         </form>
-      </Modal>
+      </Drawer>
     </Stack>
   )
 }

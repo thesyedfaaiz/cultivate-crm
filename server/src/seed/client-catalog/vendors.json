@@ -1,0 +1,154 @@
+[
+  {
+    "name": "TimberTech",
+    "region": "",
+    "notes": "Composite and Advanced PVC decking colors from the client board. No prices were on the board.",
+    "materials": [
+      "TimberTech Composite Whitewash Cedar",
+      "TimberTech Composite Pecan",
+      "TimberTech Composite Mocha",
+      "TimberTech Composite Ashwood",
+      "TimberTech Composite Tigerwood",
+      "TimberTech Composite Espresso",
+      "TimberTech Composite Maritime Gray",
+      "TimberTech Composite Dark Oak",
+      "TimberTech Composite Weathered Oak",
+      "TimberTech Composite Natural White Oak",
+      "TimberTech Composite Antique Leather",
+      "TimberTech Composite Dark Roast",
+      "TimberTech Composite Dark Teak",
+      "TimberTech Composite Sandy Birch",
+      "TimberTech Composite Silver Maple",
+      "TimberTech Composite Rustic Elm",
+      "TimberTech Composite Sea Salt Gray",
+      "TimberTech Composite Coconut Husk",
+      "TimberTech Composite Stone Ash",
+      "TimberTech Composite Brown Oak",
+      "TimberTech Composite Dark Cocoa",
+      "TimberTech Composite Driftwood",
+      "TimberTech Composite Reclaimed Chestnut",
+      "TimberTech Advanced PVC Mahogany",
+      "TimberTech Advanced PVC Dark Hickory",
+      "TimberTech Advanced PVC Weathered Teak",
+      "TimberTech Advanced PVC Oyster",
+      "TimberTech Advanced PVC Coastline",
+      "TimberTech Advanced PVC Slate Gray",
+      "TimberTech Advanced PVC American Walnut",
+      "TimberTech Advanced PVC Castle Gate",
+      "TimberTech Advanced PVC Boardwalk",
+      "TimberTech Advanced PVC Kona",
+      "TimberTech Advanced PVC Brownstone",
+      "TimberTech Advanced PVC French White Oak"
+    ],
+    "freightAmount": 275
+  },
+  {
+    "name": "Eldorado Stone",
+    "region": "Oceanside, CA",
+    "notes": "Architectural stone veneer. Part of Westlake Royal Stone Solutions. No prices were on the board.",
+    "materials": [
+      "Eldorado Stacked Stone Dark Rundle",
+      "Eldorado Stacked Stone Dry Creek",
+      "Eldorado Stacked Stone Daybreak",
+      "Eldorado Stacked Stone Koryak Ridge",
+      "Eldorado Stacked Stone Nantucket",
+      "Eldorado Stacked Stone Silver Lining",
+      "Eldorado European Ledge Sea Cliff",
+      "Eldorado European Ledge Zinc",
+      "Eldorado European Ledge Linen",
+      "Eldorado European Ledge Sidewalk",
+      "Eldorado European Ledge Glacier",
+      "Eldorado European Ledge Iron Mill",
+      "Eldorado Fieldledge Padova",
+      "Eldorado Fieldledge Andante",
+      "Eldorado Fieldledge Veneto"
+    ],
+    "freightAmount": 225
+  },
+  {
+    "name": "in-lite",
+    "region": "",
+    "notes": "Low-voltage outdoor lighting fixtures. No prices were on the board.",
+    "materials": [
+      "in-lite Liv",
+      "in-lite Liv Low",
+      "in-lite Evo",
+      "in-lite Miniscope",
+      "in-lite Scope",
+      "in-lite Big Scope",
+      "in-lite Fusion",
+      "in-lite Evo Ground 200",
+      "in-lite Hyve",
+      "in-lite Halo Up Down",
+      "in-lite Blink",
+      "in-lite Wedge"
+    ],
+    "freightAmount": 45
+  },
+  {
+    "name": "Aquascape",
+    "region": "",
+    "notes": "Pond, waterfall, and fountain systems. The board shows installations, not named products or prices. Applewood Landscaping is printed as a certified Aquascape contractor; that company is not seeded.",
+    "materials": [],
+    "freightAmount": 85
+  },
+  {
+    "name": "Belgard",
+    "region": "",
+    "notes": "Porcelain pavers. No prices were on the board.",
+    "materials": [
+      "Belgard Ardesi",
+      "Belgard Glocal",
+      "Belgard Jurupa",
+      "Belgard Lagoon",
+      "Belgard Na.Me",
+      "Belgard Noon",
+      "Belgard Quartziti 2.0",
+      "Belgard Silverlake",
+      "Belgard Verona"
+    ],
+    "freightAmount": 195
+  },
+  {
+    "name": "Peninsula Building Materials",
+    "region": "",
+    "notes": "Masonry distributor shown with flagstone, limestone, and bluestone. No prices were on the board.",
+    "materials": [
+      "Flagstone",
+      "Limestone",
+      "Bluestone"
+    ],
+    "freightAmount": 150
+  },
+  {
+    "name": "Techo-Bloc",
+    "region": "",
+    "notes": "Paver styles. The board says a display is at Central Home Supply, 180 El Pueblo Rd, Scotts Valley, CA 95066.",
+    "materials": [
+      "Techo-Bloc Blu 80 Polished",
+      "Techo-Bloc Blu 80 Slate",
+      "Techo-Bloc Blu 80 Smooth",
+      "Techo-Bloc Industria Smooth",
+      "Techo-Bloc Mista",
+      "Techo-Bloc Linea",
+      "Techo-Bloc Eva",
+      "Techo-Bloc Sleek",
+      "Techo-Bloc Antika",
+      "Techo-Bloc Hexa",
+      "Techo-Bloc Industria Triangle Granitex",
+      "Techo-Bloc Industria Polished",
+      "Techo-Bloc Diamond Smooth",
+      "Techo-Bloc Travertina Raw",
+      "Techo-Bloc Borealis",
+      "Techo-Bloc Para"
+    ],
+    "freightAmount": 185
+  },
+  {
+    "name": "Central Home Supply",
+    "region": "Scotts Valley, CA",
+    "notes": "Building materials and landscape supplier named as the Techo-Bloc display location. No separate product list or prices.",
+    "materials": [],
+    "freightAmount": 125
+  }
+]

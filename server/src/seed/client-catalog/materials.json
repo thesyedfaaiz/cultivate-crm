@@ -1,0 +1,1955 @@
+[
+  {
+    "name": "Eastern Redbud (Cercis canadensis)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 285.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: early spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Palo Verde (Parkinsonia aculeata)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 245.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: spring to early summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Crape Myrtle (Lagerstroemia indica)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 220.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Bottlebrush Tree (Callistemon citrinus)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 195.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Jacaranda (Jacaranda mimosifolia)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 340.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Japanese Maple (Acer palmatum)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 425.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Magnolia (Magnolia spp.)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 380.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Chinese Pistache (Pistacia chinensis)",
+    "group": "Vibrant trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 310.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Meyer Lemon (Citrus x meyeri)",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 145.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Sumo Mandarin (Citrus reticulata 'Shiranui')",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 165.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Bearss Lime / Persian Lime (Citrus x latifolia)",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 125.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Fig (Ficus carica)",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 95.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Fuyu Persimmon (Diospyros kaki)",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 140.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Navel Orange / Cara Cara (Citrus sinensis)",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 135.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Minneola Tangelo (Citrus x tangelo)",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 145.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Satsuma Plum (Prunus salicina 'Satsuma')",
+    "group": "Fruit trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 120.0,
+    "description": "Sun: Full. Water: Moderate. Fruit: late summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Swan Hill Olive (Olea europaea 'Swan Hill')",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 485.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Indian Laurel (Ficus nitida)",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 165.0,
+    "description": "Sun: Full to partial. Water: Moderate.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Boxwood (Buxus)",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 48.0,
+    "description": "Sun: Full to partial. Water: Moderate.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Arborvitae (Thuja occidentalis)",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 85.0,
+    "description": "Sun: Full to partial. Water: Moderate.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Lemon Cypress (Cupressus macrocarpa)",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 65.0,
+    "description": "Sun: Full to partial. Water: Moderate.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "African Fern Pine (Podocarpus gracilior)",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 175.0,
+    "description": "Sun: Full to partial. Water: Moderate.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Italian Cypress (Cupressus sempervirens)",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 95.0,
+    "description": "Sun: Full. Water: Moderate.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Magnolia Little Gem (Magnolia grandiflora 'Little Gem')",
+    "group": "Evergreens",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 210.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Canary Island Palm (Phoenix canariensis)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 1250.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Queen Palm (Syagrus romanzoffiana)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 450.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "King Palm (Archontophoenix cunninghamiana)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 380.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Pygmy Date Palm (Phoenix roebelenii)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 185.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Mediterranean Fan Palm (Chamaerops humilis)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 165.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Date Palm (Phoenix dactylifera)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 1450.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Sago Palm (Cycas revoluta)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 145.0,
+    "description": "Sun: Full to partial. Water: Moderate.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Dragon Tree (Dracaena draco)",
+    "group": "Palm trees",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 220.0,
+    "description": "Sun: Full to partial. Water: Low to moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Hibiscus (Hibiscus rosa-sinensis)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 35.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Star Jasmine (Trachelospermum jasminoides)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 18.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Bird of Paradise (Strelitzia reginae)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 42.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Bougainvillea (Bougainvillea spp.)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 38.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Heavenly Bamboo (Nandina domestica)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 28.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Leucadendron (Leucadendron spp.)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 45.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Azalea (Rhododendron spp.)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 32.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Fuchsia (Fuchsia spp.)",
+    "group": "Tropical",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 18.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: late spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "California Lilac (Ceanothus spp.)",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 36.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Dwarf Bottlebrush (Callistemon citrinus)",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 32.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "English Lavender (Lavandula angustifolia)",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 14.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Mexican Bush Sage (Salvia leucantha)",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 16.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Kangaroo Paw (Anigozanthos spp.)",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 22.0,
+    "description": "Sun: Full to partial. Water: Low to moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Little Ollie Dwarf Olive (Olea europaea 'Little Ollie')",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 48.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Lantana (Lantana camara)",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 12.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: late spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Indian Summer Peruvian Lily (Alstroemeria 'Indian Summer')",
+    "group": "Shrubs",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 18.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: late spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Blue Fescue (Festuca glauca)",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 12.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "New Zealand Flax (Phormium tenax)",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 35.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: late spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Lomandra (Lomandra longifolia)",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 16.0,
+    "description": "Sun: Full to partial. Water: Low to moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Pink Muhly Grass (Muhlenbergia capillaris)",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 18.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Purple Fountain Grass (Pennisetum setaceum 'Rubrum')",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 16.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Reed Forrester Grass (Calamagrostis x acutiflora 'Karl Foerster')",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 18.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late spring.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Feather Reed Grass (Calamagrostis acutiflora)",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 18.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: late spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Leatherleaf Sedge (Carex buchananii)",
+    "group": "Decorative grass",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 14.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: late spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Parryi Agave (Agave parryi)",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 45.0,
+    "description": "Sun: Full. Water: Low. Bloom: late summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Aloe Vera (Aloe barbadensis miller)",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 18.0,
+    "description": "Sun: Full. Water: Low. Bloom: winter.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Blue Foxtail Agave (Agave luffa)",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 55.0,
+    "description": "Sun: Full. Water: Low. Bloom: late summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Aeonium Sunburst (Aeonium 'Sunburst')",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 14.0,
+    "description": "Sun: Full to partial. Water: Low. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Echeveria (Echeveria spp.)",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 12.0,
+    "description": "Sun: Full to partial. Water: Low. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Chaparral Yucca (Hesperoyucca whipplei)",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 28.0,
+    "description": "Sun: Full to partial. Water: Low. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Pincushion Flower (Scabiosa spp.)",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 12.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Fire Sticks (Euphorbia tirucalli 'Firesticks')",
+    "group": "Succulents and cacti",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 16.0,
+    "description": "Sun: Full to partial. Water: Low. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Celosia (Celosia spp.)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 8.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Verbena (Verbena spp.)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 8.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Sweet Alyssum (Lobularia maritima)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 6.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Moss Rose (Portulaca grandiflora)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 6.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Marigold (Tagetes spp.)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 5.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Nasturtium (Tropaeolum majus)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 6.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Soapbush (Ceanothus americanus)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 22.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Snapdragon (Antirrhinum majus)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 6.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Lily of the Nile (Agapanthus spp.)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 16.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "White Yarrow (Achillea millefolium)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 12.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Mystic Spires Salvia (Salvia x 'Mystic Spires')",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 14.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Stonecrop (Sedum 'Autumn Joy')",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 10.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: late summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Creeping Thyme (Thymus serpyllum)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 8.0,
+    "description": "Sun: Full. Water: Low to moderate. Bloom: spring to summer.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Amber Flower Carpet Rose (Rosa 'Amber Flower Carpet')",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 28.0,
+    "description": "Sun: Full. Water: Moderate. Bloom: spring to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Lilyturf (Liriope muscari)",
+    "group": "Perennials",
+    "vendor": null,
+    "unit": "EA",
+    "manualCost": 9.0,
+    "description": "Sun: Full to partial. Water: Moderate. Bloom: summer to fall.",
+    "source": "Portfolio and Inspiration Guide"
+  },
+  {
+    "name": "Black Chip",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 72.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Brown Chip",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 68.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Red Chip",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 74.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Canyon Fines",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 68.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Screened Soil",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 42.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Olympia Sand",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 55.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Play Pad",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 48.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Mini Bark 1/4 in",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 58.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Small Bark 3/4 in",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 52.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Stabilized Decomposed Granite",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 95.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Granite Fines",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 78.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Desert Spice Decomposed Granite",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 88.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Medium Bark 1 1/2 in",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 48.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Gorilla Hair",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 62.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Walk on Bark",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 55.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Black Basalt Decomposed Granite",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 110.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Playground Sand",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 58.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Gold Fines Decomposed Granite",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 85.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Black Mini Bark",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 64.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Redwood Compost",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 46.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Graphite Grey Decomposed Granite",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 98.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "3/4 in Crushed Drain Rock",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 68.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "3/8 in Pea Gravel",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 75.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "3/4 in Mission Drain Rock",
+    "group": "Mulch and aggregates",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 72.0,
+    "description": "",
+    "source": "Mulch and aggregates board"
+  },
+  {
+    "name": "Salmon Bay",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 145.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "La Paz",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 155.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Hama",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 160.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "1/4 in Granite",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 82.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "3/4 in Lava Rock",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 95.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "3/8 in Pami Pebble",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 165.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Caribbean Beach",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 175.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Henna Red High Polish",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 185.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Black Lava Rock",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 110.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "3/8 in Quartz",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 140.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "1-2 in Cobblestone",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 125.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "2-6 in Cobblestone",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 115.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Black Basalt",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 130.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "River Rock",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 95.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Mexican Beach",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 150.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "4-10 in Cobblestone",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 105.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "3/4 in Desert Amber",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 120.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "1 1/2 in Desert Amber",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 128.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Salt and Pepper Cobble",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 140.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Rainforest Mix",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 155.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "Tumbled Lava",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 125.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "1/2 in California Gold",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 118.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "3/4 in California Gold",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 122.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "1 1/2 in Dolomite",
+    "group": "Rocks and pebbles",
+    "vendor": null,
+    "unit": "CY",
+    "manualCost": 135.0,
+    "description": "",
+    "source": "Rocks and pebbles board"
+  },
+  {
+    "name": "TimberTech Composite Whitewash Cedar",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Pecan",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Mocha",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Ashwood",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Tigerwood",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Espresso",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Maritime Gray",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Dark Oak",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Weathered Oak",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Natural White Oak",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Antique Leather",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Dark Roast",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Dark Teak",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Sandy Birch",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Silver Maple",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Rustic Elm",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Sea Salt Gray",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Coconut Husk",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Stone Ash",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Brown Oak",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Dark Cocoa",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Driftwood",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Composite Reclaimed Chestnut",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 8.85,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Mahogany",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Dark Hickory",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Weathered Teak",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Oyster",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Coastline",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Slate Gray",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC American Walnut",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Castle Gate",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Boardwalk",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Kona",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC Brownstone",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "TimberTech Advanced PVC French White Oak",
+    "group": "Decking",
+    "vendor": "TimberTech",
+    "unit": "SF",
+    "manualCost": 12.4,
+    "description": "",
+    "source": "TimberTech board, page 67"
+  },
+  {
+    "name": "Eldorado Stacked Stone Dark Rundle",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 14.25,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Stacked Stone Dry Creek",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 14.25,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Stacked Stone Daybreak",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 14.25,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Stacked Stone Koryak Ridge",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 14.25,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Stacked Stone Nantucket",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 14.25,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Stacked Stone Silver Lining",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 14.25,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado European Ledge Sea Cliff",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 16.75,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado European Ledge Zinc",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 16.75,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado European Ledge Linen",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 16.75,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado European Ledge Sidewalk",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 16.75,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado European Ledge Glacier",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 16.75,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado European Ledge Iron Mill",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 16.75,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Fieldledge Padova",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 15.5,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Fieldledge Andante",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 15.5,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "Eldorado Fieldledge Veneto",
+    "group": "Stone veneer",
+    "vendor": "Eldorado Stone",
+    "unit": "SF",
+    "manualCost": 15.5,
+    "description": "",
+    "source": "Eldorado Stone board, page 68"
+  },
+  {
+    "name": "in-lite Liv",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 85.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Liv Low",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 75.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Evo",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 145.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Miniscope",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 95.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Scope",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 125.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Big Scope",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 165.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Fusion",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 210.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Evo Ground 200",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 185.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Hyve",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 155.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Halo Up Down",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 195.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Blink",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 65.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "in-lite Wedge",
+    "group": "Landscape lighting",
+    "vendor": "in-lite",
+    "unit": "EA",
+    "manualCost": 115.0,
+    "description": "",
+    "source": "in-lite board, page 69"
+  },
+  {
+    "name": "Belgard Ardesi",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 9.25,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Glocal",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 8.75,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Jurupa",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 9.5,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Lagoon",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 10.25,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Na.Me",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 11.5,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Noon",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 9.75,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Quartziti 2.0",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 12.25,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Silverlake",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 10.5,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Belgard Verona",
+    "group": "Porcelain pavers",
+    "vendor": "Belgard",
+    "unit": "SF",
+    "manualCost": 9.85,
+    "description": "",
+    "source": "Belgard board, page 62"
+  },
+  {
+    "name": "Flagstone",
+    "group": "Natural stone",
+    "vendor": "Peninsula Building Materials",
+    "unit": "SF",
+    "manualCost": 8.75,
+    "description": "",
+    "source": "Peninsula Building Materials board, page 62"
+  },
+  {
+    "name": "Limestone",
+    "group": "Natural stone",
+    "vendor": "Peninsula Building Materials",
+    "unit": "SF",
+    "manualCost": 11.5,
+    "description": "",
+    "source": "Peninsula Building Materials board, page 62"
+  },
+  {
+    "name": "Bluestone",
+    "group": "Natural stone",
+    "vendor": "Peninsula Building Materials",
+    "unit": "SF",
+    "manualCost": 14.25,
+    "description": "",
+    "source": "Peninsula Building Materials board, page 62"
+  },
+  {
+    "name": "Techo-Bloc Blu 80 Polished",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 7.85,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Blu 80 Slate",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 6.4,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Blu 80 Smooth",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 6.15,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Industria Smooth",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 5.4,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Mista",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 5.25,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Linea",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 5.6,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Eva",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 4.85,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Sleek",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 5.1,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Antika",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 5.35,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Hexa",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 5.75,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Industria Triangle Granitex",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 6.2,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Industria Polished",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 7.4,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Diamond Smooth",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 5.15,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Travertina Raw",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 8.25,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Borealis",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 6.85,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  },
+  {
+    "name": "Techo-Bloc Para",
+    "group": "Pavers",
+    "vendor": "Techo-Bloc",
+    "unit": "SF",
+    "manualCost": 4.95,
+    "description": "",
+    "source": "Techo-Bloc board, page 61"
+  }
+]

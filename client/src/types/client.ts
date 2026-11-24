@@ -2,6 +2,12 @@ export type ClientType = 'residential' | 'commercial' | 'hoa' | 'estate'
 export type ClientSource = 'referral' | 'web' | 'ad' | 'walk_in' | 'partner' | 'other'
 export type ClientStatus = 'active' | 'inactive' | 'prospect'
 
+/** GeoJSON Point — coordinates are [longitude, latitude], not the reverse. */
+export interface GeoPoint {
+  type: 'Point'
+  coordinates: [number, number] | number[]
+}
+
 export interface ClientAddress {
   line1?: string
   line2?: string
@@ -9,6 +15,23 @@ export interface ClientAddress {
   state?: string
   postalCode?: string
   country?: string
+  geo?: GeoPoint
+  geocodedAt?: string
+  geocodeSource?: 'manual' | 'nominatim' | 'mapbox'
+  geocodeLabel?: string
+}
+
+export interface LatLng {
+  lat: number
+  lng: number
+}
+
+export function addressLatLng(address?: ClientAddress): LatLng | null {
+  const coords = address?.geo?.coordinates
+  if (!coords || coords.length < 2) return null
+  const [lng, lat] = coords
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+  return { lat: lat as number, lng: lng as number }
 }
 
 export interface ClientLocationRef {
@@ -58,6 +81,9 @@ export interface ClientFormValues {
   state: string
   postalCode: string
   notes: string
+  /** Set by the map picker; null means "let the server geocode the text". */
+  lat: number | null
+  lng: number | null
 }
 
 export const CLIENT_TYPE_OPTIONS: Array<{ value: ClientType; label: string }> = [
@@ -98,6 +124,8 @@ export function emptyClientForm(locationId = ''): ClientFormValues {
     state: '',
     postalCode: '',
     notes: '',
+    lat: null,
+    lng: null,
   }
 }
 
@@ -119,6 +147,8 @@ export function clientToForm(client: ClientRecord): ClientFormValues {
     state: client.address?.state ?? '',
     postalCode: client.address?.postalCode ?? '',
     notes: client.notes ?? '',
+    lat: addressLatLng(client.address)?.lat ?? null,
+    lng: addressLatLng(client.address)?.lng ?? null,
   }
 }
 
@@ -139,16 +169,37 @@ export function formToPayload(form: ClientFormValues) {
       city: form.city || undefined,
       state: form.state || undefined,
       postalCode: form.postalCode || undefined,
+      lat: form.lat,
+      lng: form.lng,
     },
   }
 }
 
+/** Compact street when line1 was filled with a long geocoder label. */
+function shortStreet(line1?: string) {
+  const value = line1?.trim()
+  if (!value) return undefined
+  if (value.split(',').length > 3 || value.length > 72) {
+    return value.split(',')[0]?.trim() || value
+  }
+  return value
+}
+
 export function formatClientAddress(address?: ClientAddress) {
   if (!address) return '—'
-  const line = [address.line1, address.city, address.state, address.postalCode]
-    .filter(Boolean)
-    .join(', ')
-  return line || '—'
+  const parts = [
+    shortStreet(address.line1),
+    address.line2?.trim(),
+    address.city?.trim(),
+    address.state?.trim(),
+    address.postalCode?.trim(),
+  ].filter(Boolean) as string[]
+  const unique: string[] = []
+  for (const part of parts) {
+    if (unique.some((row) => row.toLowerCase() === part.toLowerCase())) continue
+    unique.push(part)
+  }
+  return unique.join(', ') || '—'
 }
 
 export function clientLocationName(client: ClientRecord) {

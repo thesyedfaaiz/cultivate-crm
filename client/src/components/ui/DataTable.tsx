@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
-import { LoadingState } from './Spinner'
-import { Pagination } from './Pagination'
+import { Skeleton } from './Skeleton'
+import { Pagination, type PaginationProps } from './Pagination'
+import { Toggle } from './Toggle'
 
 export interface DataTableColumn<T> {
   id: string
@@ -17,6 +18,7 @@ export function DataTable<T>({
   getRowId,
   loading = false,
   emptyMessage = 'No records found.',
+  emptyIcon,
   onRowClick,
   className,
   toolbar,
@@ -31,6 +33,7 @@ export function DataTable<T>({
   getRowId: (row: T) => string
   loading?: boolean
   emptyMessage?: string
+  emptyIcon?: ReactNode
   onRowClick?: (row: T) => void
   className?: string
   toolbar?: ReactNode
@@ -38,47 +41,40 @@ export function DataTable<T>({
   selectedIds?: string[]
   onToggleAll?: (checked: boolean) => void
   onToggleRow?: (id: string, checked: boolean) => void
-  pagination?: {
-    page: number
-    pageCount: number
-    totalLabel?: string
-    onChange: (page: number) => void
-  }
+  pagination?: PaginationProps
 }) {
   const allSelected = Boolean(data.length && selectedIds && selectedIds.length === data.length)
   const colSpan = columns.length + (selectable ? 1 : 0)
+  const showSkeleton = loading && data.length === 0
+  const skeletonRows = 6
 
   return (
-    <div className={cn('space-y-3', className)}>
-      {toolbar ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">{toolbar}</div>
-      ) : null}
+    <div className={cn('w-full min-w-0 space-y-3', className)}>
+      {toolbar ? <div className="min-w-0">{toolbar}</div> : null}
 
-      {loading ? (
-        <LoadingState label="Loading…" />
-      ) : (
-        <div className="overflow-x-auto rounded-[18px]">
-          <table className="w-full border-collapse text-sm">
+      <div
+        className={cn('cultivate-table-shell', !showSkeleton && 'cultivate-reveal')}
+        aria-busy={showSkeleton}
+      >
+        <div className="cultivate-table-scroll">
+          <table className="text-sm">
             <thead>
               <tr className="cultivate-table-head text-left text-white">
                 {selectable ? (
-                  <th className="w-12 px-4 py-3.5 first:rounded-tl-[18px]">
-                    <input
-                      type="checkbox"
-                      className="accent-gold-500"
+                  <th className="w-12 px-4 py-3.5">
+                    <Toggle
+                      size="sm"
                       checked={allSelected}
-                      disabled={data.length === 0}
-                      onChange={(event) => onToggleAll?.(event.target.checked)}
+                      disabled={data.length === 0 || showSkeleton}
+                      onChange={(checked) => onToggleAll?.(checked)}
                     />
                   </th>
                 ) : null}
-                {columns.map((column, index) => (
+                {columns.map((column) => (
                   <th
                     key={column.id}
                     className={cn(
                       'px-4 py-3.5 font-semibold whitespace-nowrap',
-                      !selectable && index === 0 && 'rounded-tl-[18px]',
-                      index === columns.length - 1 && 'rounded-tr-[18px]',
                       column.headerClassName,
                     )}
                   >
@@ -88,12 +84,29 @@ export function DataTable<T>({
               </tr>
             </thead>
             <tbody>
-              {data.length === 0 ? (
-                <tr className="bg-cream-50">
-                  <td
-                    colSpan={colSpan}
-                    className="rounded-b-[18px] px-4 py-10 text-center text-sm text-muted"
-                  >
+              {showSkeleton ? (
+                Array.from({ length: skeletonRows }, (_, rowIndex) => (
+                  <tr key={`skeleton-${rowIndex}`} className="cultivate-glass-row">
+                    {selectable ? (
+                      <td className="px-4 py-3.5">
+                        <Skeleton className="size-4 rounded" />
+                      </td>
+                    ) : null}
+                    {columns.map((column) => (
+                      <td key={column.id} className="px-4 py-3.5">
+                        <Skeleton className="h-4 w-3/4 max-w-48" />
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : data.length === 0 ? (
+                <tr className="cultivate-glass-row">
+                  <td colSpan={colSpan} className="px-4 py-10 text-center text-sm text-muted">
+                    {emptyIcon ? (
+                      <div className="mb-2 flex justify-center text-forest-700/80 dark:text-forest-300/80">
+                        {emptyIcon}
+                      </div>
+                    ) : null}
                     {emptyMessage}
                   </td>
                 </tr>
@@ -101,41 +114,28 @@ export function DataTable<T>({
                 data.map((row, rowIndex) => {
                   const id = getRowId(row)
                   const selected = selectedIds?.includes(id)
-                  const isLast = rowIndex === data.length - 1
                   return (
                     <tr
                       key={id}
                       className={cn(
-                        'border-b border-line/60 transition last:border-b-0',
-                        rowIndex % 2 === 0 ? 'bg-cream-50' : 'bg-cream-100/80',
-                        onRowClick && 'cursor-pointer hover:bg-gold-500/10',
+                        'border-b border-white/30 transition last:border-b-0 dark:border-white/8',
+                        rowIndex % 2 === 0 ? 'cultivate-glass-row' : 'cultivate-glass-row-alt',
+                        onRowClick && 'cursor-pointer hover:bg-forest-500/8',
                         selected && 'bg-gold-500/15 dark:bg-gold-500/20',
                       )}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                     >
                       {selectable ? (
-                        <td
-                          className={cn('px-4 py-3.5', isLast && 'rounded-bl-[18px]')}
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <input
-                            type="checkbox"
-                            className="accent-forest-700"
+                        <td className="px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
+                          <Toggle
+                            size="sm"
                             checked={Boolean(selected)}
-                            onChange={(event) => onToggleRow?.(id, event.target.checked)}
+                            onChange={(checked) => onToggleRow?.(id, checked)}
                           />
                         </td>
                       ) : null}
-                      {columns.map((column, columnIndex) => (
-                        <td
-                          key={column.id}
-                          className={cn(
-                            'px-4 py-3.5 align-middle',
-                            isLast && !selectable && columnIndex === 0 && 'rounded-bl-[18px]',
-                            isLast && columnIndex === columns.length - 1 && 'rounded-br-[18px]',
-                            column.className,
-                          )}
-                        >
+                      {columns.map((column) => (
+                        <td key={column.id} className={cn('px-4 py-3.5 align-middle', column.className)}>
                           {column.cell(row)}
                         </td>
                       ))}
@@ -146,9 +146,9 @@ export function DataTable<T>({
             </tbody>
           </table>
         </div>
-      )}
+      </div>
 
-      {pagination ? <Pagination {...pagination} /> : null}
+      {pagination && !showSkeleton ? <Pagination {...pagination} /> : null}
     </div>
   )
 }

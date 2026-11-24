@@ -1,8 +1,15 @@
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
 export interface EmailMessage {
   to: string;
   subject: string;
   text: string;
   html?: string;
+  attachments?: EmailAttachment[];
 }
 
 export interface SmsMessage {
@@ -11,14 +18,26 @@ export interface SmsMessage {
 }
 
 export interface NotificationPort {
+  canDeliverEmail(): boolean;
+  /** True when a real SMS provider (e.g. Twilio) is configured. */
+  canDeliverSms(): boolean;
   sendEmail(message: EmailMessage): Promise<void>;
   sendSms(message: SmsMessage): Promise<void>;
 }
 
 /** Local adapter — logs only. Swap for SES/Twilio without touching use cases. */
 export class ConsoleNotificationAdapter implements NotificationPort {
+  canDeliverEmail() {
+    return false;
+  }
+
+  canDeliverSms() {
+    return false;
+  }
+
   async sendEmail(message: EmailMessage) {
-    console.info('[email]', message.to, message.subject, message.text);
+    const files = message.attachments?.map((file) => file.filename).join(', ');
+    console.info('[email]', message.to, message.subject, message.text, files ?? '');
   }
 
   async sendSms(message: SmsMessage) {

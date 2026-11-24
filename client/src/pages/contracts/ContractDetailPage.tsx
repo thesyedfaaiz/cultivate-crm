@@ -1,25 +1,46 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
-import { Plus } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import {
+  ArrowLeftRight,
+  Calendar,
+  Check,
+  DollarSign,
+  FileSignature,
+  FileText,
+  Link2,
+  Plus,
+  Tag,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
+  Alert,
   Badge,
   Button,
   DataTable,
   Field,
   FormErrorAlert,
+  IconButton,
   Input,
-  Modal,
+  Drawer,
   PageHeader,
   Panel,
+  RecordSkeleton,
+  Tabs,
   Select,
   Stack,
+  TableName,
   Textarea,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { StoredFileLink } from '../../components/files/StoredFile'
 import { useFormErrors } from '../../hooks/useFormErrors'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { getErrorMessage } from '../../lib/api'
+import { clientsService, contractsService, projectsService, quotesService } from '../../services'
+import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
+import { formatDocumentDate, type ClientDocumentRecord } from '../../types/document'
 import { useAuthStore } from '../../store/authStore'
 import {
   CONTRACT_STATUS_OPTIONS,
@@ -30,6 +51,8 @@ import {
   type ContractRecord,
   type ContractStatus,
 } from '../../types/contract'
+
+const DESIGN_FILE_REQUIRED = 'Upload the design file on this contract before starting the project.'
 
 function statusVariant(status: ContractRecord['status']) {
   switch (status) {
@@ -62,6 +85,7 @@ export function ContractDetailPage() {
   const canManage = hasPermission('contracts.manage')
   const canChangeOrders = hasPermission('change_orders.manage')
   const canStartProject = hasPermission('projects.manage')
+  const canEditDocuments = hasPermission('clients.update')
 
   const [contract, setContract] = useState<ContractRecord | null>(null)
   const [loading, setLoading] = useState(true)
@@ -76,21 +100,33 @@ export function ContractDetailPage() {
   const coErrors = useFormErrors()
   const [coOpen, setCoOpen] = useState(false)
   const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null)
+  const [designAvailable, setDesignAvailable] = useState<boolean | null>(null)
+  const [designFileCount, setDesignFileCount] = useState<number | null>(null)
+  const [designFilesTick, setDesignFilesTick] = useState(0)
+  const contractClientId = !contract
+    ? ''
+    : typeof contract.clientId === 'string'
+      ? contract.clientId
+      : contract.clientId._id
+  const contractDocuments = usePagedList<ClientDocumentRecord>({
+    enabled: Boolean(contractClientId),
+    filters: { contractClientId, contractId },
+    load: (paging) => clientsService.listDocuments(contractClientId, { ...paging, contractId }),
+  })
   const [status, setStatus] = useState<ContractStatus>('draft')
+  const [tab, setTab] = useState('overview')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [fileName, setFileName] = useState('')
   const [fileUrl, setFileUrl] = useState('')
+  const contractFileInput = useRef<HTMLInputElement>(null)
   const [notes, setNotes] = useState('')
   const [coForm, setCoForm] = useState({ description: '', value: '', reason: '' })
 
   async function load() {
     setLoading(true)
     try {
-      const { data } = await api.get<{ success: boolean; data: ContractRecord }>(
-        `/contracts/${contractId}`,
-      )
-      const next = data.data
+      const next = await contractsService.get(contractId)
       setContract(next)
       setStatus(next.status)
       setStartDate(next.startDate ? next.startDate.slice(0, 10) : '')
@@ -98,14 +134,19 @@ export function ContractDetailPage() {
       setFileName(next.contractFileName ?? '')
       setFileUrl(next.contractFileUrl ?? '')
       setNotes(next.notes ?? '')
+      const quoteKey = typeof next.quoteId === 'string' ? next.quoteId : next.quoteId._id
+      try {
+        const quote = await quotesService.get(quoteKey)
+        setDesignAvailable(typeof quote.designAvailable === 'boolean' ? quote.designAvailable : null)
+      } catch {
+        setDesignAvailable(null)
+      }
       setLoadError('')
       formErrors.clear()
 
       try {
-        const projectsRes = await api.get<{ success: boolean; data: Array<{ _id: string }> }>(
-          `/projects?contractId=${contractId}`,
-        )
-        setLinkedProjectId(projectsRes.data.data[0]?._id ?? null)
+        const linked = await projectsService.list({ contractId, page: 1, pageSize: 1 })
+        setLinkedProjectId(linked.items[0]?._id ?? null)
       } catch {
         setLinkedProjectId(null)
       }
@@ -122,11 +163,15 @@ export function ContractDetailPage() {
     setSaving(true)
     formErrors.clear()
     try {
-      const { data } = await api.post<{ success: boolean; data: { _id: string } }>(
-        '/projects/from-contract',
-        { contractId },
-      )
-      navigate(`/app/projects/${data.data._id}`)
+      const today = new Date()
+      const start =
+        startDate ||
+        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+      const created = await projectsService.createFromContract({
+        contractId,
+        startDate: start,
+      })
+      navigate(`/app/projects/${created._id}`)
     } catch (err) {
       formErrors.capture(err)
     } finally {
@@ -135,20 +180,42 @@ export function ContractDetailPage() {
   }
 
   useEffect(() => {
+    setTab('overview')
+    setDesignFileCount(null)
     void load()
   }, [contractId])
+
+  useEffect(() => {
+    if (!contract || contract._id !== contractId || !contractClientId || designAvailable !== true) return
+    let cancelled = false
+    void clientsService
+      .listDocuments(contractClientId, {
+        contractId,
+        category: 'design',
+        page: 1,
+        pageSize: 1,
+      })
+      .then((page) => {
+        if (!cancelled) setDesignFileCount(page.total)
+      })
+      .catch(() => {
+        if (!cancelled) setDesignFileCount(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [contract, contractId, contractClientId, designAvailable, designFilesTick])
+
+  useEffect(() => {
+    if ((designFileCount ?? 0) > 0 && formErrors.formError === DESIGN_FILE_REQUIRED) formErrors.clear()
+  }, [designFileCount, formErrors.formError, formErrors.clear])
 
   const changeOrderColumns: Array<DataTableColumn<ChangeOrderRecord>> = useMemo(
     () => [
       {
         id: 'description',
         header: 'Change',
-        cell: (item) => (
-          <div>
-            <strong>{item.description}</strong>
-            <div className="text-sm text-muted">{item.reason || '—'}</div>
-          </div>
-        ),
+        cell: (item) => <TableName name={item.description} description={item.reason || '—'} />,
       },
       {
         id: 'value',
@@ -188,18 +255,44 @@ export function ContractDetailPage() {
     setSaving(true)
     formErrors.clear()
     try {
-      const { data } = await api.patch<{ success: boolean; data: ContractRecord }>(
-        `/contracts/${contractId}`,
-        {
+      setContract(
+        await contractsService.update(contractId, {
           status,
           startDate: startDate || null,
           endDate: endDate || null,
           contractFileName: fileName.trim() || '',
           contractFileUrl: fileUrl.trim() || '',
           notes,
-        },
+        }),
       )
-      setContract(data.data)
+    } catch (err) {
+      formErrors.capture(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function uploadContractFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !canManage) return
+    setSaving(true)
+    formErrors.clear()
+    try {
+      setContract(await contractsService.addFile(contractId, file))
+    } catch (err) {
+      formErrors.capture(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function removeContractFile(fileId: string) {
+    if (!canManage) return
+    setSaving(true)
+    formErrors.clear()
+    try {
+      setContract(await contractsService.removeFile(contractId, fileId))
     } catch (err) {
       formErrors.capture(err)
     } finally {
@@ -212,15 +305,13 @@ export function ContractDetailPage() {
     setSaving(true)
     coErrors.clear()
     try {
-      const { data } = await api.post<{ success: boolean; data: ContractRecord }>(
-        `/contracts/${contractId}/change-orders`,
-        {
+      setContract(
+        await contractsService.addChangeOrder(contractId, {
           description: coForm.description,
           value: Number(coForm.value),
           reason: coForm.reason || undefined,
-        },
+        }),
       )
-      setContract(data.data)
       setCoOpen(false)
       setCoForm({ description: '', value: '', reason: '' })
     } catch (err) {
@@ -230,8 +321,16 @@ export function ContractDetailPage() {
     }
   }
 
-  if (loading) {
-    return <PageHeader title="Contract" description="Loading…" />
+  if (loading && !contract) {
+    return (
+      <RecordSkeleton
+        layout="detail"
+        breadcrumbs={[crumb.crm, crumb.contracts, crumb.here('Contract')]}
+        icon={<FileSignature className="size-5" />}
+        title="Contract"
+        description="Contract overview, files, and change orders."
+      />
+    )
   }
 
   if (!contract) {
@@ -247,14 +346,21 @@ export function ContractDetailPage() {
   const quoteId = typeof contract.quoteId === 'string' ? contract.quoteId : contract.quoteId._id
 
   return (
-    <Stack className="gap-5">
+    <Stack className="cultivate-reveal gap-5">
       <div>
         <PageHeader
           breadcrumbs={[crumb.crm, crumb.contracts, crumb.here(contract.contractNumber)]}
+          icon={<FileSignature className="size-5" />}
           title={contract.title}
           description={`${contractClientName(contract)} · from ${contractQuoteLabel(contract)}`}
+          onRefresh={() => {
+            void load()
+            contractDocuments.reload()
+            setDesignFilesTick((value) => value + 1)
+          }}
+          refreshing={loading}
           actions={
-            <div className="flex flex-wrap gap-2">
+            <>
               {linkedProjectId ? (
                 <Button
                   type="button"
@@ -269,19 +375,7 @@ export function ContractDetailPage() {
                   Start project
                 </Button>
               ) : null}
-              {canChangeOrders && contract.status !== 'closed' ? (
-                <Button
-                  type="button"
-                  onClick={() => {
-                    coErrors.clear()
-                    setCoOpen(true)
-                  }}
-                >
-                  <Plus className="size-4" />
-                  Add change order
-                </Button>
-              ) : null}
-            </div>
+            </>
           }
         />
         <div className="mt-2 flex flex-wrap gap-2">
@@ -295,14 +389,54 @@ export function ContractDetailPage() {
       </div>
 
       <FormErrorAlert message={formErrors.formError} />
+      {designAvailable === true && designFileCount !== null ? (
+        designFileCount > 0 ? (
+          <Alert variant="success">
+            A design file is on this contract. Starting the project carries it onto the project.
+          </Alert>
+        ) : (
+          <Alert variant="warning">
+            Upload a design file on the Files tab before starting this project. The file stays with the contract and moves onto the project.
+          </Alert>
+        )
+      ) : designAvailable === false ? (
+        <Alert>
+          This quote prices new design work. The project starts with that design stage.
+        </Alert>
+      ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <Tabs
+        items={[
+          { id: 'overview', label: 'Overview', icon: <FileText className="size-4" /> },
+          {
+            id: 'change-orders',
+            label: 'Change orders',
+            count: contract.changeOrders?.length ?? 0,
+            icon: <ArrowLeftRight className="size-4" />,
+          },
+          {
+            id: 'files',
+            label: 'Files',
+            count: contractDocuments.total,
+            icon: <Upload className="size-4" />,
+          },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === 'overview' ? (
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Panel>
           <form className="space-y-4" onSubmit={saveContract}>
-            <h3 className="text-base font-bold">Contract details</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <h3 className="flex items-center gap-2 text-base font-bold">
+              <FileSignature className="size-4 text-forest-700 dark:text-forest-300" />
+              Contract details
+            </h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Status" htmlFor="contract-status" error={formErrors.errorFor('status')}>
                 <Select
+                  leadingIcon={<Tag className="size-4" />}
                   id="contract-status"
                   value={status}
                   disabled={!canManage}
@@ -324,6 +458,7 @@ export function ContractDetailPage() {
                   variant="outline"
                   className="w-full justify-start"
                   onClick={() => navigate(`/app/quotes/${quoteId}`)}
+                  icon={<Link2 className="size-4" />}
                 >
                   {contractQuoteLabel(contract)}
                 </Button>
@@ -334,6 +469,7 @@ export function ContractDetailPage() {
                 error={formErrors.errorFor('startDate')}
               >
                 <Input
+                  leadingIcon={<Calendar className="size-4" />}
                   id="start-date"
                   type="date"
                   value={startDate}
@@ -346,6 +482,7 @@ export function ContractDetailPage() {
               </Field>
               <Field label="End date" htmlFor="end-date" error={formErrors.errorFor('endDate')}>
                 <Input
+                  leadingIcon={<Calendar className="size-4" />}
                   id="end-date"
                   type="date"
                   value={endDate}
@@ -362,6 +499,7 @@ export function ContractDetailPage() {
                 error={formErrors.errorFor('fileName', 'contractFileName')}
               >
                 <Input
+                  leadingIcon={<FileText className="size-4" />}
                   id="file-name"
                   value={fileName}
                   disabled={!canManage}
@@ -379,6 +517,7 @@ export function ContractDetailPage() {
                 hint="Must be a full URL (https://…) or left blank."
               >
                 <Input
+                  leadingIcon={<Link2 className="size-4" />}
                   id="file-url"
                   value={fileUrl}
                   disabled={!canManage}
@@ -389,9 +528,67 @@ export function ContractDetailPage() {
                   placeholder="https://…"
                 />
               </Field>
+              <div className="sm:col-span-2 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-medium text-ink">Contract files</span>
+                  {canManage ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={saving}
+                      icon={<Upload className="size-4" />}
+                      onClick={() => contractFileInput.current?.click()}
+                    >
+                      Upload file
+                    </Button>
+                  ) : null}
+                </div>
+                <input
+                  ref={contractFileInput}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,application/pdf"
+                  className="hidden"
+                  onChange={(event) => void uploadContractFile(event)}
+                />
+                {(contract.files ?? []).length === 0 ? (
+                  <p className="text-sm text-muted">No files uploaded. A signed-file link above still works.</p>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-[minmax(0,1fr)_8.5rem_auto] gap-3 px-1 text-sm font-semibold text-muted">
+                      <span>Name</span>
+                      <span>Created</span>
+                      <span />
+                    </div>
+                    <ul className="space-y-2">
+                      {(contract.files ?? []).map((file) => (
+                        <li
+                          key={file._id}
+                          className="grid grid-cols-[minmax(0,1fr)_8.5rem_auto] items-center gap-3"
+                        >
+                          <StoredFileLink fileId={file.fileId} name={file.name} />
+                          <span className="text-sm text-muted">{formatDocumentDate(file.createdAt)}</span>
+                          {canManage ? (
+                            <IconButton
+                              aria-label={`Remove ${file.name}`}
+                              tone="danger"
+                              onClick={() => void removeContractFile(file._id)}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </IconButton>
+                          ) : (
+                            <span />
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             </div>
             <Field label="Notes" htmlFor="contract-notes" error={formErrors.errorFor('notes')}>
               <Textarea
+                leadingIcon={<FileText className="size-4" />}
                 id="contract-notes"
                 value={notes}
                 disabled={!canManage}
@@ -402,7 +599,7 @@ export function ContractDetailPage() {
               />
             </Field>
             {canManage ? (
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" disabled={saving} icon={<Check className="size-4" />}>
                 {saving ? 'Saving…' : 'Save contract'}
               </Button>
             ) : null}
@@ -422,7 +619,7 @@ export function ContractDetailPage() {
                 {money(contract.currentValue - contract.originalValue)}
               </dd>
             </div>
-            <div className="flex justify-between gap-3 border-t border-line pt-2 text-base">
+            <div className="flex justify-between gap-3 border-t border-white/40 pt-2 text-base dark:border-white/10">
               <dt className="font-bold">Current contract value</dt>
               <dd className="font-extrabold">{money(contract.currentValue)}</dd>
             </div>
@@ -432,10 +629,25 @@ export function ContractDetailPage() {
           </p>
         </Panel>
       </div>
+      ) : null}
 
+      {tab === 'change-orders' ? (
       <Stack className="gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="cultivate-bar">
           <h3 className="text-base font-bold">Change orders</h3>
+          {canChangeOrders && contract.status !== 'closed' ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                coErrors.clear()
+                setCoOpen(true)
+              }}
+            >
+              <Plus className="size-4" />
+              Add change order
+            </Button>
+          ) : null}
         </div>
         <DataTable
           columns={changeOrderColumns}
@@ -444,10 +656,24 @@ export function ContractDetailPage() {
           emptyMessage="No change orders yet."
         />
       </Stack>
+      ) : null}
 
-      <Modal
+      {tab === 'files' && contractClientId ? (
+        <ClientDocumentsTab
+          clientId={contractClientId}
+          canUpdate={canEditDocuments}
+          documents={contractDocuments}
+          contractId={contractId}
+          defaultCategory="design"
+          onChanged={() => setDesignFilesTick((value) => value + 1)}
+          emptyMessage="Add the contract and the design file here. A design file is required when the quote says the design already exists."
+        />
+      ) : null}
+
+      <Drawer
         open={coOpen}
         onClose={() => !saving && setCoOpen(false)}
+        icon={<ArrowLeftRight className="size-5" />}
         title="Add change order"
         description="Positive values add scope; negative values reduce it. Large changes may need approval."
         footer={
@@ -455,7 +681,7 @@ export function ContractDetailPage() {
             <Button type="button" variant="ghost" disabled={saving} onClick={() => setCoOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" form="change-order-form" disabled={saving}>
+            <Button type="submit" form="change-order-form" disabled={saving} icon={<Check className="size-4" />}>
               {saving ? 'Saving…' : 'Submit change order'}
             </Button>
           </>
@@ -470,6 +696,7 @@ export function ContractDetailPage() {
             error={coErrors.errorFor('description')}
           >
             <Input
+              leadingIcon={<FileText className="size-4" />}
               id="co-description"
               required
               value={coForm.description}
@@ -487,6 +714,7 @@ export function ContractDetailPage() {
             error={coErrors.errorFor('value')}
           >
             <Input
+              leadingIcon={<DollarSign className="size-4" />}
               id="co-value"
               type="number"
               step="0.01"
@@ -501,6 +729,7 @@ export function ContractDetailPage() {
           </Field>
           <Field label="Reason / note" htmlFor="co-reason" error={coErrors.errorFor('reason')}>
             <Textarea
+              leadingIcon={<FileText className="size-4" />}
               id="co-reason"
               value={coForm.reason}
               onChange={(event) => {
@@ -510,7 +739,7 @@ export function ContractDetailPage() {
             />
           </Field>
         </form>
-      </Modal>
+      </Drawer>
     </Stack>
   )
 }

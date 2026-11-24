@@ -163,6 +163,7 @@ export class AuthService {
             slug: organization.slug,
             currency: organization.currency,
             timezone: organization.timezone,
+            logoUrl: organization.logoUrl ?? null,
           }
         : null,
       membership: {

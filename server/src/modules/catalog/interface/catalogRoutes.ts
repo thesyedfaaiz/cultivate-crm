@@ -8,6 +8,7 @@ import {
 } from '../../../shared/http/authMiddleware.js';
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { paramId } from '../../../shared/http/params.js';
+import { readPageQuery } from '../../../shared/http/pagination.js';
 
 export function createCatalogRoutes(container: AppContainer) {
   const router = Router();
@@ -20,8 +21,9 @@ export function createCatalogRoutes(container: AppContainer) {
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const services = await container.catalogService.listServices(req.tenant!, {
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
-        category: typeof req.query.category === 'string' ? req.query.category : undefined,
+        workType: typeof req.query.workType === 'string' ? req.query.workType : undefined,
         activeOnly: req.query.activeOnly !== 'false',
+        ...readPageQuery(req.query),
       });
       return ok(res, services);
     }),
@@ -64,6 +66,100 @@ export function createCatalogRoutes(container: AppContainer) {
       const result = await container.catalogService.archiveService(
         req.tenant!,
         paramId(req, 'serviceId'),
+      );
+      return ok(res, result);
+    }),
+  );
+
+  router.get(
+    '/materials',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const materials = await container.catalogService.listMaterials(req.tenant!, {
+        q: typeof req.query.q === 'string' ? req.query.q : undefined,
+        activeOnly: req.query.activeOnly !== 'false',
+        ...readPageQuery(req.query),
+      });
+      return ok(res, materials);
+    }),
+  );
+
+  router.post(
+    '/materials',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const material = await container.catalogService.createMaterial(req.tenant!, req.body);
+      return created(res, material);
+    }),
+  );
+
+  router.patch(
+    '/materials/:materialId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const material = await container.catalogService.updateMaterial(
+        req.tenant!,
+        paramId(req, 'materialId'),
+        req.body,
+      );
+      return ok(res, material);
+    }),
+  );
+
+  router.delete(
+    '/materials/:materialId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const result = await container.catalogService.archiveMaterial(
+        req.tenant!,
+        paramId(req, 'materialId'),
+      );
+      return ok(res, result);
+    }),
+  );
+
+  router.get(
+    '/vendors',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const vendors = await container.catalogService.listVendors(req.tenant!, {
+        q: typeof req.query.q === 'string' ? req.query.q : undefined,
+        activeOnly: req.query.activeOnly !== 'false',
+        ...readPageQuery(req.query),
+      });
+      return ok(res, vendors);
+    }),
+  );
+
+  router.post(
+    '/vendors',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const vendor = await container.catalogService.createVendor(req.tenant!, req.body);
+      return created(res, vendor);
+    }),
+  );
+
+  router.get(
+    '/vendors/:vendorId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const vendor = await container.catalogService.getVendor(req.tenant!, paramId(req, 'vendorId'));
+      return ok(res, vendor);
+    }),
+  );
+
+  router.patch(
+    '/vendors/:vendorId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const vendor = await container.catalogService.updateVendor(
+        req.tenant!,
+        paramId(req, 'vendorId'),
+        req.body,
+      );
+      return ok(res, vendor);
+    }),
+  );
+
+  router.delete(
+    '/vendors/:vendorId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const result = await container.catalogService.archiveVendor(
+        req.tenant!,
+        paramId(req, 'vendorId'),
       );
       return ok(res, result);
     }),

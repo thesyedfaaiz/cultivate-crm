@@ -1,16 +1,7 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
+import { createAddressSchema } from '../../../shared/domain/geo.js';
 
-const addressSchema = new Schema(
-  {
-    line1: { type: String, trim: true },
-    line2: { type: String, trim: true },
-    city: { type: String, trim: true },
-    state: { type: String, trim: true },
-    postalCode: { type: String, trim: true },
-    country: { type: String, trim: true, default: 'US' },
-  },
-  { _id: false },
-);
+const addressSchema = createAddressSchema();
 
 export const CLIENT_TYPES = ['residential', 'commercial', 'hoa', 'estate'] as const;
 export const CLIENT_SOURCES = ['referral', 'web', 'ad', 'walk_in', 'partner', 'other'] as const;
@@ -52,6 +43,8 @@ const clientSchema = new Schema(
 );
 
 clientSchema.index({ organizationId: 1, name: 1 });
+// 2dsphere skips documents without the field, so un-geocoded clients are fine.
+clientSchema.index({ 'address.geo': '2dsphere' });
 clientSchema.index({ organizationId: 1, email: 1 });
 clientSchema.index({ organizationId: 1, locationId: 1, status: 1 });
 clientSchema.index({

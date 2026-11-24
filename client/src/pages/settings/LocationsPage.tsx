@@ -1,22 +1,26 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Plus } from 'lucide-react'
+import { Check, CheckCircle2, Hash, MapPin, Plus, Star } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
-  Checkbox,
   DataTable,
   Field,
   Input,
-  Modal,
+  Drawer,
+  MapPicker,
   PageHeader,
+  PageKpis,
   Row,
   Stack,
+  Toggle,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
-import { api, getErrorMessage } from '../../lib/api'
+import { getErrorMessage } from '../../lib/api'
+import { organizationService } from '../../services'
+import type { GeocodeHit } from '../../services/organization.types'
 import { useAuthStore } from '../../store/authStore'
 import type { LocationRecord } from '../../types/auth'
 
@@ -32,18 +36,18 @@ export function LocationsPage() {
   const [form, setForm] = useState({
     name: '',
     code: '',
+    line1: '',
     city: '',
     state: '',
     isPrimary: false,
+    lat: null as number | null,
+    lng: null as number | null,
   })
 
   async function load() {
     setLoading(true)
     try {
-      const { data } = await api.get<{ success: boolean; data: LocationRecord[] }>(
-        '/organization/locations',
-      )
-      setLocations(data.data)
+      setLocations(await organizationService.listLocations())
       setError('')
     } catch (err) {
       setError(getErrorMessage(err))
@@ -56,8 +60,45 @@ export function LocationsPage() {
     void load()
   }, [])
 
+  const kpis = useMemo(() => {
+    const active = locations.filter((item) => item.isActive !== false).length
+    const primary = locations.filter((item) => item.isPrimary).length
+    return [
+      {
+        id: 'total',
+        label: 'Total locations',
+        value: locations.length,
+        icon: <MapPin className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'active',
+        label: 'Active',
+        value: active,
+        icon: <CheckCircle2 className="size-5" />,
+        tone: 'gold' as const,
+      },
+      {
+        id: 'primary',
+        label: 'Primary',
+        value: primary,
+        icon: <Star className="size-5" />,
+        tone: 'orange' as const,
+      },
+    ]
+  }, [locations])
+
   function openCreateModal() {
-    setForm({ name: '', code: '', city: '', state: '', isPrimary: false })
+    setForm({
+      name: '',
+      code: '',
+      line1: '',
+      city: '',
+      state: '',
+      isPrimary: false,
+      lat: null,
+      lng: null,
+    })
     setModalError('')
     setModalOpen(true)
   }
@@ -67,13 +108,16 @@ export function LocationsPage() {
     setSaving(true)
     setModalError('')
     try {
-      await api.post('/organization/locations', {
+      await organizationService.createLocation({
         name: form.name,
         code: form.code || undefined,
         isPrimary: form.isPrimary,
         address: {
+          line1: form.line1 || undefined,
           city: form.city || undefined,
           state: form.state || undefined,
+          lat: form.lat,
+          lng: form.lng,
         },
       })
       setModalOpen(false)
@@ -119,8 +163,11 @@ export function LocationsPage() {
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.admin, crumb.here('Locations')]}
+        icon={<MapPin className="size-5" />}
         title="Locations"
-        description="Branches and markets under this tenant. Every business record will carry locationId."
+        description="Branches and markets every record is assigned to."
+        onRefresh={() => void load()}
+        refreshing={loading}
         actions={
           canManage ? (
             <Button type="button" onClick={openCreateModal}>
@@ -131,6 +178,8 @@ export function LocationsPage() {
         }
       />
 
+      <PageKpis loading={loading && locations.length === 0} items={kpis} />
+
       {error ? <Alert variant="error">{error}</Alert> : null}
 
       <DataTable
@@ -138,12 +187,14 @@ export function LocationsPage() {
         data={locations}
         getRowId={(location) => location._id}
         loading={loading}
+        emptyIcon={<MapPin className="size-5" />}
         emptyMessage="No locations yet."
       />
 
-      <Modal
+      <Drawer
         open={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
+        icon={<MapPin className="size-5" />}
         title="Add location"
         description="Create another branch or market for this company."
         footer={
@@ -151,7 +202,7 @@ export function LocationsPage() {
             <Button type="button" variant="ghost" disabled={saving} onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" form="location-form" disabled={saving}>
+            <Button type="submit" form="location-form" disabled={saving} icon={<Check className="size-4" />}>
               {saving ? 'Saving…' : 'Add location'}
             </Button>
           </>
@@ -162,6 +213,7 @@ export function LocationsPage() {
           <Row>
             <Field label="Name" htmlFor="name">
               <Input
+                leadingIcon={<MapPin className="size-4" />}
                 id="name"
                 required
                 value={form.name}
@@ -170,15 +222,25 @@ export function LocationsPage() {
             </Field>
             <Field label="Code" htmlFor="code">
               <Input
+                leadingIcon={<Hash className="size-4" />}
                 id="code"
                 value={form.code}
                 onChange={(event) => setForm({ ...form, code: event.target.value })}
               />
             </Field>
           </Row>
+          <Field label="Street address" htmlFor="line1">
+            <Input
+              leadingIcon={<MapPin className="size-4" />}
+              id="line1"
+              value={form.line1}
+              onChange={(event) => setForm({ ...form, line1: event.target.value })}
+            />
+          </Field>
           <Row>
             <Field label="City" htmlFor="city">
               <Input
+                leadingIcon={<MapPin className="size-4" />}
                 id="city"
                 value={form.city}
                 onChange={(event) => setForm({ ...form, city: event.target.value })}
@@ -186,20 +248,54 @@ export function LocationsPage() {
             </Field>
             <Field label="State" htmlFor="state">
               <Input
+                leadingIcon={<MapPin className="size-4" />}
                 id="state"
                 value={form.state}
                 onChange={(event) => setForm({ ...form, state: event.target.value })}
               />
             </Field>
           </Row>
-          <Checkbox
-            id="isPrimary"
+          <Field
+            label="Map location"
+            htmlFor="location-map"
+            hint="Search for a place, or drop a pin. Choosing a result fills the address, city, and state."
+          >
+            <Suspense
+              fallback={
+                <div className="h-64 animate-pulse rounded-[18px] border border-line/70 bg-cream-200/50 dark:border-white/10 dark:bg-white/5" />
+              }
+            >
+              <MapPicker
+                value={form.lat != null && form.lng != null ? { lat: form.lat, lng: form.lng } : null}
+                address={{ street: form.line1, city: form.city, state: form.state }}
+                onSelect={(hit: GeocodeHit) => {
+                  const address = hit.address
+                  setForm((current) => ({
+                    ...current,
+                    line1: address?.line1 || current.line1,
+                    city: address?.city || current.city,
+                    state: address?.state || current.state,
+                    lat: hit.lat,
+                    lng: hit.lng,
+                  }))
+                }}
+                onChange={(point) =>
+                  setForm((current) => ({
+                    ...current,
+                    lat: point?.lat ?? null,
+                    lng: point?.lng ?? null,
+                  }))
+                }
+              />
+            </Suspense>
+          </Field>
+          <Toggle
             label="Primary location"
             checked={form.isPrimary}
-            onChange={(event) => setForm({ ...form, isPrimary: event.target.checked })}
+            onChange={(isPrimary) => setForm({ ...form, isPrimary })}
           />
         </form>
-      </Modal>
+      </Drawer>
     </Stack>
   )
 }

@@ -1,11 +1,6 @@
 import type { ClientRecord } from './client'
-
-export type ProjectType =
-  | 'landscape'
-  | 'construction'
-  | 'inspection'
-  | 'maintenance'
-  | 'other'
+import { progressFromServices } from '../lib/serviceProgress'
+import type { ProjectSubtypeId, WorkTypeId } from '../lib/workCatalog'
 
 export type ProjectStatus = 'active' | 'on_hold' | 'done'
 export type StageStatus = 'not_started' | 'in_progress' | 'done'
@@ -18,16 +13,39 @@ export interface ProjectUserRef {
   email?: string
 }
 
-export interface ProjectStage {
+export interface StagePhoto {
+  _id: string
+  fileId: string
+  name: string
+}
+
+export interface ProjectServiceStage {
   _id: string
   name: string
+  /** Share of this service. The stages of one service add up to 100. */
+  weight: number
   status: StageStatus
-  progressPercent: number
   dueDate?: string
-  assignedUserIds?: string[]
+  assignedUserIds?: Array<string | ProjectUserRef>
   notes?: string
+  photos?: StagePhoto[]
   sortOrder: number
   completedAt?: string
+}
+
+export interface ProjectServiceItem {
+  _id: string
+  serviceId?: string
+  name: string
+  /** Expected cost from the quote line. Fixed for the life of the project. */
+  cost: number
+  /** Actual cost incurred. Set when every stage on this service is done. */
+  actualCost?: number | null
+  actualCostRecordedAt?: string
+  actualCostRecordedByUserId?: string | ProjectUserRef
+  progressPercent: number
+  sortOrder: number
+  stages: ProjectServiceStage[]
 }
 
 export interface PunchItem {
@@ -53,7 +71,8 @@ export interface ProjectRecord {
   _id: string
   projectNumber: string
   title: string
-  projectType: ProjectType
+  workType: WorkTypeId
+  projectTypes: ProjectSubtypeId[]
   status: ProjectStatus
   budget: number
   startDate?: string
@@ -61,7 +80,9 @@ export interface ProjectRecord {
   completedAt?: string
   notes?: string
   recurringBilling?: RecurringBilling
-  stages: ProjectStage[]
+  /** Derived from service progress. Stored so lists and the project agree. */
+  progressPercent: number
+  services: ProjectServiceItem[]
   punchList: PunchItem[]
   siteSupervisorUserId?: ProjectUserRef | string | null
   projectManagerUserId?: ProjectUserRef | string | null
@@ -85,20 +106,13 @@ export interface ProjectRecord {
         totalCost: number
         grandTotal: number
         status: string
-        projectType?: string
+        workType?: string
+        projectTypes?: string[]
       }
     | string
   createdAt?: string
   updatedAt?: string
 }
-
-export const PROJECT_TYPE_OPTIONS: Array<{ value: ProjectType; label: string }> = [
-  { value: 'landscape', label: 'Landscape' },
-  { value: 'construction', label: 'Construction' },
-  { value: 'inspection', label: 'Inspection' },
-  { value: 'maintenance', label: 'Maintenance' },
-  { value: 'other', label: 'Other' },
-]
 
 export const PROJECT_STATUS_OPTIONS: Array<{ value: ProjectStatus; label: string }> = [
   { value: 'active', label: 'Active' },
@@ -132,10 +146,73 @@ export function projectUserName(user?: ProjectUserRef | string | null) {
   return name || user.email || '—'
 }
 
-export function stageProgress(project: ProjectRecord) {
-  if (!project.stages?.length) return 0
-  const total = project.stages.reduce((sum, stage) => sum + (stage.progressPercent || 0), 0)
-  return Math.round(total / project.stages.length)
+export function userIdOf(user?: ProjectUserRef | string | null) {
+  if (!user) return ''
+  return typeof user === 'string' ? user : user._id
+}
+
+export function peopleLabel(users?: Array<ProjectUserRef | string | null | undefined>) {
+  const names = (users ?? []).map((user) => projectUserName(user)).filter((name) => name !== '—')
+  return names.length ? names.join(', ') : '—'
+}
+
+/** Due date is before today and the stage is still open. Today itself is on time. */
+export function isStageLate(stage: Pick<ProjectServiceStage, 'status' | 'dueDate'>) {
+  if (stage.status === 'done' || !stage.dueDate) return false
+  const due = stage.dueDate.slice(0, 10)
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  return due < today
+}
+
+export function projectProgress(project: Pick<ProjectRecord, 'services'>) {
+  return progressFromServices(project.services ?? [])
+}
+
+export function serviceStatus(service: Pick<ProjectServiceItem, 'stages' | 'progressPercent'>): StageStatus {
+  const stages = service.stages ?? []
+  if (stages.length > 0 && stages.every((stage) => stage.status === 'done')) return 'done'
+  if (service.progressPercent > 0 || stages.some((stage) => stage.status === 'in_progress' || stage.status === 'done')) {
+    return 'in_progress'
+  }
+  return 'not_started'
+}
+
+/** Every stage on the service is done — ready for actual cost. */
+export function serviceIsComplete(service: Pick<ProjectServiceItem, 'stages'>) {
+  const stages = service.stages ?? []
+  return stages.length > 0 && stages.every((stage) => stage.status === 'done')
+}
+
+export function serviceHasActualCost(service: Pick<ProjectServiceItem, 'actualCost'>) {
+  return service.actualCost !== undefined && service.actualCost !== null
+}
+
+export function projectCostSummary(project: Pick<ProjectRecord, 'services' | 'budget'>) {
+  const services = project.services ?? []
+  const expected = services.reduce((sum, service) => sum + Math.max(0, service.cost || 0), 0) || project.budget || 0
+  const withActual = services.filter((service) => serviceHasActualCost(service))
+  const actual = withActual.reduce((sum, service) => sum + Math.max(0, Number(service.actualCost) || 0), 0)
+  const expectedRecorded = withActual.reduce((sum, service) => sum + Math.max(0, service.cost || 0), 0)
+  const pendingActual = services.filter(
+    (service) => serviceIsComplete(service) && !serviceHasActualCost(service),
+  )
+  const stagedServices = services.filter((service) => (service.stages?.length ?? 0) > 0)
+  const allStagedRecorded =
+    stagedServices.length > 0 && stagedServices.every((service) => serviceHasActualCost(service))
+  /** Until every staged service has an actual, compare only against those recorded. */
+  const expectedCompared = allStagedRecorded ? expected : expectedRecorded
+  return {
+    expected,
+    expectedCompared,
+    actual,
+    variance: actual - expectedCompared,
+    recordedCount: withActual.length,
+    serviceCount: services.length,
+    pendingActual,
+    allStagedRecorded,
+    partial: withActual.length > 0 && !allStagedRecorded,
+  }
 }
 
 export function openPunchCount(project: ProjectRecord) {

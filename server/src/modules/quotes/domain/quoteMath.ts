@@ -1,19 +1,26 @@
 export interface QuoteLineMaterialInput {
+  materialId?: string;
   materialName: string;
   qtyPerUnit: number;
   materialUnit?: string;
   wastagePercent?: number;
   rate: number;
+  rateSource?: 'manual' | 'vendor';
+  vendorId?: string;
   vendorName?: string;
+  rateUpdatedAt?: string;
+  added?: boolean;
 }
 
 export interface QuoteLineExtraInput {
   label: string;
   amount: number;
+  source?: 'manual' | 'freight';
+  vendorId?: string;
 }
 
 export interface QuoteLineInput {
-  kind: 'simple' | 'material' | 'stage' | 'custom';
+  kind: 'simple' | 'material' | 'custom';
   serviceId?: string;
   name: string;
   description?: string;
@@ -43,6 +50,7 @@ export interface ComputedQuoteLine {
   unitCost: number;
   unitSell: number;
   materials: Array<{
+    materialId?: string;
     materialName: string;
     qtyPerUnit: number;
     materialUnit: string;
@@ -50,7 +58,10 @@ export interface ComputedQuoteLine {
     materialQty: number;
     rate: number;
     cost: number;
+    rateSource?: 'manual' | 'vendor';
+    vendorId?: string;
     vendorName?: string;
+    rateUpdatedAt?: string;
   }>;
   materialsCost: number;
   labourCost: number;
@@ -105,6 +116,7 @@ export function computeLine(
     const cost = materialQty * Math.max(0, item.rate);
     materialsCost += cost;
     return {
+      ...(item.materialId ? { materialId: item.materialId } : {}),
       materialName: item.materialName,
       qtyPerUnit: item.qtyPerUnit,
       materialUnit: item.materialUnit || 'EA',
@@ -112,7 +124,11 @@ export function computeLine(
       materialQty: round2(materialQty),
       rate: item.rate,
       cost: round2(cost),
-      vendorName: item.vendorName,
+      ...(item.rateSource ? { rateSource: item.rateSource } : {}),
+      ...(item.vendorId ? { vendorId: item.vendorId } : {}),
+      ...(item.vendorName ? { vendorName: item.vendorName } : {}),
+      ...(item.rateUpdatedAt ? { rateUpdatedAt: item.rateUpdatedAt } : {}),
+      ...(item.added ? { added: true } : {}),
     };
   });
 
@@ -120,6 +136,8 @@ export function computeLine(
   const extras = (input.extras ?? []).map((item) => ({
     label: item.label,
     amount: Math.max(0, item.amount),
+    ...(item.source ? { source: item.source } : {}),
+    ...(item.vendorId ? { vendorId: item.vendorId } : {}),
   }));
   const extrasTotal = extras.reduce((sum, item) => sum + item.amount, 0);
 
@@ -134,7 +152,7 @@ export function computeLine(
   } else if (input.kind === 'simple') {
     lineCost = unitCost * quantity + extrasTotal;
   } else {
-    // stage / custom: treat unitCost as flat line cost when quantity is 1-ish, or unit * qty
+    // custom: unit cost times quantity, and a missing quantity counts as 1
     lineCost = unitCost * Math.max(quantity, 1) + extrasTotal;
   }
 
@@ -186,7 +204,7 @@ export function computeLine(
   const unitSell = quantity > 0 ? round2(lineSell / quantity) : lineSell;
 
   const qtyLabel =
-    input.kind === 'stage' || input.kind === 'custom'
+    input.kind === 'custom'
       ? input.unit || 'LS'
       : `${quantity} ${input.unit || 'EA'}`;
 

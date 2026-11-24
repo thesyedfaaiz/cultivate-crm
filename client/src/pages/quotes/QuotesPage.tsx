@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { useMemo } from 'react'
+import { CheckCircle2, FileText, Plus, Send, Timer } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
@@ -7,15 +7,18 @@ import {
   Button,
   DataTable,
   PageHeader,
+  PageKpis,
   Stack,
+  TableName,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { formatWorkLabel } from '../../lib/workCatalog'
+import { quotesService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
   money,
-  PROJECT_TYPE_OPTIONS,
   QUOTE_STATUS_OPTIONS,
   quoteClientName,
   type QuoteRecord,
@@ -43,41 +46,55 @@ export function QuotesPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('quotes.view')
   const canCreate = hasPermission('quotes.create')
-  const [quotes, setQuotes] = useState<QuoteRecord[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const quotes = usePagedList<QuoteRecord>({
+    enabled: canView,
+    load: (paging) => quotesService.list(paging),
+  })
 
-  async function load() {
-    if (!canView) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    try {
-      const { data } = await api.get<{ success: boolean; data: QuoteRecord[] }>('/quotes')
-      setQuotes(data.data)
-      setError('')
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void load()
-  }, [])
+  const kpis = useMemo(() => {
+    const draft = quotes.counts.draft ?? 0
+    const inFlight =
+      (quotes.counts.pending_approval ?? 0) +
+      (quotes.counts.approved ?? 0) +
+      (quotes.counts.sent ?? 0)
+    const accepted = quotes.counts.accepted ?? 0
+    return [
+      {
+        id: 'total',
+        label: 'Total quotes',
+        value: quotes.total,
+        icon: <FileText className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'draft',
+        label: 'Draft',
+        value: draft,
+        icon: <Timer className="size-5" />,
+        tone: 'orange' as const,
+      },
+      {
+        id: 'inflight',
+        label: 'In flight',
+        value: inFlight,
+        icon: <Send className="size-5" />,
+        tone: 'blue' as const,
+      },
+      {
+        id: 'accepted',
+        label: 'Accepted',
+        value: accepted,
+        icon: <CheckCircle2 className="size-5" />,
+        tone: 'gold' as const,
+      },
+    ]
+  }, [quotes.counts, quotes.total])
 
   const columns: Array<DataTableColumn<QuoteRecord>> = [
     {
       id: 'number',
       header: 'Quote',
-      cell: (quote) => (
-        <div>
-          <strong>{quote.quoteNumber}</strong>
-          <div className="text-sm text-muted">{quote.title}</div>
-        </div>
-      ),
+      cell: (quote) => <TableName name={quote.quoteNumber} description={quote.title} />,
     },
     {
       id: 'client',
@@ -87,9 +104,15 @@ export function QuotesPage() {
     {
       id: 'type',
       header: 'Type',
-      cell: (quote) =>
-        PROJECT_TYPE_OPTIONS.find((item) => item.value === quote.projectType)?.label ??
-        quote.projectType,
+      className: 'w-0',
+      cell: (quote) => {
+        const label = formatWorkLabel(quote.workType, quote.projectTypes)
+        return (
+          <div className="w-40 truncate" title={label}>
+            {label}
+          </div>
+        )
+      },
     },
     {
       id: 'total',
@@ -129,8 +152,11 @@ export function QuotesPage() {
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.crm, crumb.quotes]}
+        icon={<FileText className="size-5" />}
         title="Quotes"
-        description="Build priced work against a client, then generate a clean client-facing PDF."
+        description="Price work for a client, then export a client-facing PDF."
+        onRefresh={() => quotes.reload()}
+        refreshing={quotes.loading}
         actions={
           canCreate ? (
             <Button type="button" onClick={() => navigate('/app/quotes/new')}>
@@ -141,13 +167,17 @@ export function QuotesPage() {
         }
       />
 
-      {error ? <Alert variant="error">{error}</Alert> : null}
+      <PageKpis loading={quotes.initialLoading} items={kpis} />
+
+      {quotes.error ? <Alert variant="error">{quotes.error}</Alert> : null}
 
       <DataTable
         columns={columns}
-        data={quotes}
+        data={quotes.items}
+        loading={quotes.loading}
+        pagination={quotes.pagination}
         getRowId={(quote) => quote._id}
-        loading={loading}
+        emptyIcon={<FileText className="size-5" />}
         emptyMessage="No quotes yet. Create one from a client or start a blank quote."
         onRowClick={(quote) => navigate(`/app/quotes/${quote._id}`)}
       />

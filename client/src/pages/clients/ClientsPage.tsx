@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Building2, Plus, Search, Users } from 'lucide-react'
+import { Building2, Check, MapPin, Plus, Search, Tag, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
@@ -9,17 +9,19 @@ import {
   DataTable,
   FormErrorAlert,
   Input,
-  KpiCard,
-  KpiGrid,
-  Modal,
+  Drawer,
   PageHeader,
+  PageKpis,
   Select,
   Stack,
+  TableName,
+  TrimmedDescription,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { useFormErrors } from '../../hooks/useFormErrors'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { clientsService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
   CLIENT_STATUS_OPTIONS,
@@ -65,11 +67,8 @@ export function ClientsPage() {
   const canCreate = hasPermission('clients.create')
   const canView = hasPermission('clients.view')
 
-  const [clients, setClients] = useState<ClientRecord[]>([])
   const [summary, setSummary] = useState<ClientSummary | null>(null)
-  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
   const createErrors = useFormErrors({
     aliases: {
       addressLine1: ['address.line1', 'address'],
@@ -80,44 +79,33 @@ export function ClientsPage() {
     },
   })
   const [modalOpen, setModalOpen] = useState(false)
+  const [draftQ, setDraftQ] = useState('')
   const [q, setQ] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [locationFilter, setLocationFilter] = useState('')
   const [form, setForm] = useState<ClientFormValues>(emptyClientForm(locations[0]?.id ?? ''))
 
-  async function load() {
-    if (!canView) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    try {
-      const params = new URLSearchParams()
-      if (q.trim()) params.set('q', q.trim())
-      if (typeFilter) params.set('type', typeFilter)
-      if (statusFilter) params.set('status', statusFilter)
-      if (locationFilter) params.set('locationId', locationFilter)
-
-      const [listRes, summaryRes] = await Promise.all([
-        api.get<{ success: boolean; data: ClientRecord[] }>(
-          `/clients${params.toString() ? `?${params}` : ''}`,
-        ),
-        api.get<{ success: boolean; data: ClientSummary }>('/clients/summary'),
-      ])
-      setClients(listRes.data.data)
-      setSummary(summaryRes.data.data)
-      setError('')
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const clients = usePagedList<ClientRecord>({
+    enabled: canView,
+    filters: { q, typeFilter, statusFilter, locationFilter },
+    load: (paging) =>
+      clientsService.list({
+        q: q.trim(),
+        type: typeFilter,
+        status: statusFilter,
+        locationId: locationFilter,
+        ...paging,
+      }),
+  })
 
   useEffect(() => {
-    void load()
-  }, [typeFilter, statusFilter, locationFilter])
+    if (!canView) return
+    void clientsService
+      .summary()
+      .then(setSummary)
+      .catch(() => setSummary(null))
+  }, [canView])
 
   function openCreateModal() {
     setForm(emptyClientForm(locations[0]?.id ?? ''))
@@ -130,9 +118,11 @@ export function ClientsPage() {
     setSaving(true)
     createErrors.clear()
     try {
-      await api.post('/clients', formToPayload(form))
+      await clientsService.create(formToPayload(form))
       setModalOpen(false)
-      await load()
+      clients.reset()
+      const summaryData = await clientsService.summary()
+      setSummary(summaryData)
     } catch (err) {
       createErrors.capture(err)
     } finally {
@@ -146,10 +136,7 @@ export function ClientsPage() {
         id: 'name',
         header: 'Client',
         cell: (client) => (
-          <div>
-            <strong className="text-ink">{client.name}</strong>
-            <div className="text-sm text-muted">{client.email || client.phone || 'No contact yet'}</div>
-          </div>
+          <TableName name={client.name} description={client.email || client.phone || 'No contact yet'} />
         ),
       },
       {
@@ -170,7 +157,9 @@ export function ClientsPage() {
       {
         id: 'address',
         header: 'Address',
-        cell: (client) => formatClientAddress(client.address),
+        cell: (client) => (
+          <TrimmedDescription className="mt-0 text-ink" text={formatClientAddress(client.address)} />
+        ),
       },
       {
         id: 'status',
@@ -203,8 +192,14 @@ export function ClientsPage() {
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.crm, crumb.clients]}
+        icon={<Users className="size-5" />}
         title="Client Profiles"
-        description="The hub for every relationship — quotes, contracts, projects, and payments attach here."
+        description="The hub for quotes, contracts, projects, and payments."
+        onRefresh={() => {
+          clients.reload()
+          void clientsService.summary().then(setSummary).catch(() => setSummary(null))
+        }}
+        refreshing={clients.loading}
         actions={
           canCreate ? (
             <Button type="button" onClick={openCreateModal}>
@@ -215,54 +210,65 @@ export function ClientsPage() {
         }
       />
 
-      <KpiGrid className="xl:grid-cols-4">
-        <KpiCard
-          label="Total clients"
-          value={summary?.total ?? clients.length}
-          icon={<Users className="size-5" />}
-          tone="forest"
-        />
-        <KpiCard
-          label="Residential"
-          value={summary?.byType?.residential ?? 0}
-          icon={<Building2 className="size-5" />}
-          tone="gold"
-        />
-        <KpiCard
-          label="Commercial"
-          value={summary?.byType?.commercial ?? 0}
-          icon={<Building2 className="size-5" />}
-          tone="blue"
-        />
-        <KpiCard
-          label="Prospects"
-          value={summary?.byStatus?.prospect ?? 0}
-          icon={<Users className="size-5" />}
-          tone="orange"
-        />
-      </KpiGrid>
+      <PageKpis
+        loading={clients.initialLoading}
+        items={[
+          {
+            id: 'total',
+            label: 'Total clients',
+            value: summary?.total ?? clients.total,
+            icon: <Users className="size-5" />,
+            tone: 'forest',
+          },
+          {
+            id: 'residential',
+            label: 'Residential',
+            value: summary?.byType?.residential ?? 0,
+            icon: <Building2 className="size-5" />,
+            tone: 'gold',
+          },
+          {
+            id: 'commercial',
+            label: 'Commercial',
+            value: summary?.byType?.commercial ?? 0,
+            icon: <Building2 className="size-5" />,
+            tone: 'blue',
+          },
+          {
+            id: 'prospects',
+            label: 'Prospects',
+            value: summary?.byStatus?.prospect ?? 0,
+            icon: <Users className="size-5" />,
+            tone: 'orange',
+          },
+        ]}
+      />
 
-      {error ? <Alert variant="error">{error}</Alert> : null}
+      {clients.error ? <Alert variant="error">{clients.error}</Alert> : null}
 
       <DataTable
         toolbar={
-          <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <strong className="text-sm font-bold text-ink">Directory</strong>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-[220px] flex-1">
+            <div className="cultivate-filters">
+              <div className="relative min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
                 <Input
                   className="pl-9"
                   placeholder="Search name, email, phone, city…"
-                  value={q}
-                  onChange={(event) => setQ(event.target.value)}
+                  value={draftQ}
+                  onChange={(event) => setDraftQ(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter') void load()
+                    if (event.key === 'Enter') {
+                      if (draftQ === q) clients.reload()
+                      else setQ(draftQ)
+                    }
                   }}
                 />
               </div>
               <Select
-                className="w-auto min-w-36"
+                leadingIcon={<Users className="size-4" />}
+                className="w-full lg:w-auto lg:min-w-36"
                 value={typeFilter}
                 onChange={(event) => setTypeFilter(event.target.value)}
                 aria-label="Filter by type"
@@ -275,7 +281,8 @@ export function ClientsPage() {
                 ))}
               </Select>
               <Select
-                className="w-auto min-w-36"
+                leadingIcon={<Tag className="size-4" />}
+                className="w-full lg:w-auto lg:min-w-36"
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value)}
                 aria-label="Filter by status"
@@ -288,7 +295,8 @@ export function ClientsPage() {
                 ))}
               </Select>
               <Select
-                className="w-auto min-w-40"
+                leadingIcon={<MapPin className="size-4" />}
+                className="w-full lg:w-auto lg:min-w-40"
                 value={locationFilter}
                 onChange={(event) => setLocationFilter(event.target.value)}
                 aria-label="Filter by location"
@@ -300,32 +308,43 @@ export function ClientsPage() {
                   </option>
                 ))}
               </Select>
-              <Button type="button" variant="outline" onClick={() => void load()}>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full lg:w-auto"
+                onClick={() => {
+                  if (draftQ === q) clients.reload()
+                  else setQ(draftQ)
+                }}
+              >
                 Search
               </Button>
             </div>
           </div>
         }
         columns={columns}
-        data={clients}
+        data={clients.items}
         getRowId={(client) => client._id}
-        loading={loading}
+        loading={clients.loading}
+        pagination={clients.pagination}
+        emptyIcon={<Users className="size-5" />}
         emptyMessage="No clients yet. Add your first client to start the CRM thread."
         onRowClick={(client) => navigate(`/app/clients/${client._id}`)}
       />
 
-      <Modal
+      <Drawer
         open={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
+        icon={<Users className="size-5" />}
         title="Add client"
         description="Create the hub record everything else will attach to."
-        size="lg"
+        width="lg"
         footer={
           <>
             <Button type="button" variant="ghost" disabled={saving} onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" form="client-create-form" disabled={saving}>
+            <Button type="submit" form="client-create-form" disabled={saving} icon={<Check className="size-4" />}>
               {saving ? 'Saving…' : 'Create client'}
             </Button>
           </>
@@ -341,7 +360,7 @@ export function ClientsPage() {
             clearField={createErrors.clearField}
           />
         </form>
-      </Modal>
+      </Drawer>
     </Stack>
   )
 }

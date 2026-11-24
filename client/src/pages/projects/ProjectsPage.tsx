@@ -1,24 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
+import { CheckCircle2, CircleCheckBig, FolderKanban, PauseCircle } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
   Badge,
   DataTable,
   PageHeader,
+  PageKpis,
   ProgressBar,
   Stack,
+  TableName,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { formatWorkLabel } from '../../lib/workCatalog'
+import { projectsService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
   PROJECT_STATUS_OPTIONS,
-  PROJECT_TYPE_OPTIONS,
   money,
   openPunchCount,
   projectClientName,
-  stageProgress,
+  projectProgress,
   type ProjectRecord,
 } from '../../types/project'
 
@@ -39,41 +43,52 @@ export function ProjectsPage() {
   const navigate = useNavigate()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('projects.view')
-  const [projects, setProjects] = useState<ProjectRecord[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const projects = usePagedList<ProjectRecord>({
+    enabled: canView,
+    load: (paging) => projectsService.list(paging),
+  })
 
-  async function load() {
-    if (!canView) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    try {
-      const { data } = await api.get<{ success: boolean; data: ProjectRecord[] }>('/projects')
-      setProjects(data.data)
-      setError('')
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void load()
-  }, [])
+  const kpis = useMemo(() => {
+    const active = projects.counts.active ?? 0
+    const onHold = projects.counts.on_hold ?? 0
+    const done = projects.counts.done ?? 0
+    return [
+      {
+        id: 'total',
+        label: 'Total projects',
+        value: projects.total,
+        icon: <FolderKanban className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'active',
+        label: 'Active',
+        value: active,
+        icon: <CheckCircle2 className="size-5" />,
+        tone: 'gold' as const,
+      },
+      {
+        id: 'hold',
+        label: 'On hold',
+        value: onHold,
+        icon: <PauseCircle className="size-5" />,
+        tone: 'orange' as const,
+      },
+      {
+        id: 'done',
+        label: 'Done',
+        value: done,
+        icon: <CircleCheckBig className="size-5" />,
+        tone: 'blue' as const,
+      },
+    ]
+  }, [projects.counts, projects.total])
 
   const columns: Array<DataTableColumn<ProjectRecord>> = [
     {
       id: 'number',
       header: 'Project',
-      cell: (project) => (
-        <div>
-          <strong>{project.projectNumber}</strong>
-          <div className="text-sm text-muted">{project.title}</div>
-        </div>
-      ),
+      cell: (project) => <TableName name={project.projectNumber} description={project.title} />,
     },
     {
       id: 'client',
@@ -83,10 +98,15 @@ export function ProjectsPage() {
     {
       id: 'type',
       header: 'Type',
-      className: 'w-32',
-      cell: (project) =>
-        PROJECT_TYPE_OPTIONS.find((item) => item.value === project.projectType)?.label ??
-        project.projectType,
+      className: 'w-0',
+      cell: (project) => {
+        const label = formatWorkLabel(project.workType, project.projectTypes)
+        return (
+          <div className="w-40 truncate" title={label}>
+            {label}
+          </div>
+        )
+      },
     },
     {
       id: 'budget',
@@ -99,7 +119,7 @@ export function ProjectsPage() {
       header: 'Progress',
       className: 'w-40',
       cell: (project) => (
-        <ProgressBar value={stageProgress(project)} empty={project.stages.length === 0} size="sm" />
+        <ProgressBar value={projectProgress(project)} empty={project.services.length === 0} size="sm" />
       ),
     },
     {
@@ -138,17 +158,24 @@ export function ProjectsPage() {
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.crm, crumb.projects]}
+        icon={<FolderKanban className="size-5" />}
         title="Projects"
-        description="Signed contracts become projects. Quote cost becomes the budget; stages and punch list drive close-out."
+        description="Delivery of signed contracts, from kickoff to close-out."
+        onRefresh={() => projects.reload()}
+        refreshing={projects.loading}
       />
 
-      {error ? <Alert variant="error">{error}</Alert> : null}
+      <PageKpis loading={projects.initialLoading} items={kpis} />
+
+      {projects.error ? <Alert variant="error">{projects.error}</Alert> : null}
 
       <DataTable
         columns={columns}
-        data={projects}
+        data={projects.items}
         getRowId={(project) => project._id}
-        loading={loading}
+        loading={projects.loading}
+        pagination={projects.pagination}
+        emptyIcon={<FolderKanban className="size-5" />}
         emptyMessage="No projects yet. Start one from a signed or active contract."
         onRowClick={(project) => navigate(`/app/projects/${project._id}`)}
       />

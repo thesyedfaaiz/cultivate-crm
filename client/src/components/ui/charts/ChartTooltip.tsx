@@ -30,12 +30,10 @@ export function ChartTooltipContent({
   return (
     <div
       className={cn(
-        'min-w-[9rem] rounded-2xl border px-3 py-2.5 shadow-[0_12px_28px_rgba(21,47,18,0.14)]',
+        'cultivate-glass-strong min-w-[9rem] rounded-2xl px-3 py-2.5',
         className,
       )}
       style={{
-        backgroundColor: theme.tooltipBg,
-        borderColor: theme.tooltipBorder,
         color: theme.ink,
       }}
     >

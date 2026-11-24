@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import type { AppContainer } from '../../../container.js';
 import { asyncHandler } from '../../../shared/http/asyncHandler.js';
 import { created, ok } from '../../../shared/http/ApiResponse.js';
@@ -8,6 +8,8 @@ import {
 } from '../../../shared/http/authMiddleware.js';
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { paramId } from '../../../shared/http/params.js';
+import { readPageQuery } from '../../../shared/http/pagination.js';
+import { readRawUpload } from '../../../shared/http/rawUpload.js';
 
 export function createProjectRoutes(container: AppContainer) {
   const router = Router();
@@ -22,9 +24,10 @@ export function createProjectRoutes(container: AppContainer) {
         clientId: typeof req.query.clientId === 'string' ? req.query.clientId : undefined,
         contractId: typeof req.query.contractId === 'string' ? req.query.contractId : undefined,
         status: typeof req.query.status === 'string' ? req.query.status : undefined,
-        projectType: typeof req.query.projectType === 'string' ? req.query.projectType : undefined,
+        workType: typeof req.query.workType === 'string' ? req.query.workType : undefined,
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
         locationId: typeof req.query.locationId === 'string' ? req.query.locationId : undefined,
+        ...readPageQuery(req.query),
       });
       return ok(res, projects);
     }),
@@ -61,24 +64,26 @@ export function createProjectRoutes(container: AppContainer) {
     }),
   );
 
-  router.post(
-    '/:projectId/stages',
+  router.patch(
+    '/:projectId/services/:serviceId/actual-cost',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const project = await container.projectService.addStage(
+      const project = await container.projectService.updateServiceActualCost(
         req.tenant!,
         paramId(req, 'projectId'),
+        paramId(req, 'serviceId'),
         req.body,
       );
-      return created(res, project);
+      return ok(res, project);
     }),
   );
 
   router.patch(
-    '/:projectId/stages/:stageId',
+    '/:projectId/services/:serviceId/stages/:stageId',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const project = await container.projectService.updateStage(
         req.tenant!,
         paramId(req, 'projectId'),
+        paramId(req, 'serviceId'),
         paramId(req, 'stageId'),
         req.body,
       );
@@ -86,13 +91,30 @@ export function createProjectRoutes(container: AppContainer) {
     }),
   );
 
-  router.delete(
-    '/:projectId/stages/:stageId',
+  router.post(
+    '/:projectId/services/:serviceId/stages/:stageId/photos',
+    express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '12mb' }),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const project = await container.projectService.deleteStage(
+      const project = await container.projectService.addStagePhoto(
         req.tenant!,
         paramId(req, 'projectId'),
+        paramId(req, 'serviceId'),
         paramId(req, 'stageId'),
+        readRawUpload(req),
+      );
+      return created(res, project);
+    }),
+  );
+
+  router.delete(
+    '/:projectId/services/:serviceId/stages/:stageId/photos/:photoId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.removeStagePhoto(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        paramId(req, 'serviceId'),
+        paramId(req, 'stageId'),
+        paramId(req, 'photoId'),
       );
       return ok(res, project);
     }),

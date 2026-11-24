@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -12,7 +13,10 @@ import { createClientRoutes } from './modules/clients/interface/clientRoutes.js'
 import { createCatalogRoutes } from './modules/catalog/interface/catalogRoutes.js';
 import { createQuoteRoutes } from './modules/quotes/interface/quoteRoutes.js';
 import { createContractRoutes } from './modules/contracts/interface/contractRoutes.js';
+import { createPaymentRoutes } from './modules/payments/interface/paymentRoutes.js';
 import { createProjectRoutes } from './modules/projects/interface/projectRoutes.js';
+import { createFileRoutes } from './modules/files/interface/fileRoutes.js';
+import { createCommunicationRoutes } from './modules/communications/interface/communicationRoutes.js';
 import { errorHandler, notFoundHandler } from './shared/http/errorHandler.js';
 
 export function createApp() {
@@ -49,6 +53,23 @@ export function createApp() {
   app.use('/api/quotes', createQuoteRoutes(container));
   app.use('/api/contracts', createContractRoutes(container));
   app.use('/api/projects', createProjectRoutes(container));
+  app.use('/api/payments', createPaymentRoutes(container));
+  app.use('/api/files', createFileRoutes(container));
+  app.use('/api/communications', createCommunicationRoutes(container));
+
+  app.use(
+    '/uploads',
+    (_req, res, next) => {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      next();
+    },
+    express.static(path.join(process.cwd(), 'uploads'), {
+      index: false,
+      dotfiles: 'deny',
+      maxAge: '1h',
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

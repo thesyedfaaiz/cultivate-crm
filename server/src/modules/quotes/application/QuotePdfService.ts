@@ -1,13 +1,63 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
 import { QuoteService } from './QuoteService.js';
+import { formatWorkLabel } from '../../../shared/workCatalog.js';
+
+const GREEN = '#2e7d32';
+const GREEN_DARK = '#1b5e20';
+const GRAY = '#5f6368';
+const INK = '#1a1a1a';
+const ROW = '#e8f5e9';
+const HAIR = '#dddddd';
+const RULE = '#e4e4e4';
+
+const LEFT = 50;
+const RIGHT = 562;
+const WIDTH = RIGHT - LEFT;
+const BOTTOM = 736;
+
+type AddressBits = {
+  line1?: string | null;
+  line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+};
+
+export interface ClientQuotePdfLine {
+  name: string;
+  scope: string;
+  amount: number;
+}
+
+export interface ClientQuotePdfInput {
+  companyName: string;
+  companyLines: string[];
+  quoteNumber: string;
+  quoteDate?: Date | string | null;
+  validUntil?: Date | string | null;
+  workLabel?: string;
+  title?: string;
+  clientName: string;
+  clientLines: string[];
+  lines: ClientQuotePdfLine[];
+  subtotal: number;
+  discountAmount?: number;
+  taxPercent: number;
+  taxAmount: number;
+  grandTotal: number;
+  terms: string[];
+  currency: string;
+  /** Company logo bytes. The company name is drawn when this is absent. */
+  logo?: Buffer | null;
+}
 
 function money(value: number, currency = 'USD') {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-  }).format(value || 0);
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value || 0);
 }
 
 function formatDate(value?: Date | string | null) {
@@ -17,6 +67,261 @@ function formatDate(value?: Date | string | null) {
     month: 'short',
     day: 'numeric',
   });
+}
+
+function addressLines(address?: AddressBits | null) {
+  if (!address) return [];
+  const city = [address.city, address.state, address.postalCode].filter(Boolean).join(', ');
+  const country =
+    address.country && !['us', 'usa', 'united states'].includes(address.country.trim().toLowerCase())
+      ? address.country
+      : undefined;
+  return [address.line1, address.line2, city, country].filter((line): line is string =>
+    Boolean(line?.trim()),
+  );
+}
+
+function readStoredLogo(organizationId: string, logoKey?: string | null) {
+  if (!logoKey || logoKey.includes('..') || !logoKey.startsWith(`${organizationId}/`)) return null;
+  const root = path.resolve(process.cwd(), 'uploads');
+  const full = path.resolve(root, logoKey);
+  const relative = path.relative(root, full);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) return null;
+  if (!fs.existsSync(full)) return null;
+  return fs.readFileSync(full);
+}
+
+function termLines(notes?: string | null, terms?: string | null) {
+  const raw = [terms, notes].filter((item): item is string => Boolean(item?.trim())).join('\n');
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[\s•\-–]+/, '').trim())
+    .filter(Boolean);
+}
+
+export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer> {
+  const doc = new PDFDocument({ margin: 0, size: 'LETTER' });
+  const chunks: Buffer[] = [];
+  doc.on('data', (chunk) => chunks.push(chunk as Buffer));
+  const done = new Promise<Buffer>((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  let y = 36;
+
+  const drawFooter = () => {
+    const lineY = doc.page.height - 46;
+    doc
+      .save()
+      .moveTo(LEFT, lineY)
+      .lineTo(RIGHT, lineY)
+      .strokeColor(GREEN)
+      .lineWidth(1.6)
+      .stroke()
+      .restore();
+    doc
+      .font('Helvetica')
+      .fontSize(8)
+      .fillColor(GRAY)
+      .text(`${input.companyName}   •   Thank you for your business`, LEFT, lineY + 8, {
+        width: WIDTH,
+        align: 'center',
+        lineBreak: false,
+      });
+  };
+
+  const nextPage = () => {
+    doc.addPage();
+    drawFooter();
+    y = 46;
+  };
+
+  const ensure = (height: number) => {
+    if (y + height > BOTTOM) nextPage();
+  };
+
+  drawFooter();
+
+  doc.roundedRect(LEFT, y, 168, 86, 2).lineWidth(0.7).strokeColor(RULE).stroke();
+  let drewLogo = false;
+  if (input.logo) {
+    try {
+      doc.image(input.logo, LEFT + 10, y + 14, { fit: [148, 58] });
+      drewLogo = true;
+    } catch {
+      drewLogo = false;
+    }
+  }
+  if (!drewLogo) {
+    doc.font('Helvetica-Bold').fontSize(12).fillColor(GREEN).text(input.companyName, LEFT + 12, y + 32, {
+      width: 144,
+      align: 'center',
+    });
+  }
+
+  const metaX = 330;
+  const metaW = RIGHT - metaX;
+  doc.font('Helvetica-Bold').fontSize(26).fillColor(GREEN).text('QUOTATION', metaX, y + 2, {
+    width: metaW,
+    align: 'right',
+  });
+  const meta = [
+    { text: `No. ${input.quoteNumber}`, bold: true },
+    { text: `Date: ${formatDate(input.quoteDate)}`, bold: true },
+    { text: `Valid until: ${formatDate(input.validUntil)}`, bold: false },
+    { text: `Type: ${input.workLabel || 'Work'}`, bold: false },
+  ];
+  let metaY = y + 36;
+  for (const line of meta) {
+    doc
+      .font(line.bold ? 'Helvetica-Bold' : 'Helvetica')
+      .fontSize(10)
+      .fillColor(GRAY)
+      .text(line.text, metaX, metaY, { width: metaW, align: 'right', lineBreak: false });
+    metaY += 14;
+  }
+
+  y = Math.max(y + 98, metaY + 8);
+  doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(GREEN).lineWidth(2).stroke();
+  y += 16;
+
+  const leftX = LEFT;
+  const rightX = 306;
+  const colW = 230;
+  let leftY = y;
+  let rightY = y;
+
+  const writeParty = (
+    label: string,
+    name: string,
+    lines: string[],
+    x: number,
+    startY: number,
+  ) => {
+    let cursor = startY;
+    doc.font('Helvetica-Bold').fontSize(9).fillColor(GREEN).text(label, x, cursor, {
+      width: colW,
+      lineBreak: false,
+    });
+    cursor += 14;
+    doc.font('Helvetica-Bold').fontSize(11).fillColor(GREEN_DARK).text(name, x, cursor, {
+      width: colW,
+    });
+    cursor = doc.y + 3;
+    doc.font('Helvetica').fontSize(9).fillColor(GRAY);
+    for (const line of lines) {
+      doc.text(line, x, cursor, { width: colW });
+      cursor = doc.y + 1;
+    }
+    return cursor;
+  };
+
+  leftY = writeParty('FROM', input.companyName, input.companyLines, leftX, leftY);
+  rightY = writeParty('QUOTE FOR', input.clientName, input.clientLines, rightX, rightY);
+
+  y = Math.max(leftY, rightY) + 18;
+
+  const drawTableHeader = () => {
+    ensure(28);
+    doc.roundedRect(LEFT, y, WIDTH, 24, 2).fill(GREEN);
+    doc.font('Helvetica-Bold').fontSize(9.5).fillColor('#ffffff');
+    const textY = y + 7;
+    doc.text('#', LEFT + 12, textY, { width: 20, lineBreak: false });
+    doc.text('Stage / Phase', LEFT + 40, textY, { width: 130, lineBreak: false });
+    doc.text('Scope', LEFT + 176, textY, { width: 220, lineBreak: false });
+    doc.text('Amount', LEFT + 400, textY, { width: 100, align: 'right', lineBreak: false });
+    y += 24;
+  };
+
+  if (input.title) {
+    ensure(22);
+    doc.font('Helvetica-Bold').fontSize(11).fillColor(GREEN_DARK).text(input.title, LEFT, y, {
+      width: WIDTH,
+    });
+    y = doc.y + 10;
+  }
+
+  drawTableHeader();
+
+  input.lines.forEach((line, index) => {
+    doc.font('Helvetica').fontSize(9.5);
+    const nameH = doc.heightOfString(line.name || '—', { width: 128 });
+    const scopeH = doc.heightOfString(line.scope || '—', { width: 210 });
+    const rowH = Math.max(18, nameH, scopeH) + 8;
+    if (y + rowH > BOTTOM) {
+      nextPage();
+      drawTableHeader();
+    }
+    if (index % 2 === 1) {
+      doc.rect(LEFT, y, WIDTH, rowH).fill(ROW);
+    }
+    const textY = y + 4;
+    doc.font('Helvetica').fontSize(9.5).fillColor(INK);
+    doc.text(String(index + 1), LEFT + 12, textY, { width: 20, lineBreak: false });
+    doc.text(line.name || '—', LEFT + 40, textY, { width: 128 });
+    doc.text(line.scope || '—', LEFT + 176, textY, { width: 210 });
+    doc.text(money(line.amount, input.currency), LEFT + 400, textY, {
+      width: 100,
+      align: 'right',
+      lineBreak: false,
+    });
+    y += rowH;
+    doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(HAIR).lineWidth(0.5).stroke();
+  });
+
+  y += 10;
+  const drawTotal = (label: string, value: string, bold = false) => {
+    ensure(18);
+    doc
+      .font(bold ? 'Helvetica-Bold' : 'Helvetica')
+      .fontSize(bold ? 11 : 10)
+      .fillColor(bold ? GREEN_DARK : GRAY)
+      .text(label, 390, y, { width: 70, align: 'right', lineBreak: false });
+    doc
+      .fillColor(bold ? GREEN_DARK : INK)
+      .text(value, 468, y, { width: 94, align: 'right', lineBreak: false });
+    y += bold ? 18 : 16;
+  };
+
+  drawTotal('Subtotal', money(input.subtotal, input.currency));
+  const discount = Number(input.discountAmount || 0);
+  if (discount > 0) {
+    drawTotal('Discount', `− ${money(discount, input.currency)}`);
+  }
+  drawTotal(`Tax (${input.taxPercent}%)`, money(input.taxAmount, input.currency));
+  ensure(28);
+  doc.moveTo(360, y).lineTo(RIGHT, y).strokeColor(GREEN).lineWidth(1.2).stroke();
+  y += 6;
+  doc.rect(360, y - 2, RIGHT - 360, 22).fill(ROW);
+  drawTotal('Total', money(input.grandTotal, input.currency), true);
+
+  if (input.terms.length) {
+    y += 12;
+    ensure(28);
+    doc.font('Helvetica-Bold').fontSize(10).fillColor(GREEN).text('Scope & Terms', LEFT, y, {
+      width: WIDTH,
+    });
+    y = doc.y + 6;
+    doc.font('Helvetica').fontSize(9).fillColor(GRAY);
+    for (const term of input.terms) {
+      const height = doc.heightOfString(`•  ${term}`, { width: WIDTH - 8 });
+      ensure(height + 4);
+      doc.text(`•  ${term}`, LEFT, y, { width: WIDTH - 8 });
+      y = doc.y + 3;
+    }
+  }
+
+  y += 12;
+  ensure(48);
+  doc.font('Helvetica-Bold').fontSize(10).fillColor(GREEN).text('Acceptance', LEFT, y);
+  y = doc.y + 16;
+  doc.font('Helvetica').fontSize(10).fillColor(INK).text('Signature: ______________________________    Date: ______________', LEFT, y, {
+    width: WIDTH,
+  });
+
+  doc.end();
+  return done;
 }
 
 export class QuotePdfService {
@@ -32,173 +337,47 @@ export class QuotePdfService {
             name?: string;
             email?: string;
             phone?: string;
-            address?: {
-              line1?: string;
-              city?: string;
-              state?: string;
-              postalCode?: string;
-            };
+            address?: AddressBits;
           })
         : null;
+    const companyLines = [
+      ...addressLines(org?.address),
+      org?.primaryPhone,
+      org?.primaryEmail,
+      org?.website,
+    ].filter((line): line is string => Boolean(line?.trim()));
 
-    const doc = new PDFDocument({ margin: 50, size: 'LETTER' });
-    const chunks: Buffer[] = [];
-    doc.on('data', (chunk) => chunks.push(chunk as Buffer));
+    const clientLines = [...addressLines(client?.address), client?.phone, client?.email].filter(
+      (line): line is string => Boolean(line?.trim()),
+    );
 
-    const done = new Promise<Buffer>((resolve, reject) => {
-      doc.on('end', () => resolve(Buffer.concat(chunks)));
-      doc.on('error', reject);
+    const lines = (quote.lines ?? []).map((line) => ({
+      name: line.clientLabel || line.name,
+      scope: line.clientScope || line.description || '',
+      amount: Number(line.lineSell || 0),
+    }));
+    const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
+    const discountAmount = Number(quote.totalDiscount || 0);
+
+    return renderClientQuotePdf({
+      companyName: org?.name || 'Cultivate',
+      companyLines,
+      quoteNumber: quote.quoteNumber,
+      quoteDate: quote.quoteDate,
+      validUntil: quote.validUntil,
+      workLabel: formatWorkLabel(quote.workType, quote.projectTypes),
+      title: quote.title,
+      clientName: client?.name || 'Client',
+      clientLines,
+      lines,
+      subtotal,
+      discountAmount,
+      taxPercent: Number(quote.taxPercent || 0),
+      taxAmount: Number(quote.taxAmount || 0),
+      grandTotal: Number(quote.grandTotal || 0),
+      terms: termLines(quote.notes, quote.terms),
+      currency,
+      logo: readStoredLogo(actor.organizationId, org?.logoKey),
     });
-
-    const forest = '#152f12';
-    const muted = '#6d7669';
-    const gold = '#9d7f30';
-
-    doc.fillColor(forest).fontSize(22).font('Helvetica-Bold').text(org?.name || 'Cultivate CRM');
-    doc
-      .fontSize(10)
-      .font('Helvetica')
-      .fillColor(muted)
-      .text('Maintenance & Preservation');
-    if (org?.primaryEmail || org?.primaryPhone) {
-      doc.text([org.primaryEmail, org.primaryPhone].filter(Boolean).join(' · '));
-    }
-
-    doc.moveDown(1.2);
-    doc.fillColor(gold).fontSize(12).font('Helvetica-Bold').text('QUOTATION');
-    doc
-      .fillColor(forest)
-      .fontSize(11)
-      .font('Helvetica')
-      .text(`Quote ${quote.quoteNumber}`)
-      .text(`Date: ${formatDate(quote.quoteDate)}`)
-      .text(`Valid until: ${formatDate(quote.validUntil)}`);
-
-    doc.moveDown(0.8);
-    doc.fillColor(muted).fontSize(9).text('PREPARED FOR');
-    doc.fillColor(forest).fontSize(12).font('Helvetica-Bold').text(client?.name || 'Client');
-    doc.font('Helvetica').fontSize(10).fillColor(muted);
-    if (client?.email) doc.text(client.email);
-    if (client?.phone) doc.text(client.phone);
-    const address = [
-      client?.address?.line1,
-      [client?.address?.city, client?.address?.state, client?.address?.postalCode]
-        .filter(Boolean)
-        .join(', '),
-    ]
-      .filter(Boolean)
-      .join('\n');
-    if (address) doc.text(address);
-
-    doc.moveDown(0.8);
-    doc.fillColor(forest).font('Helvetica-Bold').fontSize(12).text(quote.title);
-    doc
-      .font('Helvetica')
-      .fontSize(10)
-      .fillColor(muted)
-      .text(`Project type: ${String(quote.projectType).replace(/_/g, ' ')}`);
-
-    doc.moveDown(1);
-    const tableTop = doc.y;
-    const colService = 50;
-    const colScope = 220;
-    const colQty = 390;
-    const colPrice = 450;
-    const colTotal = 510;
-
-    doc.fillColor(forest).font('Helvetica-Bold').fontSize(9);
-    doc.text('Service', colService, tableTop, { width: 160 });
-    doc.text('Scope', colScope, tableTop, { width: 160 });
-    doc.text('Qty', colQty, tableTop, { width: 50 });
-    doc.text('Price', colPrice, tableTop, { width: 55 });
-    doc.text('Total', colTotal, tableTop, { width: 55, align: 'right' });
-    doc
-      .moveTo(50, tableTop + 14)
-      .lineTo(560, tableTop + 14)
-      .strokeColor('#e6ddd0')
-      .stroke();
-
-    let y = tableTop + 22;
-    doc.font('Helvetica').fontSize(9).fillColor('#152018');
-
-    for (const line of quote.lines ?? []) {
-      const rowHeight = Math.max(
-        28,
-        doc.heightOfString(line.clientLabel || line.name, { width: 160 }) + 8,
-        doc.heightOfString(line.clientScope || line.description || '', { width: 160 }) + 8,
-      );
-      if (y + rowHeight > 700) {
-        doc.addPage();
-        y = 50;
-      }
-      doc.text(line.clientLabel || line.name, colService, y, { width: 160 });
-      doc.fillColor(muted).text(line.clientScope || line.description || '—', colScope, y, {
-        width: 160,
-      });
-      doc.fillColor('#152018').text(`${line.quantity} ${line.unit}`, colQty, y, { width: 50 });
-      doc.text(money(line.unitSell, currency), colPrice, y, { width: 55 });
-      doc.text(money(line.lineSell, currency), colTotal, y, { width: 55, align: 'right' });
-      y += rowHeight;
-      doc
-        .moveTo(50, y - 4)
-        .lineTo(560, y - 4)
-        .strokeColor('#f0e4d4')
-        .stroke();
-    }
-
-    y += 10;
-    const totalsX = 360;
-    doc.font('Helvetica').fontSize(10).fillColor(muted);
-    doc.text('Subtotal', totalsX, y, { width: 100 });
-    doc.fillColor(forest).text(money(quote.subtotal, currency), 460, y, {
-      width: 100,
-      align: 'right',
-    });
-    y += 16;
-    if ((quote.totalDiscount || 0) > 0) {
-      doc.fillColor(muted).text('Discount', totalsX, y, { width: 100 });
-      doc.fillColor(forest).text(`-${money(quote.totalDiscount, currency)}`, 460, y, {
-        width: 100,
-        align: 'right',
-      });
-      y += 16;
-    }
-    doc.fillColor(muted).text(`Tax (${quote.taxPercent || 0}%)`, totalsX, y, { width: 100 });
-    doc.fillColor(forest).text(money(quote.taxAmount, currency), 460, y, {
-      width: 100,
-      align: 'right',
-    });
-    y += 18;
-    doc.font('Helvetica-Bold').fontSize(12).fillColor(forest).text('Grand total', totalsX, y, {
-      width: 100,
-    });
-    doc.text(money(quote.grandTotal, currency), 460, y, { width: 100, align: 'right' });
-
-    y += 36;
-    if (quote.notes) {
-      doc.font('Helvetica-Bold').fontSize(10).fillColor(forest).text('Notes', 50, y);
-      y += 14;
-      doc.font('Helvetica').fontSize(9).fillColor(muted).text(quote.notes, 50, y, { width: 500 });
-      y = doc.y + 12;
-    }
-    if (quote.terms) {
-      doc.font('Helvetica-Bold').fontSize(10).fillColor(forest).text('Terms', 50, y);
-      y += 14;
-      doc.font('Helvetica').fontSize(9).fillColor(muted).text(quote.terms, 50, y, { width: 500 });
-    }
-
-    doc.moveDown(2);
-    doc
-      .fontSize(8)
-      .fillColor(muted)
-      .text(
-        'This quotation shows services, scope and price only. Internal costs, materials, vendors and margins are not included.',
-        50,
-        doc.page.height - 60,
-        { width: 500, align: 'center' },
-      );
-
-    doc.end();
-    return done;
   }
 }

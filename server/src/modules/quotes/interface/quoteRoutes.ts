@@ -8,6 +8,7 @@ import {
 } from '../../../shared/http/authMiddleware.js';
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { paramId } from '../../../shared/http/params.js';
+import { readPageQuery } from '../../../shared/http/pagination.js';
 
 export function createQuoteRoutes(container: AppContainer) {
   const router = Router();
@@ -39,6 +40,8 @@ export function createQuoteRoutes(container: AppContainer) {
         status: typeof req.query.status === 'string' ? req.query.status : undefined,
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
         locationId: typeof req.query.locationId === 'string' ? req.query.locationId : undefined,
+        unassigned: req.query.unassigned === 'true' || req.query.unassigned === '1',
+        ...readPageQuery(req.query),
       });
       return ok(res, quotes);
     }),
@@ -88,10 +91,22 @@ export function createQuoteRoutes(container: AppContainer) {
   );
 
   router.post(
+    '/:quoteId/decide',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const quote = await container.quoteService.decide(
+        req.tenant!,
+        paramId(req, 'quoteId'),
+        req.body,
+      );
+      return ok(res, quote);
+    }),
+  );
+
+  router.post(
     '/:quoteId/send',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const quote = await container.quoteService.markSent(req.tenant!, paramId(req, 'quoteId'));
-      return ok(res, quote);
+      const result = await container.quoteService.markSent(req.tenant!, paramId(req, 'quoteId'));
+      return ok(res, result);
     }),
   );
 

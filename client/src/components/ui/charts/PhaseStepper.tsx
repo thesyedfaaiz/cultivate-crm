@@ -42,7 +42,7 @@ export function PhaseStepper({
               <span
                 className={cn(
                   'absolute top-3.5 left-[calc(50%+16px)] hidden h-0.5 w-[calc(100%-32px)] sm:block',
-                  connectorDone ? 'bg-forest-500' : 'bg-line',
+                  connectorDone ? 'bg-brand' : 'bg-line',
                 )}
                 aria-hidden
               />
@@ -51,14 +51,14 @@ export function PhaseStepper({
               <span
                 className={cn(
                   'relative z-[1] flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold',
-                  done && 'border-forest-600 bg-forest-600 text-white',
+                  done && 'border-brand bg-brand text-white',
                   current &&
-                    'border-forest-600 bg-cream-50 text-forest-700 ring-4 ring-forest-100 dark:bg-cream-200',
-                  !done && !current && 'border-line bg-cream-50 text-muted',
+                    'border-forest-500 bg-white/55 text-forest-700 ring-4 ring-forest-500/15 backdrop-blur-md dark:bg-white/10',
+                  !done && !current && 'border-white/50 bg-white/35 text-muted backdrop-blur-md dark:border-white/10 dark:bg-white/5',
                 )}
               >
                 {done ? <Check className="size-3.5" strokeWidth={3} /> : null}
-                {current ? <span className="size-2.5 rounded-full bg-forest-600" /> : null}
+                {current ? <span className="size-2.5 rounded-full bg-brand" /> : null}
                 {!done && !current ? <span className="size-2 rounded-full bg-cream-400" /> : null}
               </span>
               <span className="mt-2.5 truncate text-sm font-bold text-ink">{step.label}</span>

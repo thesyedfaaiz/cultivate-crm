@@ -11,16 +11,13 @@ export function Select({ className, children, leadingIcon, invalid, ...props }: 
   return (
     <div className={cn('relative w-full', className)}>
       {leadingIcon ? (
-        <span className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-muted">
+        <span className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80">
           {leadingIcon}
         </span>
       ) : null}
       <select
         className={cn(
-          'h-11 w-full cursor-pointer appearance-none rounded-[14px] border bg-cream-50 pr-10 text-sm text-ink outline-none transition focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-black/25',
-          invalid
-            ? 'border-danger focus:border-danger focus:ring-danger/20'
-            : 'border-line focus:border-forest-500 focus:ring-forest-500/15',
+          'cultivate-field h-11 w-full cursor-pointer appearance-none rounded-[14px] pr-10 text-sm accent-forest-600',
           leadingIcon ? 'pl-10' : 'pl-3.5',
         )}
         aria-invalid={invalid || props['aria-invalid']}

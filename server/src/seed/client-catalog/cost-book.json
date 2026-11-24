@@ -1,0 +1,2422 @@
+[
+  {
+    "sourceId": "01-1",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Site visit / field measurement",
+    "sourceUnit": "visit",
+    "quoteSource": "Designer / survey crew",
+    "measureNote": "Site hours + travel",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-2",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Boundary/topographic survey",
+    "sourceUnit": "LS / acre",
+    "quoteSource": "Licensed surveyor",
+    "measureNote": "Quote by lot complexity",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-3",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "2D conceptual landscape plan",
+    "sourceUnit": "SF designed / LS",
+    "quoteSource": "Landscape designer",
+    "measureNote": "Area, revisions, deliverables",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-4",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "3D renderings / walkthrough",
+    "sourceUnit": "view / LS",
+    "quoteSource": "Visualization studio",
+    "measureNote": "Number of views and revisions",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-5",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Planting / irrigation plans",
+    "sourceUnit": "sheet / LS",
+    "quoteSource": "Designer",
+    "measureNote": "Sheet count",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-6",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Grading / drainage / civil plans",
+    "sourceUnit": "LS",
+    "quoteSource": "Civil engineer",
+    "measureNote": "Site slope and hydrology",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-7",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Structural retaining-wall design",
+    "sourceUnit": "wall / LS",
+    "quoteSource": "Structural engineer",
+    "measureNote": "Wall height / loads",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-8",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Pool structural / hydraulic plans",
+    "sourceUnit": "pool / LS",
+    "quoteSource": "Pool engineer",
+    "measureNote": "Pool geometry / equipment",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-9",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Geotechnical investigation",
+    "sourceUnit": "boring / report",
+    "quoteSource": "Geotechnical firm",
+    "measureNote": "Boring count and report",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-10",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "Permit processing / plan check",
+    "sourceUnit": "permit / LS",
+    "quoteSource": "Permit expeditor / city",
+    "measureNote": "Jurisdiction; fees separate",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "01-11",
+    "divisionCode": "01",
+    "division": "DESIGN, SURVEYS & ENGINEERING",
+    "name": "HOA approvals / revisions",
+    "sourceUnit": "LS",
+    "quoteSource": "Designer / admin",
+    "measureNote": "Submittal cycles",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-12",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Site protection / temporary fencing",
+    "sourceUnit": "LF / day",
+    "quoteSource": "Fence rental",
+    "measureNote": "Length and duration",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-13",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Utility locate / potholing",
+    "sourceUnit": "location / LS",
+    "quoteSource": "Utility locator",
+    "measureNote": "Known conflicts",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-14",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Tree / shrub clearing",
+    "sourceUnit": "EA / SF",
+    "quoteSource": "Landscape crew",
+    "measureNote": "Size and access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-15",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Tree removal / stump grinding",
+    "sourceUnit": "EA",
+    "quoteSource": "Tree contractor",
+    "measureNote": "Trunk diameter / disposal",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-16",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Concrete demolition",
+    "sourceUnit": "SF / CY",
+    "quoteSource": "Demo subcontractor",
+    "measureNote": "Thickness / reinforcement",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-17",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Paver / deck / wall demolition",
+    "sourceUnit": "SF / LF",
+    "quoteSource": "Demo subcontractor",
+    "measureNote": "Removal type",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-18",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Pool demolition / abandonment",
+    "sourceUnit": "pool / LS",
+    "quoteSource": "Pool demo contractor",
+    "measureNote": "Permit / fill specification",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-19",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Sawcutting",
+    "sourceUnit": "LF",
+    "quoteSource": "Concrete cutting contractor",
+    "measureNote": "Depth / mobilization",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-20",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Excavation / trenching",
+    "sourceUnit": "CY / LF",
+    "quoteSource": "Earthwork crew",
+    "measureNote": "Soil type and access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-21",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Export / hauling / dump fees",
+    "sourceUnit": "ton / load / CY",
+    "quoteSource": "Trucker / landfill",
+    "measureNote": "Legal payload / material type",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-22",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Imported fill / backfill",
+    "sourceUnit": "CY / ton",
+    "quoteSource": "Aggregate yard",
+    "measureNote": "Compacted vs loose volume",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "02-23",
+    "divisionCode": "02",
+    "division": "DEMOLITION & SITE PREPARATION",
+    "name": "Temporary erosion / dust control",
+    "sourceUnit": "SF / day",
+    "quoteSource": "Site-services supplier",
+    "measureNote": "Duration / local rules",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-24",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Rough / finish grading",
+    "sourceUnit": "SF / CY",
+    "quoteSource": "Grading crew",
+    "measureNote": "Cut-fill balance",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-25",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Soil compaction / testing",
+    "sourceUnit": "SF / test",
+    "quoteSource": "Compaction contractor / lab",
+    "measureNote": "Lift thickness / density",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-26",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Geotextile separation fabric",
+    "sourceUnit": "SF / roll",
+    "quoteSource": "Geosynthetics supplier",
+    "measureNote": "Overlap / waste",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-27",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Geogrid reinforcement",
+    "sourceUnit": "SF / roll",
+    "quoteSource": "Geosynthetics supplier",
+    "measureNote": "Engineered layers",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-28",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Class II aggregate base",
+    "sourceUnit": "ton / CY / truck",
+    "quoteSource": "Aggregate quarry",
+    "measureNote": "Compacted thickness / density",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-29",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Crushed rock / drainage stone",
+    "sourceUnit": "ton / CY",
+    "quoteSource": "Aggregate quarry",
+    "measureNote": "Depth / voids",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-30",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Bedding sand",
+    "sourceUnit": "ton / CY",
+    "quoteSource": "Sand supplier",
+    "measureNote": "Compacted thickness",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-31",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Catch basins / grates",
+    "sourceUnit": "EA",
+    "quoteSource": "Drainage distributor",
+    "measureNote": "Size / load rating",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-32",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "French drain pipe / perforated",
+    "sourceUnit": "LF",
+    "quoteSource": "Pipe distributor",
+    "measureNote": "Diameter / sock / fabric",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-33",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Solid PVC / SDR drain line",
+    "sourceUnit": "LF",
+    "quoteSource": "Pipe distributor",
+    "measureNote": "Diameter / fittings",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-34",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Channel / trench drains",
+    "sourceUnit": "LF",
+    "quoteSource": "Drainage distributor",
+    "measureNote": "Grate / traffic rating",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-35",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Dry well / infiltration system",
+    "sourceUnit": "EA / CY",
+    "quoteSource": "Stormwater supplier",
+    "measureNote": "Engineering / soil test",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-36",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Sump pump / discharge",
+    "sourceUnit": "system",
+    "quoteSource": "Pump supplier / electrician",
+    "measureNote": "Head / power",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-37",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Drainage trench labor",
+    "sourceUnit": "LF",
+    "quoteSource": "Drainage subcontractor",
+    "measureNote": "Depth / backfill / restoration",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "03-38",
+    "divisionCode": "03",
+    "division": "GRADING, BASES & DRAINAGE",
+    "name": "Erosion control / swales / riprap",
+    "sourceUnit": "SF / ton",
+    "quoteSource": "Erosion supplier",
+    "measureNote": "Hydraulic design",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-39",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "PVC mainline / lateral piping",
+    "sourceUnit": "LF",
+    "quoteSource": "Irrigation distributor",
+    "measureNote": "Diameter / pressure rating",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-40",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Poly drip tubing / emitters",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Irrigation distributor",
+    "measureNote": "Spacing / flow",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-41",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Sprinkler heads / nozzles",
+    "sourceUnit": "EA",
+    "quoteSource": "Irrigation distributor",
+    "measureNote": "Spray vs rotor",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-42",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Valve assemblies / manifolds",
+    "sourceUnit": "EA",
+    "quoteSource": "Irrigation distributor",
+    "measureNote": "Valve size / boxes",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-43",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Smart controller / Wi-Fi",
+    "sourceUnit": "EA",
+    "quoteSource": "Irrigation distributor",
+    "measureNote": "Zones / sensors",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-44",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Rain / soil sensors",
+    "sourceUnit": "EA",
+    "quoteSource": "Irrigation distributor",
+    "measureNote": "Compatible controller",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-45",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Backflow preventer",
+    "sourceUnit": "EA",
+    "quoteSource": "Plumbing supplier",
+    "measureNote": "Size / test / permit",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-46",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Pressure regulator / filter",
+    "sourceUnit": "EA",
+    "quoteSource": "Irrigation distributor",
+    "measureNote": "Flow / pressure",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-47",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Sleeves under hardscape",
+    "sourceUnit": "LF",
+    "quoteSource": "Pipe distributor",
+    "measureNote": "Diameter / depth",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-48",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Trenching / pipe installation labor",
+    "sourceUnit": "LF",
+    "quoteSource": "Irrigation crew",
+    "measureNote": "Soil / trench depth",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-49",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Zone setup / testing / startup",
+    "sourceUnit": "zone",
+    "quoteSource": "Irrigation technician",
+    "measureNote": "Number of stations",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "04-50",
+    "divisionCode": "04",
+    "division": "IRRIGATION & WATER MANAGEMENT",
+    "name": "Water service / meter modification",
+    "sourceUnit": "LS",
+    "quoteSource": "Licensed plumber / utility",
+    "measureNote": "Permit and capacity",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-51",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Groundcovers / annuals / perennials",
+    "sourceUnit": "EA / flat",
+    "quoteSource": "Wholesale nursery",
+    "measureNote": "Pot size / spacing",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-52",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Shrubs / hedges 1-15 gallon",
+    "sourceUnit": "EA",
+    "quoteSource": "Wholesale nursery",
+    "measureNote": "Species / pot size",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-53",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "24-inch / 36-inch box trees",
+    "sourceUnit": "EA",
+    "quoteSource": "Tree nursery",
+    "measureNote": "Species / height / caliper",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-54",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Specimen / mature trees",
+    "sourceUnit": "EA",
+    "quoteSource": "Specimen tree broker",
+    "measureNote": "Crane / delivery",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-55",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Palm trees / olive trees",
+    "sourceUnit": "EA",
+    "quoteSource": "Specialty nursery",
+    "measureNote": "Trunk height / caliper",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-56",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Planting soil / amendments",
+    "sourceUnit": "CY / bag",
+    "quoteSource": "Soil supplier",
+    "measureNote": "Amendment ratio / depth",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-57",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Compost / topsoil",
+    "sourceUnit": "CY / ton",
+    "quoteSource": "Soil supplier",
+    "measureNote": "Loose volume / density",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-58",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Mulch / bark",
+    "sourceUnit": "CY / bag",
+    "quoteSource": "Mulch supplier",
+    "measureNote": "Depth / coverage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-59",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Root barrier / edging",
+    "sourceUnit": "LF",
+    "quoteSource": "Landscape supply",
+    "measureNote": "Depth / material",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-60",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Tree stakes / ties / guying",
+    "sourceUnit": "set / EA",
+    "quoteSource": "Landscape supply",
+    "measureNote": "Tree size",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-61",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Plant installation labor",
+    "sourceUnit": "EA / crew-day",
+    "quoteSource": "Landscape crew",
+    "measureNote": "Hole / access / equipment",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-62",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Tree relocation / crane",
+    "sourceUnit": "EA / hour",
+    "quoteSource": "Tree mover / crane",
+    "measureNote": "Lift / access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-63",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Hydroseed / erosion blankets",
+    "sourceUnit": "SF",
+    "quoteSource": "Hydroseed subcontractor",
+    "measureNote": "Seed mix / coverage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "05-64",
+    "divisionCode": "05",
+    "division": "PLANTS, TREES & SOFTSCAPE",
+    "name": "Living wall / planter modules",
+    "sourceUnit": "SF",
+    "quoteSource": "Specialty supplier",
+    "measureNote": "Irrigation included?",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-65",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Synthetic turf rolls",
+    "sourceUnit": "SF / roll",
+    "quoteSource": "Turf wholesaler",
+    "measureNote": "Pile / face weight / warranty",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-66",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Turf subbase aggregate",
+    "sourceUnit": "ton / CY",
+    "quoteSource": "Aggregate supplier",
+    "measureNote": "Depth / compaction",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-67",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Weed barrier / geotextile",
+    "sourceUnit": "SF / roll",
+    "quoteSource": "Landscape supply",
+    "measureNote": "Overlap",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-68",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Nails / staples / adhesive / seam tape",
+    "sourceUnit": "box / LF",
+    "quoteSource": "Turf supply",
+    "measureNote": "Seam length",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-69",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Infill sand / cooling / pet infill",
+    "sourceUnit": "bag / lb / ton",
+    "quoteSource": "Turf supplier",
+    "measureNote": "Lb per SF",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-70",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Bender board / edging",
+    "sourceUnit": "LF",
+    "quoteSource": "Landscape supply",
+    "measureNote": "Linear perimeter",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-71",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Turf base prep / install labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Turf subcontractor",
+    "measureNote": "Prep included?",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-72",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Sod rolls / pallets",
+    "sourceUnit": "SF / pallet",
+    "quoteSource": "Sod farm",
+    "measureNote": "Variety / pallet coverage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-73",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Sod soil preparation / install",
+    "sourceUnit": "SF",
+    "quoteSource": "Landscape crew",
+    "measureNote": "Amendments / grading",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-74",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Putting green cups / fringe / contours",
+    "sourceUnit": "EA / SF",
+    "quoteSource": "Sports turf supplier",
+    "measureNote": "Specialty turf",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-75",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Sports turf / shock pad",
+    "sourceUnit": "SF",
+    "quoteSource": "Sports surface supplier",
+    "measureNote": "Use and rating",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "06-76",
+    "divisionCode": "06",
+    "division": "TURF, SOD & RECREATIONAL LAWNS",
+    "name": "Turf maintenance / repairs",
+    "sourceUnit": "SF / visit",
+    "quoteSource": "Maintenance crew",
+    "measureNote": "Infill / seam repairs",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-77",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Concrete paver units",
+    "sourceUnit": "SF / pallet",
+    "quoteSource": "Paver manufacturer / yard",
+    "measureNote": "Actual coverage / waste",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-78",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Porcelain pavers",
+    "sourceUnit": "SF / box / pallet",
+    "quoteSource": "Tile distributor",
+    "measureNote": "Thickness / installation method",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-79",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Travertine / limestone / flagstone",
+    "sourceUnit": "SF / pallet",
+    "quoteSource": "Stone distributor",
+    "measureNote": "Thickness / breakage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-80",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Excavation / disposal",
+    "sourceUnit": "CY / load",
+    "quoteSource": "Excavator / hauler",
+    "measureNote": "Depth / spoils",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-81",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Class II aggregate base",
+    "sourceUnit": "ton / CY / load",
+    "quoteSource": "Aggregate supplier",
+    "measureNote": "4-5 inch compacted or engineered",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-82",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Bedding sand",
+    "sourceUnit": "ton / CY",
+    "quoteSource": "Sand supplier",
+    "measureNote": "Typically 1 inch compacted",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-83",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Polymeric joint sand",
+    "sourceUnit": "bag / pallet",
+    "quoteSource": "Hardscape supplier",
+    "measureNote": "SF per bag varies by joint",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-84",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Edge restraint / spikes",
+    "sourceUnit": "LF / box",
+    "quoteSource": "Hardscape supplier",
+    "measureNote": "Exposed edges",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-85",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Geotextile / geogrid",
+    "sourceUnit": "SF / roll",
+    "quoteSource": "Geosynthetics supplier",
+    "measureNote": "If required",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-86",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Plate compactor / saw / blades",
+    "sourceUnit": "day / EA",
+    "quoteSource": "Equipment rental",
+    "measureNote": "Duration",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-87",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Base placement / compaction labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Hardscape subcontractor",
+    "measureNote": "Included in full install?",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-88",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Screed / laying / cuts labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Hardscape subcontractor",
+    "measureNote": "Pattern / cut complexity",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-89",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Joint sand / final compaction labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Hardscape subcontractor",
+    "measureNote": "Included in full install?",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-90",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Sealer / cleaning",
+    "sourceUnit": "SF / gallon",
+    "quoteSource": "Sealer supplier / crew",
+    "measureNote": "Coverage / coats",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "07-91",
+    "divisionCode": "07",
+    "division": "PAVERS, PORCELAIN & STONE",
+    "name": "Permeable paver reservoir / aggregate",
+    "sourceUnit": "ton / CY",
+    "quoteSource": "Aggregate supplier",
+    "measureNote": "Engineered section",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-92",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Concrete ready-mix",
+    "sourceUnit": "CY / truck",
+    "quoteSource": "Ready-mix plant",
+    "measureNote": "PSI / mix / short-load",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-93",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Base aggregate",
+    "sourceUnit": "ton / CY",
+    "quoteSource": "Aggregate supplier",
+    "measureNote": "Thickness",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-94",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Rebar / welded wire / chairs",
+    "sourceUnit": "LF / sheet / ton",
+    "quoteSource": "Rebar supplier",
+    "measureNote": "Engineer schedule",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-95",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Form lumber / stakes / release",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Form supplier",
+    "measureNote": "Reuse allowance",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-96",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Vapor barrier / insulation",
+    "sourceUnit": "SF / roll",
+    "quoteSource": "Building supplier",
+    "measureNote": "Specification",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-97",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Concrete pump / line pump",
+    "sourceUnit": "hour / day",
+    "quoteSource": "Pump contractor",
+    "measureNote": "Minimum / washout",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-98",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Excavation / forms / rebar labor",
+    "sourceUnit": "SF / hour",
+    "quoteSource": "Concrete crew",
+    "measureNote": "Separate vs bundled",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-99",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Place / finish / cure labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Concrete subcontractor",
+    "measureNote": "Finish / access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-100",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Stamped texture / color / hardener",
+    "sourceUnit": "SF / bag",
+    "quoteSource": "Decorative concrete supplier",
+    "measureNote": "Pattern / colors",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-101",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Exposed aggregate / acid wash",
+    "sourceUnit": "SF",
+    "quoteSource": "Concrete finisher",
+    "measureNote": "Finish / sealing",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-102",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Expansion / control joints / sealant",
+    "sourceUnit": "LF",
+    "quoteSource": "Concrete supplier",
+    "measureNote": "Joint spacing",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-103",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Sawcut / demolition / haul",
+    "sourceUnit": "SF / LF",
+    "quoteSource": "Demo contractor",
+    "measureNote": "Existing thickness",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-104",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Concrete-turf interlocking layout",
+    "sourceUnit": "SF",
+    "quoteSource": "Concrete / turf crews",
+    "measureNote": "Joint widths / two trades",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "08-105",
+    "divisionCode": "08",
+    "division": "CONCRETE & DECORATIVE FLATWORK",
+    "name": "Curb / driveway apron / ADA ramps",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Concrete contractor",
+    "measureNote": "City detail / permit",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-106",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "CMU block / caps / mortar",
+    "sourceUnit": "EA / pallet / bag",
+    "quoteSource": "Masonry supplier",
+    "measureNote": "Block size / cores",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-107",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Segmental retaining wall block",
+    "sourceUnit": "SF face / pallet",
+    "quoteSource": "Wall block supplier",
+    "measureNote": "Face area",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-108",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Rebar / grout / concrete footing",
+    "sourceUnit": "LF / CY / ton",
+    "quoteSource": "Rebar / ready-mix supplier",
+    "measureNote": "Engineered quantities",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-109",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Drain rock / fabric / perforated pipe",
+    "sourceUnit": "ton / LF",
+    "quoteSource": "Aggregate / drain supplier",
+    "measureNote": "Wall drainage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-110",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Geogrid / anchors",
+    "sourceUnit": "SF / EA",
+    "quoteSource": "Geosynthetic supplier",
+    "measureNote": "Engineer design",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-111",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Waterproofing / damp-proofing",
+    "sourceUnit": "SF / gallon",
+    "quoteSource": "Waterproofing supplier",
+    "measureNote": "Coats / exposure",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-112",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Excavation / shoring / backfill",
+    "sourceUnit": "CY / day",
+    "quoteSource": "Earthwork subcontractor",
+    "measureNote": "Soil / height",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-113",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Block setting / reinforcing labor",
+    "sourceUnit": "SF wall face",
+    "quoteSource": "Mason",
+    "measureNote": "Height / reinforcement",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-114",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Stucco / plaster / veneer",
+    "sourceUnit": "SF wall face",
+    "quoteSource": "Finish contractor",
+    "measureNote": "Texture / material",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-115",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Stone veneer / capstone",
+    "sourceUnit": "SF / LF",
+    "quoteSource": "Stone distributor",
+    "measureNote": "Waste / cuts",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-116",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Steps / landings / stair finishes",
+    "sourceUnit": "tread / SF",
+    "quoteSource": "Mason / concrete crew",
+    "measureNote": "Rise / handrail",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-117",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Handrails / guardrails",
+    "sourceUnit": "LF",
+    "quoteSource": "Metal fabricator",
+    "measureNote": "Code / finish",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "09-118",
+    "divisionCode": "09",
+    "division": "WALLS, MASONRY & STAIRS",
+    "name": "Structural testing / inspection",
+    "sourceUnit": "visit",
+    "quoteSource": "Engineer / special inspector",
+    "measureNote": "Permit requirements",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-119",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Pool layout / excavation / export",
+    "sourceUnit": "CY / load",
+    "quoteSource": "Pool excavator / hauler",
+    "measureNote": "Soil / access / export",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-120",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Shoring / dewatering if needed",
+    "sourceUnit": "day / LS",
+    "quoteSource": "Shoring specialist",
+    "measureNote": "Engineer required",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-121",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Rebar / tie wire / chairs",
+    "sourceUnit": "ton / LF",
+    "quoteSource": "Rebar supplier",
+    "measureNote": "Engineered schedule",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-122",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Steel installation labor",
+    "sourceUnit": "ton / LS",
+    "quoteSource": "Pool steel crew",
+    "measureNote": "Shape / spa / steps",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-123",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Pool rough plumbing / pressure test",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Pool plumber",
+    "measureNote": "Returns / drains / fittings",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-124",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Pool electrical rough / bonding",
+    "sourceUnit": "LS",
+    "quoteSource": "Licensed electrician",
+    "measureNote": "Code / permit",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-125",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Shotcrete / gunite shell",
+    "sourceUnit": "CY",
+    "quoteSource": "Shotcrete contractor",
+    "measureNote": "Shell thickness / minimum",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-126",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Waterproofing / crack treatment",
+    "sourceUnit": "SF",
+    "quoteSource": "Waterproofing specialist",
+    "measureNote": "Design requirement",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-127",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Waterline tile / installation",
+    "sourceUnit": "SF / LF",
+    "quoteSource": "Tile supplier / installer",
+    "measureNote": "Tile height / details",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-128",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Coping / installation",
+    "sourceUnit": "LF",
+    "quoteSource": "Stone supplier / mason",
+    "measureNote": "Width / material",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-129",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Interior plaster / pebble finish",
+    "sourceUnit": "SF interior",
+    "quoteSource": "Pool plaster contractor",
+    "measureNote": "Finish / depth",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-130",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Spa structure / bench / steps",
+    "sourceUnit": "EA / LS",
+    "quoteSource": "Pool subcontractor",
+    "measureNote": "Geometry",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-131",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Inspections / testing / permits",
+    "sourceUnit": "visit / LS",
+    "quoteSource": "City / testing firm",
+    "measureNote": "Jurisdiction",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "10-132",
+    "divisionCode": "10",
+    "division": "POOL & SPA STRUCTURE",
+    "name": "Startup / fill / balancing",
+    "sourceUnit": "pool",
+    "quoteSource": "Pool service technician",
+    "measureNote": "Water / chemical cost",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-133",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Variable-speed pump",
+    "sourceUnit": "EA",
+    "quoteSource": "Pool equipment distributor",
+    "measureNote": "Flow / horsepower",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-134",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Filter / cartridge / DE",
+    "sourceUnit": "EA",
+    "quoteSource": "Pool equipment distributor",
+    "measureNote": "Capacity",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-135",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Gas heater / heat pump",
+    "sourceUnit": "EA",
+    "quoteSource": "Pool equipment distributor",
+    "measureNote": "BTU / electrical",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-136",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Salt system / chlorinator",
+    "sourceUnit": "EA",
+    "quoteSource": "Pool equipment distributor",
+    "measureNote": "Pool gallons",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-137",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Automation / control panel",
+    "sourceUnit": "system",
+    "quoteSource": "Pool equipment distributor",
+    "measureNote": "Valves / app / lighting",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-138",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Valves / manifolds / actuators",
+    "sourceUnit": "EA",
+    "quoteSource": "Pool plumbing supplier",
+    "measureNote": "Pipe diameter",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-139",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Pool lights / niches",
+    "sourceUnit": "EA",
+    "quoteSource": "Pool electrical supplier",
+    "measureNote": "Voltage / code",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-140",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Skimmer / main drains / returns",
+    "sourceUnit": "EA",
+    "quoteSource": "Pool plumbing supplier",
+    "measureNote": "Code compliant",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-141",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Spa jets / blower",
+    "sourceUnit": "EA / system",
+    "quoteSource": "Pool equipment distributor",
+    "measureNote": "Jet count",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-142",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Waterfall / scupper / sheer descent",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Water feature supplier",
+    "measureNote": "Flow / basin",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-143",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Fountain / pond / reservoir",
+    "sourceUnit": "system",
+    "quoteSource": "Water feature specialist",
+    "measureNote": "Liner / pump / filtration",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-144",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Automatic pool cover",
+    "sourceUnit": "SF / system",
+    "quoteSource": "Pool cover vendor",
+    "measureNote": "Shape / track",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-145",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Pool safety barrier / alarm",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Fence / alarm supplier",
+    "measureNote": "Code requirements",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-146",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Equipment pad / plumbing / hookup labor",
+    "sourceUnit": "LS",
+    "quoteSource": "Pool MEP subcontractor",
+    "measureNote": "Trades separated",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "11-147",
+    "divisionCode": "11",
+    "division": "POOL EQUIPMENT & WATER FEATURES",
+    "name": "Equipment commissioning",
+    "sourceUnit": "system",
+    "quoteSource": "Pool technician",
+    "measureNote": "Warranty / handover",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-148",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Pressure-treated / hardwood framing",
+    "sourceUnit": "BF / LF",
+    "quoteSource": "Lumber yard",
+    "measureNote": "Span / joist spacing",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-149",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Composite / hardwood decking",
+    "sourceUnit": "SF / LF",
+    "quoteSource": "Decking distributor",
+    "measureNote": "Board width / waste",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-150",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Fasteners / clips / joist tape",
+    "sourceUnit": "box / roll",
+    "quoteSource": "Deck supplier",
+    "measureNote": "Fasteners per SF",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-151",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Footings / piers / anchors",
+    "sourceUnit": "EA / CY",
+    "quoteSource": "Concrete / hardware supplier",
+    "measureNote": "Engineering",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-152",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Waterproof membrane / flashing",
+    "sourceUnit": "SF / roll",
+    "quoteSource": "Waterproofing supplier",
+    "measureNote": "Exposure / drainage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-153",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Railings / stairs",
+    "sourceUnit": "LF / tread",
+    "quoteSource": "Metal / wood supplier",
+    "measureNote": "Code height",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-154",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Framing installation labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Deck builder",
+    "measureNote": "Height / access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-155",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Decking installation labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Deck builder",
+    "measureNote": "Pattern / cuts",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-156",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Waterproofing / coating labor",
+    "sourceUnit": "SF",
+    "quoteSource": "Specialty contractor",
+    "measureNote": "System / warranty",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "12-157",
+    "divisionCode": "12",
+    "division": "DECKS & ELEVATED STRUCTURES",
+    "name": "Permits / inspections",
+    "sourceUnit": "LS",
+    "quoteSource": "Engineer / city",
+    "measureNote": "Structural scope",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-158",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Aluminum / steel / timber framing",
+    "sourceUnit": "SF / kit",
+    "quoteSource": "Pergola manufacturer",
+    "measureNote": "Size / finish",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-159",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Motorized louver roof / controls",
+    "sourceUnit": "SF / system",
+    "quoteSource": "Shade supplier",
+    "measureNote": "Motor / drainage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-160",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Footings / post anchors",
+    "sourceUnit": "EA / CY",
+    "quoteSource": "Concrete / hardware supplier",
+    "measureNote": "Wind / engineer",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-161",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Roof / canopy / shade fabric",
+    "sourceUnit": "SF",
+    "quoteSource": "Canopy supplier",
+    "measureNote": "UV / waterproof",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-162",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Electrical / lighting / fans",
+    "sourceUnit": "EA / LS",
+    "quoteSource": "Electrical supplier",
+    "measureNote": "Circuits",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-163",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Structure installation labor",
+    "sourceUnit": "SF / day",
+    "quoteSource": "Pergola installer",
+    "measureNote": "Crew / crane",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-164",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Powder coating / staining",
+    "sourceUnit": "SF / LF",
+    "quoteSource": "Finish subcontractor",
+    "measureNote": "Coats / prep",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-165",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Engineering / permits",
+    "sourceUnit": "LS",
+    "quoteSource": "Structural engineer",
+    "measureNote": "Attached / freestanding",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "13-166",
+    "divisionCode": "13",
+    "division": "PERGOLAS & SHADE STRUCTURES",
+    "name": "Gazebo / pavilion / cabana",
+    "sourceUnit": "SF / kit",
+    "quoteSource": "Structure manufacturer",
+    "measureNote": "Roof / foundation",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-167",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "CMU / steel frame / cabinet system",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Masonry / cabinet supplier",
+    "measureNote": "Island length",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-168",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Countertop stone / porcelain",
+    "sourceUnit": "SF / slab",
+    "quoteSource": "Fabricator / stone yard",
+    "measureNote": "Cutouts / edge",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-169",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "BBQ grill / burners / smoker",
+    "sourceUnit": "EA",
+    "quoteSource": "Outdoor appliance distributor",
+    "measureNote": "Brand / model",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-170",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Sink / faucet / plumbing",
+    "sourceUnit": "EA / LS",
+    "quoteSource": "Plumbing supplier",
+    "measureNote": "Supply / waste",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-171",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Refrigerator / ice maker",
+    "sourceUnit": "EA",
+    "quoteSource": "Appliance distributor",
+    "measureNote": "Electrical",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-172",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Gas line / regulators / shutoffs",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Licensed plumber",
+    "measureNote": "Distance / sizing",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-173",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Electrical / outlets / lighting",
+    "sourceUnit": "EA / LF",
+    "quoteSource": "Licensed electrician",
+    "measureNote": "GFCI / load",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-174",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Masonry / cabinet / stone labor",
+    "sourceUnit": "LF / SF",
+    "quoteSource": "Kitchen subcontractor",
+    "measureNote": "Bundled vs separate",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-175",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Fire pit burner / pan / ignition",
+    "sourceUnit": "EA",
+    "quoteSource": "Fire feature supplier",
+    "measureNote": "BTU / fuel",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-176",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Fireplace masonry / flue",
+    "sourceUnit": "EA / LS",
+    "quoteSource": "Masonry / fireplace supplier",
+    "measureNote": "Ventilation / permit",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-177",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Pizza oven / outdoor heater",
+    "sourceUnit": "EA",
+    "quoteSource": "Outdoor appliance distributor",
+    "measureNote": "Fuel / install",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "14-178",
+    "divisionCode": "14",
+    "division": "OUTDOOR KITCHENS & FIRE FEATURES",
+    "name": "Ventilation / clearances / permits",
+    "sourceUnit": "LS",
+    "quoteSource": "Licensed trade / city",
+    "measureNote": "Manufacturer requirements",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-179",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "LED path / spot / well lights",
+    "sourceUnit": "EA",
+    "quoteSource": "Lighting distributor",
+    "measureNote": "Fixture grade",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-180",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Transformer / driver / controls",
+    "sourceUnit": "EA",
+    "quoteSource": "Lighting distributor",
+    "measureNote": "Wattage / zones",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-181",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Low-voltage cable / connectors",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Electrical distributor",
+    "measureNote": "Gauge / burial",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-182",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Conduit / junction boxes",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Electrical distributor",
+    "measureNote": "Wet location",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-183",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Line-voltage circuit / subpanel",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Electrical distributor",
+    "measureNote": "Load / permit",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-184",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Trenching / backfill",
+    "sourceUnit": "LF",
+    "quoteSource": "Trenching crew",
+    "measureNote": "Depth / restoration",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-185",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Fixture installation / aiming",
+    "sourceUnit": "EA",
+    "quoteSource": "Lighting crew",
+    "measureNote": "Landscape / hardscape",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-186",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Licensed electrical installation",
+    "sourceUnit": "hour / LS",
+    "quoteSource": "Electrical subcontractor",
+    "measureNote": "Code / inspections",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-187",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Smart controls / timers / sensors",
+    "sourceUnit": "EA",
+    "quoteSource": "Controls supplier",
+    "measureNote": "Compatibility",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "15-188",
+    "divisionCode": "15",
+    "division": "LANDSCAPE LIGHTING & ELECTRICAL",
+    "name": "Landscape audio / outdoor TV",
+    "sourceUnit": "EA / system",
+    "quoteSource": "AV integrator",
+    "measureNote": "Weatherproofing",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-189",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Wood / vinyl / aluminum fence panels",
+    "sourceUnit": "LF / panel",
+    "quoteSource": "Fence supplier",
+    "measureNote": "Height / style",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-190",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Steel / wrought iron / glass fencing",
+    "sourceUnit": "LF / panel",
+    "quoteSource": "Metal / glass fabricator",
+    "measureNote": "Finish / code",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-191",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Posts / concrete footings",
+    "sourceUnit": "EA / CY",
+    "quoteSource": "Fence / concrete supplier",
+    "measureNote": "Spacing / embedment",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-192",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Fence installation labor",
+    "sourceUnit": "LF",
+    "quoteSource": "Fence subcontractor",
+    "measureNote": "Demo / slopes",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-193",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Pedestrian / driveway gates",
+    "sourceUnit": "EA",
+    "quoteSource": "Gate fabricator",
+    "measureNote": "Width / hardware",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-194",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Automatic operator / keypad / safety",
+    "sourceUnit": "EA",
+    "quoteSource": "Gate automation vendor",
+    "measureNote": "Power / code",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-195",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Gate electrical / conduit",
+    "sourceUnit": "LF / LS",
+    "quoteSource": "Licensed electrician",
+    "measureNote": "Distance / power",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-196",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Privacy screens / trellis",
+    "sourceUnit": "SF / LF",
+    "quoteSource": "Screen fabricator",
+    "measureNote": "Wind / attachment",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-197",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Pool safety fencing / self-closing gates",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Pool fence specialist",
+    "measureNote": "Local code",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "16-198",
+    "divisionCode": "16",
+    "division": "FENCING, GATES & PRIVACY",
+    "name": "Hedge screening / planting",
+    "sourceUnit": "LF / EA",
+    "quoteSource": "Nursery / landscape crew",
+    "measureNote": "Spacing / maturity",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-199",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Pickleball / basketball base / paving",
+    "sourceUnit": "SF / CY",
+    "quoteSource": "Sports court contractor",
+    "measureNote": "Engineered base",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-200",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Acrylic court surfacing / lines",
+    "sourceUnit": "SF",
+    "quoteSource": "Court surfacing contractor",
+    "measureNote": "Coats / color",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-201",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Court fencing / gates / windscreens",
+    "sourceUnit": "LF",
+    "quoteSource": "Fence contractor",
+    "measureNote": "Height / posts",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-202",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Net posts / hoops / accessories",
+    "sourceUnit": "EA",
+    "quoteSource": "Sports supplier",
+    "measureNote": "Commercial grade",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-203",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Court lighting",
+    "sourceUnit": "EA / pole",
+    "quoteSource": "Sports lighting contractor",
+    "measureNote": "Photometrics / permits",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-204",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Putting green synthetic turf / fringe",
+    "sourceUnit": "SF",
+    "quoteSource": "Sports turf supplier",
+    "measureNote": "Contours / infill",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-205",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Bocce court base / surface",
+    "sourceUnit": "SF",
+    "quoteSource": "Sports court contractor",
+    "measureNote": "Drainage / borders",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-206",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Playground surfacing / equipment",
+    "sourceUnit": "SF / EA",
+    "quoteSource": "Play equipment vendor",
+    "measureNote": "Fall protection / compliance",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-207",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Outdoor fitness equipment",
+    "sourceUnit": "EA",
+    "quoteSource": "Fitness supplier",
+    "measureNote": "Footings / warranty",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "17-208",
+    "divisionCode": "17",
+    "division": "SPORTS & RECREATION",
+    "name": "Sports court install labor",
+    "sourceUnit": "SF / LS",
+    "quoteSource": "Specialty installer",
+    "measureNote": "Bundled vs separate",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-209",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Decorative boulders / river rock",
+    "sourceUnit": "ton / EA",
+    "quoteSource": "Landscape rock yard",
+    "measureNote": "Size / delivery / crane",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-210",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Decomposed granite / stabilizer",
+    "sourceUnit": "ton / bag",
+    "quoteSource": "Aggregate supplier",
+    "measureNote": "Compacted depth",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-211",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Gravel / pebbles / lava rock",
+    "sourceUnit": "ton / CY",
+    "quoteSource": "Rock supplier",
+    "measureNote": "Depth / density",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-212",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Metal / concrete / plastic edging",
+    "sourceUnit": "LF",
+    "quoteSource": "Landscape supply",
+    "measureNote": "Anchors",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-213",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Raised planter boxes",
+    "sourceUnit": "EA / LF",
+    "quoteSource": "Planter fabricator",
+    "measureNote": "Material / lining",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-214",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Fountain / pond liner / pumps",
+    "sourceUnit": "EA / SF",
+    "quoteSource": "Water feature vendor",
+    "measureNote": "Waterproofing",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-215",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Vertical garden / living wall",
+    "sourceUnit": "SF",
+    "quoteSource": "Specialty supplier",
+    "measureNote": "Irrigation / structure",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-216",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Decorative sculpture / custom fabrication",
+    "sourceUnit": "EA / LS",
+    "quoteSource": "Fabricator",
+    "measureNote": "Foundation / freight",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-217",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Outdoor furniture / built-in benches",
+    "sourceUnit": "EA / LF",
+    "quoteSource": "Furniture / millwork vendor",
+    "measureNote": "Finish / anchoring",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "18-218",
+    "divisionCode": "18",
+    "division": "SPECIALTY LANDSCAPE FEATURES",
+    "name": "Specialty feature install labor",
+    "sourceUnit": "hour / LS",
+    "quoteSource": "Specialty subcontractor",
+    "measureNote": "Rigging / access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-219",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Routine mow / edge / blow / cleanup",
+    "sourceUnit": "visit / crew-hour",
+    "quoteSource": "Maintenance crew",
+    "measureNote": "Crew size / visit duration",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-220",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Pruning / hedge trimming",
+    "sourceUnit": "EA / LF / hour",
+    "quoteSource": "Landscape crew",
+    "measureNote": "Height / disposal",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-221",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Arborist tree care",
+    "sourceUnit": "EA / hour",
+    "quoteSource": "Certified tree contractor",
+    "measureNote": "Rigging / access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-222",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Fertilizer / herbicide / pest treatments",
+    "sourceUnit": "bag / gallon / SF",
+    "quoteSource": "Licensed supplier / applicator",
+    "measureNote": "Application rules",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-223",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Mulch replenishment / seasonal color",
+    "sourceUnit": "CY / EA",
+    "quoteSource": "Nursery / mulch supplier",
+    "measureNote": "Delivery / labor",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-224",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Irrigation troubleshooting / repairs",
+    "sourceUnit": "hour / EA",
+    "quoteSource": "Irrigation technician",
+    "measureNote": "Parts separate",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-225",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Lighting / paver / turf repairs",
+    "sourceUnit": "hour / SF",
+    "quoteSource": "Service crew",
+    "measureNote": "Minimum callout",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-226",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Pool weekly service / chemicals",
+    "sourceUnit": "visit / month",
+    "quoteSource": "Pool service vendor",
+    "measureNote": "Pool size / usage",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-227",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Pool equipment repair",
+    "sourceUnit": "hour / EA",
+    "quoteSource": "Pool technician",
+    "measureNote": "Parts / warranty",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-228",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Pressure washing / sealing",
+    "sourceUnit": "SF",
+    "quoteSource": "Cleaning contractor",
+    "measureNote": "Surface / chemicals",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-229",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Storm cleanup / emergency response",
+    "sourceUnit": "crew-hour / load",
+    "quoteSource": "Maintenance / hauler",
+    "measureNote": "After-hours rates",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "19-230",
+    "divisionCode": "19",
+    "division": "MAINTENANCE, REPAIRS & SERVICE",
+    "name": "Waste disposal / green waste",
+    "sourceUnit": "load / ton",
+    "quoteSource": "Waste company",
+    "measureNote": "Volume / access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-231",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Commercial site audit / inventory",
+    "sourceUnit": "acre / LS",
+    "quoteSource": "Estimator / arborist",
+    "measureNote": "Assets / deficiencies",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-232",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "ADA paths / ramps / detectable warnings",
+    "sourceUnit": "SF / EA",
+    "quoteSource": "Concrete / accessibility contractor",
+    "measureNote": "Plans / compliance",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-233",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Parking islands / median landscaping",
+    "sourceUnit": "SF",
+    "quoteSource": "Landscape contractor",
+    "measureNote": "Traffic control",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-234",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Commercial irrigation retrofit",
+    "sourceUnit": "zone / acre",
+    "quoteSource": "Irrigation contractor",
+    "measureNote": "Controller / flow",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-235",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Stormwater BMP / bioswale / infiltration",
+    "sourceUnit": "SF / system",
+    "quoteSource": "Civil / landscape specialty",
+    "measureNote": "Engineering / maintenance",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-236",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Tree inventory / risk assessment",
+    "sourceUnit": "EA",
+    "quoteSource": "Certified arborist",
+    "measureNote": "Reporting",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-237",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Large-scale landscape rehabilitation",
+    "sourceUnit": "SF / acre",
+    "quoteSource": "Landscape contractor",
+    "measureNote": "Phasing / access",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-238",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "HOA / multifamily monthly grounds service",
+    "sourceUnit": "acre / month",
+    "quoteSource": "Maintenance contractor",
+    "measureNote": "Frequency / crew",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-239",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Senior living / hospitality enhancements",
+    "sourceUnit": "SF / LS",
+    "quoteSource": "Landscape subcontractor",
+    "measureNote": "Access / infection controls",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-240",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Snow / storm / emergency response (where relevant)",
+    "sourceUnit": "hour / event",
+    "quoteSource": "Service contractor",
+    "measureNote": "On-call agreement",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-241",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Mobilization / traffic / site safety",
+    "sourceUnit": "day / LS",
+    "quoteSource": "Site-services vendor",
+    "measureNote": "Occupied facility",
+    "costPrice": 0
+  },
+  {
+    "sourceId": "20-242",
+    "divisionCode": "20",
+    "division": "COMMERCIAL, HOA & ESTATE PROGRAMS",
+    "name": "Reporting / inspections / warranty visits",
+    "sourceUnit": "visit / month",
+    "quoteSource": "PM / service team",
+    "measureNote": "Service levels",
+    "costPrice": 0
+  }
+]

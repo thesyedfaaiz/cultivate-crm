@@ -1,9 +1,29 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
-import { connectDatabase } from './infrastructure/database/mongoose.js';
+import { connectDatabase, disconnectDatabase } from './infrastructure/database/mongoose.js';
+import { container } from './container.js';
+import { migrateWorkTypes } from './shared/migrateWorkTypes.js';
+
+async function connectUntilReady() {
+  for (;;) {
+    try {
+      await connectDatabase();
+      return;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown database error';
+      console.error(`Failed to connect to MongoDB: ${message}`);
+      await disconnectDatabase().catch(() => undefined);
+      if (env.NODE_ENV !== 'development') throw error;
+      console.error('Retrying in 5 seconds...');
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+  }
+}
 
 async function bootstrap() {
-  await connectDatabase();
+  await connectUntilReady();
+  await migrateWorkTypes();
+  await container.accessService.syncSystemGrants();
   const app = createApp();
 
   app.listen(env.PORT, () => {

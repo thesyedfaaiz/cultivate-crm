@@ -1,43 +1,45 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Plus } from 'lucide-react'
+import { Mail, Plus, Send, Shield, ShieldCheck, User, UserCheck, Users } from 'lucide-react'
 import {
   Alert,
   Button,
-  Checkbox,
   DataTable,
   Field,
   Input,
-  Modal,
+  Drawer,
   PageHeader,
+  PageKpis,
   Row,
   Select,
   Stack,
+  TableName,
+  Toggle,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { getErrorMessage } from '../../lib/api'
+import { accessService, organizationService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
-import type { LocationRecord, MemberRecord, RoleRecord } from '../../types/auth'
-
-interface InviteRecord {
-  _id: string
-  email: string
-  status: string
-  expiresAt: string
-  inviteUrl?: string
-  roleIds: Array<{ _id: string; name: string }>
-  locationIds: Array<{ _id: string; name: string }>
-}
+import type {
+  InviteRecord,
+  LocationRecord,
+  MemberRecord,
+  RoleRecord,
+} from '../../types/auth'
 
 export function UsersPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canInvite = hasPermission('users.invite')
-  const [members, setMembers] = useState<MemberRecord[]>([])
-  const [invites, setInvites] = useState<InviteRecord[]>([])
+  const members = usePagedList<MemberRecord>({
+    load: (paging) => accessService.listMembers(paging),
+  })
+  const invites = usePagedList<InviteRecord>({
+    load: (paging) => accessService.listInvites(paging),
+  })
   const [roles, setRoles] = useState<RoleRecord[]>([])
   const [locations, setLocations] = useState<LocationRecord[]>([])
-  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [modalError, setModalError] = useState('')
@@ -52,33 +54,61 @@ export function UsersPage() {
   })
 
   async function load() {
-    setLoading(true)
     try {
-      const [membersRes, invitesRes, rolesRes, locationsRes] = await Promise.all([
-        api.get<{ success: boolean; data: MemberRecord[] }>('/access/members'),
-        api.get<{ success: boolean; data: InviteRecord[] }>('/access/invites'),
-        api.get<{ success: boolean; data: RoleRecord[] }>('/access/roles'),
-        api.get<{ success: boolean; data: LocationRecord[] }>('/organization/locations'),
+      const [roleList, locationList] = await Promise.all([
+        accessService.listRoles(),
+        organizationService.listLocations(),
       ])
-      setMembers(membersRes.data.data)
-      setInvites(invitesRes.data.data)
-      setRoles(rolesRes.data.data)
-      setLocations(locationsRes.data.data)
+      setRoles(roleList)
+      setLocations(locationList)
       setForm((current) => ({
         ...current,
-        roleId: current.roleId || rolesRes.data.data[0]?._id || '',
+        roleId: current.roleId || roleList[0]?._id || '',
       }))
       setError('')
     } catch (err) {
       setError(getErrorMessage(err))
-    } finally {
-      setLoading(false)
     }
   }
 
   useEffect(() => {
     void load()
   }, [])
+
+  const kpis = useMemo(() => {
+    const owners = members.counts.owners ?? 0
+    const pendingInvites = invites.counts.pending ?? 0
+    return [
+      {
+        id: 'members',
+        label: 'Members',
+        value: members.total,
+        icon: <Users className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'owners',
+        label: 'Owners',
+        value: owners,
+        icon: <ShieldCheck className="size-5" />,
+        tone: 'gold' as const,
+      },
+      {
+        id: 'invites',
+        label: 'Pending invites',
+        value: pendingInvites,
+        icon: <Mail className="size-5" />,
+        tone: 'orange' as const,
+      },
+      {
+        id: 'active',
+        label: 'Active users',
+        value: members.counts.active ?? 0,
+        icon: <UserCheck className="size-5" />,
+        tone: 'blue' as const,
+      },
+    ]
+  }, [members.counts, members.total, invites.counts])
 
   function openInviteModal() {
     setForm((current) => ({
@@ -99,18 +129,19 @@ export function UsersPage() {
     setModalError('')
     setInviteUrl('')
     try {
-      const { data } = await api.post<{ success: boolean; data: InviteRecord }>('/access/invites', {
+      const invite = await accessService.createInvite({
         email: form.email,
         firstName: form.firstName || undefined,
         lastName: form.lastName || undefined,
         roleIds: [form.roleId],
         locationIds: form.locationIds,
       })
-      if (data.data.inviteUrl) {
-        setInviteUrl(data.data.inviteUrl)
+      if (invite.inviteUrl) {
+        setInviteUrl(invite.inviteUrl)
       }
+      invites.reset()
       await load()
-      if (!data.data.inviteUrl) {
+      if (!invite.inviteUrl) {
         setModalOpen(false)
       }
     } catch (err) {
@@ -134,12 +165,10 @@ export function UsersPage() {
       id: 'person',
       header: 'Person',
       cell: (member) => (
-        <div>
-          <strong>
-            {member.userId.firstName} {member.userId.lastName}
-          </strong>
-          <div className="text-sm text-muted">{member.userId.email}</div>
-        </div>
+        <TableName
+          name={`${member.userId.firstName} ${member.userId.lastName}`}
+          description={member.userId.email}
+        />
       ),
     },
     {
@@ -192,8 +221,14 @@ export function UsersPage() {
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.admin, crumb.here('Users')]}
+        icon={<Users className="size-5" />}
         title="Users & Invites"
-        description="Invite-only staff membership. Each person joins this tenant with roles and locations."
+        description="Invite staff and assign their roles and locations."
+        onRefresh={() => {
+          members.reload()
+          invites.reload()
+        }}
+        refreshing={members.loading || invites.loading}
         actions={
           canInvite ? (
             <Button type="button" onClick={openInviteModal}>
@@ -204,29 +239,38 @@ export function UsersPage() {
         }
       />
 
-      {error ? <Alert variant="error">{error}</Alert> : null}
+      <PageKpis loading={members.initialLoading || invites.initialLoading} items={kpis} />
+
+      {error || members.error || invites.error ? (
+        <Alert variant="error">{error || members.error || invites.error}</Alert>
+      ) : null}
 
       <DataTable
         columns={memberColumns}
-        data={members}
+        data={members.items}
         getRowId={(member) => member._id}
-        loading={loading}
+        loading={members.loading}
+        pagination={members.pagination}
+        emptyIcon={<Users className="size-5" />}
         emptyMessage="No members yet."
         toolbar={<strong className="text-sm">Members</strong>}
       />
 
       <DataTable
         columns={inviteColumns}
-        data={invites}
+        data={invites.items}
         getRowId={(invite) => invite._id}
-        loading={loading}
+        loading={invites.loading}
+        pagination={invites.pagination}
+        emptyIcon={<Mail className="size-5" />}
         emptyMessage="No invites yet."
         toolbar={<strong className="text-sm">Invites</strong>}
       />
 
-      <Modal
+      <Drawer
         open={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
+        icon={<Mail className="size-5" />}
         title="Invite teammate"
         description="Send an invite with a role and optional location assignment."
         footer={
@@ -235,7 +279,7 @@ export function UsersPage() {
               {inviteUrl ? 'Done' : 'Cancel'}
             </Button>
             {!inviteUrl ? (
-              <Button type="submit" form="invite-form" disabled={saving}>
+              <Button type="submit" form="invite-form" disabled={saving} icon={<Send className="size-4" />}>
                 {saving ? 'Sending…' : 'Send invite'}
               </Button>
             ) : null}
@@ -255,6 +299,7 @@ export function UsersPage() {
           <Row>
             <Field label="Email" htmlFor="email">
               <Input
+                leadingIcon={<Mail className="size-4" />}
                 id="email"
                 type="email"
                 required
@@ -264,6 +309,7 @@ export function UsersPage() {
             </Field>
             <Field label="Role" htmlFor="roleId">
               <Select
+                leadingIcon={<Shield className="size-4" />}
                 id="roleId"
                 value={form.roleId}
                 onChange={(event) => setForm({ ...form, roleId: event.target.value })}
@@ -279,6 +325,7 @@ export function UsersPage() {
           <Row>
             <Field label="First name" htmlFor="firstName">
               <Input
+                leadingIcon={<User className="size-4" />}
                 id="firstName"
                 value={form.firstName}
                 onChange={(event) => setForm({ ...form, firstName: event.target.value })}
@@ -286,6 +333,7 @@ export function UsersPage() {
             </Field>
             <Field label="Last name" htmlFor="lastName">
               <Input
+                leadingIcon={<User className="size-4" />}
                 id="lastName"
                 value={form.lastName}
                 onChange={(event) => setForm({ ...form, lastName: event.target.value })}
@@ -296,9 +344,8 @@ export function UsersPage() {
             <span className="text-sm text-muted">Assign locations</span>
             <Row>
               {locations.map((location) => (
-                <Checkbox
+                <Toggle
                   key={location._id}
-                  id={`loc-${location._id}`}
                   label={location.name}
                   checked={form.locationIds.includes(location._id)}
                   onChange={() => toggleLocation(location._id)}
@@ -307,7 +354,7 @@ export function UsersPage() {
             </Row>
           </Stack>
         </form>
-      </Modal>
+      </Drawer>
     </Stack>
   )
 }

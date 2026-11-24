@@ -1,4 +1,6 @@
 import { ConsoleNotificationAdapter } from './infrastructure/notifications/NotificationPort.js';
+import { SmtpNotificationAdapter } from './infrastructure/notifications/SmtpNotificationAdapter.js';
+import { env } from './config/env.js';
 import { LocalStorageAdapter } from './infrastructure/storage/StoragePort.js';
 import { AuditService } from './modules/audit/application/AuditService.js';
 import { PermissionResolver } from './modules/access/application/PermissionResolver.js';
@@ -7,13 +9,18 @@ import { OrganizationBootstrapService } from './modules/organization/application
 import { OrganizationService } from './modules/organization/application/OrganizationService.js';
 import { AuthService } from './modules/identity/application/AuthService.js';
 import { ClientService } from './modules/clients/application/ClientService.js';
+import { ClientDocumentService } from './modules/clients/application/ClientDocumentService.js';
+import { PaymentService } from './modules/payments/application/PaymentService.js';
 import { CatalogService } from './modules/catalog/application/CatalogService.js';
 import { QuoteService } from './modules/quotes/application/QuoteService.js';
 import { QuotePdfService } from './modules/quotes/application/QuotePdfService.js';
 import { ContractService } from './modules/contracts/application/ContractService.js';
 import { ProjectService } from './modules/projects/application/ProjectService.js';
+import { FileService } from './modules/files/application/FileService.js';
+import { CommunicationService } from './modules/communications/application/CommunicationService.js';
 
-const notifications = new ConsoleNotificationAdapter();
+const notifications =
+  env.SMTP_USER && env.SMTP_PASS ? new SmtpNotificationAdapter() : new ConsoleNotificationAdapter();
 const storage = new LocalStorageAdapter();
 const auditService = new AuditService();
 const permissionResolver = new PermissionResolver();
@@ -25,13 +32,27 @@ const authService = new AuthService(
   notifications,
 );
 const accessService = new AccessService(permissionResolver, auditService, notifications);
-const organizationService = new OrganizationService(permissionResolver, auditService);
+const organizationService = new OrganizationService(permissionResolver, auditService, storage);
 const clientService = new ClientService(permissionResolver, auditService);
+const fileService = new FileService(permissionResolver, storage);
+const clientDocumentService = new ClientDocumentService(permissionResolver, auditService, fileService);
+const paymentService = new PaymentService(permissionResolver, auditService);
 const catalogService = new CatalogService(permissionResolver, auditService);
-const quoteService = new QuoteService(permissionResolver, auditService);
+const quoteService = new QuoteService(permissionResolver, auditService, notifications);
 const quotePdfService = new QuotePdfService(quoteService);
-const contractService = new ContractService(permissionResolver, auditService, accessService);
-const projectService = new ProjectService(permissionResolver, auditService);
+quoteService.attachPdf((actor, quoteId) => quotePdfService.buildClientPdf(actor, quoteId));
+const contractService = new ContractService(permissionResolver, auditService, accessService, fileService);
+const communicationService = new CommunicationService(
+  permissionResolver,
+  auditService,
+  notifications,
+);
+const projectService = new ProjectService(
+  permissionResolver,
+  auditService,
+  fileService,
+  communicationService,
+);
 
 accessService.setDecisionHandler(async (organizationId, resourceType, resourceId, decision, actorUserId) => {
   if (resourceType !== 'contract_change_order') return null;
@@ -52,11 +73,15 @@ export const container = {
   accessService,
   organizationService,
   clientService,
+  clientDocumentService,
+  paymentService,
   catalogService,
   quoteService,
   quotePdfService,
   contractService,
   projectService,
+  fileService,
+  communicationService,
 };
 
 export type AppContainer = typeof container;

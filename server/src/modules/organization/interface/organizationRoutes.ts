@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import type { AppContainer } from '../../../container.js';
 import { asyncHandler } from '../../../shared/http/asyncHandler.js';
 import { created, ok } from '../../../shared/http/ApiResponse.js';
@@ -8,6 +8,7 @@ import {
 } from '../../../shared/http/authMiddleware.js';
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { paramId } from '../../../shared/http/params.js';
+import { geocoder } from '../../../infrastructure/geocoding/Geocoder.js';
 
 export function createOrganizationRoutes(container: AppContainer) {
   const router = Router();
@@ -19,6 +20,33 @@ export function createOrganizationRoutes(container: AppContainer) {
     '/',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const organization = await container.organizationService.getOrganization(req.tenant!);
+      return ok(res, organization);
+    }),
+  );
+
+  router.post(
+    '/logo',
+    express.raw({ type: ['image/png', 'image/jpeg'], limit: '2mb' }),
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'VALIDATION_ERROR', message: 'Upload a PNG or JPEG logo' },
+        });
+      }
+      const organization = await container.organizationService.setLogo(
+        req.tenant!,
+        req.header('content-type')?.split(';')[0]?.trim() || '',
+        req.body,
+      );
+      return ok(res, organization);
+    }),
+  );
+
+  router.delete(
+    '/logo',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const organization = await container.organizationService.clearLogo(req.tenant!);
       return ok(res, organization);
     }),
   );
@@ -59,6 +87,34 @@ export function createOrganizationRoutes(container: AppContainer) {
         req.body,
       );
       return ok(res, location);
+    }),
+  );
+
+  /**
+   * Address lookup for the map picker. Proxied so the provider, its rate limit,
+   * and its identifying header stay on the server rather than in every browser tab.
+   */
+  router.get(
+    '/geocode/suggest',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const query = typeof req.query.q === 'string' ? req.query.q : '';
+      const hits = await geocoder.suggest(query);
+      return ok(res, hits);
+    }),
+  );
+
+  router.get(
+    '/geocode',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const read = (key: string) => (typeof req.query[key] === 'string' ? req.query[key] : '');
+      const hit = await geocoder.locate({
+        street: read('street'),
+        city: read('city'),
+        state: read('state'),
+        postalCode: read('postalCode'),
+        country: read('country'),
+      });
+      return ok(res, hit);
     }),
   );
 

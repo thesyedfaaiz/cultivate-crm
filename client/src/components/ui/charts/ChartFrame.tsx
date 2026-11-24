@@ -20,8 +20,8 @@ export function ChartFrame({
   return (
     <Card className={cn('flex h-full flex-col overflow-hidden', className)}>
       {title || actions || description ? (
-        <div className="flex items-start justify-between gap-3 border-b border-line/70 px-5 py-4">
-          <div className="min-w-0">
+        <div className="cultivate-bar items-start px-5 py-4">
+          <div className="min-w-0 flex-1">
             {title ? <h3 className="text-base font-bold text-ink">{title}</h3> : null}
             {description ? <p className="mt-0.5 text-sm text-muted">{description}</p> : null}
           </div>

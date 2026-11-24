@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 export function Toggle({
@@ -10,7 +11,7 @@ export function Toggle({
 }: {
   checked: boolean
   onChange: (checked: boolean) => void
-  label?: string
+  label?: ReactNode
   disabled?: boolean
   size?: 'sm' | 'md'
   className?: string
@@ -43,7 +44,7 @@ export function Toggle({
         className={cn(
           'relative shrink-0 rounded-full transition',
           track,
-          checked ? 'bg-forest-600 dark:bg-forest-500' : 'bg-cream-400 dark:bg-cream-400',
+          checked ? 'bg-brand' : 'bg-cream-400 dark:bg-cream-400',
         )}
       >
         <span

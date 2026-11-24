@@ -1,14 +1,25 @@
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { countBy, paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
+import { FileService } from '../../files/application/FileService.js';
+import { MembershipModel } from '../../access/infrastructure/MembershipModel.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
+import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
+import { progressFromServices, progressFromStages, snapshotStages } from '../domain/serviceProgress.js';
+import {
+  assertDesignFileOnContract,
+  assertDesignServicePresent,
+  partitionDesignLines,
+} from '../../quotes/domain/designWork.js';
+import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
+import { CommunicationService } from '../../communications/application/CommunicationService.js';
 import {
   PROJECT_STATUSES,
-  PROJECT_TYPES,
   ProjectModel,
   PUNCH_STATUSES,
   STAGE_STATUSES,
@@ -21,7 +32,6 @@ const objectIdString = z.string().min(1);
 export const createFromContractSchema = z.object({
   contractId: objectIdString,
   title: z.string().min(1).max(200).optional(),
-  projectType: z.enum(PROJECT_TYPES).optional(),
   siteSupervisorUserId: objectIdString.optional().or(z.literal('')),
   projectManagerUserId: objectIdString.optional().or(z.literal('')),
   startDate: z.string().optional(),
@@ -36,19 +46,10 @@ export const createFromContractSchema = z.object({
       scope: z.string().max(2000).optional(),
     })
     .optional(),
-  stages: z
-    .array(
-      z.object({
-        name: z.string().min(1).max(120),
-        dueDate: z.string().optional(),
-      }),
-    )
-    .optional(),
 });
 
 export const updateProjectSchema = z.object({
   title: z.string().min(1).max(200).optional(),
-  projectType: z.enum(PROJECT_TYPES).optional(),
   status: z.enum(['active', 'on_hold']).optional(),
   siteSupervisorUserId: objectIdString.nullable().optional().or(z.literal('')),
   projectManagerUserId: objectIdString.nullable().optional().or(z.literal('')),
@@ -67,22 +68,24 @@ export const updateProjectSchema = z.object({
     .optional(),
 });
 
-export const createStageSchema = z.object({
-  name: z.string().min(1).max(120),
-  dueDate: z.string().optional(),
+export const updateStageSchema = z.object({
+  status: z.enum(STAGE_STATUSES).optional(),
+  dueDate: z.string().nullable().optional(),
   assignedUserIds: z.array(objectIdString).optional(),
   notes: z.string().max(2000).optional(),
 });
 
-export const updateStageSchema = z.object({
-  name: z.string().min(1).max(120).optional(),
-  status: z.enum(STAGE_STATUSES).optional(),
-  progressPercent: z.number().min(0).max(100).optional(),
-  dueDate: z.string().nullable().optional(),
-  assignedUserIds: z.array(objectIdString).optional(),
-  notes: z.string().max(2000).optional(),
-  sortOrder: z.number().int().min(0).optional(),
+export const updateServiceActualCostSchema = z.object({
+  actualCost: z.number().min(0).finite(),
 });
+
+function serviceStagesComplete(
+  service: { stages?: Array<{ status?: string }> },
+): boolean {
+  const stages = service.stages ?? [];
+  if (stages.length === 0) return false;
+  return stages.every((stage) => stage.status === 'done');
+}
 
 export const createPunchItemSchema = z.object({
   description: z.string().min(1).max(500),
@@ -132,7 +135,20 @@ export class ProjectService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
+    private readonly fileService: FileService,
+    private readonly communicationService: CommunicationService,
   ) {}
+
+  private async notifyClientSafe(
+    templateKey: string,
+    context: Parameters<CommunicationService['notifyClient']>[1],
+  ) {
+    try {
+      await this.communicationService.notifyClient(templateKey, context);
+    } catch (error) {
+      console.error(`[messages] ${templateKey} failed`, error);
+    }
+  }
 
   private locationFilter(actor: TenantContext, permissionKey: string, requestedLocationId?: string) {
     const grant = actor.permissions.get(permissionKey);
@@ -218,10 +234,10 @@ export class ProjectService {
       clientId?: string;
       contractId?: string;
       status?: string;
-      projectType?: string;
+      workType?: string;
       q?: string;
       locationId?: string;
-    },
+    } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'projects.view');
     const filter: Record<string, unknown> = {
@@ -232,7 +248,7 @@ export class ProjectService {
     if (query.clientId) filter.clientId = toObjectId(query.clientId, 'clientId');
     if (query.contractId) filter.contractId = toObjectId(query.contractId, 'contractId');
     if (query.status) filter.status = query.status;
-    if (query.projectType) filter.projectType = query.projectType;
+    if (query.workType) filter.workType = query.workType;
     if (query.q?.trim()) {
       filter.$or = [
         { title: { $regex: query.q.trim(), $options: 'i' } },
@@ -240,15 +256,27 @@ export class ProjectService {
       ];
     }
 
-    return ProjectModel.find(filter)
-      .populate('clientId', 'name email phone type address')
-      .populate('locationId', 'name code')
-      .populate('contractId', 'contractNumber title status currentValue')
-      .populate('quoteId', 'quoteNumber title totalCost grandTotal status projectType')
-      .populate('siteSupervisorUserId', 'firstName lastName email')
-      .populate('projectManagerUserId', 'firstName lastName email')
-      .sort({ updatedAt: -1 })
-      .lean();
+    const paging = { page: query.page, pageSize: query.pageSize };
+    const [page, counts] = await Promise.all([
+      paginate(
+        ProjectModel.find(filter)
+          .populate('clientId', 'name email phone type address')
+          .populate('locationId', 'name code')
+          .populate('contractId', 'contractNumber title status currentValue')
+          .populate('quoteId', 'quoteNumber title totalCost grandTotal status workType projectTypes')
+          .populate('siteSupervisorUserId', 'firstName lastName email')
+          .populate('projectManagerUserId', 'firstName lastName email')
+          .populate('services.stages.assignedUserIds', 'firstName lastName email')
+          .populate('services.actualCostRecordedByUserId', 'firstName lastName email')
+          .populate('punchList.assignedToUserId', 'firstName lastName email')
+          .sort({ updatedAt: -1 })
+          .lean(),
+        filter,
+        paging,
+      ),
+      countBy(ProjectModel, filter, 'status', PROJECT_STATUSES),
+    ]);
+    return { ...page, counts };
   }
 
   async getById(actor: TenantContext, projectId: string) {
@@ -261,9 +289,12 @@ export class ProjectService {
       .populate('clientId', 'name email phone type address')
       .populate('locationId', 'name code')
       .populate('contractId', 'contractNumber title status currentValue')
-      .populate('quoteId', 'quoteNumber title totalCost grandTotal status projectType')
+      .populate('quoteId', 'quoteNumber title totalCost grandTotal status workType projectTypes')
       .populate('siteSupervisorUserId', 'firstName lastName email')
       .populate('projectManagerUserId', 'firstName lastName email')
+      .populate('services.stages.assignedUserIds', 'firstName lastName email')
+      .populate('services.actualCostRecordedByUserId', 'firstName lastName email')
+      .populate('punchList.assignedToUserId', 'firstName lastName email')
       .lean();
     if (!project) throw AppError.notFound('Project not found');
     this.assertProjectAccess(actor, 'projects.view', project as never);
@@ -303,20 +334,41 @@ export class ProjectService {
     if (!quote) throw AppError.notFound('Linked quote not found');
 
     const budget = Number(quote.totalCost || 0);
-    const projectType =
-      input.projectType ??
-      (PROJECT_TYPES.includes(quote.projectType as (typeof PROJECT_TYPES)[number])
-        ? (quote.projectType as (typeof PROJECT_TYPES)[number])
-        : 'landscape');
-
-    const stages = (input.stages ?? []).map((stage, index) => ({
-      name: stage.name,
-      dueDate: parseDate(stage.dueDate),
-      status: 'not_started' as const,
-      progressPercent: 0,
-      assignedUserIds: [],
-      sortOrder: index,
+    const workType = quote.workType;
+    const projectTypes = quote.projectTypes ?? [];
+    const quoteLines = (quote.lines ?? []).map((line) => ({
+      serviceId: line.serviceId ? String(line.serviceId) : undefined,
+      name: line.name,
+      cost: Number(line.lineCost || 0),
     }));
+    if (quote.designAvailable === true) {
+      await assertDesignFileOnContract(actor.organizationId, contract.clientId, contract._id);
+    } else if (quote.designAvailable === false) {
+      await assertDesignServicePresent(actor.organizationId, quoteLines);
+    }
+    const { design, rest } = await partitionDesignLines(actor.organizationId, quoteLines);
+    const orderedLines = quote.designAvailable === false ? [...design, ...rest] : quoteLines;
+    const catalogIds = orderedLines.map((line) => line.serviceId).filter((id): id is string => Boolean(id));
+    const catalogServices = catalogIds.length
+      ? await ServiceModel.find({
+          organizationId: actor.organizationId,
+          _id: { $in: catalogIds.map((id) => toObjectId(id, 'serviceId')) },
+          deletedAt: null,
+        }).lean()
+      : [];
+    const catalogById = new Map(catalogServices.map((service) => [String(service._id), service]));
+    const services = orderedLines.map((line, index) => {
+      const template = line.serviceId ? catalogById.get(line.serviceId)?.stages : undefined;
+      const stages = snapshotStages(line.name, template);
+      return {
+        serviceId: line.serviceId ? toObjectId(line.serviceId, 'serviceId') : undefined,
+        name: line.name,
+        cost: line.cost,
+        progressPercent: progressFromStages(stages),
+        sortOrder: index,
+        stages,
+      };
+    });
 
     const recurringEnabled = Boolean(input.recurringBilling?.enabled);
     const project = await ProjectModel.create({
@@ -327,13 +379,16 @@ export class ProjectService {
       quoteId: contract.quoteId,
       projectNumber: await this.nextProjectNumber(actor.organizationId),
       title: input.title || contract.title,
-      projectType,
+      workType,
+      projectTypes,
       status: 'active',
       budget,
-      siteSupervisorUserId: optionalUserId(input.siteSupervisorUserId),
-      projectManagerUserId: optionalUserId(input.projectManagerUserId),
+      siteSupervisorUserId:
+        optionalUserId(input.siteSupervisorUserId) ?? new Types.ObjectId(actor.userId),
+      projectManagerUserId:
+        optionalUserId(input.projectManagerUserId) ?? new Types.ObjectId(actor.userId),
       fieldStaffUserIds: [],
-      startDate: parseDate(input.startDate) ?? contract.startDate,
+      startDate: parseDate(input.startDate) ?? contract.startDate ?? new Date(),
       targetCompletionDate: parseDate(input.targetCompletionDate) ?? contract.endDate,
       notes: input.notes,
       recurringBilling: {
@@ -343,10 +398,21 @@ export class ProjectService {
         amount: input.recurringBilling?.amount,
         scope: input.recurringBilling?.scope,
       },
-      stages: recurringEnabled ? [] : stages,
+      progressPercent: recurringEnabled ? 0 : progressFromServices(services),
+      services: recurringEnabled ? [] : services,
       punchList: [],
       createdByUserId: actor.userId,
     });
+
+    await ClientDocumentModel.updateMany(
+      {
+        organizationId: actor.organizationId,
+        clientId: contract.clientId,
+        contractId: contract._id,
+        deletedAt: null,
+      },
+      { $set: { projectId: project._id } },
+    );
 
     if (contract.status === 'signed') {
       contract.status = 'active';
@@ -378,10 +444,14 @@ export class ProjectService {
     }
 
     if (input.title !== undefined) project.title = input.title;
-    if (input.projectType !== undefined) project.projectType = input.projectType;
     if (input.status !== undefined) project.status = input.status;
     if (input.siteSupervisorUserId !== undefined) {
-      project.siteSupervisorUserId = optionalUserId(input.siteSupervisorUserId) as never;
+      this.permissionResolver.requirePermission(actor, 'projects.assign');
+      const supervisorId = optionalUserId(input.siteSupervisorUserId);
+      if (supervisorId) {
+        await this.assertActiveMembers(actor.organizationId, [String(supervisorId)]);
+      }
+      project.siteSupervisorUserId = (supervisorId ?? null) as never;
     }
     if (input.projectManagerUserId !== undefined) {
       project.projectManagerUserId = optionalUserId(input.projectManagerUserId) as never;
@@ -430,88 +500,178 @@ export class ProjectService {
     return this.getById(actor, String(project._id));
   }
 
-  async addStage(actor: TenantContext, projectId: string, raw: unknown) {
-    this.permissionResolver.requirePermission(actor, 'stages.manage');
-    const input = createStageSchema.parse(raw);
-    const project = await this.loadProjectDoc(actor, projectId);
-    this.assertProjectAccess(actor, 'stages.manage', project);
+  private findServiceStage(project: InstanceType<typeof ProjectModel>, serviceId: string, stageId: string) {
+    const service = project.services.id(toObjectId(serviceId, 'serviceId'));
+    if (!service) throw AppError.notFound('Service not found');
+    const stage = service.stages.id(toObjectId(stageId, 'stageId'));
+    if (!stage) throw AppError.notFound('Stage not found');
+    return { service, stage };
+  }
 
+  private refreshProgress(project: InstanceType<typeof ProjectModel>) {
+    for (const service of project.services) {
+      service.progressPercent = progressFromStages(
+        service.stages.map((stage) => ({ weight: stage.weight ?? 0, status: stage.status ?? 'not_started' })),
+      );
+    }
+    project.progressPercent = progressFromServices(
+      project.services.map((service) => ({
+        cost: service.cost ?? 0,
+        progressPercent: service.progressPercent ?? 0,
+      })),
+    );
+  }
+
+  async updateServiceActualCost(
+    actor: TenantContext,
+    projectId: string,
+    serviceId: string,
+    raw: unknown,
+  ) {
+    this.permissionResolver.requirePermission(actor, 'costs.manage');
+    const input = updateServiceActualCostSchema.parse(raw);
+    const project = await this.loadProjectDoc(actor, projectId);
+    this.assertProjectAccess(actor, 'costs.manage', project);
     if (project.status === 'done') {
-      throw AppError.badRequest('Cannot add stages to a completed project');
+      throw AppError.badRequest('This project is already complete');
     }
     if (project.recurringBilling?.enabled) {
-      throw AppError.badRequest('Recurring maintenance projects do not use stages');
+      throw AppError.badRequest('Recurring maintenance projects do not track service costs this way');
     }
 
-    const sortOrder =
-      project.stages.reduce((max, stage) => Math.max(max, stage.sortOrder ?? 0), -1) + 1;
+    const service = project.services.id(toObjectId(serviceId, 'serviceId'));
+    if (!service) throw AppError.notFound('Service not found');
+    if (!serviceStagesComplete(service)) {
+      throw AppError.badRequest(
+        'Finish every stage on this service before recording the actual cost.',
+      );
+    }
 
-    project.stages.push({
-      name: input.name,
-      dueDate: parseDate(input.dueDate),
-      status: 'not_started',
-      progressPercent: 0,
-      assignedUserIds: (input.assignedUserIds ?? []).map((id) => toObjectId(id, 'userId')),
-      notes: input.notes,
-      sortOrder,
-    } as never);
-
+    service.actualCost = input.actualCost;
+    service.actualCostRecordedAt = new Date();
+    service.actualCostRecordedByUserId = new Types.ObjectId(actor.userId) as never;
     await project.save();
+
     await this.auditService.record({
       organizationId: actor.organizationId,
       actorUserId: actor.userId,
-      action: 'stages.create',
+      action: 'costs.manage',
       resourceType: 'project',
       resourceId: String(project._id),
-      summary: `Added stage "${input.name}" on ${project.projectNumber}`,
+      summary: `Recorded actual cost $${input.actualCost.toFixed(2)} on service "${service.name}" of ${project.projectNumber}`,
+      metadata: {
+        serviceId: String(service._id),
+        expectedCost: service.cost ?? 0,
+        actualCost: input.actualCost,
+      },
     });
 
     return this.getById(actor, String(project._id));
   }
 
-  async updateStage(actor: TenantContext, projectId: string, stageId: string, raw: unknown) {
+  async updateStage(
+    actor: TenantContext,
+    projectId: string,
+    serviceId: string,
+    stageId: string,
+    raw: unknown,
+  ) {
     this.permissionResolver.requirePermission(actor, 'stages.manage');
     const input = updateStageSchema.parse(raw);
     const project = await this.loadProjectDoc(actor, projectId);
     this.assertProjectAccess(actor, 'stages.manage', project);
+    if (project.status === 'done') {
+      throw AppError.badRequest('This project is already complete');
+    }
+    if (project.recurringBilling?.enabled) {
+      throw AppError.badRequest('Recurring maintenance projects do not use service stages');
+    }
 
-    const stage = project.stages.id(toObjectId(stageId, 'stageId'));
-    if (!stage) throw AppError.notFound('Stage not found');
-
-    if (input.name !== undefined) stage.name = input.name;
+    const { stage } = this.findServiceStage(project, serviceId, stageId);
+    const previousStatus = stage.status;
     if (input.dueDate !== undefined) stage.dueDate = parseDate(input.dueDate);
     if (input.assignedUserIds !== undefined) {
+      await this.assertActiveMembers(actor.organizationId, input.assignedUserIds);
       stage.assignedUserIds = input.assignedUserIds.map((id) => toObjectId(id, 'userId')) as never;
     }
     if (input.notes !== undefined) stage.notes = input.notes;
-    if (input.sortOrder !== undefined) stage.sortOrder = input.sortOrder;
-    if (input.progressPercent !== undefined) stage.progressPercent = input.progressPercent;
     if (input.status !== undefined) {
       stage.status = input.status;
-      if (input.status === 'done') {
-        stage.progressPercent = 100;
-        stage.completedAt = new Date();
-      } else if (input.status === 'not_started') {
-        stage.progressPercent = input.progressPercent ?? 0;
-        stage.completedAt = undefined;
-      } else {
-        stage.completedAt = undefined;
-        if (stage.progressPercent === 0) stage.progressPercent = input.progressPercent ?? 1;
+      stage.completedAt = input.status === 'done' ? new Date() : undefined;
+    }
+
+    this.refreshProgress(project);
+    await project.save();
+
+    if (input.status && input.status !== previousStatus) {
+      const notifyKey =
+        input.status === 'in_progress'
+          ? 'stage-started'
+          : input.status === 'done'
+            ? 'stage-done'
+            : null;
+      if (notifyKey) {
+        await this.notifyClientSafe(notifyKey, {
+          organizationId: actor.organizationId,
+          clientId: String(project.clientId),
+          projectId: String(project._id),
+          projectName: project.title || project.projectNumber,
+          stageName: stage.name,
+        });
       }
     }
 
-    await project.save();
     return this.getById(actor, String(project._id));
   }
 
-  async deleteStage(actor: TenantContext, projectId: string, stageId: string) {
-    this.permissionResolver.requirePermission(actor, 'stages.manage');
+  async addStagePhoto(
+    actor: TenantContext,
+    projectId: string,
+    serviceId: string,
+    stageId: string,
+    file: { buffer: Buffer; type: string; name: string },
+  ) {
+    const permission = this.permissionResolver.hasPermission(actor, 'stages.manage')
+      ? 'stages.manage'
+      : 'media.upload';
+    this.permissionResolver.requirePermission(actor, permission);
     const project = await this.loadProjectDoc(actor, projectId);
-    this.assertProjectAccess(actor, 'stages.manage', project);
-    const stage = project.stages.id(toObjectId(stageId, 'stageId'));
-    if (!stage) throw AppError.notFound('Stage not found');
-    stage.deleteOne();
+    this.assertProjectAccess(actor, permission, project);
+    const { stage } = this.findServiceStage(project, serviceId, stageId);
+    const stored = await this.fileService.store(actor, 'stage_photo', file.type, file.name, file.buffer);
+    stage.photos.push({ fileId: stored._id, name: stored.originalName } as never);
     await project.save();
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'media.upload',
+      resourceType: 'project',
+      resourceId: String(project._id),
+      summary: `Added a photo on stage "${stage.name}" of ${project.projectNumber}`,
+    });
+    return this.getById(actor, String(project._id));
+  }
+
+  async removeStagePhoto(
+    actor: TenantContext,
+    projectId: string,
+    serviceId: string,
+    stageId: string,
+    photoId: string,
+  ) {
+    const permission = this.permissionResolver.hasPermission(actor, 'stages.manage')
+      ? 'stages.manage'
+      : 'media.upload';
+    this.permissionResolver.requirePermission(actor, permission);
+    const project = await this.loadProjectDoc(actor, projectId);
+    this.assertProjectAccess(actor, permission, project);
+    const { stage } = this.findServiceStage(project, serviceId, stageId);
+    const photo = stage.photos.id(toObjectId(photoId, 'photoId'));
+    if (!photo) throw AppError.notFound('Photo not found');
+    const fileId = String(photo.fileId);
+    photo.deleteOne();
+    await project.save();
+    await this.fileService.discard(actor, fileId);
     return this.getById(actor, String(project._id));
   }
 
@@ -525,10 +685,13 @@ export class ProjectService {
       throw AppError.badRequest('Cannot add punch items to a completed project');
     }
 
+    const assigneeId = optionalUserId(input.assignedToUserId);
+    if (assigneeId) await this.assertActiveMembers(actor.organizationId, [String(assigneeId)]);
+
     project.punchList.push({
       description: input.description,
       status: 'open',
-      assignedToUserId: optionalUserId(input.assignedToUserId),
+      assignedToUserId: assigneeId,
       createdByUserId: new Types.ObjectId(actor.userId),
     } as never);
 
@@ -563,7 +726,9 @@ export class ProjectService {
     }
     if (input.assignedToUserId !== undefined) {
       if (!canManage) throw AppError.forbidden('Only supervisors can reassign punch items');
-      item.assignedToUserId = optionalUserId(input.assignedToUserId) as never;
+      const assigneeId = optionalUserId(input.assignedToUserId);
+      if (assigneeId) await this.assertActiveMembers(actor.organizationId, [String(assigneeId)]);
+      item.assignedToUserId = (assigneeId ?? null) as never;
     }
     if (input.status !== undefined) {
       item.status = input.status;
@@ -591,12 +756,24 @@ export class ProjectService {
 
     const recurring = Boolean(project.recurringBilling?.enabled);
     if (!recurring) {
-      if (project.stages.length === 0) {
-        throw AppError.badRequest('Add and complete stages before closing the project');
+      const stages = project.services.flatMap((service) => service.stages);
+      if (stages.length === 0) {
+        throw AppError.badRequest('Add and complete the service stages before closing the project');
       }
-      const incomplete = project.stages.filter((stage) => stage.status !== 'done');
-      if (incomplete.length > 0) {
-        throw AppError.badRequest('All stages must be done before closing the project');
+      if (stages.some((stage) => stage.status !== 'done')) {
+        throw AppError.badRequest('Every service stage must be done before closing the project');
+      }
+      const missingActual = project.services.filter(
+        (service) =>
+          (service.stages?.length ?? 0) > 0 &&
+          (service.actualCost === undefined || service.actualCost === null),
+      );
+      if (missingActual.length > 0) {
+        throw AppError.badRequest(
+          `Record actual cost for every completed service before closing. Missing: ${missingActual
+            .map((service) => service.name)
+            .join(', ')}.`,
+        );
       }
     }
 
@@ -618,6 +795,13 @@ export class ProjectService {
       summary: `Closed project ${project.projectNumber}`,
     });
 
+    await this.notifyClientSafe('project-complete', {
+      organizationId: actor.organizationId,
+      clientId: String(project.clientId),
+      projectId: String(project._id),
+      projectName: project.title || project.projectNumber,
+    });
+
     return this.getById(actor, String(project._id));
   }
 
@@ -636,5 +820,18 @@ export class ProjectService {
       summary: `Archived project ${project.projectNumber}`,
     });
     return { success: true };
+  }
+
+  private async assertActiveMembers(organizationId: string, userIds: string[]) {
+    const unique = [...new Set(userIds.filter(Boolean))];
+    if (!unique.length) return;
+    const found = await MembershipModel.countDocuments({
+      organizationId: toObjectId(organizationId, 'organizationId'),
+      status: 'active',
+      userId: { $in: unique.map((id) => toObjectId(id, 'userId')) },
+    });
+    if (found !== unique.length) {
+      throw AppError.badRequest('Choose active people from this company');
+    }
   }
 }

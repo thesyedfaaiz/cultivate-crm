@@ -17,6 +17,10 @@
   --color-forest-100: #e5f2e3;
   --color-forest-50: #f2f8f1;
 
+  /* Solid green sampled from the reference pills. */
+  --color-brand: #00641c;
+  --color-brand-hover: #017222;
+
   --color-gold-700: #7a5f1d;
   --color-gold-600: #9d7f30;
   --color-gold-500: #b8923d;
@@ -39,24 +43,79 @@
   --color-warning: #b7791f;
   --color-success: #2f6b2d;
 
-  --shadow-card: 0 10px 30px rgba(21, 47, 18, 0.08);
-  --shadow-soft: 0 8px 24px rgba(21, 47, 18, 0.06);
+  --shadow-card: 0 12px 40px rgba(21, 47, 18, 0.1);
+  --shadow-soft: 0 8px 28px rgba(21, 47, 18, 0.07);
   --shadow-gold: 0 8px 22px rgba(157, 127, 48, 0.28);
+  --shadow-glow: 0 0 24px rgba(47, 107, 45, 0.28);
+
+  --glass-blur: 22px;
+  --glass-blur-soft: 14px;
+  --glass-fill: rgba(255, 255, 255, 0.9);
+  --glass-fill-strong: rgba(255, 255, 255, 0.97);
+  --glass-fill-soft: rgba(255, 255, 255, 0.72);
+  /* Reference card edge: a real 1px line, not a white rim that disappears on white. */
+  --glass-border: #e2e8e2;
+  --glass-border-soft: #e7eee7;
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  /* Reference cards: a short shade that stays on the edge, not a wide halo. */
+  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 10px rgba(15, 23, 42, 0.08);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+  /* Form controls. Fields sit on glass panels, so they need a brighter fill
+     and a real border line — white-on-white reads as no field at all. */
+  --field-fill: rgba(255, 255, 255, 0.92);
+  --field-fill-hover: rgba(255, 255, 255, 1);
+  /* Neutral grey, not cream — a warm disabled tint reads as a brand color
+     rather than as an inactive control. */
+  --field-fill-disabled: rgba(238, 238, 235, 0.9);
+  --field-border-disabled: rgba(214, 213, 207, 0.9);
+  --field-border: rgba(206, 193, 174, 0.9);
+  --field-border-hover: rgba(180, 164, 141, 0.95);
+  --field-border-focus: rgba(47, 107, 45, 0.65);
+  --field-ring: rgba(47, 107, 45, 0.16);
+  --field-inset: inset 0 1px 2px rgba(21, 47, 18, 0.05);
+  --shell-spot-a: rgba(143, 196, 136, 0.22);
+  --shell-spot-b: rgba(47, 107, 45, 0.1);
+  --shell-spot-c: rgba(184, 214, 176, 0.18);
 }
 
 @layer base {
   .dark {
-    --color-ink: #eef5ea;
-    --color-muted: #a8b9a3;
-    --color-line: #3a5040;
-    --color-cream-50: #161f17;
-    --color-cream-100: #101810;
-    --color-cream-200: #1c281d;
-    --color-cream-300: #273329;
-    --color-cream-400: #344436;
-    --color-danger: #ff8a7a;
-    --color-warning: #f0bf5a;
-    --color-success: #8fcd86;
+    --color-ink: #f5f7f5;
+    --color-muted: #8a958a;
+    --color-line: #1e2a1e;
+    --color-cream-50: #121b12;
+    --color-cream-100: #0e140e;
+    --color-cream-200: #182218;
+    --color-cream-300: #1e2a1e;
+    --color-cream-400: #263426;
+    --color-danger: #e05252;
+    --color-warning: #e8a33d;
+    --color-success: #3db16a;
+
+    /* Cards sit on #121B12. The page stays #0A0E0A, so the green only glows at the edges. */
+    --glass-fill: rgba(18, 27, 18, 0.94);
+    --glass-fill-strong: rgba(18, 27, 18, 0.98);
+    --glass-fill-soft: rgba(18, 27, 18, 0.72);
+    --glass-border: #2a3c2c;
+    --glass-border-soft: #243428;
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.5);
+    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --shell-spot-a: rgba(61, 177, 106, 0.28);
+    --shell-spot-b: rgba(46, 125, 50, 0.36);
+    --shell-spot-c: rgba(61, 177, 106, 0.16);
+    --shadow-glow: 0 0 28px rgba(61, 177, 106, 0.28);
+
+    --field-fill: rgba(10, 14, 10, 0.55);
+    --field-fill-hover: rgba(10, 14, 10, 0.72);
+    --field-fill-disabled: rgba(10, 14, 10, 0.35);
+    --field-border-disabled: #1e2a1e;
+    --field-border: #1e2a1e;
+    --field-border-hover: #2a3c2a;
+    --field-border-focus: rgba(61, 177, 106, 0.7);
+    --field-ring: rgba(61, 177, 106, 0.2);
+    --field-inset: none;
   }
 
   * {
@@ -68,16 +127,16 @@
   }
 
   body {
-    @apply m-0 min-h-screen bg-cream-100 font-sans text-ink;
-    background-image:
-      radial-gradient(circle at top left, rgba(157, 127, 48, 0.08), transparent 28%),
-      radial-gradient(circle at bottom right, rgba(21, 47, 18, 0.06), transparent 30%);
+    @apply m-0 min-h-screen font-sans text-ink;
+    /* Reference page canvas: light gray, no green wash. */
+    background-color: #f8f8f8;
+    background-image: none;
   }
 
   .dark body {
-    background-image:
-      radial-gradient(circle at top left, rgba(184, 146, 61, 0.08), transparent 28%),
-      radial-gradient(circle at bottom right, rgba(127, 181, 122, 0.05), transparent 30%);
+    /* Same canvas in dark: neutral near-black. */
+    background-color: #080808;
+    background-image: none;
   }
 
   #root {
@@ -89,6 +148,34 @@
   select,
   textarea {
     @apply font-sans;
+  }
+
+  select {
+    color-scheme: light;
+  }
+
+  select option {
+    background-color: #ffffff;
+    color: #152018;
+  }
+
+  select option:checked {
+    background-color: var(--color-brand);
+    color: #ffffff;
+  }
+
+  .dark select {
+    color-scheme: dark;
+  }
+
+  .dark select option {
+    background-color: #121b12;
+    color: #f5f7f5;
+  }
+
+  .dark select option:checked {
+    background-color: var(--color-brand);
+    color: #ffffff;
   }
 
   a {
@@ -120,41 +207,438 @@
 }
 
 @layer utilities {
-  .cultivate-glass {
-    background: rgba(255, 253, 249, 0.82);
-    backdrop-filter: blur(22px);
-    border: 1px solid rgba(255, 255, 255, 0.55);
+  /*
+    Single surface recipe for every text control (input, select, textarea,
+    search). Components keep only their own sizing and padding. States live
+    here so disabled and invalid look identical across the app.
+  */
+  .cultivate-field {
+    min-width: 0;
+    max-width: 100%;
+    background: var(--field-fill);
+    border: 1px solid var(--field-border);
+    box-shadow: var(--glass-shadow);
+    color: var(--color-ink);
+    outline: none;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
   }
 
-  .dark .cultivate-glass {
-    background: rgba(16, 24, 17, 0.88);
-    border-color: rgba(232, 220, 176, 0.16);
+  .cultivate-field::placeholder {
+    color: color-mix(in srgb, var(--color-muted) 80%, transparent);
+  }
+
+  .cultivate-field:hover:not(:disabled):not([readonly]) {
+    background: var(--field-fill-hover);
+    border-color: var(--field-border-hover);
+  }
+
+  .cultivate-field:focus-visible,
+  .cultivate-field:focus {
+    background: var(--field-fill-hover);
+    border-color: var(--field-border-focus);
+    box-shadow: var(--glass-shadow), 0 0 0 3px var(--field-ring);
+  }
+
+  .cultivate-field:disabled,
+  .cultivate-field[readonly] {
+    background: var(--field-fill-disabled);
+    border-color: var(--field-border-disabled);
+    box-shadow: none;
+    /* Keep saved values readable — opacity on the control hides the data. */
+    color: var(--color-muted);
+    -webkit-text-fill-color: var(--color-muted);
+  }
+
+  .cultivate-field[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  .cultivate-field[aria-invalid='true']:focus-visible,
+  .cultivate-field[aria-invalid='true']:focus {
+    border-color: var(--color-danger);
+    box-shadow: var(--glass-shadow), 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
+  }
+
+  /*
+    No keyless dark OSM style exists, so dark mode re-tints the light tiles:
+    invert for a dark ground, rotate hue back so water and parks keep their
+    colour, then pull down contrast so brand pins stay the brightest thing.
+  */
+  .cultivate-map-tinted .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.75);
+  }
+
+
+  .cultivate-glass {
+    background: var(--glass-fill);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inset);
+  }
+
+  .cultivate-glass-strong {
+    background: var(--glass-fill-strong);
+    backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(1.4);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(1.4);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inset);
+  }
+
+  .cultivate-glass-soft {
+    background: var(--glass-fill-soft);
+    backdrop-filter: blur(var(--glass-blur-soft)) saturate(1.25);
+    -webkit-backdrop-filter: blur(var(--glass-blur-soft)) saturate(1.25);
+    border: 1px solid var(--glass-border-soft);
+    box-shadow: var(--glass-inset);
+  }
+
+  .cultivate-glass-panel {
+    background: var(--glass-fill);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inset);
+    border-radius: 22px;
+  }
+
+  .cultivate-glass-row {
+    background: color-mix(in srgb, var(--glass-fill-soft) 70%, transparent);
+  }
+
+  .cultivate-glass-row-alt {
+    background: color-mix(in srgb, var(--glass-fill) 55%, transparent);
   }
 
   .cultivate-sidebar {
     background:
-      linear-gradient(180deg, rgba(11, 28, 10, 0.55) 0%, rgba(21, 47, 18, 0.88) 42%, rgba(21, 47, 18, 0.96) 100%),
-      radial-gradient(circle at 20% 85%, rgba(157, 127, 48, 0.18), transparent 40%),
-      #152f12;
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--glass-fill-strong) 92%, transparent) 0%,
+        color-mix(in srgb, var(--glass-fill) 96%, transparent) 100%
+      );
+    backdrop-filter: blur(28px) saturate(1.4);
+    -webkit-backdrop-filter: blur(28px) saturate(1.4);
+    border-right: 1px solid var(--glass-border);
+    box-shadow: var(--glass-inset);
   }
 
   .dark .cultivate-sidebar {
-    background:
-      linear-gradient(180deg, rgba(8, 16, 8, 0.92) 0%, rgba(14, 28, 14, 0.96) 100%),
-      #0d160e;
+    background: linear-gradient(180deg, rgba(10, 14, 10, 0.9) 0%, rgba(10, 14, 10, 0.96) 100%);
+    border-right-color: #1e2a1e;
+    box-shadow: var(--glass-inset);
   }
 
-  .cultivate-table-head {
-    background: linear-gradient(180deg, #1a3617 0%, #152f12 100%);
+  /* Same fill as the primary button, including its hover. */
+  .cultivate-brand-fill {
+    background: linear-gradient(90deg, #1eaa34 0%, #0c9231 32%, #027627 68%, #015e21 100%);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 10px rgba(0, 100, 28, 0.28);
   }
 
-  .dark .cultivate-table-head {
-    background: linear-gradient(180deg, #1f3d1c 0%, #152f12 100%);
+  .cultivate-brand-fill:hover {
+    background: linear-gradient(90deg, #2ec04a 0%, #14a33c 32%, #068a30 68%, #017222 100%);
+  }
+
+  .cultivate-nav-active {
+    color: white;
+    border: 0;
+  }
+
+  .dark .cultivate-nav-active {
+    color: white;
+    border-color: transparent;
+  }
+
+  /* Round disc. Lucide stays an outline so the inner strokes stay visible. */
+  .cultivate-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  .cultivate-icon-badge > svg {
+    width: 1.65rem;
+    height: 1.65rem;
+    display: block;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cultivate-table-head,
+  .cultivate-table-head > th,
+  .dark .cultivate-table-head,
+  .dark .cultivate-table-head > th {
+    background: linear-gradient(180deg, #1eaa34 0%, #0c9231 32%, #027627 68%, #015e21 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .cultivate-table-shell {
+    background: var(--glass-fill);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.3);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.3);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-inset);
+    border-radius: 18px;
+    /* Clip the radius. Width is the column, never the table's content. */
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .cultivate-table-scroll {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  /*
+    Page sections shrink to the screen. A wide table then scrolls inside its
+    frame instead of stretching the column and clipping the cards beside it.
+  */
+  .cultivate-app-shell main .flex.flex-col > *,
+  .cultivate-app-shell main .grid > * {
+    min-width: 0;
+  }
+
+  .cultivate-table-scroll > table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+  }
+
+  /*
+    Action cluster shared by page headers, section bars, and dialog footers.
+    Controls share the row and wrap when they no longer fit. From sm they sit
+    inline at their natural width.
+  */
+  .cultivate-actions {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cultivate-actions > * {
+    flex: 1 1 auto;
+  }
+
+  @media (min-width: 640px) {
+    .cultivate-actions {
+      width: auto;
+    }
+
+    .cultivate-actions > * {
+      flex: none;
+    }
+
+    .cultivate-actions-end {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+
+  /* Title on the left, actions on the right, stacking when the row is tight. */
+  .cultivate-bar {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  /* Search and filters: one column, then two, then a single wrapping row. */
+  .cultivate-filters {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .cultivate-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cultivate-filters {
+      display: flex;
+      width: auto;
+      flex-wrap: wrap;
+      align-items: center;
+    }
   }
 
   .cultivate-auth-shell {
-    background-image: url("https://images.unsplash.com/photo-1558904541-efa843a96f01?auto=format&fit=crop&w=1800&q=70");
+    background-image:
+      radial-gradient(ellipse 50% 40% at 15% 20%, rgba(157, 127, 48, 0.28), transparent 60%),
+      radial-gradient(ellipse 45% 40% at 85% 80%, rgba(47, 107, 45, 0.35), transparent 62%),
+      url("https://images.unsplash.com/photo-1558904541-efa843a96f01?auto=format&fit=crop&w=1800&q=70");
     background-size: cover;
     background-position: center;
   }
+
+  .cultivate-app-shell {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .cultivate-app-shell::before {
+    content: '';
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.35), transparent 28%);
+  }
+
+  .dark .cultivate-app-shell::before {
+    background-image: none;
+  }
+
+  .cultivate-skeleton {
+    border-radius: 0.6rem;
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-line) 70%, transparent) 0%,
+      color-mix(in srgb, white 80%, var(--color-cream-100)) 50%,
+      color-mix(in srgb, var(--color-line) 70%, transparent) 100%
+    );
+    background-size: 200% 100%;
+    animation: cultivate-shimmer 1.15s ease-in-out infinite;
+  }
+
+  .dark .cultivate-skeleton {
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.16) 50%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
+  }
+
+  .cultivate-reveal {
+    animation: cultivate-rise 220ms ease-out;
+  }
+}
+
+@keyframes cultivate-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes cultivate-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cultivate-trim-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--trim-shift, 0px));
+  }
+}
+
+.cultivate-trim-scroll {
+  animation-name: cultivate-trim-scroll;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+  animation-iteration-count: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cultivate-skeleton,
+  .cultivate-reveal,
+  .cultivate-trim-scroll {
+    animation: none;
+  }
+}
+
+/*
+  Leaflet theming.
+
+  Deliberately outside @layer: leaflet.css is imported unlayered from the map
+  chunk, and unlayered rules beat layered ones no matter the specificity. The
+  .leaflet-container prefix then wins on specificity against Leaflet's own
+  hardcoded white popups and controls.
+*/
+.leaflet-container .cultivate-pin {
+  background: transparent;
+  border: 0;
+}
+
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  background: var(--color-cream-50);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 18px 40px rgba(21, 47, 18, 0.22);
+}
+
+.leaflet-container .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+
+.leaflet-container .leaflet-popup-content {
+  margin: 10px 12px;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--color-muted);
+  padding: 6px 7px 0 0;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  color: var(--color-ink);
+  background: transparent;
+}
+
+.leaflet-container .leaflet-bar a {
+  background: var(--color-cream-50);
+  color: var(--color-ink);
+  border-bottom-color: var(--color-line);
+}
+
+.leaflet-container .leaflet-bar a:hover {
+  background: var(--color-cream-200);
+  color: var(--color-ink);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--color-cream-50) 88%, transparent);
+  color: var(--color-muted);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-forest-500);
+}
+
+.dark .leaflet-container .leaflet-control-attribution a {
+  color: var(--color-forest-300);
 }

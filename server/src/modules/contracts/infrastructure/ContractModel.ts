@@ -37,6 +37,18 @@ const contractSchema = new Schema(
     signedAt: { type: Date },
     contractFileName: { type: String, trim: true },
     contractFileUrl: { type: String, trim: true },
+    files: {
+      type: [
+        new Schema(
+          {
+            fileId: { type: Schema.Types.ObjectId, ref: 'StoredFile', required: true },
+            name: { type: String, required: true, trim: true, maxlength: 240 },
+          },
+          { timestamps: true },
+        ),
+      ],
+      default: [],
+    },
     notes: { type: String, trim: true, maxlength: 4000 },
     changeOrders: { type: [changeOrderSchema], default: [] },
     createdByUserId: { type: Schema.Types.ObjectId, ref: 'User' },

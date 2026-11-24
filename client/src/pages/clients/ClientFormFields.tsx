@@ -1,10 +1,14 @@
+import { Suspense, useRef } from 'react'
+import { FileText, Hash, Mail, MapPin, Phone, Tag, User, Users } from 'lucide-react'
 import {
   Field,
   Input,
+  MapPicker,
   Row,
   Select,
   Textarea,
 } from '../../components/ui'
+import type { GeocodeHit } from '../../services/organization.types'
 import {
   CLIENT_SOURCE_OPTIONS,
   CLIENT_STATUS_OPTIONS,
@@ -16,16 +20,31 @@ import type { AuthLocation } from '../../types/auth'
 export function ClientFormFields({
   form,
   locations,
+  locationLabel,
   onChange,
   errorFor,
   clearField,
 }: {
   form: ClientFormValues
   locations: AuthLocation[]
+  locationLabel?: string
   onChange: (next: ClientFormValues) => void
   errorFor?: (...names: string[]) => string | undefined
   clearField?: (...names: string[]) => void
 }) {
+  const formRef = useRef(form)
+  formRef.current = form
+  const locationChoices =
+    !form.locationId || locations.some((location) => location.id === form.locationId)
+      ? locations
+      : [
+          ...locations,
+          {
+            id: form.locationId,
+            name: locationLabel && locationLabel !== '—' ? locationLabel : 'Current location',
+          },
+        ]
+
   function update<K extends keyof ClientFormValues>(
     key: K,
     value: ClientFormValues[K],
@@ -39,10 +58,36 @@ export function ClientFormFields({
     return errorFor?.(...names)
   }
 
+  function applySuggestion(hit: GeocodeHit) {
+    const current = formRef.current
+    const address = hit.address
+    clearField?.(
+      'addressLine1',
+      'address.line1',
+      'address',
+      'city',
+      'address.city',
+      'state',
+      'address.state',
+      'postalCode',
+      'address.postalCode',
+    )
+    onChange({
+      ...current,
+      addressLine1: address?.line1 || current.addressLine1,
+      city: address?.city || current.city,
+      state: address?.state || current.state,
+      postalCode: address?.postalCode || current.postalCode,
+      lat: hit.lat,
+      lng: hit.lng,
+    })
+  }
+
   return (
     <div className="space-y-4">
       <Field label="Client name" htmlFor="client-name" requiredMark error={err('name')}>
         <Input
+          leadingIcon={<User className="size-4" />}
           id="client-name"
           required
           value={form.name}
@@ -54,6 +99,7 @@ export function ClientFormFields({
       <Row>
         <Field label="Type" htmlFor="client-type" requiredMark error={err('type')}>
           <Select
+            leadingIcon={<Users className="size-4" />}
             id="client-type"
             value={form.type}
             onChange={(event) => update('type', event.target.value as ClientFormValues['type'])}
@@ -67,6 +113,7 @@ export function ClientFormFields({
         </Field>
         <Field label="Source" htmlFor="client-source" error={err('source')}>
           <Select
+            leadingIcon={<Tag className="size-4" />}
             id="client-source"
             value={form.source}
             onChange={(event) => update('source', event.target.value as ClientFormValues['source'])}
@@ -83,6 +130,7 @@ export function ClientFormFields({
       <Row>
         <Field label="Status" htmlFor="client-status" error={err('status')}>
           <Select
+            leadingIcon={<Tag className="size-4" />}
             id="client-status"
             value={form.status}
             onChange={(event) => update('status', event.target.value as ClientFormValues['status'])}
@@ -96,6 +144,7 @@ export function ClientFormFields({
         </Field>
         <Field label="Location" htmlFor="client-location" requiredMark error={err('locationId')}>
           <Select
+            leadingIcon={<MapPin className="size-4" />}
             id="client-location"
             required
             value={form.locationId}
@@ -104,7 +153,7 @@ export function ClientFormFields({
             <option value="" disabled>
               Select location
             </option>
-            {locations.map((location) => (
+            {locationChoices.map((location) => (
               <option key={location.id} value={location.id}>
                 {location.name}
                 {location.city ? ` · ${location.city}` : ''}
@@ -117,6 +166,7 @@ export function ClientFormFields({
       <Row>
         <Field label="Email" htmlFor="client-email" error={err('email')}>
           <Input
+            leadingIcon={<Mail className="size-4" />}
             id="client-email"
             type="email"
             value={form.email}
@@ -126,6 +176,7 @@ export function ClientFormFields({
         </Field>
         <Field label="Phone" htmlFor="client-phone" error={err('phone')}>
           <Input
+            leadingIcon={<Phone className="size-4" />}
             id="client-phone"
             value={form.phone}
             onChange={(event) => update('phone', event.target.value)}
@@ -140,6 +191,7 @@ export function ClientFormFields({
         error={err('secondaryPhone')}
       >
         <Input
+          leadingIcon={<Phone className="size-4" />}
           id="client-secondary-phone"
           value={form.secondaryPhone}
           onChange={(event) => update('secondaryPhone', event.target.value)}
@@ -152,6 +204,7 @@ export function ClientFormFields({
         error={err('addressLine1', 'address.line1', 'address')}
       >
         <Input
+          leadingIcon={<MapPin className="size-4" />}
           id="client-address-line1"
           value={form.addressLine1}
           onChange={(event) =>
@@ -166,6 +219,7 @@ export function ClientFormFields({
         error={err('addressLine2', 'address.line2')}
       >
         <Input
+          leadingIcon={<MapPin className="size-4" />}
           id="client-address-line2"
           value={form.addressLine2}
           onChange={(event) =>
@@ -176,13 +230,16 @@ export function ClientFormFields({
       <Row>
         <Field label="City" htmlFor="client-city" error={err('city', 'address.city')}>
           <Input
+            leadingIcon={<MapPin className="size-4" />}
             id="client-city"
             value={form.city}
             onChange={(event) => update('city', event.target.value, ['address.city'])}
           />
         </Field>
+
         <Field label="State" htmlFor="client-state" error={err('state', 'address.state')}>
           <Input
+            leadingIcon={<MapPin className="size-4" />}
             id="client-state"
             value={form.state}
             onChange={(event) => update('state', event.target.value, ['address.state'])}
@@ -194,6 +251,7 @@ export function ClientFormFields({
           error={err('postalCode', 'address.postalCode')}
         >
           <Input
+            leadingIcon={<Hash className="size-4" />}
             id="client-postal"
             value={form.postalCode}
             onChange={(event) =>
@@ -203,8 +261,39 @@ export function ClientFormFields({
         </Field>
       </Row>
 
+      <Field
+        label="Map location"
+        htmlFor="client-map"
+        hint="Search for a place, or drop a pin. Choosing a result fills the address, city, and state."
+      >
+        <Suspense
+          fallback={
+            <div className="h-64 animate-pulse rounded-[18px] border border-line/70 bg-cream-200/50 dark:border-white/10 dark:bg-white/5" />
+          }
+        >
+          <MapPicker
+            value={form.lat != null && form.lng != null ? { lat: form.lat, lng: form.lng } : null}
+            address={{
+              street: form.addressLine1,
+              city: form.city,
+              state: form.state,
+              postalCode: form.postalCode,
+            }}
+            onSelect={applySuggestion}
+            onChange={(point) =>
+              onChange({
+                ...formRef.current,
+                lat: point?.lat ?? null,
+                lng: point?.lng ?? null,
+              })
+            }
+          />
+        </Suspense>
+      </Field>
+
       <Field label="Notes" htmlFor="client-notes" error={err('notes')}>
         <Textarea
+          leadingIcon={<FileText className="size-4" />}
           id="client-notes"
           value={form.notes}
           onChange={(event) => update('notes', event.target.value)}

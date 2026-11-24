@@ -1,17 +1,35 @@
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
+import { MaterialModel } from '../infrastructure/MaterialModel.js';
+import { VendorModel } from '../infrastructure/VendorModel.js';
 import {
   PRICING_MODES,
-  SERVICE_CATEGORIES,
   SERVICE_UNITS,
   ServiceModel,
 } from '../infrastructure/ServiceModel.js';
+import {
+  PROJECT_SUBTYPE_IDS,
+  isLumpSumWork,
+  servicePriceError,
+  serviceWorkTypes,
+  workSelectionError,
+  type WorkTypeId,
+} from '../../../shared/workCatalog.js';
+import { stageTemplateError } from '../../projects/domain/serviceProgress.js';
+
+const stageTemplateSchema = z.object({
+  name: z.string().min(1).max(120),
+  weight: z.number().int().min(1).max(100),
+  sortOrder: z.number().int().min(0).optional(),
+});
 
 const recipeItemSchema = z.object({
+  materialId: z.string().optional(),
   materialName: z.string().min(1).max(120),
   qtyPerUnit: z.number().min(0),
   materialUnit: z.string().max(20).optional(),
@@ -19,15 +37,46 @@ const recipeItemSchema = z.object({
   manualCost: z.number().min(0).optional(),
 });
 
+const materialSchema = z.object({
+  name: z.string().min(1).max(120),
+  defaultUnit: z.enum(SERVICE_UNITS).optional(),
+  manualCost: z.number().min(0).optional(),
+  isActive: z.boolean().optional(),
+});
+
+const vendorRateSchema = z.object({
+  materialId: z.string().min(1),
+  rate: z.number().min(0),
+  stock: z.number().min(0).optional(),
+  unit: z.string().max(20).optional(),
+});
+
+const vendorSchema = z.object({
+  name: z.string().min(1).max(160),
+  contactName: z.string().max(120).optional(),
+  phone: z.string().max(40).optional(),
+  email: z.string().email().optional().or(z.literal('')),
+  region: z.string().max(120).optional(),
+  freightAmount: z.number().min(0).optional(),
+  notes: z.string().max(2000).optional(),
+  isActive: z.boolean().optional(),
+  materials: z.array(vendorRateSchema).max(80).optional(),
+});
+
+const SERVICE_WORK_TYPES = serviceWorkTypes().map((work) => work.id) as [WorkTypeId, ...WorkTypeId[]];
+
 export const createServiceSchema = z.object({
   name: z.string().min(1).max(160),
-  category: z.enum(SERVICE_CATEGORIES).optional(),
+  workType: z.enum(SERVICE_WORK_TYPES),
+  projectTypes: z.array(z.enum(PROJECT_SUBTYPE_IDS)).max(8).optional(),
   unit: z.enum(SERVICE_UNITS).optional(),
   pricingMode: z.enum(PRICING_MODES).optional(),
   description: z.string().max(2000).optional(),
   costPrice: z.number().min(0).optional(),
   sellPrice: z.number().min(0).optional(),
   recipe: z.array(recipeItemSchema).max(40).optional(),
+  stages: z.array(stageTemplateSchema).max(30).optional(),
+  isDesign: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -38,24 +87,66 @@ function toObjectId(id: string, label: string) {
   return new Types.ObjectId(id);
 }
 
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function assertCatalogPrice(
+  workType: string,
+  pricingMode: string,
+  unit: string | undefined,
+  sellPrice: number,
+) {
+  const priceError = servicePriceError(workType, pricingMode, unit);
+  if (priceError) throw AppError.badRequest(priceError);
+  if (pricingMode === 'simple' && sellPrice <= 0) {
+    throw AppError.badRequest(
+      isLumpSumWork(workType)
+        ? 'Lump-sum services need a sell price'
+        : 'Simple-rate services need a sell price',
+    );
+  }
+}
+
 export class CatalogService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
   ) {}
 
-  async listServices(actor: TenantContext, query: { q?: string; category?: string; activeOnly?: boolean }) {
+  async listServices(
+    actor: TenantContext,
+    query: { q?: string; workType?: string; activeOnly?: boolean } & PageQuery,
+  ) {
     this.permissionResolver.requirePermission(actor, 'catalog.view');
     const filter: Record<string, unknown> = {
       organizationId: actor.organizationId,
       deletedAt: null,
     };
     if (query.activeOnly !== false) filter.isActive = true;
-    if (query.category) filter.category = query.category;
+    if (query.workType) filter.workType = query.workType;
     if (query.q?.trim()) {
       filter.name = { $regex: query.q.trim(), $options: 'i' };
     }
-    return ServiceModel.find(filter).sort({ name: 1 }).lean();
+
+    const lumpTypes = serviceWorkTypes()
+      .filter((item) => item.price === 'lump')
+      .map((item) => item.id);
+    const rateTypes = serviceWorkTypes()
+      .filter((item) => item.price === 'rate')
+      .map((item) => item.id);
+    const [page, active, simple, lump, recipe] = await Promise.all([
+      paginate(ServiceModel.find(filter).sort({ name: 1 }).lean(), filter, query),
+      ServiceModel.countDocuments({ ...filter, isActive: { $ne: false } }),
+      ServiceModel.countDocuments({ ...filter, pricingMode: 'simple', workType: { $in: rateTypes } }),
+      ServiceModel.countDocuments({ ...filter, workType: { $in: lumpTypes } }),
+      ServiceModel.countDocuments({
+        ...filter,
+        pricingMode: { $ne: 'simple' },
+        workType: { $in: rateTypes },
+      }),
+    ]);
+    return { ...page, counts: { active, simple, lump, recipe } };
   }
 
   async getService(actor: TenantContext, serviceId: string) {
@@ -72,22 +163,35 @@ export class CatalogService {
   async createService(actor: TenantContext, raw: unknown) {
     this.permissionResolver.requirePermission(actor, 'catalog.manage');
     const input = createServiceSchema.parse(raw);
+    const lump = isLumpSumWork(input.workType);
     const pricingMode = input.pricingMode ?? 'simple';
-
-    if (pricingMode === 'simple' && (input.sellPrice ?? 0) <= 0) {
-      throw AppError.badRequest('Simple-rate services need a sell price');
-    }
+    const unit = input.unit ?? (lump ? 'LS' : 'SF');
+    const selection = workSelectionError(input.workType, input.projectTypes);
+    if (selection) throw AppError.badRequest(selection);
+    assertCatalogPrice(input.workType, pricingMode, unit, input.sellPrice ?? 0);
+    const stagesError = stageTemplateError(input.stages);
+    if (stagesError) throw AppError.badRequest(stagesError);
 
     const service = await ServiceModel.create({
       organizationId: actor.organizationId,
       name: input.name,
-      category: input.category ?? 'landscape',
-      unit: input.unit ?? 'SF',
+      workType: input.workType,
+      projectTypes: lump ? [] : (input.projectTypes ?? []),
+      unit,
       pricingMode,
       description: input.description,
       costPrice: input.costPrice ?? 0,
       sellPrice: input.sellPrice ?? 0,
-      recipe: pricingMode === 'material' ? input.recipe ?? [] : [],
+      recipe:
+        !lump && pricingMode === 'material'
+          ? await this.resolveRecipe(actor.organizationId, input.recipe ?? [])
+          : [],
+      stages: (input.stages ?? []).map((stage, index) => ({
+        name: stage.name.trim(),
+        weight: stage.weight,
+        sortOrder: stage.sortOrder ?? index,
+      })),
+      isDesign: input.isDesign ?? false,
       isActive: input.isActive ?? true,
     });
 
@@ -114,14 +218,37 @@ export class CatalogService {
     if (!service) throw AppError.notFound('Service not found');
 
     if (input.name !== undefined) service.name = input.name;
-    if (input.category !== undefined) service.category = input.category;
+    if (input.workType !== undefined) service.workType = input.workType;
+    if (input.projectTypes !== undefined) service.projectTypes = input.projectTypes;
     if (input.unit !== undefined) service.unit = input.unit;
     if (input.pricingMode !== undefined) service.pricingMode = input.pricingMode;
     if (input.description !== undefined) service.description = input.description;
     if (input.costPrice !== undefined) service.costPrice = input.costPrice;
     if (input.sellPrice !== undefined) service.sellPrice = input.sellPrice;
-    if (input.recipe !== undefined) service.recipe = input.recipe as typeof service.recipe;
+    if (input.recipe !== undefined) {
+      const mode = input.pricingMode ?? service.pricingMode;
+      service.recipe = (
+        mode === 'material' ? await this.resolveRecipe(actor.organizationId, input.recipe) : []
+      ) as typeof service.recipe;
+    }
+    if (input.stages !== undefined) {
+      const stagesError = stageTemplateError(input.stages);
+      if (stagesError) throw AppError.badRequest(stagesError);
+      service.stages = input.stages.map((stage, index) => ({
+        name: stage.name.trim(),
+        weight: stage.weight,
+        sortOrder: stage.sortOrder ?? index,
+      })) as typeof service.stages;
+    }
+    if (input.isDesign !== undefined) service.isDesign = input.isDesign;
     if (input.isActive !== undefined) service.isActive = input.isActive;
+
+    const lump = isLumpSumWork(service.workType);
+    if (lump && !service.unit) service.unit = 'LS';
+    const selection = workSelectionError(service.workType, service.projectTypes ?? []);
+    if (selection) throw AppError.badRequest(selection);
+    assertCatalogPrice(service.workType, service.pricingMode, service.unit, service.sellPrice ?? 0);
+    if (lump) service.recipe.splice(0, service.recipe.length);
 
     await service.save();
 
@@ -149,5 +276,336 @@ export class CatalogService {
     service.isActive = false;
     await service.save();
     return { id: String(service._id), deleted: true };
+  }
+
+  private async resolveRecipe(
+    organizationId: string,
+    recipe: z.infer<typeof recipeItemSchema>[],
+  ) {
+    const ids = recipe
+      .map((item) => item.materialId)
+      .filter((id): id is string => Boolean(id));
+    const materials = ids.length
+      ? await MaterialModel.find({
+          organizationId,
+          _id: { $in: ids.map((id) => toObjectId(id, 'materialId')) },
+          deletedAt: null,
+        }).lean()
+      : [];
+    const byId = new Map(materials.map((item) => [String(item._id), item]));
+
+    return recipe.map((item) => {
+      if (!item.materialId) {
+        return {
+          materialName: item.materialName,
+          qtyPerUnit: item.qtyPerUnit,
+          materialUnit: item.materialUnit || 'EA',
+          wastagePercent: item.wastagePercent ?? 0,
+          manualCost: item.manualCost ?? 0,
+        };
+      }
+      const material = byId.get(item.materialId);
+      if (!material) throw AppError.badRequest(`Unknown material: ${item.materialName}`);
+      return {
+        materialId: material._id,
+        materialName: material.name,
+        qtyPerUnit: item.qtyPerUnit,
+        materialUnit: item.materialUnit || material.defaultUnit,
+        wastagePercent: item.wastagePercent ?? 0,
+        manualCost: item.manualCost ?? material.manualCost ?? 0,
+      };
+    });
+  }
+
+  private async assertUniqueName(
+    collection: 'material' | 'vendor',
+    organizationId: string,
+    name: string,
+    ignoreId?: string,
+  ) {
+    const filter = {
+      organizationId,
+      deletedAt: null,
+      name: { $regex: `^${escapeRegex(name.trim())}$`, $options: 'i' },
+      ...(ignoreId ? { _id: { $ne: toObjectId(ignoreId, 'id') } } : {}),
+    };
+    const existing =
+      collection === 'material'
+        ? await MaterialModel.findOne(filter).lean()
+        : await VendorModel.findOne(filter).lean();
+    if (existing) throw AppError.conflict(`“${name.trim()}” is already in the catalog`);
+  }
+
+  async listMaterials(
+    actor: TenantContext,
+    query: { q?: string; activeOnly?: boolean } & PageQuery,
+  ) {
+    this.permissionResolver.requirePermission(actor, 'catalog.view');
+    const filter: Record<string, unknown> = {
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    };
+    if (query.activeOnly !== false) filter.isActive = true;
+    if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
+    const [page, active] = await Promise.all([
+      paginate(MaterialModel.find(filter).sort({ name: 1 }).lean(), filter, query),
+      MaterialModel.countDocuments({ ...filter, isActive: { $ne: false } }),
+    ]);
+    return { ...page, counts: { active } };
+  }
+
+  async createMaterial(actor: TenantContext, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'catalog.manage');
+    const input = materialSchema.parse(raw);
+    await this.assertUniqueName('material', actor.organizationId, input.name);
+    const material = await MaterialModel.create({
+      organizationId: actor.organizationId,
+      name: input.name.trim(),
+      defaultUnit: input.defaultUnit ?? 'EA',
+      manualCost: input.manualCost ?? 0,
+      isActive: input.isActive ?? true,
+    });
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'catalog.material.create',
+      resourceType: 'material',
+      resourceId: String(material._id),
+      summary: `Created material ${material.name}`,
+    });
+    return material.toObject();
+  }
+
+  async updateMaterial(actor: TenantContext, materialId: string, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'catalog.manage');
+    const input = materialSchema.partial().parse(raw);
+    const material = await MaterialModel.findOne({
+      _id: toObjectId(materialId, 'materialId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!material) throw AppError.notFound('Material not found');
+    if (input.name !== undefined) {
+      await this.assertUniqueName('material', actor.organizationId, input.name, materialId);
+      material.name = input.name.trim();
+    }
+    if (input.defaultUnit !== undefined) material.defaultUnit = input.defaultUnit;
+    if (input.manualCost !== undefined) material.manualCost = input.manualCost;
+    if (input.isActive !== undefined) material.isActive = input.isActive;
+    await material.save();
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'catalog.material.update',
+      resourceType: 'material',
+      resourceId: String(material._id),
+      summary: `Updated material ${material.name}`,
+    });
+    return material.toObject();
+  }
+
+  async archiveMaterial(actor: TenantContext, materialId: string) {
+    this.permissionResolver.requirePermission(actor, 'catalog.manage');
+    const material = await MaterialModel.findOne({
+      _id: toObjectId(materialId, 'materialId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!material) throw AppError.notFound('Material not found');
+    material.deletedAt = new Date();
+    material.isActive = false;
+    await material.save();
+    return { id: String(material._id), deleted: true };
+  }
+
+  private async presentVendor(vendor: {
+    _id: Types.ObjectId;
+    name: string;
+    contactName?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    region?: string | null;
+    freightAmount?: number | null;
+    notes?: string | null;
+    isActive?: boolean | null;
+    materials?: Array<{
+      _id?: Types.ObjectId;
+      materialId: Types.ObjectId;
+      rate: number;
+      stock?: number | null;
+      unit?: string | null;
+      rateUpdatedAt: Date;
+    }>;
+  }) {
+    const ids = (vendor.materials ?? []).map((item) => item.materialId);
+    const materials = ids.length
+      ? await MaterialModel.find({ _id: { $in: ids } }).select('name').lean()
+      : [];
+    const names = new Map(materials.map((item) => [String(item._id), item.name]));
+    return {
+      _id: vendor._id,
+      name: vendor.name,
+      contactName: vendor.contactName,
+      phone: vendor.phone,
+      email: vendor.email,
+      region: vendor.region,
+      freightAmount: vendor.freightAmount ?? 0,
+      notes: vendor.notes,
+      isActive: vendor.isActive !== false,
+      materials: (vendor.materials ?? []).map((item) => ({
+        _id: item._id,
+        materialId: String(item.materialId),
+        materialName: names.get(String(item.materialId)) ?? 'Material',
+        rate: item.rate,
+        stock: item.stock ?? 0,
+        unit: item.unit || 'EA',
+        rateUpdatedAt: item.rateUpdatedAt,
+      })),
+    };
+  }
+
+  private async resolveVendorRates(
+    organizationId: string,
+    incoming: z.infer<typeof vendorRateSchema>[],
+    existing: Array<{ materialId: Types.ObjectId; rate: number; rateUpdatedAt: Date }>,
+  ) {
+    const seen = new Set<string>();
+    for (const item of incoming) {
+      if (seen.has(item.materialId)) throw AppError.badRequest('A vendor can list each material once');
+      seen.add(item.materialId);
+    }
+    const materials = incoming.length
+      ? await MaterialModel.find({
+          organizationId,
+          _id: { $in: incoming.map((item) => toObjectId(item.materialId, 'materialId')) },
+          deletedAt: null,
+        }).lean()
+      : [];
+    const byId = new Map(materials.map((item) => [String(item._id), item]));
+    return incoming.map((item) => {
+      const material = byId.get(item.materialId);
+      if (!material) throw AppError.badRequest('One of the vendor rates uses an unknown material');
+      const previous = existing.find((rate) => String(rate.materialId) === item.materialId);
+      const rateChanged = !previous || previous.rate !== item.rate;
+      return {
+        materialId: material._id,
+        rate: item.rate,
+        stock: item.stock ?? 0,
+        unit: item.unit || material.defaultUnit,
+        rateUpdatedAt: rateChanged || !previous ? new Date() : previous.rateUpdatedAt,
+      };
+    });
+  }
+
+  async listVendors(
+    actor: TenantContext,
+    query: { q?: string; activeOnly?: boolean } & PageQuery,
+  ) {
+    this.permissionResolver.requirePermission(actor, 'vendors.view');
+    const filter: Record<string, unknown> = {
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    };
+    if (query.activeOnly !== false) filter.isActive = true;
+    if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
+    const [page, active, withRates] = await Promise.all([
+      paginate(VendorModel.find(filter).sort({ name: 1 }).lean(), filter, query),
+      VendorModel.countDocuments({ ...filter, isActive: { $ne: false } }),
+      VendorModel.countDocuments({ ...filter, 'materials.0': { $exists: true } }),
+    ]);
+    const items = await Promise.all(page.items.map((vendor) => this.presentVendor(vendor)));
+    return { ...page, items, counts: { active, withRates } };
+  }
+
+  async getVendor(actor: TenantContext, vendorId: string) {
+    this.permissionResolver.requirePermission(actor, 'vendors.view');
+    const vendor = await VendorModel.findOne({
+      _id: toObjectId(vendorId, 'vendorId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    }).lean();
+    if (!vendor) throw AppError.notFound('Vendor not found');
+    return this.presentVendor(vendor);
+  }
+
+  async createVendor(actor: TenantContext, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'vendors.manage');
+    const input = vendorSchema.parse(raw);
+    await this.assertUniqueName('vendor', actor.organizationId, input.name);
+    const materials = await this.resolveVendorRates(actor.organizationId, input.materials ?? [], []);
+    const vendor = await VendorModel.create({
+      organizationId: actor.organizationId,
+      name: input.name.trim(),
+      contactName: input.contactName,
+      phone: input.phone,
+      email: input.email || undefined,
+      region: input.region,
+      freightAmount: input.freightAmount ?? 0,
+      notes: input.notes,
+      materials,
+      isActive: input.isActive ?? true,
+    });
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'vendors.create',
+      resourceType: 'vendor',
+      resourceId: String(vendor._id),
+      summary: `Created vendor ${vendor.name}`,
+    });
+    return this.presentVendor(vendor.toObject());
+  }
+
+  async updateVendor(actor: TenantContext, vendorId: string, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'vendors.manage');
+    const input = vendorSchema.partial().parse(raw);
+    const vendor = await VendorModel.findOne({
+      _id: toObjectId(vendorId, 'vendorId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!vendor) throw AppError.notFound('Vendor not found');
+    if (input.name !== undefined) {
+      await this.assertUniqueName('vendor', actor.organizationId, input.name, vendorId);
+      vendor.name = input.name.trim();
+    }
+    if (input.contactName !== undefined) vendor.contactName = input.contactName;
+    if (input.phone !== undefined) vendor.phone = input.phone;
+    if (input.email !== undefined) vendor.email = input.email || undefined;
+    if (input.region !== undefined) vendor.region = input.region;
+    if (input.freightAmount !== undefined) vendor.freightAmount = input.freightAmount;
+    if (input.notes !== undefined) vendor.notes = input.notes;
+    if (input.isActive !== undefined) vendor.isActive = input.isActive;
+    if (input.materials !== undefined) {
+      vendor.materials = (await this.resolveVendorRates(
+        actor.organizationId,
+        input.materials,
+        vendor.materials ?? [],
+      )) as typeof vendor.materials;
+    }
+    await vendor.save();
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'vendors.update',
+      resourceType: 'vendor',
+      resourceId: String(vendor._id),
+      summary: `Updated vendor ${vendor.name}`,
+    });
+    return this.presentVendor(vendor.toObject());
+  }
+
+  async archiveVendor(actor: TenantContext, vendorId: string) {
+    this.permissionResolver.requirePermission(actor, 'vendors.manage');
+    const vendor = await VendorModel.findOne({
+      _id: toObjectId(vendorId, 'vendorId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!vendor) throw AppError.notFound('Vendor not found');
+    vendor.deletedAt = new Date();
+    vendor.isActive = false;
+    await vendor.save();
+    return { id: String(vendor._id), deleted: true };
   }
 }

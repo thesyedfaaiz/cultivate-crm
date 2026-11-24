@@ -19,6 +19,20 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     });
   }
 
+  if (
+    err instanceof Error &&
+    'status' in err &&
+    (err as { status?: number }).status === 413
+  ) {
+    return res.status(413).json({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'File is too large',
+      },
+    });
+  }
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       success: false,

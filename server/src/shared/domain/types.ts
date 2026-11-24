@@ -21,6 +21,7 @@ export type SystemRoleKey =
   | 'field_staff'
   | 'finance'
   | 'designer'
+  | 'design_manager'
   | 'architect';
 
 export interface AuthTokens {

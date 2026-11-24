@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
+import { CheckCircle2, FileSignature, FileText, Lock } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert,
   Badge,
   DataTable,
   PageHeader,
+  PageKpis,
   Stack,
+  TableName,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
-import { api, getErrorMessage } from '../../lib/api'
+import { usePagedList } from '../../hooks/usePagedList'
+import { contractsService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
   CONTRACT_STATUS_OPTIONS,
@@ -36,41 +40,52 @@ export function ContractsPage() {
   const navigate = useNavigate()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('contracts.view')
-  const [contracts, setContracts] = useState<ContractRecord[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const contracts = usePagedList<ContractRecord>({
+    enabled: canView,
+    load: (paging) => contractsService.list(paging),
+  })
 
-  async function load() {
-    if (!canView) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    try {
-      const { data } = await api.get<{ success: boolean; data: ContractRecord[] }>('/contracts')
-      setContracts(data.data)
-      setError('')
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void load()
-  }, [])
+  const kpis = useMemo(() => {
+    const draft = contracts.counts.draft ?? 0
+    const live = (contracts.counts.signed ?? 0) + (contracts.counts.active ?? 0)
+    const closed = contracts.counts.closed ?? 0
+    return [
+      {
+        id: 'total',
+        label: 'Total contracts',
+        value: contracts.total,
+        icon: <FileSignature className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'draft',
+        label: 'Draft',
+        value: draft,
+        icon: <FileText className="size-5" />,
+        tone: 'orange' as const,
+      },
+      {
+        id: 'live',
+        label: 'Signed / active',
+        value: live,
+        icon: <CheckCircle2 className="size-5" />,
+        tone: 'gold' as const,
+      },
+      {
+        id: 'closed',
+        label: 'Closed',
+        value: closed,
+        icon: <Lock className="size-5" />,
+        tone: 'blue' as const,
+      },
+    ]
+  }, [contracts.counts, contracts.total])
 
   const columns: Array<DataTableColumn<ContractRecord>> = [
     {
       id: 'number',
       header: 'Contract',
-      cell: (contract) => (
-        <div>
-          <strong>{contract.contractNumber}</strong>
-          <div className="text-sm text-muted">{contract.title}</div>
-        </div>
-      ),
+      cell: (contract) => <TableName name={contract.contractNumber} description={contract.title} />,
     },
     {
       id: 'client',
@@ -112,17 +127,24 @@ export function ContractsPage() {
     <Stack className="gap-5">
       <PageHeader
         breadcrumbs={[crumb.crm, crumb.contracts]}
+        icon={<FileSignature className="size-5" />}
         title="Contracts"
-        description="Approved quotes become contracts here. Change orders keep the contract value current."
+        description="Signed agreements and the change orders that adjust them."
+        onRefresh={() => contracts.reload()}
+        refreshing={contracts.loading}
       />
 
-      {error ? <Alert variant="error">{error}</Alert> : null}
+      <PageKpis loading={contracts.initialLoading} items={kpis} />
+
+      {contracts.error ? <Alert variant="error">{contracts.error}</Alert> : null}
 
       <DataTable
         columns={columns}
-        data={contracts}
+        data={contracts.items}
         getRowId={(contract) => contract._id}
-        loading={loading}
+        loading={contracts.loading}
+        pagination={contracts.pagination}
+        emptyIcon={<FileSignature className="size-5" />}
         emptyMessage="No contracts yet. Convert an approved or sent quote into a contract."
         onRowClick={(contract) => navigate(`/app/contracts/${contract._id}`)}
       />

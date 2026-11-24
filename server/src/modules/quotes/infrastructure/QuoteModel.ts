@@ -1,4 +1,5 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
+import { PROJECT_SUBTYPE_IDS, WORK_TYPE_IDS } from '../../../shared/workCatalog.js';
 
 export const QUOTE_STATUSES = [
   'draft',
@@ -10,17 +11,9 @@ export const QUOTE_STATUSES = [
   'expired',
 ] as const;
 
-export const PROJECT_TYPES = [
-  'landscape',
-  'hardscape',
-  'construction',
-  'inspection',
-  'maintenance',
-  'other',
-] as const;
-
 const materialSchema = new Schema(
   {
+    materialId: { type: Schema.Types.ObjectId, ref: 'Material' },
     materialName: { type: String, required: true },
     qtyPerUnit: { type: Number, required: true },
     materialUnit: { type: String, default: 'EA' },
@@ -28,7 +21,11 @@ const materialSchema = new Schema(
     materialQty: { type: Number, default: 0 },
     rate: { type: Number, default: 0 },
     cost: { type: Number, default: 0 },
+    rateSource: { type: String, enum: ['manual', 'vendor'] },
+    vendorId: { type: Schema.Types.ObjectId, ref: 'Vendor' },
     vendorName: { type: String },
+    rateUpdatedAt: { type: Date },
+    added: { type: Boolean, default: false },
   },
   { _id: false },
 );
@@ -37,13 +34,15 @@ const extraSchema = new Schema(
   {
     label: { type: String, required: true },
     amount: { type: Number, required: true, min: 0 },
+    source: { type: String, enum: ['manual', 'freight'], default: 'manual' },
+    vendorId: { type: Schema.Types.ObjectId, ref: 'Vendor' },
   },
   { _id: false },
 );
 
 const lineSchema = new Schema(
   {
-    kind: { type: String, enum: ['simple', 'material', 'stage', 'custom'], required: true },
+    kind: { type: String, enum: ['simple', 'material', 'custom'], required: true },
     serviceId: { type: Schema.Types.ObjectId, ref: 'Service' },
     name: { type: String, required: true, trim: true },
     description: { type: String, trim: true },
@@ -80,7 +79,8 @@ const quoteSchema = new Schema(
     clientId: { type: Schema.Types.ObjectId, ref: 'Client', required: true, index: true },
     quoteNumber: { type: String, required: true, trim: true },
     title: { type: String, required: true, trim: true },
-    projectType: { type: String, enum: PROJECT_TYPES, default: 'landscape' },
+    workType: { type: String, enum: WORK_TYPE_IDS, required: true },
+    projectTypes: { type: [{ type: String, enum: PROJECT_SUBTYPE_IDS }], default: [] },
     status: { type: String, enum: QUOTE_STATUSES, default: 'draft', required: true },
     quoteDate: { type: Date, default: () => new Date() },
     validUntil: { type: Date },
@@ -94,6 +94,7 @@ const quoteSchema = new Schema(
     averageMarginPercent: { type: Number, default: 0 },
     grandTotal: { type: Number, default: 0 },
     needsApproval: { type: Boolean, default: false },
+    designAvailable: { type: Boolean },
     notes: { type: String, trim: true, maxlength: 4000 },
     terms: { type: String, trim: true, maxlength: 8000 },
     createdByUserId: { type: Schema.Types.ObjectId, ref: 'User' },

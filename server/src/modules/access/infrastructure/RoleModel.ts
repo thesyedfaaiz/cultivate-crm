@@ -31,6 +31,7 @@ const roleSchema = new Schema(
         'field_staff',
         'finance',
         'designer',
+        'design_manager',
         'architect',
       ],
     },

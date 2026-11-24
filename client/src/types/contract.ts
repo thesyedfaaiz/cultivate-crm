@@ -26,6 +26,7 @@ export interface ContractRecord {
   signedAt?: string
   contractFileName?: string
   contractFileUrl?: string
+  files?: Array<{ _id: string; fileId: string; name: string; createdAt?: string }>
   notes?: string
   changeOrders: ChangeOrderRecord[]
   clientId: ClientRecord | string
@@ -37,7 +38,8 @@ export interface ContractRecord {
         title: string
         grandTotal: number
         status: string
-        projectType?: string
+        workType?: string
+        projectTypes?: string[]
       }
     | string
   createdAt?: string

@@ -1,0 +1,554 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  Check,
+  Clock,
+  DollarSign,
+  FileText,
+  Mail,
+  MapPin,
+  Package,
+  Pencil,
+  Phone,
+  Plus,
+  Ruler,
+  Store,
+  Trash2,
+  User,
+} from 'lucide-react'
+import {
+  Alert,
+  Badge,
+  Button,
+  DataTable,
+  Field,
+  IconButton,
+  Input,
+  Modal,
+  PageHeader,
+  RecordSkeleton,
+  Select,
+  Stack,
+  Textarea,
+  Toggle,
+  crumb,
+  type DataTableColumn,
+} from '../../components/ui'
+import { getErrorMessage } from '../../lib/api'
+import { isRateStale } from '../../lib/vendorRates'
+import { catalogService, organizationService } from '../../services'
+import { collectPages } from '../../services/pagination'
+import { useAuthStore } from '../../store/authStore'
+import { SERVICE_UNIT_OPTIONS, type MaterialRecord, type ServiceUnit } from '../../types/catalog'
+import { money } from '../../types/quote'
+
+interface RateRow {
+  key: string
+  materialId: string
+  rate: string
+  stock: string
+  unit: string
+  rateUpdatedAt?: string
+}
+
+interface VendorForm {
+  name: string
+  contactName: string
+  phone: string
+  email: string
+  region: string
+  freightAmount: string
+  notes: string
+  isActive: boolean
+  rates: RateRow[]
+}
+
+const emptyForm = (): VendorForm => ({
+  name: '',
+  contactName: '',
+  phone: '',
+  email: '',
+  region: '',
+  freightAmount: '',
+  notes: '',
+  isActive: true,
+  rates: [],
+})
+
+function blankRate(): RateRow {
+  return {
+    key: crypto.randomUUID(),
+    materialId: '',
+    rate: '',
+    stock: '0',
+    unit: 'EA',
+    rateUpdatedAt: undefined,
+  }
+}
+
+function formatUpdated(value?: string) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+}
+
+export function VendorFormPage() {
+  const { vendorId } = useParams()
+  const navigate = useNavigate()
+  const hasPermission = useAuthStore((state) => state.hasPermission)
+  const canManage = hasPermission('vendors.manage')
+  const [catalog, setCatalog] = useState<MaterialRecord[]>([])
+  const [staleDays, setStaleDays] = useState(30)
+  const [form, setForm] = useState<VendorForm>(emptyForm())
+  const [ready, setReady] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [formError, setFormError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [rateOpen, setRateOpen] = useState(false)
+  const [rateDraft, setRateDraft] = useState<RateRow>(blankRate())
+  const [rateError, setRateError] = useState('')
+  const editingRate = form.rates.some((row) => row.key === rateDraft.key)
+
+  useEffect(() => {
+    if (!canManage) return
+    let cancelled = false
+    setReady(false)
+    setLoadError('')
+    void Promise.all([
+      collectPages((paging) => catalogService.listMaterials({ activeOnly: false, ...paging })),
+      organizationService.get().catch(() => null),
+      vendorId ? catalogService.getVendor(vendorId) : Promise.resolve(null),
+    ])
+      .then(([materials, org, vendor]) => {
+        if (cancelled) return
+        setCatalog(materials)
+        setStaleDays(org?.settings?.rateStaleDays ?? 30)
+        if (vendor) {
+          setForm({
+            name: vendor.name,
+            contactName: vendor.contactName ?? '',
+            phone: vendor.phone ?? '',
+            email: vendor.email ?? '',
+            region: vendor.region ?? '',
+            freightAmount: vendor.freightAmount ? String(vendor.freightAmount) : '',
+            notes: vendor.notes ?? '',
+            isActive: vendor.isActive,
+            rates: vendor.materials.map((item) => ({
+              key: item._id ?? item.materialId,
+              materialId: item.materialId,
+              rate: String(item.rate),
+              stock: String(item.stock ?? 0),
+              unit: item.unit || 'EA',
+              rateUpdatedAt: item.rateUpdatedAt,
+            })),
+          })
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(getErrorMessage(err))
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [canManage, vendorId])
+
+  const materialName = (materialId: string) =>
+    catalog.find((item) => item._id === materialId)?.name ?? 'Unknown material'
+
+  const columns: Array<DataTableColumn<RateRow>> = useMemo(
+    () => [
+      {
+        id: 'material',
+        header: 'Material',
+        cell: (row) => materialName(row.materialId),
+      },
+      {
+        id: 'rate',
+        header: 'Rate',
+        cell: (row) => (
+          <span className="inline-flex items-center gap-2">
+            {money(Number(row.rate || 0))}
+            {isRateStale(row.rateUpdatedAt, staleDays) ? (
+              <Badge variant="orange" icon={<Clock className="size-3" />}>
+                Old rate
+              </Badge>
+            ) : null}
+          </span>
+        ),
+      },
+      {
+        id: 'stock',
+        header: 'Stock',
+        cell: (row) => Number(row.stock || 0).toLocaleString('en-US'),
+      },
+      {
+        id: 'unit',
+        header: 'Unit',
+        cell: (row) => row.unit,
+      },
+      {
+        id: 'updated',
+        header: 'Last updated',
+        cell: (row) => formatUpdated(row.rateUpdatedAt),
+      },
+      {
+        id: 'actions',
+        header: '',
+        headerClassName: 'w-24',
+        className: 'w-24',
+        cell: (row) => (
+          <div className="flex justify-end gap-1">
+            <IconButton aria-label={`Edit ${materialName(row.materialId)} rate`} onClick={() => openRate(row)}>
+              <Pencil className="size-3.5" />
+            </IconButton>
+            <IconButton
+              aria-label={`Remove ${materialName(row.materialId)} rate`}
+              tone="danger"
+              onClick={() =>
+                setForm((current) => ({
+                  ...current,
+                  rates: current.rates.filter((item) => item.key !== row.key),
+                }))
+              }
+            >
+              <Trash2 className="size-3.5" />
+            </IconButton>
+          </div>
+        ),
+      },
+    ],
+    [catalog, staleDays],
+  )
+
+  function openRate(row?: RateRow) {
+    const material = row ? catalog.find((item) => item._id === row.materialId) : undefined
+    setRateDraft(
+      row ?? {
+        ...blankRate(),
+        unit: material?.defaultUnit ?? 'EA',
+      },
+    )
+    setRateError('')
+    setRateOpen(true)
+  }
+
+  function applyMaterial(materialId: string) {
+    const material = catalog.find((item) => item._id === materialId)
+    setRateDraft((current) => ({
+      ...current,
+      materialId,
+      unit: material?.defaultUnit ?? current.unit,
+      rate: current.rate || (material ? String(material.manualCost) : ''),
+    }))
+  }
+
+  function saveRate() {
+    if (!rateDraft.materialId) {
+      setRateError('Choose a material.')
+      return
+    }
+    const duplicate = form.rates.some(
+      (row) => row.materialId === rateDraft.materialId && row.key !== rateDraft.key,
+    )
+    if (duplicate) {
+      setRateError('This vendor already has a rate for that material.')
+      return
+    }
+    setForm((current) => {
+      const exists = current.rates.some((row) => row.key === rateDraft.key)
+      return {
+        ...current,
+        rates: exists
+          ? current.rates.map((row) => (row.key === rateDraft.key ? rateDraft : row))
+          : [...current.rates, rateDraft],
+      }
+    })
+    setRateOpen(false)
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    setFormError('')
+    if (form.rates.some((row) => !row.materialId)) {
+      setFormError('Each rate needs a material.')
+      return
+    }
+    setSaving(true)
+    try {
+      const payload = {
+        name: form.name.trim(),
+        contactName: form.contactName.trim() || undefined,
+        phone: form.phone.trim() || undefined,
+        email: form.email.trim(),
+        region: form.region.trim() || undefined,
+        freightAmount: Number(form.freightAmount || 0),
+        notes: form.notes.trim() || undefined,
+        isActive: form.isActive,
+        materials: form.rates.map((row) => ({
+          materialId: row.materialId,
+          rate: Number(row.rate || 0),
+          stock: Number(row.stock || 0),
+          unit: row.unit,
+        })),
+      }
+      if (vendorId) await catalogService.updateVendor(vendorId, payload)
+      else await catalogService.createVendor(payload)
+      navigate('/app/vendors')
+    } catch (err) {
+      setFormError(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (!canManage) {
+    return (
+      <PageHeader
+        breadcrumbs={[crumb.crm, crumb.vendors]}
+        title="Vendors"
+        description="You do not have permission to manage vendors."
+      />
+    )
+  }
+
+  if (!ready) {
+    const title = vendorId ? 'Edit vendor' : 'Add vendor'
+    return (
+      <RecordSkeleton
+        layout="form"
+        breadcrumbs={[crumb.crm, crumb.vendors, crumb.here(title)]}
+        icon={<Store className="size-5" />}
+        title={title}
+        description="Set the delivery charge and the rates this vendor charges for catalog materials."
+      />
+    )
+  }
+
+  if (loadError) {
+    return (
+      <Stack className="gap-5">
+        <PageHeader
+          breadcrumbs={[crumb.crm, crumb.vendors, crumb.here('Vendor')]}
+          title="Vendor"
+          description="This vendor could not be opened."
+        />
+        <Alert variant="error">{loadError}</Alert>
+        <div>
+          <Button type="button" variant="outline" onClick={() => navigate('/app/vendors')}>
+            Back to vendors
+          </Button>
+        </div>
+      </Stack>
+    )
+  }
+
+  const title = vendorId ? 'Edit vendor' : 'Add vendor'
+
+  return (
+    <Stack className="gap-5">
+      <PageHeader
+        breadcrumbs={[crumb.crm, crumb.vendors, crumb.here(title)]}
+        icon={<Store className="size-5" />}
+        title={title}
+        description="Set the delivery charge and the rates this vendor charges for catalog materials."
+        actions={
+          <>
+            <Button type="button" variant="outline" disabled={saving} onClick={() => navigate('/app/vendors')}>
+              Cancel
+            </Button>
+            <Button type="submit" form="vendor-form" disabled={saving}>
+              <Check className="size-4" />
+              {saving ? 'Saving…' : 'Save vendor'}
+            </Button>
+          </>
+        }
+      />
+      <form id="vendor-form" className="cultivate-reveal space-y-5" onSubmit={onSubmit}>
+        {formError ? <Alert variant="error">{formError}</Alert> : null}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Vendor name" htmlFor="vendor-name" requiredMark className="sm:col-span-2">
+              <Input
+                leadingIcon={<Store className="size-4" />}
+                id="vendor-name"
+                required
+                value={form.name}
+                placeholder="Enter vendor name"
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+              />
+            </Field>
+            <Field label="Contact person" htmlFor="vendor-contact">
+              <Input
+                leadingIcon={<User className="size-4" />}
+                id="vendor-contact"
+                value={form.contactName}
+                placeholder="Enter contact person"
+                onChange={(event) => setForm({ ...form, contactName: event.target.value })}
+              />
+            </Field>
+            <Field label="Phone" htmlFor="vendor-phone">
+              <Input
+                leadingIcon={<Phone className="size-4" />}
+                id="vendor-phone"
+                value={form.phone}
+                placeholder="Enter phone number"
+                onChange={(event) => setForm({ ...form, phone: event.target.value })}
+              />
+            </Field>
+            <Field label="Email" htmlFor="vendor-email">
+              <Input
+                leadingIcon={<Mail className="size-4" />}
+                id="vendor-email"
+                type="email"
+                value={form.email}
+                placeholder="Enter email address"
+                onChange={(event) => setForm({ ...form, email: event.target.value })}
+              />
+            </Field>
+            <Field label="Location" htmlFor="vendor-region">
+              <Input
+                leadingIcon={<MapPin className="size-4" />}
+                id="vendor-region"
+                value={form.region}
+                placeholder="Enter location (e.g., Anaheim, CA)"
+                onChange={(event) => setForm({ ...form, region: event.target.value })}
+              />
+            </Field>
+            <Field
+              label="Delivery charge"
+              htmlFor="vendor-freight"
+              hint="Added once on a quote line when any material uses this vendor."
+              className="sm:col-span-2"
+            >
+              <Input
+                leadingIcon={<DollarSign className="size-4" />}
+                id="vendor-freight"
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.freightAmount}
+                placeholder="0.00"
+                onChange={(event) => setForm({ ...form, freightAmount: event.target.value })}
+              />
+            </Field>
+            <Field label="Notes" htmlFor="vendor-notes" className="sm:col-span-2">
+              <Textarea
+                leadingIcon={<FileText className="size-4" />}
+                id="vendor-notes"
+                value={form.notes}
+                placeholder="Delivery days, payment terms, and anything else the estimator should know."
+                onChange={(event) => setForm({ ...form, notes: event.target.value })}
+              />
+            </Field>
+            <div className="space-y-3 sm:col-span-2">
+              <DataTable
+                columns={columns}
+                data={form.rates}
+                getRowId={(row) => row.key}
+                emptyIcon={<Package className="size-5" />}
+                emptyMessage="No rates yet. Add the materials this vendor sells."
+              />
+              <Button type="button" variant="ghost" onClick={() => openRate()}>
+                <Plus className="size-4" />
+                Add rate
+              </Button>
+            </div>
+          </div>
+          <Toggle
+            className="mt-4"
+            checked={form.isActive}
+            onChange={(isActive) => setForm({ ...form, isActive })}
+            label="Active"
+          />
+      </form>
+
+      <Modal
+        open={rateOpen}
+        onClose={() => setRateOpen(false)}
+        icon={<DollarSign className="size-5" />}
+        title={editingRate ? 'Edit rate' : 'Add rate'}
+        description="One rate per material. The quote keeps the rate you pick, even if this number changes later."
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setRateOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="button" onClick={saveRate} icon={<Check className="size-4" />}>
+              {editingRate ? 'Save rate' : 'Add rate'}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          {rateError ? <Alert variant="error">{rateError}</Alert> : null}
+          {catalog.length === 0 ? (
+            <Alert variant="info">
+              Add a material in the catalog before attaching a vendor rate.
+            </Alert>
+          ) : null}
+          <Field label="Material" htmlFor="rate-material" requiredMark>
+            <Select
+              leadingIcon={<Package className="size-4" />}
+              id="rate-material"
+              value={rateDraft.materialId}
+              onChange={(event) => applyMaterial(event.target.value)}
+            >
+              <option value="">Select material</option>
+              {catalog
+                .filter((item) => item.isActive || item._id === rateDraft.materialId)
+                .map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item.name}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Field label="Rate" htmlFor="rate-amount" requiredMark>
+              <Input
+                leadingIcon={<DollarSign className="size-4" />}
+                id="rate-amount"
+                type="number"
+                min="0"
+                step="0.01"
+                value={rateDraft.rate}
+                onChange={(event) => setRateDraft({ ...rateDraft, rate: event.target.value })}
+              />
+            </Field>
+            <Field label="Stock" htmlFor="rate-stock">
+              <Input
+                leadingIcon={<Package className="size-4" />}
+                id="rate-stock"
+                type="number"
+                min="0"
+                step="1"
+                value={rateDraft.stock}
+                onChange={(event) => setRateDraft({ ...rateDraft, stock: event.target.value })}
+              />
+            </Field>
+            <Field label="Unit" htmlFor="rate-unit">
+              <Select
+                leadingIcon={<Ruler className="size-4" />}
+                id="rate-unit"
+                value={rateDraft.unit}
+                onChange={(event) =>
+                  setRateDraft({ ...rateDraft, unit: event.target.value as ServiceUnit })
+                }
+              >
+                {SERVICE_UNIT_OPTIONS.map((unit) => (
+                  <option key={unit} value={unit}>
+                    {unit}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        </div>
+      </Modal>
+    </Stack>
+  )
+}

@@ -1,11 +1,13 @@
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { countBy, paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AccessService } from '../../access/application/AccessService.js';
 import { ApprovalRequestModel } from '../../access/infrastructure/ApprovalRequestModel.js';
 import { AuditService } from '../../audit/application/AuditService.js';
+import { FileService } from '../../files/application/FileService.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
 import {
   CONTRACT_STATUSES,
@@ -66,6 +68,7 @@ export class ContractService {
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
     private readonly accessService: AccessService,
+    private readonly fileService: FileService,
   ) {}
 
   private locationFilter(actor: TenantContext, permissionKey: string, requestedLocationId?: string) {
@@ -116,7 +119,13 @@ export class ContractService {
 
   async list(
     actor: TenantContext,
-    query: { clientId?: string; status?: string; q?: string; locationId?: string },
+    query: {
+      clientId?: string;
+      quoteId?: string;
+      status?: string;
+      q?: string;
+      locationId?: string;
+    } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'contracts.view');
     const filter: Record<string, unknown> = {
@@ -125,6 +134,7 @@ export class ContractService {
       ...this.locationFilter(actor, 'contracts.view', query.locationId),
     };
     if (query.clientId) filter.clientId = toObjectId(query.clientId, 'clientId');
+    if (query.quoteId) filter.quoteId = toObjectId(query.quoteId, 'quoteId');
     if (query.status) filter.status = query.status;
     if (query.q?.trim()) {
       filter.$or = [
@@ -133,12 +143,21 @@ export class ContractService {
       ];
     }
 
-    return ContractModel.find(filter)
-      .populate('clientId', 'name email phone type')
-      .populate('locationId', 'name code')
-      .populate('quoteId', 'quoteNumber title grandTotal status')
-      .sort({ updatedAt: -1 })
-      .lean();
+    const paging = { page: query.page, pageSize: query.pageSize };
+    const [page, counts] = await Promise.all([
+      paginate(
+        ContractModel.find(filter)
+          .populate('clientId', 'name email phone type')
+          .populate('locationId', 'name code')
+          .populate('quoteId', 'quoteNumber title grandTotal status workType projectTypes')
+          .sort({ updatedAt: -1 })
+          .lean(),
+        filter,
+        paging,
+      ),
+      countBy(ContractModel, filter, 'status', CONTRACT_STATUSES),
+    ]);
+    return { ...page, counts };
   }
 
   async getById(actor: TenantContext, contractId: string) {
@@ -150,7 +169,7 @@ export class ContractService {
     })
       .populate('clientId', 'name email phone type address')
       .populate('locationId', 'name code address')
-      .populate('quoteId', 'quoteNumber title grandTotal status projectType')
+      .populate('quoteId', 'quoteNumber title grandTotal status workType projectTypes')
       .lean();
     if (!contract) throw AppError.notFound('Contract not found');
     this.permissionResolver.assertResourceAccess(actor, 'contracts.view', {
@@ -328,6 +347,7 @@ export class ContractService {
         resourceId: `${String(contract._id)}:${changeOrderId}`,
         metadata: {
           contractId: String(contract._id),
+          contractNumber: contract.contractNumber,
           changeOrderId,
           value: input.value,
           description: input.description,
@@ -406,6 +426,61 @@ export class ContractService {
     });
 
     return contract;
+  }
+
+  async addFile(
+    actor: TenantContext,
+    contractId: string,
+    file: { buffer: Buffer; type: string; name: string },
+  ) {
+    this.permissionResolver.requirePermission(actor, 'contracts.manage');
+    const contract = await ContractModel.findOne({
+      _id: toObjectId(contractId, 'contractId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!contract) throw AppError.notFound('Contract not found');
+    this.permissionResolver.assertResourceAccess(actor, 'contracts.manage', {
+      locationId: String(contract.locationId),
+    });
+    const stored = await this.fileService.store(
+      actor,
+      'contract_file',
+      file.type,
+      file.name,
+      file.buffer,
+    );
+    contract.files.push({ fileId: stored._id, name: stored.originalName } as never);
+    await contract.save();
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'contracts.manage',
+      resourceType: 'contract',
+      resourceId: String(contract._id),
+      summary: `Uploaded "${stored.originalName}" on ${contract.contractNumber}`,
+    });
+    return this.getById(actor, String(contract._id));
+  }
+
+  async removeFile(actor: TenantContext, contractId: string, fileId: string) {
+    this.permissionResolver.requirePermission(actor, 'contracts.manage');
+    const contract = await ContractModel.findOne({
+      _id: toObjectId(contractId, 'contractId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!contract) throw AppError.notFound('Contract not found');
+    this.permissionResolver.assertResourceAccess(actor, 'contracts.manage', {
+      locationId: String(contract.locationId),
+    });
+    const entry = contract.files.id(toObjectId(fileId, 'fileId'));
+    if (!entry) throw AppError.notFound('File not found');
+    const storedId = String(entry.fileId);
+    entry.deleteOne();
+    await contract.save();
+    await this.fileService.discard(actor, storedId);
+    return this.getById(actor, String(contract._id));
   }
 
   async softDelete(actor: TenantContext, contractId: string) {

@@ -18,6 +18,27 @@ const envSchema = z.object({
     .transform((value) => value === 'true'),
   APP_NAME: z.string().default('Cultivate CRM'),
   SUPPORT_EMAIL: z.string().email().default('support@cultivate.local'),
+  SMTP_HOST: z.string().default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.trim()),
+  SMTP_PASS: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.replace(/\s+/g, '')),
+  SMTP_FROM: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.trim()),
+  /** Addresses are geocoded server-side on write; 'none' disables lookups. */
+  GEOCODER_PROVIDER: z.enum(['none', 'nominatim']).default('nominatim'),
+  GEOCODER_USER_AGENT: z.string().default('CultivateCRM/1.0 (support@cultivate.local)'),
+  GEOCODER_TIMEOUT_MS: z.coerce.number().int().positive().default(4000),
 });
 
 const parsed = envSchema.safeParse(process.env);
