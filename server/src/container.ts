@@ -18,6 +18,7 @@ import { ContractService } from './modules/contracts/application/ContractService
 import { ProjectService } from './modules/projects/application/ProjectService.js';
 import { FileService } from './modules/files/application/FileService.js';
 import { CommunicationService } from './modules/communications/application/CommunicationService.js';
+import { createPaymentReminderWorker } from './modules/payments/application/PaymentReminderWorker.js';
 
 const notifications =
   env.SMTP_USER && env.SMTP_PASS ? new SmtpNotificationAdapter() : new ConsoleNotificationAdapter();
@@ -38,7 +39,12 @@ const fileService = new FileService(permissionResolver, storage);
 const clientDocumentService = new ClientDocumentService(permissionResolver, auditService, fileService);
 const paymentService = new PaymentService(permissionResolver, auditService);
 const catalogService = new CatalogService(permissionResolver, auditService);
-const quoteService = new QuoteService(permissionResolver, auditService, notifications);
+const quoteService = new QuoteService(
+  permissionResolver,
+  auditService,
+  notifications,
+  accessService,
+);
 const quotePdfService = new QuotePdfService(quoteService);
 quoteService.attachPdf((actor, quoteId) => quotePdfService.buildClientPdf(actor, quoteId));
 const contractService = new ContractService(permissionResolver, auditService, accessService, fileService);
@@ -53,6 +59,7 @@ const projectService = new ProjectService(
   fileService,
   communicationService,
 );
+const paymentReminderWorker = createPaymentReminderWorker(communicationService);
 
 accessService.setDecisionHandler(async (organizationId, resourceType, resourceId, decision, actorUserId) => {
   if (resourceType !== 'contract_change_order') return null;
@@ -82,6 +89,7 @@ export const container = {
   projectService,
   fileService,
   communicationService,
+  paymentReminderWorker,
 };
 
 export type AppContainer = typeof container;

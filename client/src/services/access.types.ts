@@ -13,6 +13,7 @@ export interface InvitePayload {
   email: string
   firstName?: string
   lastName?: string
+  phone?: string
   roleIds: string[]
   locationIds: string[]
 }

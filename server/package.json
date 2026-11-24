@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "seed": "tsx src/scripts/seedPermissions.ts",
     "seed:client": "tsx src/scripts/seedClientCatalog.ts",
+    "seed:world": "tsx src/scripts/seedCultivateWorld.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "engines": {

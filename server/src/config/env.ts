@@ -39,6 +39,12 @@ const envSchema = z.object({
   GEOCODER_PROVIDER: z.enum(['none', 'nominatim']).default('nominatim'),
   GEOCODER_USER_AGENT: z.string().default('CultivateCRM/1.0 (support@cultivate.local)'),
   GEOCODER_TIMEOUT_MS: z.coerce.number().int().positive().default(4000),
+  /** 0 disables the worker. Default: every 6 hours. */
+  PAYMENT_REMINDER_INTERVAL_MS: z.coerce.number().int().min(0).default(6 * 60 * 60 * 1000),
+  /** Do not re-remind the same client/contract within this many days. */
+  PAYMENT_REMINDER_COOLDOWN_DAYS: z.coerce.number().int().positive().default(7),
+  /** When contract has no endDate, due = startDate + these days. */
+  PAYMENT_REMINDER_DAYS_AFTER_START: z.coerce.number().int().positive().default(30),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -112,6 +112,7 @@ export interface MemberRecord {
 export interface InviteRecord {
   _id: string
   email: string
+  phone?: string
   status: string
   expiresAt: string
   inviteUrl?: string

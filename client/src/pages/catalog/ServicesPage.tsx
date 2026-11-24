@@ -11,6 +11,7 @@ import {
   SearchInput,
   Stack,
   TableName,
+  TrimmedDescription,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
@@ -91,7 +92,12 @@ export function ServicesPage() {
     {
       id: 'projectTypes',
       header: 'Project types',
-      cell: (service) => formatWorkLabel(service.workType, service.projectTypes),
+      cell: (service) => (
+        <TrimmedDescription
+          className="mt-0"
+          text={formatWorkLabel(service.workType, service.projectTypes)}
+        />
+      ),
     },
     {
       id: 'mode',

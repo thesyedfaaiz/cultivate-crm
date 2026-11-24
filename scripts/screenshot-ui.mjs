@@ -126,7 +126,7 @@ async function capture(theme) {
     await openButton(page, 'Add service')
     await shot(page, dir, 'quote-add-service-drawer', false)
     await closeOverlay(page)
-    await openButton(page, 'Custom line')
+    await openButton(page, 'Custom service')
     await shot(page, dir, 'quote-custom-line-drawer', false)
     await closeOverlay(page)
     await openButton(page, 'Stage line')

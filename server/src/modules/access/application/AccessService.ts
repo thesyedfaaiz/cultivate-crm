@@ -42,6 +42,7 @@ export const inviteUserSchema = z.object({
   email: z.string().email(),
   firstName: z.string().max(80).optional(),
   lastName: z.string().max(80).optional(),
+  phone: z.string().max(40).optional(),
   roleIds: z.array(z.string()).min(1),
   locationIds: z.array(z.string()).default([]),
 });
@@ -307,6 +308,7 @@ export class AccessService {
       email,
       firstName: input.firstName,
       lastName: input.lastName,
+      phone: input.phone?.trim() || undefined,
       roleIds: input.roleIds.map((id) => new Types.ObjectId(id)),
       locationIds: input.locationIds.map((id) => new Types.ObjectId(id)),
       tokenHash: sha256(token),
@@ -316,12 +318,17 @@ export class AccessService {
     });
 
     const inviteUrl = `${env.CLIENT_ORIGIN}/accept-invite?token=${token}`;
-    await this.notifications.sendEmail({
-      to: email,
-      subject: `You're invited to ${env.APP_NAME}`,
-      text: `Accept your invite: ${inviteUrl}`,
-      html: `<p>You have been invited to join a company on ${env.APP_NAME}.</p><p><a href="${inviteUrl}">Accept invite</a></p>`,
-    });
+    const canEmail = this.notifications.canDeliverEmail();
+    if (canEmail) {
+      await this.notifications.sendEmail({
+        to: email,
+        subject: `You're invited to ${env.APP_NAME}`,
+        text: `Accept your invite: ${inviteUrl}`,
+        html: `<p>You have been invited to join a company on ${env.APP_NAME}.</p><p><a href="${inviteUrl}">Accept invite</a></p>`,
+      });
+    } else {
+      console.info('[invite] email not sent (SMTP not configured)', email, inviteUrl);
+    }
 
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -336,9 +343,11 @@ export class AccessService {
     return {
       id: String(invite._id),
       email: invite.email,
+      phone: invite.phone,
       status: invite.status,
       expiresAt: invite.expiresAt,
-      inviteUrl: env.NODE_ENV === 'development' ? inviteUrl : undefined,
+      // Show the link whenever mail cannot go out so the invite can still be shared.
+      inviteUrl: canEmail && env.NODE_ENV !== 'development' ? undefined : inviteUrl,
     };
   }
 

@@ -1,0 +1,108 @@
+{
+  "_comment": "Mock recipes from the client material catalog so Outdoor services can demo material pricing. Qty is per service unit. Clients can edit later.",
+  "Plants & Planting": {
+    "recipe": [
+      { "materialName": "English Lavender (Lavandula angustifolia)", "qtyPerUnit": 0.35, "wastagePercent": 5 },
+      { "materialName": "Lantana (Lantana camara)", "qtyPerUnit": 0.35, "wastagePercent": 5 },
+      { "materialName": "Blue Fescue (Festuca glauca)", "qtyPerUnit": 0.3, "wastagePercent": 5 }
+    ]
+  },
+  "Trees & Tree Installation": {
+    "recipe": [
+      { "materialName": "Crape Myrtle (Lagerstroemia indica)", "qtyPerUnit": 0.5, "wastagePercent": 0 },
+      { "materialName": "Screened Soil", "qtyPerUnit": 0.15, "wastagePercent": 10 }
+    ]
+  },
+  "Privacy Hedges & Green Walls": {
+    "recipe": [
+      { "materialName": "Little Ollie Dwarf Olive (Olea europaea 'Little Ollie')", "qtyPerUnit": 0.75, "wastagePercent": 5 },
+      { "materialName": "California Lilac (Ceanothus spp.)", "qtyPerUnit": 0.25, "wastagePercent": 5 }
+    ]
+  },
+  "Landscape Lighting": {
+    "recipe": [
+      { "materialName": "in-lite Scope", "qtyPerUnit": 0.6, "wastagePercent": 0 },
+      { "materialName": "in-lite Evo Ground 200", "qtyPerUnit": 0.4, "wastagePercent": 0 }
+    ]
+  },
+  "Decorative Rocks & Gravel": {
+    "recipe": [
+      { "materialName": "3/8 in Pea Gravel", "qtyPerUnit": 0.01, "wastagePercent": 8 },
+      { "materialName": "River Rock", "qtyPerUnit": 0.004, "wastagePercent": 5 }
+    ]
+  },
+  "Decomposed Granite (DG)": {
+    "recipe": [
+      { "materialName": "Stabilized Decomposed Granite", "qtyPerUnit": 0.012, "wastagePercent": 10 }
+    ]
+  },
+  "Mulch & Ground Cover": {
+    "recipe": [
+      { "materialName": "Medium Bark 1 1/2 in", "qtyPerUnit": 0.01, "wastagePercent": 10 },
+      { "materialName": "Black Mini Bark", "qtyPerUnit": 0.004, "wastagePercent": 8 }
+    ]
+  },
+  "Landscape Boulders": {
+    "recipe": [
+      { "materialName": "2-6 in Cobblestone", "qtyPerUnit": 0.35, "wastagePercent": 5 },
+      { "materialName": "4-10 in Cobblestone", "qtyPerUnit": 0.15, "wastagePercent": 5 }
+    ]
+  },
+  "Soil Preparation & Grading": {
+    "recipe": [
+      { "materialName": "Screened Soil", "qtyPerUnit": 0.02, "wastagePercent": 12 },
+      { "materialName": "Olympia Sand", "qtyPerUnit": 0.005, "wastagePercent": 8 }
+    ]
+  },
+  "Pavers": {
+    "recipe": [
+      { "materialName": "Techo-Bloc Blu 80 Smooth", "qtyPerUnit": 1, "wastagePercent": 8 },
+      { "materialName": "Olympia Sand", "qtyPerUnit": 0.004, "wastagePercent": 10 }
+    ]
+  },
+  "Paver Overlay": {
+    "recipe": [
+      { "materialName": "Belgard Quartziti 2.0", "qtyPerUnit": 1, "wastagePercent": 7 }
+    ]
+  },
+  "Natural Stone & Travertine": {
+    "recipe": [
+      { "materialName": "Flagstone", "qtyPerUnit": 0.7, "wastagePercent": 10 },
+      { "materialName": "Limestone", "qtyPerUnit": 0.3, "wastagePercent": 10 }
+    ]
+  },
+  "Wood & Composite Decking": {
+    "recipe": [
+      { "materialName": "TimberTech Composite Stone Ash", "qtyPerUnit": 1, "wastagePercent": 8 }
+    ]
+  },
+  "Decorative / Garden Walls": {
+    "recipe": [
+      { "materialName": "Eldorado Stacked Stone Dry Creek", "qtyPerUnit": 1, "wastagePercent": 8 }
+    ]
+  },
+  "Walkways & Pathways": {
+    "recipe": [
+      { "materialName": "Techo-Bloc Linea", "qtyPerUnit": 0.85, "wastagePercent": 8 },
+      { "materialName": "Gold Fines Decomposed Granite", "qtyPerUnit": 0.005, "wastagePercent": 10 }
+    ]
+  },
+  "Patios & Courtyards": {
+    "recipe": [
+      { "materialName": "Belgard Ardesi", "qtyPerUnit": 1, "wastagePercent": 8 },
+      { "materialName": "Olympia Sand", "qtyPerUnit": 0.004, "wastagePercent": 10 }
+    ]
+  },
+  "Drainage System": {
+    "recipe": [
+      { "materialName": "3/4 in Crushed Drain Rock", "qtyPerUnit": 0.03, "wastagePercent": 10 }
+    ]
+  },
+  "Seasonal Planting & Landscape Refresh": {
+    "recipe": [
+      { "materialName": "Marigold (Tagetes spp.)", "qtyPerUnit": 0.4, "wastagePercent": 5 },
+      { "materialName": "Verbena (Verbena spp.)", "qtyPerUnit": 0.35, "wastagePercent": 5 },
+      { "materialName": "Mini Bark 1/4 in", "qtyPerUnit": 0.008, "wastagePercent": 8 }
+    ]
+  }
+}

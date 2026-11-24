@@ -36,6 +36,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { newId } from '../../lib/id'
 import { isRateStale } from '../../lib/vendorRates'
 import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
@@ -78,7 +79,7 @@ const emptyForm = (): VendorForm => ({
 
 function blankRate(): RateRow {
   return {
-    key: crypto.randomUUID(),
+    key: newId(),
     materialId: '',
     rate: '',
     stock: '0',

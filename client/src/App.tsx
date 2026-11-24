@@ -9,7 +9,6 @@ import { AcceptInvitePage } from './pages/auth/AcceptInvitePage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
-import { SignupPage } from './pages/auth/SignupPage'
 import { MaterialsPage } from './pages/catalog/MaterialsPage'
 import { ServiceFormPage } from './pages/catalog/ServiceFormPage'
 import { ServicesPage } from './pages/catalog/ServicesPage'
@@ -57,7 +56,7 @@ export default function App() {
         <Routes>
           <Route element={<GuestRoute />}>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+            <Route path="/signup" element={<Navigate to="/login" replace />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/accept-invite" element={<AcceptInvitePage />} />

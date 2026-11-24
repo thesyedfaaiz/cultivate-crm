@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Mail, Plus, Send, Shield, ShieldCheck, User, UserCheck, Users } from 'lucide-react'
+import { Mail, Phone, Plus, Send, Shield, ShieldCheck, User, UserCheck, Users } from 'lucide-react'
 import {
   Alert,
   Button,
@@ -49,6 +49,7 @@ export function UsersPage() {
     email: '',
     firstName: '',
     lastName: '',
+    phone: '',
     roleId: '',
     locationIds: [] as string[],
   })
@@ -115,6 +116,7 @@ export function UsersPage() {
       email: '',
       firstName: '',
       lastName: '',
+      phone: '',
       roleId: current.roleId || roles[0]?._id || '',
       locationIds: [],
     }))
@@ -133,6 +135,7 @@ export function UsersPage() {
         email: form.email,
         firstName: form.firstName || undefined,
         lastName: form.lastName || undefined,
+        phone: form.phone || undefined,
         roleIds: [form.roleId],
         locationIds: form.locationIds,
       })
@@ -272,7 +275,7 @@ export function UsersPage() {
         onClose={() => !saving && setModalOpen(false)}
         icon={<Mail className="size-5" />}
         title="Invite teammate"
-        description="Send an invite with a role and optional location assignment."
+        description="Create an invite with a role and optional location assignment."
         footer={
           <>
             <Button type="button" variant="ghost" disabled={saving} onClick={() => setModalOpen(false)}>
@@ -280,7 +283,7 @@ export function UsersPage() {
             </Button>
             {!inviteUrl ? (
               <Button type="submit" form="invite-form" disabled={saving} icon={<Send className="size-4" />}>
-                {saving ? 'Sending…' : 'Send invite'}
+                {saving ? 'Creating…' : 'Create invite'}
               </Button>
             ) : null}
           </>
@@ -290,8 +293,8 @@ export function UsersPage() {
           {modalError ? <Alert variant="error">{modalError}</Alert> : null}
           {inviteUrl ? (
             <Alert variant="success">
-              Invite created. Dev link:{' '}
-              <a className="underline" href={inviteUrl}>
+              Invite created. Email is not sending yet — share this link:{' '}
+              <a className="underline break-all" href={inviteUrl}>
                 {inviteUrl}
               </a>
             </Alert>
@@ -340,6 +343,15 @@ export function UsersPage() {
               />
             </Field>
           </Row>
+          <Field label="Phone number" htmlFor="phone">
+            <Input
+              leadingIcon={<Phone className="size-4" />}
+              id="phone"
+              type="tel"
+              value={form.phone}
+              onChange={(event) => setForm({ ...form, phone: event.target.value })}
+            />
+          </Field>
           <Stack>
             <span className="text-sm text-muted">Assign locations</span>
             <Row>

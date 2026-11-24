@@ -18,6 +18,7 @@ import { QUOTE_STATUSES, QuoteModel } from '../infrastructure/QuoteModel.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { assertDesignServicePresent } from '../domain/designWork.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
+import { AccessService } from '../../access/application/AccessService.js';
 import {
   PROJECT_SUBTYPE_IDS,
   WORK_TYPE_IDS,
@@ -106,6 +107,7 @@ export class QuoteService {
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
     private readonly notifications: NotificationPort,
+    private readonly accessService: AccessService,
   ) {}
 
   attachPdf(builder: (actor: TenantContext, quoteId: string) => Promise<Buffer>) {
@@ -264,6 +266,8 @@ export class QuoteService {
           unit: line.unit || service.unit,
           description: line.description ?? service.description ?? undefined,
           overheadPercent: line.overheadPercent ?? defaultOverhead,
+          labourCost: line.labourCost ?? service.costPrice ?? 0,
+          unitSell: line.unitSell ?? service.sellPrice ?? undefined,
           materials,
         };
       }
@@ -326,6 +330,26 @@ export class QuoteService {
       }
       return { ...line, materials, extras };
     });
+  }
+
+  private async withDiscountApproval(
+    actor: TenantContext,
+    computed: ReturnType<typeof computeQuoteTotals>,
+  ) {
+    let needsApproval = computed.needsApproval;
+    if (computed.totalDiscount > 0) {
+      const amountCents = Math.round(computed.totalDiscount * 100);
+      const percent =
+        computed.subtotal > 0 ? (computed.totalDiscount / computed.subtotal) * 100 : undefined;
+      const evaluation = await this.accessService.evaluateLimit(
+        actor,
+        'quote.discount',
+        amountCents,
+        percent,
+      );
+      if (evaluation.requiresApproval) needsApproval = true;
+    }
+    return { ...computed, needsApproval };
   }
 
   private buildPersistPayload(
@@ -488,11 +512,14 @@ export class QuoteService {
       ),
     );
     const taxPercent = input.taxPercent ?? settings.taxPercent;
-    const computed = computeQuoteTotals(hydrated, {
-      taxPercent,
-      defaultOverheadPercent: settings.overheadPercent,
-      minMarginPercent: settings.minMarginPercent,
-    });
+    const computed = await this.withDiscountApproval(
+      actor,
+      computeQuoteTotals(hydrated, {
+        taxPercent,
+        defaultOverheadPercent: settings.overheadPercent,
+        minMarginPercent: settings.minMarginPercent,
+      }),
+    );
 
     if (!input.validUntil) {
       const validUntil = new Date();
@@ -552,11 +579,14 @@ export class QuoteService {
         settings.overheadPercent,
       ),
     );
-    const computed = computeQuoteTotals(hydrated, {
-      taxPercent: input.taxPercent ?? existing.taxPercent ?? settings.taxPercent,
-      defaultOverheadPercent: settings.overheadPercent,
-      minMarginPercent: settings.minMarginPercent,
-    });
+    const computed = await this.withDiscountApproval(
+      actor,
+      computeQuoteTotals(hydrated, {
+        taxPercent: input.taxPercent ?? existing.taxPercent ?? settings.taxPercent,
+        defaultOverheadPercent: settings.overheadPercent,
+        minMarginPercent: settings.minMarginPercent,
+      }),
+    );
 
     const payload = this.buildPersistPayload(computed, input, actor, {
       existingStatus: existing.status,
@@ -749,11 +779,14 @@ export class QuoteService {
         settings.overheadPercent,
       ),
     );
-    return computeQuoteTotals(hydrated, {
-      taxPercent: input.taxPercent ?? settings.taxPercent,
-      defaultOverheadPercent: settings.overheadPercent,
-      minMarginPercent: settings.minMarginPercent,
-    });
+    return this.withDiscountApproval(
+      actor,
+      computeQuoteTotals(hydrated, {
+        taxPercent: input.taxPercent ?? settings.taxPercent,
+        defaultOverheadPercent: settings.overheadPercent,
+        minMarginPercent: settings.minMarginPercent,
+      }),
+    );
   }
 
   async getSettings(actor: TenantContext) {

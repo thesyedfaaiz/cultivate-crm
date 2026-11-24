@@ -423,7 +423,7 @@ export class AuthService {
         passwordHash: await hashPassword(input.password),
         firstName: input.firstName.trim(),
         lastName: input.lastName.trim(),
-        phone: input.phone,
+        phone: input.phone?.trim() || invite.phone || undefined,
         status: 'active',
         emailVerifiedAt: new Date(),
       });

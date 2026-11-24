@@ -39,6 +39,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { newId } from '../../lib/id'
 import { stageTemplateError } from '../../lib/serviceProgress'
 import { serviceWorkTypes, isLumpSumWork, servicePriceError, type ProjectSubtypeId, type WorkTypeId } from '../../lib/workCatalog'
 import { catalogService, organizationService } from '../../services'
@@ -103,7 +104,7 @@ function emptyForm(): ServiceForm {
 
 function blankRecipe(wastage: number): RecipeRow {
   return {
-    key: crypto.randomUUID(),
+    key: newId(),
     materialId: '',
     materialName: '',
     qtyPerUnit: '1',
@@ -117,7 +118,7 @@ function blankStage(existing: StageRow[]): StageRow {
   const used = existing.reduce((sum, stage) => sum + (Number(stage.weight) || 0), 0)
   const remaining = 100 - used
   return {
-    key: crypto.randomUUID(),
+    key: newId(),
     name: '',
     weight: remaining >= 1 && remaining <= 100 ? String(remaining) : '',
   }
@@ -189,7 +190,7 @@ export function ServiceFormPage() {
             recipe: lump
               ? []
               : service.recipe.map((item) => ({
-                  key: item._id ?? crypto.randomUUID(),
+                  key: item._id ?? newId(),
                   materialId: item.materialId ?? '',
                   materialName: item.materialName,
                   qtyPerUnit: String(item.qtyPerUnit),
@@ -754,7 +755,7 @@ export function ServiceFormPage() {
         onClose={() => !materialBusy && setLineOpen(false)}
         icon={<Package className="size-5" />}
         title={editingLine ? 'Edit material' : 'Add material'}
-        description="Pick a catalog material, or create one and use it on this recipe."
+        description="Choose a catalog material, then set how much this service uses per unit."
         footer={
           <>
             <Button type="button" variant="outline" disabled={materialBusy} onClick={() => setLineOpen(false)}>
@@ -766,120 +767,176 @@ export function ServiceFormPage() {
           </>
         }
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           {lineError ? <Alert variant="error">{lineError}</Alert> : null}
-          <Field label="Material" htmlFor="recipe-material" requiredMark>
-            <SearchableSelect
-              leadingIcon={<Package className="size-4" />}
-              id="recipe-material"
-              value={line.materialId}
-              onChange={applyMaterial}
-              placeholder={line.materialName || 'Select material'}
-              searchPlaceholder="Search materials"
-              options={materials
-                .filter((item) => item.isActive || item._id === line.materialId)
-                .map((item) => ({ value: item._id, label: item.name }))}
-            />
-          </Field>
-          {creatingMaterial ? (
-            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-white/50 p-3 sm:grid-cols-3 dark:border-white/10">
-              <Field label="New material name" htmlFor="new-material-name" className="sm:col-span-3">
-                <Input
-                  leadingIcon={<Package className="size-4" />}
-                  id="new-material-name"
-                  value={materialDraft.name}
-                  placeholder="Enter material name"
-                  onChange={(event) => setMaterialDraft({ ...materialDraft, name: event.target.value })}
-                />
-              </Field>
-              <Field label="Unit" htmlFor="new-material-unit">
-                <Select
-                  leadingIcon={<Ruler className="size-4" />}
-                  id="new-material-unit"
-                  value={materialDraft.unit}
-                  onChange={(event) =>
-                    setMaterialDraft({ ...materialDraft, unit: event.target.value as ServiceUnit })
-                  }
+
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">1. Material</p>
+            {!creatingMaterial ? (
+              <>
+                <Field label="Catalog material" htmlFor="recipe-material" requiredMark>
+                  <SearchableSelect
+                    leadingIcon={<Package className="size-4" />}
+                    id="recipe-material"
+                    value={line.materialId}
+                    onChange={applyMaterial}
+                    placeholder={line.materialName || 'Select material'}
+                    searchPlaceholder="Search materials"
+                    options={materials
+                      .filter((item) => item.isActive || item._id === line.materialId)
+                      .map((item) => ({ value: item._id, label: item.name }))}
+                  />
+                </Field>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setCreatingMaterial(true)
+                    setMaterialDraft({ name: '', unit: 'EA', cost: '' })
+                    setLine((current) => ({
+                      ...current,
+                      materialId: '',
+                      materialName: '',
+                      materialUnit: 'EA',
+                      manualCost: '0',
+                    }))
+                  }}
                 >
-                  {SERVICE_UNIT_OPTIONS.map((unit) => (
-                    <option key={unit} value={unit}>
-                      {unit}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Manual cost" htmlFor="new-material-cost">
+                  <Plus className="size-4" />
+                  Create new material instead
+                </Button>
+              </>
+            ) : (
+              <div className="space-y-3 rounded-2xl border border-white/50 p-3 dark:border-white/10">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium">Create catalog material</p>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setCreatingMaterial(false)
+                      setMaterialDraft({ name: '', unit: 'EA', cost: '' })
+                    }}
+                  >
+                    Use existing
+                  </Button>
+                </div>
+                <Field label="Name" htmlFor="new-material-name" requiredMark>
+                  <Input
+                    leadingIcon={<Package className="size-4" />}
+                    id="new-material-name"
+                    value={materialDraft.name}
+                    placeholder="Base Gravel"
+                    onChange={(event) => setMaterialDraft({ ...materialDraft, name: event.target.value })}
+                  />
+                </Field>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Field label="Unit" htmlFor="new-material-unit" hint="Catalog unit for this material.">
+                    <Select
+                      leadingIcon={<Ruler className="size-4" />}
+                      id="new-material-unit"
+                      value={materialDraft.unit}
+                      onChange={(event) => {
+                        const unit = event.target.value as ServiceUnit
+                        setMaterialDraft((current) => ({ ...current, unit }))
+                        setLine((current) => ({ ...current, materialUnit: unit }))
+                      }}
+                    >
+                      {SERVICE_UNIT_OPTIONS.map((unit) => (
+                        <option key={unit} value={unit}>
+                          {unit}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Manual cost" htmlFor="new-material-cost" hint="Default cost for quotes.">
+                    <Input
+                      leadingIcon={<DollarSign className="size-4" />}
+                      id="new-material-cost"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={materialDraft.cost}
+                      onChange={(event) => {
+                        const cost = event.target.value
+                        setMaterialDraft((current) => ({ ...current, cost }))
+                        setLine((current) => ({ ...current, manualCost: cost }))
+                      }}
+                    />
+                  </Field>
+                </div>
+                <Button type="button" variant="outline" disabled={materialBusy} onClick={() => void createCatalogMaterial()}>
+                  {materialBusy ? 'Creating…' : 'Create & use on recipe'}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-3 border-t border-white/40 pt-4 dark:border-white/10">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">2. Recipe on this service</p>
+            {(line.materialId || line.materialName) && !creatingMaterial ? (
+              <p className="text-sm text-muted">
+                Using <span className="font-medium text-ink">{line.materialName || 'material'}</span>
+                {' · '}
+                unit <span className="font-medium text-ink">{line.materialUnit}</span>
+                {' · '}
+                cost <span className="font-medium text-ink">${Number(line.manualCost || 0).toFixed(2)}</span>
+              </p>
+            ) : null}
+            {creatingMaterial ? (
+              <Alert variant="info">
+                Unit and cost are set above when you create the material. Here you only set how much this
+                service uses.
+              </Alert>
+            ) : null}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field
+                label="Qty per service unit"
+                htmlFor="recipe-qty"
+                hint={`How many ${line.materialUnit || 'units'} of material per 1 service unit.`}
+              >
                 <Input
-                  leadingIcon={<DollarSign className="size-4" />}
-                  id="new-material-cost"
+                  leadingIcon={<Hash className="size-4" />}
+                  id="recipe-qty"
                   type="number"
                   min="0"
                   step="0.01"
-                  value={materialDraft.cost}
-                  onChange={(event) => setMaterialDraft({ ...materialDraft, cost: event.target.value })}
+                  value={line.qtyPerUnit}
+                  onChange={(event) => setLine({ ...line, qtyPerUnit: event.target.value })}
                 />
               </Field>
-              <div className="flex items-end">
-                <Button type="button" variant="outline" disabled={materialBusy} onClick={() => void createCatalogMaterial()}>
-                  {materialBusy ? 'Creating…' : 'Create material'}
-                </Button>
-              </div>
+              <Field label="Wastage %" htmlFor="recipe-waste" hint="Increases quantity only.">
+                <Input
+                  leadingIcon={<Percent className="size-4" />}
+                  id="recipe-waste"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value={line.wastagePercent}
+                  onChange={(event) => setLine({ ...line, wastagePercent: event.target.value })}
+                />
+              </Field>
+              {!creatingMaterial ? (
+                <Field
+                  label="Recipe cost override"
+                  htmlFor="recipe-cost"
+                  hint="Optional. Defaults from the material; used when the quote has no vendor rate."
+                  className="sm:col-span-2"
+                >
+                  <Input
+                    leadingIcon={<DollarSign className="size-4" />}
+                    id="recipe-cost"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={line.manualCost}
+                    onChange={(event) => setLine({ ...line, manualCost: event.target.value })}
+                  />
+                </Field>
+              ) : null}
             </div>
-          ) : (
-            <Button type="button" variant="ghost" onClick={() => setCreatingMaterial(true)}>
-              <Plus className="size-4" />
-              New material
-            </Button>
-          )}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Qty per unit" htmlFor="recipe-qty">
-              <Input
-                leadingIcon={<Hash className="size-4" />}
-                id="recipe-qty"
-                type="number"
-                min="0"
-                step="0.01"
-                value={line.qtyPerUnit}
-                onChange={(event) => setLine({ ...line, qtyPerUnit: event.target.value })}
-              />
-            </Field>
-            <Field label="Material unit" htmlFor="recipe-unit">
-              <Select
-                leadingIcon={<Ruler className="size-4" />}
-                id="recipe-unit"
-                value={line.materialUnit}
-                onChange={(event) => setLine({ ...line, materialUnit: event.target.value })}
-              >
-                {SERVICE_UNIT_OPTIONS.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Wastage %" htmlFor="recipe-waste" hint="Increases quantity only.">
-              <Input
-                leadingIcon={<Percent className="size-4" />}
-                id="recipe-waste"
-                type="number"
-                min="0"
-                max="100"
-                step="0.1"
-                value={line.wastagePercent}
-                onChange={(event) => setLine({ ...line, wastagePercent: event.target.value })}
-              />
-            </Field>
-            <Field label="Manual cost" htmlFor="recipe-cost" hint="Used when the quote does not pick a vendor rate.">
-              <Input
-                leadingIcon={<DollarSign className="size-4" />}
-                id="recipe-cost"
-                type="number"
-                min="0"
-                step="0.01"
-                value={line.manualCost}
-                onChange={(event) => setLine({ ...line, manualCost: event.target.value })}
-              />
-            </Field>
           </div>
         </div>
       </Modal>

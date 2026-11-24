@@ -6,6 +6,7 @@ const inviteSchema = new Schema(
     email: { type: String, required: true, lowercase: true, trim: true },
     firstName: { type: String, trim: true },
     lastName: { type: String, trim: true },
+    phone: { type: String, trim: true },
     roleIds: [{ type: Schema.Types.ObjectId, ref: 'Role', required: true }],
     locationIds: [{ type: Schema.Types.ObjectId, ref: 'Location' }],
     tokenHash: { type: String, required: true, unique: true },

@@ -49,6 +49,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { newId } from '../../lib/id'
 import {
   WORK_CATALOG,
   allowedLineKinds,
@@ -111,7 +112,7 @@ function addDaysIso(days: number) {
 }
 
 function newLineKey() {
-  return crypto.randomUUID()
+  return newId()
 }
 
 function createBuilderLine(kind: QuoteLineKind = 'simple'): BuilderLine {
@@ -125,7 +126,7 @@ function lineKindLabel(kind: QuoteLineKind) {
     case 'material':
       return 'Material'
     case 'custom':
-      return 'Custom'
+      return 'Custom service'
     default:
       return kind
   }
@@ -628,7 +629,8 @@ export function QuoteBuilderPage() {
       return
     }
     if (!canCreate && !canUpdate) return
-    const statusToSave = nextStatus ?? (needsApproval ? 'pending_approval' : 'draft')
+    const statusToSave =
+      nextStatus ?? ((totals?.needsApproval ?? needsApproval) ? 'pending_approval' : 'draft')
     if (statusToSave !== 'draft' && designLineMissing()) {
       setError('Add a design service to this quote, or mark the design as already available.')
       return
@@ -927,7 +929,7 @@ export function QuoteBuilderPage() {
   const modalTitle = editingKey
     ? 'Edit line item'
     : draftLine.kind === 'custom'
-        ? 'Add custom line'
+        ? 'Add custom service'
         : 'Add service'
 
   return (
@@ -1005,9 +1007,10 @@ export function QuoteBuilderPage() {
               >
                 {status}
               </Badge>
-              {needsApproval || totals?.needsApproval ? (
+              {(needsApproval || totals?.needsApproval) &&
+              (status === 'draft' || status === 'pending_approval') ? (
                 <Badge variant="warning" icon={<AlertTriangle className="size-3" />}>
-                  Below min margin — needs approval
+                  Needs approval (low margin or discount limit)
                 </Badge>
               ) : null}
             </div>
@@ -1169,7 +1172,7 @@ export function QuoteBuilderPage() {
                       onClick={() => openAddLine('custom')}
                       icon={<Plus className="size-4" />}
                     >
-                      Custom line
+                      Custom service
                     </Button>
                   </div>
                 ) : null}
@@ -1180,7 +1183,7 @@ export function QuoteBuilderPage() {
                 data={lines}
                 getRowId={(line) => line.key}
                 emptyIcon={<FileText className="size-5" />}
-                emptyMessage="No services yet. Add a service or a custom line."
+                emptyMessage="No services yet. Add a service or a custom service."
               />
             </div>
 

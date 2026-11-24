@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, Input, Toggle } from '../../components/ui'
-import { AuthFooterLink, AuthLayout } from '../../layouts/AuthLayout'
+import { AuthLayout } from '../../layouts/AuthLayout'
 import { useAuthStore } from '../../store/authStore'
 
 export function LoginPage() {
@@ -26,9 +26,6 @@ export function LoginPage() {
     <AuthLayout
       title="Welcome back"
       subtitle="Log in to manage clients, projects and operations"
-      footer={
-        <AuthFooterLink prompt="New company?" to="/signup" label="Create a workspace" />
-      }
     >
       <form onSubmit={onSubmit}>
         {error ? <Alert variant="error" className="mb-4">{error}</Alert> : null}

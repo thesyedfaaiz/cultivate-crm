@@ -44,7 +44,7 @@ const DEFAULT_TEMPLATES = [
     when: 'A payment is due or overdue',
     sms: true,
     email: true,
-    enabled: false,
+    enabled: true,
     body: 'Hi {clientName}, a payment of {amount} for {project} is {status}. The due date is {date}.',
   },
 ] as const;
