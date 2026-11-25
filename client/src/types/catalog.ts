@@ -1,6 +1,15 @@
 import type { ProjectSubtypeId, WorkTypeId } from '../lib/workCatalog'
 
 export type ServiceUnit = 'SF' | 'LF' | 'EA' | 'CY' | 'HR' | 'LS' | 'JOB'
+export type MaterialUnit =
+  | ServiceUnit
+  | 'TON'
+  | 'BAG'
+  | 'ROLL'
+  | 'GAL'
+  | 'BOX'
+  | 'LB'
+  | 'CF'
 export type PricingMode = 'simple' | 'material'
 
 export interface ServiceRecipeItem {
@@ -16,7 +25,7 @@ export interface ServiceRecipeItem {
 export interface MaterialRecord {
   _id: string
   name: string
-  defaultUnit: ServiceUnit
+  defaultUnit: MaterialUnit
   manualCost: number
   isActive: boolean
 }
@@ -69,6 +78,18 @@ export interface ServiceRecord {
 }
 
 export const SERVICE_UNIT_OPTIONS: ServiceUnit[] = ['SF', 'LF', 'EA', 'CY', 'HR', 'LS', 'JOB']
+
+/** Buy / recipe units — service sell units plus common supply packaging. */
+export const MATERIAL_UNIT_OPTIONS: MaterialUnit[] = [
+  ...SERVICE_UNIT_OPTIONS,
+  'TON',
+  'BAG',
+  'ROLL',
+  'GAL',
+  'BOX',
+  'LB',
+  'CF',
+]
 
 export const PRICING_MODE_OPTIONS: Array<{ value: PricingMode; label: string }> = [
   { value: 'simple', label: 'Simple rate' },

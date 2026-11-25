@@ -12,16 +12,34 @@ export function StoredImage({
   alt: string
   className?: string
 }) {
+  return <StoredMedia fileId={fileId} alt={alt} className={className} />
+}
+
+/** Stage gallery media — images or short field videos. */
+export function StoredMedia({
+  fileId,
+  alt,
+  className,
+}: {
+  fileId: string
+  alt: string
+  className?: string
+}) {
   const [src, setSrc] = useState('')
+  const [kind, setKind] = useState<'image' | 'video'>('image')
 
   useEffect(() => {
     let objectUrl = ''
     let cancelled = false
-    void filesService.open(fileId).then((blob) => {
-      if (cancelled) return
-      objectUrl = URL.createObjectURL(blob)
-      setSrc(objectUrl)
-    }).catch(() => undefined)
+    void filesService
+      .open(fileId)
+      .then((blob) => {
+        if (cancelled) return
+        objectUrl = URL.createObjectURL(blob)
+        setKind(blob.type.startsWith('video/') ? 'video' : 'image')
+        setSrc(objectUrl)
+      })
+      .catch(() => undefined)
     return () => {
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
@@ -29,7 +47,23 @@ export function StoredImage({
   }, [fileId])
 
   if (!src) {
-    return <span className={`inline-block animate-pulse rounded-lg bg-cream-200 dark:bg-white/10 ${className ?? 'size-12'}`} />
+    return (
+      <span
+        className={`inline-block animate-pulse rounded-lg bg-cream-200 dark:bg-white/10 ${className ?? 'size-12'}`}
+      />
+    )
+  }
+  if (kind === 'video') {
+    return (
+      <video
+        src={src}
+        className={className}
+        controls
+        playsInline
+        preload="metadata"
+        aria-label={alt}
+      />
+    )
   }
   return <img src={src} alt={alt} className={className} />
 }

@@ -5,6 +5,7 @@ import {
   Calculator,
   Calendar,
   Check,
+  ChevronDown,
   Tag,
   DollarSign,
   Eye,
@@ -252,6 +253,7 @@ export function QuoteBuilderPage() {
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [draftLine, setDraftLine] = useState<BuilderLine>(createBuilderLine('simple'))
   const [lineModalError, setLineModalError] = useState('')
+  const [pricingDetailsOpen, setPricingDetailsOpen] = useState(false)
 
   const isEdit = Boolean(quoteId)
 
@@ -467,6 +469,7 @@ export function QuoteBuilderPage() {
     const created = createBuilderLine(kind)
     setDraftLine(isLumpSumWork(workType) ? lumpLine(created) : created)
     setLineModalError('')
+    setPricingDetailsOpen(false)
     setLineModalOpen(true)
   }
 
@@ -479,6 +482,7 @@ export function QuoteBuilderPage() {
     }
     setDraftLine(isLumpSumWork(workType) ? lumpLine(copy) : copy)
     setLineModalError('')
+    setPricingDetailsOpen(false)
     setLineModalOpen(true)
   }
 
@@ -791,7 +795,7 @@ export function QuoteBuilderPage() {
     {
       id: 'index',
       header: '#',
-      className: 'w-12',
+      className: 'w-[3%]',
       cell: (line) => {
         const index = lines.findIndex((item) => item.key === line.key)
         return <span className="font-semibold text-muted">{index + 1}</span>
@@ -800,14 +804,21 @@ export function QuoteBuilderPage() {
     {
       id: 'name',
       header: 'Service / line',
-      cell: (line) => <TableName name={line.name || 'Untitled line'} description={line.description} />,
+      className: 'w-[26%] min-w-0',
+      cell: (line) => (
+        <TableName
+          className="w-full max-w-full"
+          name={line.name || 'Untitled line'}
+          description={line.description}
+        />
+      ),
     },
     {
       id: 'kind',
       header: 'Type',
-      className: 'w-32',
+      className: 'w-[14%]',
       cell: (line) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex min-w-0 flex-wrap gap-1">
           <Badge variant="muted">
             {lumpQuote && line.kind !== 'custom' ? 'Lump sum' : lineKindLabel(line.kind)}
           </Badge>
@@ -820,9 +831,9 @@ export function QuoteBuilderPage() {
     {
       id: 'qty',
       header: 'Qty',
-      className: 'w-20',
+      className: 'w-[9%]',
       cell: (line) => (
-        <span>
+        <span className="whitespace-nowrap">
           {line.quantity} {line.unit}
         </span>
       ),
@@ -830,31 +841,39 @@ export function QuoteBuilderPage() {
     {
       id: 'cost',
       header: 'Cost',
-      className: 'w-24',
-      cell: (line) => money(previewByKey.get(line.key)?.lineCost ?? line.lineCost),
+      className: 'w-[12%]',
+      cell: (line) => (
+        <span className="whitespace-nowrap tabular-nums">
+          {money(previewByKey.get(line.key)?.lineCost ?? line.lineCost)}
+        </span>
+      ),
     },
     {
       id: 'sell',
       header: 'Sell',
-      className: 'w-24',
-      cell: (line) => money(previewByKey.get(line.key)?.lineSell ?? line.lineSell),
+      className: 'w-[12%]',
+      cell: (line) => (
+        <span className="whitespace-nowrap tabular-nums">
+          {money(previewByKey.get(line.key)?.lineSell ?? line.lineSell)}
+        </span>
+      ),
     },
     {
       id: 'margin',
-      header: 'Margin',
-      className: 'w-24',
+      header: 'Profit%',
+      className: 'w-[10%]',
       cell: (line) => {
         const margin = previewByKey.get(line.key)?.marginPercent ?? line.marginPercent
-        return `${(margin || 0).toFixed(1)}%`
+        return <span className="tabular-nums">{`${(margin || 0).toFixed(1)}%`}</span>
       },
     },
     {
       id: 'actions',
       header: '',
-      className: 'w-24',
+      className: 'w-[14%]',
       cell: (line) => (
         <div
-          className="flex items-center justify-end gap-1"
+          className="flex items-center justify-end gap-2 pr-1"
           onClick={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
         >
@@ -983,13 +1002,16 @@ export function QuoteBuilderPage() {
                     <Button
                       type="submit"
                       disabled={busy || fieldsDisabled}
+                      variant={status === 'pending_approval' ? 'secondary' : 'primary'}
                     >
                       <Save className="size-4" />
                       {saving
                         ? 'Saving…'
-                        : needsApproval || totals?.needsApproval
-                          ? 'Save for approval'
-                          : 'Save draft'}
+                        : status === 'pending_approval'
+                          ? 'Sent for approval'
+                          : needsApproval || totals?.needsApproval
+                            ? 'Save for approval'
+                            : 'Save draft'}
                     </Button>
                   ) : null}
                 </>
@@ -1065,7 +1087,7 @@ export function QuoteBuilderPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Location" htmlFor="quote-location" requiredMark>
+              <Field label="Assigned Branch" htmlFor="quote-location" requiredMark>
                 <Select
                   leadingIcon={<MapPin className="size-4" />}
                   id="quote-location"
@@ -1179,6 +1201,7 @@ export function QuoteBuilderPage() {
               </div>
 
               <DataTable
+                fit
                 columns={lineColumns}
                 data={lines}
                 getRowId={(line) => line.key}
@@ -1207,7 +1230,7 @@ export function QuoteBuilderPage() {
                 </div>
                 <div className="rounded-2xl border border-forest-300/35 bg-forest-100/60 px-3 py-2 backdrop-blur-md dark:border-forest-400/25 dark:bg-forest-500/10">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-forest-700 dark:text-forest-300">Estimated margin</dt>
+                    <dt className="text-forest-700 dark:text-forest-300">Estimated profit%</dt>
                     <dd className="font-bold text-forest-800 dark:text-forest-200">
                       {(totals?.averageMarginPercent ?? 0).toFixed(1)}%
                     </dd>
@@ -1488,49 +1511,87 @@ export function QuoteBuilderPage() {
 
           {!lumpQuote && draftLine.kind === 'material' ? (
             <div className="space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="Labour cost" htmlFor="draft-labour">
-                  <Input
-                    leadingIcon={<DollarSign className="size-4" />}
-                    id="draft-labour"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={draftLine.labourCost}
-                    onChange={(event) =>
-                      patchDraft({ labourCost: Number(event.target.value || 0) })
-                    }
+              <div className="rounded-xl border border-line/70 bg-cream-50/40 dark:border-white/10 dark:bg-white/5">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
+                  onClick={() => setPricingDetailsOpen((open) => !open)}
+                  aria-expanded={pricingDetailsOpen}
+                >
+                  <span>
+                    <span className="block text-sm font-semibold text-ink">Cost &amp; margin</span>
+                    <span className="block text-xs text-muted">
+                      Labour, overhead, target markup — expand only when you need to change them
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 text-muted transition-transform ${
+                      pricingDetailsOpen ? 'rotate-180' : ''
+                    }`}
                   />
-                </Field>
-                <Field label="Overhead %" htmlFor="draft-oh">
-                  <Input
-                    leadingIcon={<Percent className="size-4" />}
-                    id="draft-oh"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={draftLine.overheadPercent}
-                    onChange={(event) =>
-                      patchDraft({ overheadPercent: Number(event.target.value || 0) })
-                    }
-                  />
-                </Field>
-                <Field label="Margin %" htmlFor="draft-margin">
-                  <Input
-                    leadingIcon={<Percent className="size-4" />}
-                    id="draft-margin"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={draftLine.marginPercentInput ?? 40}
-                    onChange={(event) =>
-                      patchDraft({
-                        marginMode: 'margin_percent',
-                        marginPercentInput: Number(event.target.value || 0),
-                      })
-                    }
-                  />
-                </Field>
+                </button>
+                {pricingDetailsOpen ? (
+                  <div className="grid grid-cols-1 gap-3 border-t border-line/60 px-3 py-3 sm:grid-cols-2 dark:border-white/10">
+                    <Field label="Labour cost" htmlFor="draft-labour">
+                      <Input
+                        leadingIcon={<DollarSign className="size-4" />}
+                        id="draft-labour"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={draftLine.labourCost}
+                        onChange={(event) =>
+                          patchDraft({ labourCost: Number(event.target.value || 0) })
+                        }
+                      />
+                    </Field>
+                    <Field label="Overhead %" htmlFor="draft-oh">
+                      <Input
+                        leadingIcon={<Percent className="size-4" />}
+                        id="draft-oh"
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value={draftLine.overheadPercent}
+                        onChange={(event) =>
+                          patchDraft({ overheadPercent: Number(event.target.value || 0) })
+                        }
+                      />
+                    </Field>
+                    <Field label="Target markup %" htmlFor="draft-margin">
+                      <Input
+                        leadingIcon={<Percent className="size-4" />}
+                        id="draft-margin"
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value={draftLine.marginPercentInput ?? 40}
+                        onChange={(event) =>
+                          patchDraft({
+                            marginMode: 'margin_percent',
+                            marginPercentInput: Number(event.target.value || 0),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field label="Discount %" htmlFor="draft-disc-material">
+                      <Input
+                        leadingIcon={<Percent className="size-4" />}
+                        id="draft-disc-material"
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
+                        onChange={(event) =>
+                          patchDraft({
+                            discountType: 'percent',
+                            discountValue: Number(event.target.value || 0),
+                          })
+                        }
+                      />
+                    </Field>
+                  </div>
+                ) : null}
               </div>
               {draftLine.materials.length === 0 ? (
                 <p className="text-sm text-muted">Select a material service to load the recipe.</p>

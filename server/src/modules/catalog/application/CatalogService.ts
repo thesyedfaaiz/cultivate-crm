@@ -8,6 +8,7 @@ import { AuditService } from '../../audit/application/AuditService.js';
 import { MaterialModel } from '../infrastructure/MaterialModel.js';
 import { VendorModel } from '../infrastructure/VendorModel.js';
 import {
+  MATERIAL_UNITS,
   PRICING_MODES,
   SERVICE_UNITS,
   ServiceModel,
@@ -32,14 +33,14 @@ const recipeItemSchema = z.object({
   materialId: z.string().optional(),
   materialName: z.string().min(1).max(120),
   qtyPerUnit: z.number().min(0),
-  materialUnit: z.string().max(20).optional(),
+  materialUnit: z.enum(MATERIAL_UNITS).optional(),
   wastagePercent: z.number().min(0).max(100).optional(),
   manualCost: z.number().min(0).optional(),
 });
 
 const materialSchema = z.object({
   name: z.string().min(1).max(120),
-  defaultUnit: z.enum(SERVICE_UNITS).optional(),
+  defaultUnit: z.enum(MATERIAL_UNITS).optional(),
   manualCost: z.number().min(0).optional(),
   isActive: z.boolean().optional(),
 });
@@ -48,7 +49,7 @@ const vendorRateSchema = z.object({
   materialId: z.string().min(1),
   rate: z.number().min(0),
   stock: z.number().min(0).optional(),
-  unit: z.string().max(20).optional(),
+  unit: z.enum(MATERIAL_UNITS).optional(),
 });
 
 const vendorSchema = z.object({

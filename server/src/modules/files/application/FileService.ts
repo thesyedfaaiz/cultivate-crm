@@ -17,6 +17,7 @@ import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 
 const MAX_BYTES = 12 * 1024 * 1024;
+const MAX_STAGE_MEDIA_BYTES = 40 * 1024 * 1024;
 
 function safeOriginalName(name: string, extension: string) {
   const base = (name.split(/[/\\]/).pop() || 'file').replace(/[^\w.\- ()]+/g, '').slice(0, 180);
@@ -45,13 +46,25 @@ export class FileService {
       this.permissionResolver.requirePermission(actor, uploadPermission(purpose));
     }
     if (buffer.length === 0) throw AppError.badRequest('Choose a file');
-    if (buffer.length > MAX_BYTES) throw AppError.badRequest('File must be 12 MB or smaller');
-    const sniffed = sniffedType(buffer);
-    const extension = sniffed ? extensionFor(purpose, sniffed) : null;
-    if (!sniffed || sniffed !== declaredType || !extension) {
+    const maxBytes = purpose === 'stage_photo' ? MAX_STAGE_MEDIA_BYTES : MAX_BYTES;
+    if (buffer.length > maxBytes) {
       throw AppError.badRequest(
         purpose === 'stage_photo'
-          ? 'Upload a PNG, JPEG, or WebP image'
+          ? 'Photo or video must be 40 MB or smaller'
+          : 'File must be 12 MB or smaller',
+      );
+    }
+    const sniffed = sniffedType(buffer);
+    // Browsers often send video/mp4 for QuickTime; accept either when bytes are ftyp.
+    const typeMatches =
+      sniffed === declaredType ||
+      (sniffed === 'video/mp4' && declaredType === 'video/quicktime') ||
+      (sniffed === 'video/quicktime' && declaredType === 'video/mp4');
+    const extension = sniffed ? extensionFor(purpose, sniffed) : null;
+    if (!sniffed || !typeMatches || !extension) {
+      throw AppError.badRequest(
+        purpose === 'stage_photo'
+          ? 'Upload a PNG, JPEG, WebP photo or an MP4 / WebM / MOV video'
           : 'Upload a PNG, JPEG, WebP, or PDF file',
       );
     }

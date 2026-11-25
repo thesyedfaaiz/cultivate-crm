@@ -647,7 +647,7 @@ export class ProjectService {
       action: 'media.upload',
       resourceType: 'project',
       resourceId: String(project._id),
-      summary: `Added a photo on stage "${stage.name}" of ${project.projectNumber}`,
+      summary: `Added media on stage "${stage.name}" of ${project.projectNumber}`,
     });
     return this.getById(actor, String(project._id));
   }

@@ -9,7 +9,17 @@ import { MessageTemplateModel } from '../modules/communications/infrastructure/M
 const dataDir = path.resolve(process.cwd(), 'src/seed/client-catalog');
 
 type ProjectType = 'landscaping' | 'hardscaping' | 'pool_spa' | 'maintenance';
-type CatalogUnit = 'SF' | 'LF' | 'EA' | 'CY' | 'HR' | 'LS' | 'JOB';
+type ServiceCatalogUnit = 'SF' | 'LF' | 'EA' | 'CY' | 'HR' | 'LS' | 'JOB';
+type MaterialCatalogUnit =
+  | ServiceCatalogUnit
+  | 'TON'
+  | 'BAG'
+  | 'ROLL'
+  | 'GAL'
+  | 'BOX'
+  | 'LB'
+  | 'CF';
+type CatalogUnit = ServiceCatalogUnit | MaterialCatalogUnit;
 
 export interface ServiceSeed {
   name: string;
@@ -27,9 +37,46 @@ export interface ServiceSeed {
 
 interface MaterialSeed {
   name: string;
-  unit: CatalogUnit;
+  unit: MaterialCatalogUnit;
   manualCost: number;
 }
+
+/** Prefer realistic buy units when seed JSON still uses a coarse fallback. */
+function preferMaterialUnit(name: string, unit: MaterialCatalogUnit): MaterialCatalogUnit {
+  const label = name.toLowerCase();
+  if (/\b(pea gravel|river rock|crushed rock|crushed stone|base rock|class (ii|2))\b/.test(label)) {
+    return 'TON';
+  }
+  if (/\b(landscape fabric|weed barrier|filter fabric|erosion blanket|sod roll)\b/.test(label)) {
+    return 'ROLL';
+  }
+  if (/\b(fertilizer|soil amendment bag|polymeric sand)\b/.test(label)) {
+    return 'BAG';
+  }
+  if (/\b(sealer|sealant|primer|stain|paint|herbicide|pre-emergent)\b/.test(label)) {
+    return 'GAL';
+  }
+  if (/\b(fastener|screw|nail|clip|spacer)s?\b/.test(label) && /\bbox\b/.test(label)) {
+    return 'BOX';
+  }
+  if (/\b(tie wire|rebar wire|binding wire)\b/.test(label)) {
+    return 'LB';
+  }
+  if (/\b(spray foam|expanding foam)\b/.test(label)) {
+    return 'CF';
+  }
+  return unit;
+}
+
+const EXTRA_MATERIAL_UNITS: MaterialSeed[] = [
+  { name: 'Landscape Fabric (Weed Barrier)', unit: 'ROLL', manualCost: 48 },
+  { name: 'Slow-Release Fertilizer', unit: 'BAG', manualCost: 32 },
+  { name: 'Concrete / Paver Sealer', unit: 'GAL', manualCost: 42 },
+  { name: 'Deck Fastener Assortment', unit: 'BOX', manualCost: 28 },
+  { name: 'Rebar Tie Wire', unit: 'LB', manualCost: 4.5 },
+  { name: 'Expanding Spray Foam', unit: 'CF', manualCost: 9.5 },
+  { name: '3/4 in Crushed Rock', unit: 'TON', manualCost: 55 },
+];
 
 interface VendorSeed {
   name: string;
@@ -128,7 +175,9 @@ export async function seedClientCatalogForOrg(
 
   let materialCount = 0;
   let materialUpdated = 0;
-  for (const material of materials) {
+  const catalogMaterials = [...materials, ...EXTRA_MATERIAL_UNITS];
+  for (const material of catalogMaterials) {
+    const defaultUnit = preferMaterialUnit(material.name, material.unit);
     const existing = await MaterialModel.findOne({
       organizationId,
       name: material.name,
@@ -137,6 +186,7 @@ export async function seedClientCatalogForOrg(
     if (existing) {
       if (options?.refreshPrices) {
         existing.manualCost = material.manualCost;
+        existing.defaultUnit = defaultUnit;
         await existing.save();
         materialUpdated += 1;
       }
@@ -145,7 +195,7 @@ export async function seedClientCatalogForOrg(
     await MaterialModel.create({
       organizationId,
       name: material.name,
-      defaultUnit: material.unit,
+      defaultUnit,
       manualCost: material.manualCost,
       isActive: true,
     });

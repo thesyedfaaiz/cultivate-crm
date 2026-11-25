@@ -27,6 +27,7 @@ import {
   Tag,
   Trees,
   Users,
+  Video,
   X,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -628,7 +629,7 @@ export function ProjectDetailPage() {
     },
     {
       id: 'photo',
-      header: 'Photo',
+      header: 'Media',
       className: 'w-20',
       cell: (stage) => {
         const photo = stage.photos?.[0]
@@ -818,7 +819,7 @@ export function ProjectDetailPage() {
       <input
         ref={photoInput}
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
         className="hidden"
         onChange={(event) => void onPhotoPicked(event)}
       />
@@ -1291,6 +1292,18 @@ export function ProjectDetailPage() {
                       onRowClick={(stage) => openStage(service._id, stage)}
                       emptyMessage="This service has no stages."
                     />
+                    <p className="mt-3 text-xs text-muted">
+                      Stages are copied from the service catalog when the project is created. To change
+                      the stage breakdown for future work, edit stages on{' '}
+                      <button
+                        type="button"
+                        className="font-medium text-forest-700 underline underline-offset-2 dark:text-forest-300"
+                        onClick={() => navigate('/app/services')}
+                      >
+                        CRM → Services
+                      </button>
+                      . An empty catalog template becomes one stage named after this service.
+                    </p>
                   </div>
                 ) : null}
               </Panel>
@@ -1329,7 +1342,7 @@ export function ProjectDetailPage() {
         description={
           selectedService
             ? `${selectedStage?.weight ?? 0}% of ${selectedService.name}. It counts when this stage is done.`
-            : 'Status, people, and photos for this stage.'
+            : 'Status, people, photos, and short field videos for this stage.'
         }
         footer={
           <>
@@ -1424,7 +1437,7 @@ export function ProjectDetailPage() {
               <div className="flex items-center justify-between gap-3">
                 <p className="flex items-center gap-2 text-sm font-medium text-ink">
                   <Camera className="size-4" />
-                  Photos
+                  Photos &amp; video
                 </p>
                 {canPhotos && project.status !== 'done' ? (
                   <Button
@@ -1432,15 +1445,15 @@ export function ProjectDetailPage() {
                     size="sm"
                     variant="outline"
                     disabled={saving}
-                    icon={<Camera className="size-4" />}
+                    icon={<Video className="size-4" />}
                     onClick={() => stageTarget && pickPhoto(stageTarget.serviceId, selectedStage._id)}
                   >
-                    Add photo
+                    Add photo or video
                   </Button>
                 ) : null}
               </div>
               {(selectedStage.photos ?? []).length === 0 ? (
-                <p className="text-sm text-muted">No photos on this stage yet.</p>
+                <p className="text-sm text-muted">No photos or videos on this stage yet.</p>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {(selectedStage.photos ?? []).map((photo) => (
@@ -1500,7 +1513,7 @@ export function ProjectDetailPage() {
                       pickPhoto(menuService._id, menuStage._id)
                     }}
                   >
-                    Add photo
+                    Add photo or video
                   </button>
                 ) : null}
               </div>

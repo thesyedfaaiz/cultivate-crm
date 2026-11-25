@@ -7,6 +7,13 @@ const IMAGE_TYPES = {
   'image/webp': 'webp',
 } as const;
 
+const STAGE_MEDIA_TYPES = {
+  ...IMAGE_TYPES,
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/quicktime': 'mov',
+} as const;
+
 const DOCUMENT_TYPES = {
   ...IMAGE_TYPES,
   'application/pdf': 'pdf',
@@ -35,11 +42,25 @@ export function sniffedType(buffer: Buffer): string | null {
   if (buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-') {
     return 'application/pdf';
   }
+  if (buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp') {
+    const brand = buffer.subarray(8, 12).toString('ascii');
+    if (brand.startsWith('qt')) return 'video/quicktime';
+    return 'video/mp4';
+  }
+  if (
+    buffer.length >= 4 &&
+    buffer[0] === 0x1a &&
+    buffer[1] === 0x45 &&
+    buffer[2] === 0xdf &&
+    buffer[3] === 0xa3
+  ) {
+    return 'video/webm';
+  }
   return null;
 }
 
 export function extensionFor(purpose: FilePurpose, contentType: string) {
-  const table = purpose === 'stage_photo' ? IMAGE_TYPES : DOCUMENT_TYPES;
+  const table = purpose === 'stage_photo' ? STAGE_MEDIA_TYPES : DOCUMENT_TYPES;
   return table[contentType as keyof typeof table] ?? null;
 }
 

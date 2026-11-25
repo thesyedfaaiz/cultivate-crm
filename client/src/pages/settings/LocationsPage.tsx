@@ -162,9 +162,9 @@ export function LocationsPage() {
   return (
     <Stack className="gap-5">
       <PageHeader
-        breadcrumbs={[crumb.admin, crumb.here('Locations')]}
+        breadcrumbs={[crumb.admin, crumb.here('Office locations')]}
         icon={<MapPin className="size-5" />}
-        title="Locations"
+        title="Office locations"
         description="Branches and markets every record is assigned to."
         onRefresh={() => void load()}
         refreshing={loading}
@@ -172,7 +172,7 @@ export function LocationsPage() {
           canManage ? (
             <Button type="button" onClick={openCreateModal}>
               <Plus className="size-4" />
-              Add location
+              Add office location
             </Button>
           ) : null
         }

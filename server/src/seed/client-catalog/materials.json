@@ -912,7 +912,7 @@
     "name": "3/8 in Pea Gravel",
     "group": "Mulch and aggregates",
     "vendor": null,
-    "unit": "CY",
+    "unit": "TON",
     "manualCost": 75.0,
     "description": "",
     "source": "Mulch and aggregates board"
@@ -1047,7 +1047,7 @@
     "name": "River Rock",
     "group": "Rocks and pebbles",
     "vendor": null,
-    "unit": "CY",
+    "unit": "TON",
     "manualCost": 95.0,
     "description": "",
     "source": "Rocks and pebbles board"

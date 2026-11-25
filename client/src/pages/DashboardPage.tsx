@@ -128,7 +128,7 @@ export function DashboardPage() {
   const canViewQuotes = hasPermission('quotes.view')
   const canViewProjects = hasPermission('projects.view')
 
-  const [view, setView] = useState<ViewMode>('grid')
+  const [view, setView] = useState<ViewMode>('analytical')
   const [workCategory, setWorkCategory] = useState<WorkCategory | 'all'>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)

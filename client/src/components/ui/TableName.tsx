@@ -85,11 +85,11 @@ export function TableName({
 }) {
   return (
     <div className={cn('min-w-0', TRIM, className)}>
-      <div className="flex flex-wrap items-center gap-2">
-        <strong className="text-ink">{name}</strong>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <strong className="min-w-0 truncate text-ink">{name}</strong>
         {addon}
       </div>
-      <TrimmedDescription text={description} />
+      <TrimmedDescription text={description} className={className} />
     </div>
   )
 }

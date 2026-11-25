@@ -27,6 +27,8 @@ export function DataTable<T>({
   onToggleAll,
   onToggleRow,
   pagination,
+  /** Fit columns inside the card with no horizontal scroll. */
+  fit = false,
 }: {
   columns: Array<DataTableColumn<T>>
   data: T[]
@@ -42,11 +44,13 @@ export function DataTable<T>({
   onToggleAll?: (checked: boolean) => void
   onToggleRow?: (id: string, checked: boolean) => void
   pagination?: PaginationProps
+  fit?: boolean
 }) {
   const allSelected = Boolean(data.length && selectedIds && selectedIds.length === data.length)
   const colSpan = columns.length + (selectable ? 1 : 0)
   const showSkeleton = loading && data.length === 0
   const skeletonRows = 6
+  const cellPad = fit ? 'px-2.5 py-3' : 'px-4 py-3.5'
 
   return (
     <div className={cn('w-full min-w-0 space-y-3', className)}>
@@ -56,12 +60,12 @@ export function DataTable<T>({
         className={cn('cultivate-table-shell', !showSkeleton && 'cultivate-reveal')}
         aria-busy={showSkeleton}
       >
-        <div className="cultivate-table-scroll">
+        <div className={cn('cultivate-table-scroll', fit && 'cultivate-table-fit')}>
           <table className="text-sm">
             <thead>
               <tr className="cultivate-table-head text-left text-white">
                 {selectable ? (
-                  <th className="w-12 px-4 py-3.5">
+                  <th className={cn('w-12', cellPad)}>
                     <Toggle
                       size="sm"
                       checked={allSelected}
@@ -74,8 +78,10 @@ export function DataTable<T>({
                   <th
                     key={column.id}
                     className={cn(
-                      'px-4 py-3.5 font-semibold whitespace-nowrap',
+                      cellPad,
+                      'font-semibold whitespace-nowrap',
                       column.headerClassName,
+                      column.className,
                     )}
                   >
                     {column.header}
@@ -88,12 +94,12 @@ export function DataTable<T>({
                 Array.from({ length: skeletonRows }, (_, rowIndex) => (
                   <tr key={`skeleton-${rowIndex}`} className="cultivate-glass-row">
                     {selectable ? (
-                      <td className="px-4 py-3.5">
+                      <td className={cellPad}>
                         <Skeleton className="size-4 rounded" />
                       </td>
                     ) : null}
                     {columns.map((column) => (
-                      <td key={column.id} className="px-4 py-3.5">
+                      <td key={column.id} className={cellPad}>
                         <Skeleton className="h-4 w-3/4 max-w-48" />
                       </td>
                     ))}
@@ -101,7 +107,7 @@ export function DataTable<T>({
                 ))
               ) : data.length === 0 ? (
                 <tr className="cultivate-glass-row">
-                  <td colSpan={colSpan} className="px-4 py-10 text-center text-sm text-muted">
+                  <td colSpan={colSpan} className={cn(cellPad, 'py-10 text-center text-sm text-muted')}>
                     {emptyIcon ? (
                       <div className="mb-2 flex justify-center text-forest-700/80 dark:text-forest-300/80">
                         {emptyIcon}
@@ -126,7 +132,7 @@ export function DataTable<T>({
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                     >
                       {selectable ? (
-                        <td className="px-4 py-3.5" onClick={(event) => event.stopPropagation()}>
+                        <td className={cellPad} onClick={(event) => event.stopPropagation()}>
                           <Toggle
                             size="sm"
                             checked={Boolean(selected)}
@@ -135,7 +141,10 @@ export function DataTable<T>({
                         </td>
                       ) : null}
                       {columns.map((column) => (
-                        <td key={column.id} className={cn('px-4 py-3.5 align-middle', column.className)}>
+                        <td
+                          key={column.id}
+                          className={cn(cellPad, 'align-middle', fit && 'overflow-hidden', column.className)}
+                        >
                           {column.cell(row)}
                         </td>
                       ))}

@@ -170,7 +170,6 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     { text: `No. ${input.quoteNumber}`, bold: true },
     { text: `Date: ${formatDate(input.quoteDate)}`, bold: true },
     { text: `Valid until: ${formatDate(input.validUntil)}`, bold: false },
-    { text: `Type: ${input.workLabel || 'Work'}`, bold: false },
   ];
   let metaY = y + 36;
   for (const line of meta) {
@@ -234,12 +233,28 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     y += 24;
   };
 
-  if (input.title) {
+  if (input.title || input.workLabel) {
     ensure(22);
-    doc.font('Helvetica-Bold').fontSize(11).fillColor(GREEN_DARK).text(input.title, LEFT, y, {
-      width: WIDTH,
-    });
-    y = doc.y + 10;
+    const titleY = y;
+    const workText = (input.workLabel || '').replace(/\s·\s/g, ' | ');
+    if (input.title) {
+      doc.font('Helvetica-Bold').fontSize(11).fillColor(GREEN_DARK).text(input.title, LEFT, titleY, {
+        width: workText ? WIDTH * 0.55 : WIDTH,
+        lineBreak: false,
+      });
+    }
+    if (workText) {
+      doc
+        .font('Helvetica')
+        .fontSize(10)
+        .fillColor(GRAY)
+        .text(workText, LEFT + WIDTH * 0.55, titleY + 1, {
+          width: WIDTH * 0.45,
+          align: 'right',
+          lineBreak: false,
+        });
+    }
+    y = titleY + 18;
   }
 
   drawTableHeader();
@@ -311,14 +326,6 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       y = doc.y + 3;
     }
   }
-
-  y += 12;
-  ensure(48);
-  doc.font('Helvetica-Bold').fontSize(10).fillColor(GREEN).text('Acceptance', LEFT, y);
-  y = doc.y + 16;
-  doc.font('Helvetica').fontSize(10).fillColor(INK).text('Signature: ______________________________    Date: ______________', LEFT, y, {
-    width: WIDTH,
-  });
 
   doc.end();
   return done;

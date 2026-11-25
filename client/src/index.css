@@ -417,6 +417,17 @@
     border-collapse: collapse;
   }
 
+  /* Quote/builder style: stay inside the card, no horizontal scroll. */
+  .cultivate-table-scroll.cultivate-table-fit {
+    overflow-x: hidden;
+  }
+
+  .cultivate-table-scroll.cultivate-table-fit > table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
   /*
     Action cluster shared by page headers, section bars, and dialog footers.
     Controls share the row and wrap when they no longer fit. From sm they sit

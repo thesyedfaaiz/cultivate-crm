@@ -1,7 +1,8 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 import { PROJECT_SUBTYPE_IDS, WORK_TYPE_IDS } from '../../../shared/workCatalog.js';
+import { MATERIAL_UNITS, SERVICE_UNITS } from '../domain/units.js';
 
-export const SERVICE_UNITS = ['SF', 'LF', 'EA', 'CY', 'HR', 'LS', 'JOB'] as const;
+export { MATERIAL_UNITS, SERVICE_UNITS } from '../domain/units.js';
 export const PRICING_MODES = ['simple', 'material'] as const;
 
 const recipeItemSchema = new Schema(
@@ -9,7 +10,7 @@ const recipeItemSchema = new Schema(
     materialId: { type: Schema.Types.ObjectId, ref: 'Material' },
     materialName: { type: String, required: true, trim: true },
     qtyPerUnit: { type: Number, required: true, min: 0 },
-    materialUnit: { type: String, trim: true, default: 'EA' },
+    materialUnit: { type: String, enum: MATERIAL_UNITS, trim: true, default: 'EA' },
     wastagePercent: { type: Number, default: 0, min: 0, max: 100 },
     manualCost: { type: Number, min: 0, default: 0 },
   },

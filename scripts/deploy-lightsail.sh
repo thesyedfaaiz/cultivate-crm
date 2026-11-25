@@ -30,7 +30,7 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx
 # Re-attach Let's Encrypt if a cert already exists (plain conf above is HTTP-only).
-if [[ -d /etc/letsencrypt/live/app.cultivateworld.com ]] && command -v certbot >/dev/null 2>&1; then
+if sudo test -d /etc/letsencrypt/live/app.cultivateworld.com && command -v certbot >/dev/null 2>&1; then
   echo "==> Restoring HTTPS certificate"
   sudo certbot --nginx -d app.cultivateworld.com --non-interactive --reinstall --redirect || true
 fi

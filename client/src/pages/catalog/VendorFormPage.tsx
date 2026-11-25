@@ -28,6 +28,7 @@ import {
   Modal,
   PageHeader,
   RecordSkeleton,
+  SearchableSelect,
   Select,
   Stack,
   Textarea,
@@ -41,7 +42,7 @@ import { isRateStale } from '../../lib/vendorRates'
 import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
-import { SERVICE_UNIT_OPTIONS, type MaterialRecord, type ServiceUnit } from '../../types/catalog'
+import { MATERIAL_UNIT_OPTIONS, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
 import { money } from '../../types/quote'
 
 interface RateRow {
@@ -492,21 +493,23 @@ export function VendorFormPage() {
             </Alert>
           ) : null}
           <Field label="Material" htmlFor="rate-material" requiredMark>
-            <Select
+            <SearchableSelect
               leadingIcon={<Package className="size-4" />}
               id="rate-material"
               value={rateDraft.materialId}
-              onChange={(event) => applyMaterial(event.target.value)}
-            >
-              <option value="">Select material</option>
-              {catalog
+              onChange={(next) => applyMaterial(next)}
+              placeholder="Select material"
+              searchPlaceholder="Search materials"
+              emptyLabel="Select material"
+              emptyText="No materials match"
+              options={catalog
                 .filter((item) => item.isActive || item._id === rateDraft.materialId)
-                .map((item) => (
-                  <option key={item._id} value={item._id}>
-                    {item.name}
-                  </option>
-                ))}
-            </Select>
+                .map((item) => ({
+                  value: item._id,
+                  label: item.name,
+                  description: item.defaultUnit,
+                }))}
+            />
           </Field>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="Rate" htmlFor="rate-amount" requiredMark>
@@ -537,10 +540,10 @@ export function VendorFormPage() {
                 id="rate-unit"
                 value={rateDraft.unit}
                 onChange={(event) =>
-                  setRateDraft({ ...rateDraft, unit: event.target.value as ServiceUnit })
+                  setRateDraft({ ...rateDraft, unit: event.target.value as MaterialUnit })
                 }
               >
-                {SERVICE_UNIT_OPTIONS.map((unit) => (
+                {MATERIAL_UNIT_OPTIONS.map((unit) => (
                   <option key={unit} value={unit}>
                     {unit}
                   </option>

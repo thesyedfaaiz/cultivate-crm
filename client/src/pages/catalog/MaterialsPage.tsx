@@ -22,12 +22,12 @@ import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
-import { SERVICE_UNIT_OPTIONS, type MaterialRecord, type ServiceUnit } from '../../types/catalog'
+import { MATERIAL_UNIT_OPTIONS, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
 import { money } from '../../types/quote'
 
 interface MaterialForm {
   name: string
-  defaultUnit: ServiceUnit
+  defaultUnit: MaterialUnit
   manualCost: string
   isActive: boolean
 }
@@ -213,9 +213,9 @@ export function MaterialsPage() {
               leadingIcon={<Ruler className="size-4" />}
               id="material-unit"
               value={form.defaultUnit}
-              onChange={(event) => setForm({ ...form, defaultUnit: event.target.value as ServiceUnit })}
+              onChange={(event) => setForm({ ...form, defaultUnit: event.target.value as MaterialUnit })}
             >
-              {SERVICE_UNIT_OPTIONS.map((unit) => (
+              {MATERIAL_UNIT_OPTIONS.map((unit) => (
                 <option key={unit} value={unit}>
                   {unit}
                 </option>

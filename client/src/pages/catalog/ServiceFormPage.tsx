@@ -46,9 +46,11 @@ import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
 import {
+  MATERIAL_UNIT_OPTIONS,
   PRICING_MODE_OPTIONS,
   SERVICE_UNIT_OPTIONS,
   type MaterialRecord,
+  type MaterialUnit,
   type PricingMode,
   type ServiceUnit,
 } from '../../types/catalog'
@@ -148,7 +150,7 @@ export function ServiceFormPage() {
   const [lineError, setLineError] = useState('')
   const [creatingMaterial, setCreatingMaterial] = useState(false)
   const [materialBusy, setMaterialBusy] = useState(false)
-  const [materialDraft, setMaterialDraft] = useState({ name: '', unit: 'EA' as ServiceUnit, cost: '' })
+  const [materialDraft, setMaterialDraft] = useState({ name: '', unit: 'EA' as MaterialUnit, cost: '' })
   const [stageOpen, setStageOpen] = useState(false)
   const [stageDraft, setStageDraft] = useState<StageRow>({ key: '', name: '', weight: '' })
   const [stageError, setStageError] = useState('')
@@ -838,12 +840,12 @@ export function ServiceFormPage() {
                       id="new-material-unit"
                       value={materialDraft.unit}
                       onChange={(event) => {
-                        const unit = event.target.value as ServiceUnit
+                        const unit = event.target.value as MaterialUnit
                         setMaterialDraft((current) => ({ ...current, unit }))
                         setLine((current) => ({ ...current, materialUnit: unit }))
                       }}
                     >
-                      {SERVICE_UNIT_OPTIONS.map((unit) => (
+                      {MATERIAL_UNIT_OPTIONS.map((unit) => (
                         <option key={unit} value={unit}>
                           {unit}
                         </option>

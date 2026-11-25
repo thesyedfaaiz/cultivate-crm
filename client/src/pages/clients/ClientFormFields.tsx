@@ -142,7 +142,7 @@ export function ClientFormFields({
             ))}
           </Select>
         </Field>
-        <Field label="Location" htmlFor="client-location" requiredMark error={err('locationId')}>
+        <Field label="Assigned Branch" htmlFor="client-location" requiredMark error={err('locationId')}>
           <Select
             leadingIcon={<MapPin className="size-4" />}
             id="client-location"

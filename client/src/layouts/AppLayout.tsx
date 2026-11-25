@@ -45,7 +45,7 @@ const links = [
   { to: '/app/materials', label: 'Materials', icon: Package },
   { to: '/app/vendors', label: 'Vendors', icon: Store },
   { to: '/app/settings/company', label: 'Company', icon: Building2 },
-  { to: '/app/settings/locations', label: 'Locations', icon: MapPin },
+  { to: '/app/settings/locations', label: 'Office locations', icon: MapPin },
   { to: '/app/settings/users', label: 'Users', icon: Users },
   { to: '/app/settings/roles', label: 'Roles', icon: Shield },
   { to: '/app/settings/approval-limits', label: 'Approval limits', icon: Scale },
