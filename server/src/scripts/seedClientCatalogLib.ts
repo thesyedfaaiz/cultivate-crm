@@ -19,13 +19,11 @@ type MaterialCatalogUnit =
   | 'BOX'
   | 'LB'
   | 'CF';
-type CatalogUnit = ServiceCatalogUnit | MaterialCatalogUnit;
-
 export interface ServiceSeed {
   name: string;
   workType: 'outdoor' | 'construction' | 'inspection';
   projectTypes: ProjectType[];
-  unit: CatalogUnit;
+  unit: ServiceCatalogUnit;
   pricingMode: 'simple' | 'material';
   costPrice: number;
   sellPrice: number;
