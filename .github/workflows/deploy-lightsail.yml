@@ -39,7 +39,8 @@ jobs:
 
       - name: Pack release (prebuilt dist, no secrets)
         run: |
-          tar -czf cultivate-crm-deploy.tgz \
+          # Write archive outside the tree so tar does not see it change mid-read.
+          tar -czf /tmp/cultivate-crm-deploy.tgz \
             --exclude=./node_modules \
             --exclude=./client/node_modules \
             --exclude=./server/node_modules \
@@ -48,8 +49,8 @@ jobs:
             --exclude=./client/.env \
             --exclude=./server/.env.prod \
             --exclude=./server/uploads \
-            --exclude=./cultivate-crm-deploy.tgz \
             .
+          mv /tmp/cultivate-crm-deploy.tgz "$GITHUB_WORKSPACE/cultivate-crm-deploy.tgz"
 
       - name: Upload release to Lightsail
         uses: appleboy/scp-action@v0.1.7
