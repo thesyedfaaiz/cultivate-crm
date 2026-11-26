@@ -28,9 +28,10 @@ import {
   Trees,
   Users,
   Video,
+  Wallet,
   X,
 } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Alert,
   Avatar,
@@ -60,10 +61,13 @@ import { cn } from '../../lib/cn'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { formatDate } from '../../lib/formatDate'
 import { formatWorkLabel } from '../../lib/workCatalog'
-import { accessService, clientsService, projectsService, quotesService } from '../../services'
+import { accessService, clientsService, paymentsService, projectsService, quotesService } from '../../services'
+import type { PaymentPage } from '../../services/payments.types'
 import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
 import type { ClientDocumentRecord } from '../../types/document'
+import type { PaymentRecord } from '../../types/payment'
 import type { QuoteRecord } from '../../types/quote'
+import { ProjectPaymentsTab } from './ProjectPaymentsTab'
 import { collectPages } from '../../services/pagination'
 import { StoredImage } from '../../components/files/StoredFile'
 import { useAuthStore } from '../../store/authStore'
@@ -192,6 +196,7 @@ function StaffFaces({ users }: { users: ProjectServiceStage['assignedUserIds'] }
 export function ProjectDetailPage() {
   const { projectId = '' } = useParams()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canManage = hasPermission('projects.manage')
   const canStages = hasPermission('stages.manage')
@@ -203,6 +208,8 @@ export function ProjectDetailPage() {
   const canPickPeople = hasPermission('users.view')
   const canViewCosts = hasPermission('costs.view') || hasPermission('costs.manage')
   const canManageCosts = hasPermission('costs.manage')
+  const canViewPayments = hasPermission('payments.view')
+  const canRecordPayments = hasPermission('payments.record')
 
   const [project, setProject] = useState<ProjectRecord | null>(null)
   const [loading, setLoading] = useState(true)
@@ -236,8 +243,14 @@ export function ProjectDetailPage() {
   const [advancingStageKey, setAdvancingStageKey] = useState('')
   const [punchOpen, setPunchOpen] = useState(false)
   const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
-  const [tab, setTab] = useState('overview')
+  const [tab, setTab] = useState(() => searchParams.get('tab') || 'overview')
   const [openServiceIds, setOpenServiceIds] = useState<string[] | null>(null)
+
+  const payments = usePagedList<PaymentRecord, PaymentPage>({
+    enabled: Boolean(projectId) && canViewPayments,
+    filters: { projectId },
+    load: (paging) => paymentsService.list({ projectId, ...paging }),
+  })
 
   async function load() {
     setLoading(true)
@@ -262,10 +275,16 @@ export function ProjectDetailPage() {
   }
 
   useEffect(() => {
-    setTab('overview')
+    setTab(searchParams.get('tab') || 'overview')
     setOpenServiceIds(null)
     void load()
   }, [projectId])
+
+  function onTabChange(next: string) {
+    setTab(next)
+    if (next === 'overview') setSearchParams({}, { replace: true })
+    else setSearchParams({ tab: next }, { replace: true })
+  }
 
   useEffect(() => {
     if (!canPickPeople) return
@@ -885,11 +904,21 @@ export function ProjectDetailPage() {
           { id: 'quote', label: 'Quote', icon: <FileText className="size-4" /> },
           { id: 'contract', label: 'Contract', icon: <FileSignature className="size-4" /> },
           { id: 'stages', label: 'Services', count: project.services.length, icon: <Layers3 className="size-4" /> },
+          ...(canViewPayments
+            ? [
+                {
+                  id: 'payments',
+                  label: 'Payments',
+                  count: payments.total,
+                  icon: <Wallet className="size-4" />,
+                },
+              ]
+            : []),
           { id: 'punch', label: 'Punch list', count: project.punchList?.length ?? 0, icon: <ClipboardList className="size-4" /> },
           { id: 'documents', label: 'Documents', count: projectDocuments.total, icon: <ScrollText className="size-4" /> },
         ]}
         value={tab}
-        onChange={setTab}
+        onChange={onTabChange}
       />
 
       {tab === 'quote' ? (
@@ -969,6 +998,22 @@ export function ProjectDetailPage() {
           projectId={projectId}
           emptyMessage="Files added on the contract appear here after the project starts."
         />
+      ) : null}
+
+      {tab === 'payments' ? (
+        canViewPayments ? (
+          <ProjectPaymentsTab
+            projectId={projectId}
+            canRecord={canRecordPayments}
+            payments={payments}
+          />
+        ) : (
+          <Panel>
+            <p className="text-sm text-muted">
+              Payment records are available to roles that can view payments.
+            </p>
+          </Panel>
+        )
       ) : null}
 
       {tab === 'overview' ? (
@@ -1121,6 +1166,51 @@ export function ProjectDetailPage() {
               </div>
               <ProgressBar value={progress} empty={project.services.length === 0} />
             </div>
+            {canViewPayments ? (
+              <div className="rounded-xl border border-white/50 bg-white/40 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">Payments</p>
+                  <button
+                    type="button"
+                    className="text-xs font-semibold text-forest-700 underline underline-offset-2 dark:text-forest-300"
+                    onClick={() => onTabChange('payments')}
+                  >
+                    Open tab
+                  </button>
+                </div>
+                {(() => {
+                  const paymentContract =
+                    payments.result.summary?.contract ?? payments.result.summary?.contracts?.[0]
+                  const received = paymentContract?.received ?? payments.result.summary?.received ?? 0
+                  const value = paymentContract?.currentValue ?? 0
+                  const balance = Math.max(0, paymentContract?.balance ?? payments.result.summary?.outstanding ?? 0)
+                  const pct = value > 0 ? Math.min(100, Math.round((received / value) * 100)) : 0
+                  return (
+                    <div className="space-y-1.5 text-sm">
+                      <div className="flex justify-between gap-3">
+                        <span className="text-muted">Received</span>
+                        <span className="font-semibold">
+                          {money(received)}
+                          {value > 0 ? (
+                            <span className="font-normal text-muted"> / {money(value)}</span>
+                          ) : null}
+                        </span>
+                      </div>
+                      <ProgressBar
+                        value={pct}
+                        empty={value <= 0 && received <= 0}
+                        size="xs"
+                        tone={balance <= 0.004 ? 'forest' : 'orange'}
+                      />
+                      <div className="flex justify-between gap-3">
+                        <span className="text-muted">Balance due</span>
+                        <span className="font-semibold">{money(balance)}</span>
+                      </div>
+                    </div>
+                  )
+                })()}
+              </div>
+            ) : null}
             {project.recurringBilling?.enabled ? (
               <Alert variant="info">
                 Recurring maintenance does not track service stages. Billing alerts come later.

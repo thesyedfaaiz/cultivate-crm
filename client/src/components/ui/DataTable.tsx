@@ -53,7 +53,16 @@ export function DataTable<T>({
   const colSpan = columns.length + (selectable ? 1 : 0)
   const showSkeleton = loading && data.length === 0
   const skeletonRows = 6
-  const cellPad = fit ? 'px-2.5 py-3' : 'px-4 py-3.5'
+  // Fit still needs roomy left/right padding so edge columns aren't flush to the shell.
+  const cellPad = fit ? 'px-5 py-3.5' : 'px-4 py-3.5'
+  const columnCount = columns.length
+
+  function edgeClass(index: number) {
+    if (!fit) return undefined
+    if (index === 0 && !selectable) return 'pl-6'
+    if (index === columnCount - 1) return 'pr-6'
+    return undefined
+  }
 
   return (
     <div className={cn('w-full min-w-0 space-y-3', className)}>
@@ -68,7 +77,7 @@ export function DataTable<T>({
             <thead>
               <tr className="cultivate-table-head text-left text-white">
                 {selectable ? (
-                  <th className={cn('w-12', cellPad)}>
+                  <th className={cn('w-12', cellPad, fit && 'pl-6')}>
                     <Toggle
                       size="sm"
                       checked={allSelected}
@@ -77,12 +86,13 @@ export function DataTable<T>({
                     />
                   </th>
                 ) : null}
-                {columns.map((column) => (
+                {columns.map((column, index) => (
                   <th
                     key={column.id}
                     className={cn(
                       cellPad,
                       'font-semibold whitespace-nowrap',
+                      edgeClass(index),
                       column.headerClassName,
                       column.className,
                     )}
@@ -97,12 +107,12 @@ export function DataTable<T>({
                 Array.from({ length: skeletonRows }, (_, rowIndex) => (
                   <tr key={`skeleton-${rowIndex}`} className="cultivate-glass-row">
                     {selectable ? (
-                      <td className={cellPad}>
+                      <td className={cn(cellPad, fit && 'pl-6')}>
                         <Skeleton className="size-4 rounded" />
                       </td>
                     ) : null}
-                    {columns.map((column) => (
-                      <td key={column.id} className={cellPad}>
+                    {columns.map((column, index) => (
+                      <td key={column.id} className={cn(cellPad, edgeClass(index))}>
                         <Skeleton className="h-4 w-3/4 max-w-48" />
                       </td>
                     ))}
@@ -135,7 +145,10 @@ export function DataTable<T>({
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                     >
                       {selectable ? (
-                        <td className={cellPad} onClick={(event) => event.stopPropagation()}>
+                        <td
+                          className={cn(cellPad, fit && 'pl-6')}
+                          onClick={(event) => event.stopPropagation()}
+                        >
                           <Toggle
                             size="sm"
                             checked={Boolean(selected)}
@@ -143,10 +156,16 @@ export function DataTable<T>({
                           />
                         </td>
                       ) : null}
-                      {columns.map((column) => (
+                      {columns.map((column, index) => (
                         <td
                           key={column.id}
-                          className={cn(cellPad, 'align-middle', fit && 'overflow-hidden', column.className)}
+                          className={cn(
+                            cellPad,
+                            'align-middle',
+                            fit && 'overflow-hidden',
+                            edgeClass(index),
+                            column.className,
+                          )}
                         >
                           {column.cell(row)}
                         </td>

@@ -35,6 +35,7 @@ import {
   Textarea,
   Toggle,
   Tooltip,
+  TrimmedDescription,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
@@ -414,26 +415,31 @@ export function ServiceFormPage() {
     {
       id: 'material',
       header: 'Material',
-      cell: (row) => materialLabel(row),
+      className: 'w-[36%]',
+      cell: (row) => <TrimmedDescription className="mt-0 text-ink" text={materialLabel(row)} />,
     },
     {
       id: 'qty',
       header: 'Qty per unit',
+      className: 'w-[8rem] whitespace-nowrap',
       cell: (row) => row.qtyPerUnit || '0',
     },
     {
       id: 'unit',
       header: 'Material unit',
+      className: 'w-[8rem] whitespace-nowrap',
       cell: (row) => row.materialUnit,
     },
     {
       id: 'wastage',
       header: 'Wastage %',
+      className: 'w-[7rem] whitespace-nowrap',
       cell: (row) => `${row.wastagePercent || 0}%`,
     },
     {
       id: 'cost',
       header: 'Cost',
+      className: 'w-[7rem] whitespace-nowrap',
       cell: (row) => money(lineCost(row)),
     },
     {
@@ -467,13 +473,14 @@ export function ServiceFormPage() {
     {
       id: 'name',
       header: 'Stage',
-      cell: (stage) => stage.name,
+      className: 'w-[70%]',
+      cell: (stage) => <TrimmedDescription className="mt-0 text-ink" text={stage.name} />,
     },
     {
       id: 'weight',
       header: 'Weight',
-      headerClassName: 'w-28',
-      className: 'w-28',
+      headerClassName: 'w-24',
+      className: 'w-24 whitespace-nowrap',
       cell: (stage) => `${stage.weight}%`,
     },
     {

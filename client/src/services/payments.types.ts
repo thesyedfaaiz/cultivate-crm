@@ -2,7 +2,8 @@ import type { PaymentPayload, PaymentRecord, PaymentSummary } from '../types/pay
 import type { Page, PageParams } from './pagination'
 
 export interface PaymentListParams extends PageParams {
-  clientId: string
+  clientId?: string
+  projectId?: string
 }
 
 export interface PaymentPage extends Page<PaymentRecord> {

@@ -16,10 +16,11 @@ export function createPaymentRoutes(container: AppContainer) {
   router.get(
     '/',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const clientId = typeof req.query.clientId === 'string' ? req.query.clientId : '';
+      const clientId = typeof req.query.clientId === 'string' ? req.query.clientId : undefined;
+      const projectId = typeof req.query.projectId === 'string' ? req.query.projectId : undefined;
       const payments = await container.paymentService.list(
         req.tenant!,
-        clientId,
+        { clientId, projectId },
         readPageQuery(req.query),
       );
       return ok(res, payments);

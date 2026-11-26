@@ -7,17 +7,23 @@ import { PermissionResolver } from '../../access/application/PermissionResolver.
 import { AuditService } from '../../audit/application/AuditService.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
+import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { PaymentModel } from '../infrastructure/PaymentModel.js';
 
 const PAYABLE_STATUSES = ['signed', 'active', 'closed'] as const;
 
-const recordPaymentSchema = z.object({
-  clientId: z.string().min(1),
-  contractId: z.string().min(1),
-  amount: z.number().positive().max(100_000_000),
-  paidAt: z.string().min(8),
-  note: z.string().max(500).optional(),
-});
+const recordPaymentSchema = z
+  .object({
+    clientId: z.string().min(1).optional(),
+    contractId: z.string().min(1).optional(),
+    projectId: z.string().min(1).optional(),
+    amount: z.number().positive().max(100_000_000),
+    paidAt: z.string().min(8),
+    note: z.string().max(500).optional(),
+  })
+  .refine((value) => Boolean(value.projectId || (value.clientId && value.contractId)), {
+    message: 'Provide projectId, or clientId with contractId',
+  });
 
 function toObjectId(id: string, label: string) {
   if (!Types.ObjectId.isValid(id)) throw AppError.badRequest(`Invalid ${label}`);
@@ -52,14 +58,48 @@ function personName(user: unknown) {
   return name || null;
 }
 
+type ContractLean = {
+  _id: Types.ObjectId;
+  contractNumber?: string;
+  title?: string;
+  status?: string;
+  currentValue?: number;
+  clientId?: Types.ObjectId;
+  locationId?: Types.ObjectId;
+};
+
+type ProjectLean = {
+  _id: Types.ObjectId;
+  projectNumber?: string;
+  title?: string;
+  status?: string;
+  contractId?: Types.ObjectId;
+  clientId?: Types.ObjectId;
+};
+
 export class PaymentService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
   ) {}
 
-  async list(actor: TenantContext, clientId: string, paging: PageQuery) {
+  async list(
+    actor: TenantContext,
+    query: { clientId?: string; projectId?: string },
+    paging: PageQuery,
+  ) {
     this.permissionResolver.requirePermission(actor, 'payments.view');
+
+    if (query.projectId) {
+      return this.listForProject(actor, query.projectId, paging);
+    }
+    if (query.clientId) {
+      return this.listForClient(actor, query.clientId, paging);
+    }
+    throw AppError.badRequest('clientId or projectId is required');
+  }
+
+  private async listForClient(actor: TenantContext, clientId: string, paging: PageQuery) {
     const client = await this.loadClient(actor, clientId, 'payments.view');
 
     const filter = {
@@ -68,7 +108,7 @@ export class PaymentService {
       deletedAt: null,
     };
 
-    const [page, receivedByContract, contracts] = await Promise.all([
+    const [page, receivedByContract, contracts, projects] = await Promise.all([
       paginate(
         PaymentModel.find(filter)
           .populate('contractId', 'contractNumber title status currentValue')
@@ -79,7 +119,7 @@ export class PaymentService {
         paging,
       ),
       PaymentModel.aggregate<{ _id: Types.ObjectId; received: number }>([
-        { $match: { ...filter, organizationId: client.organizationId, clientId: client._id } },
+        { $match: { organizationId: client.organizationId, clientId: client._id, deletedAt: null } },
         { $group: { _id: '$contractId', received: { $sum: '$amount' } } },
       ]),
       ContractModel.find({
@@ -91,6 +131,14 @@ export class PaymentService {
         .select('contractNumber title status currentValue')
         .sort({ createdAt: -1 })
         .lean(),
+      ProjectModel.find({
+        organizationId: actor.organizationId,
+        clientId: client._id,
+        deletedAt: null,
+      })
+        .select('projectNumber title status contractId')
+        .sort({ createdAt: -1 })
+        .lean(),
     ]);
 
     const receivedCents = new Map<string, number>();
@@ -98,17 +146,39 @@ export class PaymentService {
       receivedCents.set(String(row._id), toCents(row.received));
     }
 
-    const contractSummaries = contracts.map((contract) => {
+    const projectByContract = new Map<string, ProjectLean>();
+    for (const project of projects as ProjectLean[]) {
+      if (project.contractId) projectByContract.set(String(project.contractId), project);
+    }
+
+    const contractSummaries = (contracts as ContractLean[]).map((contract) => {
       const currentCents = toCents(contract.currentValue ?? 0);
       const got = receivedCents.get(String(contract._id)) ?? 0;
       return {
         _id: String(contract._id),
-        contractNumber: contract.contractNumber,
-        title: contract.title,
-        status: contract.status,
+        contractNumber: contract.contractNumber ?? '',
+        title: contract.title ?? '',
+        status: contract.status ?? '',
         currentValue: fromCents(currentCents),
         received: fromCents(got),
         balance: fromCents(currentCents - got),
+      };
+    });
+
+    const projectCards = contractSummaries.map((contract) => {
+      const project = projectByContract.get(contract._id);
+      return {
+        projectId: project ? String(project._id) : null,
+        projectNumber: project?.projectNumber,
+        projectTitle: project?.title,
+        projectStatus: project?.status,
+        contractId: contract._id,
+        contractNumber: contract.contractNumber,
+        title: contract.title,
+        status: contract.status,
+        currentValue: contract.currentValue,
+        received: contract.received,
+        balance: contract.balance,
       };
     });
 
@@ -120,16 +190,117 @@ export class PaymentService {
     return {
       ...page,
       items: page.items.map((item) => this.present(item)),
-      summary: { received, outstanding, contracts: contractSummaries },
+      summary: { received, outstanding, contracts: contractSummaries, projects: projectCards },
+    };
+  }
+
+  private async listForProject(actor: TenantContext, projectId: string, paging: PageQuery) {
+    const project = await ProjectModel.findOne({
+      _id: toObjectId(projectId, 'projectId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    }).lean();
+    if (!project) throw AppError.notFound('Project not found');
+
+    const client = await this.loadClient(actor, String(project.clientId), 'payments.view');
+    const contract = await ContractModel.findOne({
+      _id: project.contractId,
+      organizationId: actor.organizationId,
+      clientId: client._id,
+      deletedAt: null,
+    })
+      .select('contractNumber title status currentValue')
+      .lean();
+    if (!contract) throw AppError.notFound('Contract not found for this project');
+
+    const filter = {
+      organizationId: actor.organizationId,
+      contractId: contract._id,
+      deletedAt: null,
+    };
+
+    const [page, receivedAgg] = await Promise.all([
+      paginate(
+        PaymentModel.find(filter)
+          .populate('contractId', 'contractNumber title status currentValue')
+          .populate('recordedByUserId', 'firstName lastName')
+          .sort({ createdAt: -1 })
+          .lean(),
+        filter,
+        paging,
+      ),
+      PaymentModel.aggregate<{ received: number }>([
+        { $match: filter },
+        { $group: { _id: null, received: { $sum: '$amount' } } },
+      ]),
+    ]);
+
+    const receivedCents = toCents(receivedAgg[0]?.received ?? 0);
+    const currentCents = toCents(contract.currentValue ?? 0);
+    const balanceCents = currentCents - receivedCents;
+    const contractSummary = {
+      _id: String(contract._id),
+      contractNumber: contract.contractNumber ?? '',
+      title: contract.title ?? '',
+      status: contract.status ?? '',
+      currentValue: fromCents(currentCents),
+      received: fromCents(receivedCents),
+      balance: fromCents(balanceCents),
+    };
+
+    return {
+      ...page,
+      items: page.items.map((item) => this.present(item)),
+      summary: {
+        received: fromCents(receivedCents),
+        outstanding: fromCents(Math.max(0, balanceCents)),
+        contracts: [contractSummary],
+        projects: [
+          {
+            projectId: String(project._id),
+            projectNumber: project.projectNumber,
+            projectTitle: project.title,
+            projectStatus: project.status,
+            contractId: contractSummary._id,
+            contractNumber: contractSummary.contractNumber,
+            title: contractSummary.title,
+            status: contractSummary.status,
+            currentValue: contractSummary.currentValue,
+            received: contractSummary.received,
+            balance: contractSummary.balance,
+          },
+        ],
+        contract: contractSummary,
+      },
     };
   }
 
   async record(actor: TenantContext, raw: unknown) {
     this.permissionResolver.requirePermission(actor, 'payments.record');
     const input = recordPaymentSchema.parse(raw);
-    const client = await this.loadClient(actor, input.clientId, 'payments.record');
+
+    let clientId: string;
+    let contractId: string;
+    let projectId: string | undefined;
+
+    if (input.projectId) {
+      const project = await ProjectModel.findOne({
+        _id: toObjectId(input.projectId, 'projectId'),
+        organizationId: actor.organizationId,
+        deletedAt: null,
+      }).lean();
+      if (!project) throw AppError.notFound('Project not found');
+      clientId = String(project.clientId);
+      contractId = String(project.contractId);
+      projectId = String(project._id);
+    } else {
+      clientId = input.clientId!;
+      contractId = input.contractId!;
+    }
+
+    const client = await this.loadClient(actor, clientId, 'payments.record');
     const contract = await ContractModel.findOne({
-      _id: toObjectId(input.contractId, 'contractId'),
+      _id: toObjectId(contractId, 'contractId'),
       organizationId: actor.organizationId,
       clientId: client._id,
       deletedAt: null,
@@ -180,7 +351,11 @@ export class PaymentService {
       resourceType: 'payment',
       resourceId: String(payment._id),
       summary: `Recorded ${fromCents(amountCents).toFixed(2)} on ${contract.contractNumber}`,
-      metadata: { clientId: String(client._id), contractId: String(contract._id) },
+      metadata: {
+        clientId: String(client._id),
+        contractId: String(contract._id),
+        ...(projectId ? { projectId } : {}),
+      },
     });
 
     const saved = await PaymentModel.findById(payment._id)
