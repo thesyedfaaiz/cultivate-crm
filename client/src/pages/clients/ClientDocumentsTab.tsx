@@ -18,10 +18,10 @@ import {
 import type { usePagedList } from '../../hooks/usePagedList'
 import { StoredFileLink } from '../../components/files/StoredFile'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { clientsService } from '../../services'
 import {
   DOCUMENT_CATEGORY_OPTIONS,
-  formatDocumentDate,
   type ClientDocumentRecord,
   type DocumentCategory,
 } from '../../types/document'
@@ -172,12 +172,7 @@ export function ClientDocumentsTab({
         </Badge>
       ),
     },
-    {
-      id: 'created',
-      header: 'Created',
-      className: 'w-36',
-      cell: (document) => <span className="text-sm text-muted">{formatDocumentDate(document.createdAt)}</span>,
-    },
+    createdAtColumn<ClientDocumentRecord>(),
     {
       id: 'link',
       header: 'Link',

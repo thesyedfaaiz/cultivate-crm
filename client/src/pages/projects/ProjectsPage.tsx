@@ -7,20 +7,21 @@ import {
   DataTable,
   PageHeader,
   PageKpis,
-  ProgressBar,
+  ProgressDonut,
   Stack,
   TableName,
+  TrimmedDescription,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { formatWorkLabel } from '../../lib/workCatalog'
 import { projectsService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
   PROJECT_STATUS_OPTIONS,
   money,
-  openPunchCount,
   projectClientName,
   projectProgress,
   type ProjectRecord,
@@ -88,63 +89,59 @@ export function ProjectsPage() {
     {
       id: 'number',
       header: 'Project',
+      className: 'w-[28%]',
       cell: (project) => <TableName name={project.projectNumber} description={project.title} />,
     },
     {
       id: 'client',
       header: 'Client',
-      cell: (project) => projectClientName(project),
+      className: 'w-[20%]',
+      cell: (project) => (
+        <TrimmedDescription className="mt-0 text-ink" text={projectClientName(project)} />
+      ),
     },
     {
       id: 'type',
       header: 'Type',
-      className: 'w-0',
-      cell: (project) => {
-        const label = formatWorkLabel(project.workType, project.projectTypes)
-        return (
-          <div className="w-40 truncate" title={label}>
-            {label}
-          </div>
-        )
-      },
+      className: 'w-[16%]',
+      cell: (project) => (
+        <TrimmedDescription
+          className="mt-0"
+          text={formatWorkLabel(project.workType, project.projectTypes)}
+        />
+      ),
     },
     {
       id: 'budget',
       header: 'Budget',
-      className: 'w-28',
+      className: 'w-24 whitespace-nowrap',
       cell: (project) => money(project.budget),
     },
     {
       id: 'progress',
       header: 'Progress',
-      className: 'w-40',
+      className: 'w-16',
       cell: (project) => (
-        <ProgressBar value={projectProgress(project)} empty={project.services.length === 0} size="sm" />
+        <ProgressDonut
+          value={projectProgress(project)}
+          empty={project.services.length === 0}
+        />
       ),
-    },
-    {
-      id: 'punch',
-      header: 'Punch',
-      className: 'w-24',
-      cell: (project) => {
-        const open = openPunchCount(project)
-        return open > 0 ? (
-          <Badge variant="warning">{open} open</Badge>
-        ) : (
-          <Badge variant="muted">Clear</Badge>
-        )
-      },
     },
     {
       id: 'status',
       header: 'Status',
-      className: 'w-28',
+      className: 'w-24',
       cell: (project) => (
         <Badge variant={statusVariant(project.status)}>
           {PROJECT_STATUS_OPTIONS.find((item) => item.value === project.status)?.label ??
             project.status}
         </Badge>
       ),
+    },
+    {
+      ...createdAtColumn<ProjectRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 

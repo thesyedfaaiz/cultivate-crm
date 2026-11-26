@@ -27,8 +27,11 @@ export function DataTable<T>({
   onToggleAll,
   onToggleRow,
   pagination,
-  /** Fit columns inside the card with no horizontal scroll. */
-  fit = false,
+  /**
+   * Fit columns inside the card with no horizontal scroll (default).
+   * Pass fit={false} only for rare wide builder tables that must scroll.
+   */
+  fit = true,
 }: {
   columns: Array<DataTableColumn<T>>
   data: T[]

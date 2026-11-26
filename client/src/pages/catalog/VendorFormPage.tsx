@@ -37,6 +37,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { formatDate } from '../../lib/formatDate'
 import { newId } from '../../lib/id'
 import { isRateStale } from '../../lib/vendorRates'
 import { catalogService, organizationService } from '../../services'
@@ -90,10 +91,7 @@ function blankRate(): RateRow {
 }
 
 function formatUpdated(value?: string) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+  return formatDate(value)
 }
 
 export function VendorFormPage() {

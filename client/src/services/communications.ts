@@ -10,6 +10,7 @@ export interface MessageTemplateRecord {
   email: boolean
   enabled: boolean
   body: string
+  createdAt?: string
 }
 
 export interface MessageChannelAttempt {
@@ -23,6 +24,7 @@ export interface MessageChannelAttempt {
 export interface MessageLogRecord {
   _id: string
   sentAt: string
+  createdAt?: string
   templateKey?: string
   templateName: string
   clientId?: string

@@ -33,6 +33,7 @@ import {
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { clientsService, paymentsService, projectsService, quotesService } from '../../services'
 import type { PaymentPage } from '../../services/payments.types'
 import type { ClientDocumentRecord } from '../../types/document'
@@ -169,6 +170,7 @@ export function ClientDetailPage() {
       cell: (quote) => <Badge variant="muted">{quote.status}</Badge>,
       className: 'w-36',
     },
+    createdAtColumn<QuoteRecord>(),
   ]
 
   const projectColumns: Array<DataTableColumn<ProjectRecord>> = [
@@ -189,6 +191,7 @@ export function ClientDetailPage() {
       cell: (project) => <Badge variant="muted">{project.status}</Badge>,
       className: 'w-28',
     },
+    createdAtColumn<ProjectRecord>(),
   ]
 
   async function onSave(event: FormEvent) {

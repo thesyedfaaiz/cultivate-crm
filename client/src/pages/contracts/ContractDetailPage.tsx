@@ -38,9 +38,11 @@ import { StoredFileLink } from '../../components/files/StoredFile'
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { clientsService, contractsService, projectsService, quotesService } from '../../services'
 import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
-import { formatDocumentDate, type ClientDocumentRecord } from '../../types/document'
+import { formatDate } from '../../lib/formatDate'
+import type { ClientDocumentRecord } from '../../types/document'
 import { useAuthStore } from '../../store/authStore'
 import {
   CONTRACT_STATUS_OPTIONS,
@@ -234,17 +236,7 @@ export function ContractDetailPage() {
         cell: (item) => <Badge variant={changeOrderVariant(item.status)}>{item.status}</Badge>,
         className: 'w-28',
       },
-      {
-        id: 'date',
-        header: 'Date',
-        cell: (item) =>
-          item.approvedAt
-            ? new Date(item.approvedAt).toLocaleDateString()
-            : item.createdAt
-              ? new Date(item.createdAt).toLocaleDateString()
-              : '—',
-        className: 'w-32',
-      },
+      createdAtColumn<ChangeOrderRecord>(),
     ],
     [],
   )
@@ -567,7 +559,7 @@ export function ContractDetailPage() {
                           className="grid grid-cols-[minmax(0,1fr)_8.5rem_auto] items-center gap-3"
                         >
                           <StoredFileLink fileId={file.fileId} name={file.name} />
-                          <span className="text-sm text-muted">{formatDocumentDate(file.createdAt)}</span>
+                          <span className="text-sm text-muted">{formatDate(file.createdAt)}</span>
                           {canManage ? (
                             <IconButton
                               aria-label={`Remove ${file.name}`}
@@ -651,7 +643,9 @@ export function ContractDetailPage() {
         </div>
         <DataTable
           columns={changeOrderColumns}
-          data={contract.changeOrders ?? []}
+          data={[...(contract.changeOrders ?? [])].sort((a, b) =>
+            String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')),
+          )}
           getRowId={(item) => item._id}
           emptyMessage="No change orders yet."
         />

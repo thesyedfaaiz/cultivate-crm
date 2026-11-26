@@ -4,6 +4,7 @@ import type { ContractRecord } from '../types/contract'
 import type { ProjectRecord, ProjectServiceItem, StageStatus } from '../types/project'
 import { projectProgress, serviceStatus } from '../types/project'
 import type { QuoteRecord } from '../types/quote'
+import { formatDate } from './formatDate'
 import {
   DISTRIBUTION_TONE,
   distributionLeaves,
@@ -44,6 +45,7 @@ export type PortfolioItem = {
   contractStatus?: string
   quoteCount: number
   contractValue: number
+  createdAt?: string
   /** Null until the client's address has been pinned or geocoded. */
   coordinates: LatLng | null
 }
@@ -277,6 +279,7 @@ export function buildPortfolio(input: {
       contractStatus: activeContract?.status,
       quoteCount: clientQuotes.length,
       contractValue: activeContract?.currentValue ?? 0,
+      createdAt: client.createdAt,
       coordinates: addressLatLng(client.address),
     }
   })
@@ -375,9 +378,8 @@ export function clientsByLocation(items: PortfolioItem[]) {
 
 function formatShortDate(value?: string) {
   if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+  const formatted = formatDate(value)
+  return formatted === '—' ? null : formatted
 }
 
 export function daysRemaining(targetCompletionDate?: string) {

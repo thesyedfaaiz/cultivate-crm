@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
   Calendar,
@@ -45,8 +45,9 @@ import {
   Panel,
   RecordSkeleton,
   Tabs,
-  Toggle,
+  MultiSelect,
   ProgressBar,
+  ProgressDonut,
   Select,
   Stack,
   Textarea,
@@ -56,6 +57,8 @@ import {
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { cn } from '../../lib/cn'
+import { createdAtColumn } from '../../lib/createdAtColumn'
+import { formatDate } from '../../lib/formatDate'
 import { formatWorkLabel } from '../../lib/workCatalog'
 import { accessService, clientsService, projectsService, quotesService } from '../../services'
 import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
@@ -91,7 +94,7 @@ function costVarianceLabel(expected: number, actual: number) {
   const delta = actual - expected
   if (Math.abs(delta) < 0.005) return { text: 'On budget', tone: 'success' as const }
   if (delta > 0) return { text: `Over by ${money(delta)}`, tone: 'warning' as const }
-  return { text: `Under by ${money(Math.abs(delta))}`, tone: 'success' as const }
+  return { text: `Cost saved ${money(Math.abs(delta))}`, tone: 'success' as const }
 }
 
 function statusVariant(status: ProjectRecord['status']) {
@@ -110,6 +113,16 @@ function statusVariant(status: ProjectRecord['status']) {
 function memberLabel(member: MemberRecord) {
   const name = `${member.userId.firstName} ${member.userId.lastName}`.trim()
   return name || member.userId.email
+}
+
+function memberRoleLabel(member: MemberRecord) {
+  const roles = (member.roleIds ?? []).map((role) => role.name).filter(Boolean)
+  if (roles.length === 0) return member.isOwner ? 'Owner' : 'Staff'
+  return roles.join(', ')
+}
+
+function memberStaffOptionLabel(member: MemberRecord) {
+  return `${memberLabel(member)} - ${memberRoleLabel(member)}`
 }
 
 function stageVariant(status: StageStatus) {
@@ -133,17 +146,6 @@ function stageMark(name: string) {
   return Layers3
 }
 
-function formatStageDate(value?: string) {
-  if (!value) return '—'
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
-  if (!year || !month || !day) return value.slice(0, 10)
-  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
-
 function StageStatusPill({ status }: { status: StageStatus }) {
   const label = STAGE_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? status
   const icon =
@@ -161,56 +163,6 @@ function StageStatusPill({ status }: { status: StageStatus }) {
   )
 }
 
-
-function ServiceProgressDonut({ value, empty }: { value: number; empty: boolean }) {
-  const pct = empty ? 0 : Math.max(0, Math.min(100, Math.round(value)))
-  const size = 46
-  const stroke = 5
-  const radius = (size - stroke) / 2
-  const circumference = 2 * Math.PI * radius
-  const dash = (pct / 100) * circumference
-  const gradientId = `donut-${useId().replace(/:/g, '')}`
-  return (
-    <span
-      className="relative grid size-[46px] shrink-0 place-items-center"
-      role="progressbar"
-      aria-valuenow={pct}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-label={`${pct} percent`}
-    >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#7ef0a0" />
-            <stop offset="100%" stopColor="#16803c" />
-          </linearGradient>
-        </defs>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={stroke}
-          className="stroke-forest-700/20 dark:stroke-white/15"
-        />
-        {pct > 0 ? (
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke={`url(#${gradientId})`}
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={`${dash} ${circumference - dash}`}
-          />
-        ) : null}
-      </svg>
-      <span className="absolute text-[10px] font-bold tabular-nums leading-none text-ink">{pct}%</span>
-    </span>
-  )
-}
 
 function StaffFaces({ users }: { users: ProjectServiceStage['assignedUserIds'] }) {
   const people = (users ?? []).filter((user): user is NonNullable<typeof user> => Boolean(user))
@@ -281,6 +233,7 @@ export function ProjectDetailPage() {
     top: number
     left: number
   } | null>(null)
+  const [advancingStageKey, setAdvancingStageKey] = useState('')
   const [punchOpen, setPunchOpen] = useState(false)
   const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
   const [tab, setTab] = useState('overview')
@@ -450,6 +403,26 @@ export function ProjectDetailPage() {
     }
   }
 
+  async function advanceStageStatus(
+    serviceId: string,
+    stage: ProjectServiceStage,
+    nextStatus: Extract<StageStatus, 'in_progress' | 'done'>,
+  ) {
+    if (!canStages || !project || project.status === 'done' || project.recurringBilling?.enabled) {
+      return
+    }
+    const key = `${serviceId}:${stage._id}`
+    setAdvancingStageKey(key)
+    setError('')
+    try {
+      setProject(await projectsService.updateStage(projectId, serviceId, stage._id, { status: nextStatus }))
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setAdvancingStageKey('')
+    }
+  }
+
   function pickPhoto(serviceId: string, stageId: string) {
     photoTarget.current = { serviceId, stageId }
     photoInput.current?.click()
@@ -604,7 +577,7 @@ export function ProjectDetailPage() {
       cell: (stage) => (
         <div className="flex items-center gap-2">
           <Calendar className="size-4 text-muted" />
-          <span>{formatStageDate(stage.dueDate)}</span>
+          <span>{formatDate(stage.dueDate)}</span>
           {isStageLate(stage) ? (
             <Badge variant="warning" icon={<Clock className="size-3" />}>
               Late
@@ -617,7 +590,43 @@ export function ProjectDetailPage() {
       id: 'status',
       header: 'Status',
       className: 'whitespace-nowrap',
-      cell: (stage) => <StageStatusPill status={stage.status} />,
+      cell: (stage) => {
+        const canAdvance =
+          canStages &&
+          project?.status !== 'done' &&
+          !project?.recurringBilling?.enabled &&
+          (stage.status === 'not_started' || stage.status === 'in_progress')
+        const advancing = advancingStageKey === `${service._id}:${stage._id}`
+        return (
+          <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
+            <StageStatusPill status={stage.status} />
+            {canAdvance && stage.status === 'not_started' ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={advancing || saving}
+                icon={<Play className="size-3.5" />}
+                onClick={() => void advanceStageStatus(service._id, stage, 'in_progress')}
+              >
+                {advancing ? 'Updating…' : 'In progress'}
+              </Button>
+            ) : null}
+            {canAdvance && stage.status === 'in_progress' ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={advancing || saving}
+                icon={<Check className="size-3.5" />}
+                onClick={() => void advanceStageStatus(service._id, stage, 'done')}
+              >
+                {advancing ? 'Updating…' : 'Mark as completed'}
+              </Button>
+            ) : null}
+          </div>
+        )
+      },
     },
     {
       id: 'weight',
@@ -735,6 +744,7 @@ export function ProjectDetailPage() {
         </Badge>
       ),
     },
+    createdAtColumn<PunchItem>(),
     {
       id: 'actions',
       header: '',
@@ -1211,7 +1221,7 @@ export function ProjectDetailPage() {
                       {variance.text}
                     </Badge>
                   ) : null}
-                  <ServiceProgressDonut value={service.progressPercent} empty={rows.length === 0} />
+                  <ProgressDonut value={service.progressPercent} empty={rows.length === 0} size={46} stroke={5} />
                 </button>
                 {serviceIsOpen(service._id) ? (
                   <div className="border-t border-white/40 px-4 pt-3 pb-4 dark:border-white/10">
@@ -1277,7 +1287,7 @@ export function ProjectDetailPage() {
                               <p className="pb-2 text-xs text-muted">
                                 Recorded by {projectUserName(service.actualCostRecordedByUserId)}
                                 {service.actualCostRecordedAt
-                                  ? ` · ${service.actualCostRecordedAt.slice(0, 10)}`
+                                  ? ` · ${formatDate(service.actualCostRecordedAt)}`
                                   : ''}
                               </p>
                             ) : null}
@@ -1326,7 +1336,9 @@ export function ProjectDetailPage() {
         </div>
         <DataTable
           columns={punchColumns}
-          data={project.punchList ?? []}
+          data={[...(project.punchList ?? [])].sort((a, b) =>
+            String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')),
+          )}
           getRowId={(item) => item._id}
           emptyMessage="Punch list is clear. Add final fix items before hand-over."
         />
@@ -1404,29 +1416,25 @@ export function ProjectDetailPage() {
               />
             </Field>
             {canPickPeople ? (
-              <div className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                  <Users className="size-4" />
-                  Assigned staff
-                </p>
-                {people.length === 0 ? <p className="text-sm text-muted">No active people to assign.</p> : null}
-                {people.map((member) => (
-                  <Toggle
-                    key={member.userId._id}
-                    label={memberLabel(member)}
-                    checked={stageDraft.assignedUserIds.includes(member.userId._id)}
+              <Field label="Assigned staff" htmlFor="stage-detail-staff">
+                {people.length === 0 ? (
+                  <p className="text-sm text-muted">No active people to assign.</p>
+                ) : (
+                  <MultiSelect
+                    id="stage-detail-staff"
+                    value={stageDraft.assignedUserIds}
                     disabled={!stageEditable}
-                    onChange={(checked) =>
-                      setStageDraft((current) => ({
-                        ...current,
-                        assignedUserIds: checked
-                          ? [...current.assignedUserIds, member.userId._id]
-                          : current.assignedUserIds.filter((id) => id !== member.userId._id),
-                      }))
+                    placeholder="Select staff"
+                    options={people.map((member) => ({
+                      value: member.userId._id,
+                      label: memberStaffOptionLabel(member),
+                    }))}
+                    onChange={(assignedUserIds) =>
+                      setStageDraft((current) => ({ ...current, assignedUserIds }))
                     }
                   />
-                ))}
-              </div>
+                )}
+              </Field>
             ) : (
               <div>
                 <p className="mb-2 text-sm font-medium text-ink">Assigned staff</p>

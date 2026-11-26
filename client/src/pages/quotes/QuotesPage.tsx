@@ -10,10 +10,12 @@ import {
   PageKpis,
   Stack,
   TableName,
+  TrimmedDescription,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { formatWorkLabel } from '../../lib/workCatalog'
 import { quotesService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
@@ -75,7 +77,7 @@ export function QuotesPage() {
       },
       {
         id: 'inflight',
-        label: 'In flight',
+        label: 'In process',
         value: inFlight,
         icon: <Send className="size-5" />,
         tone: 'blue' as const,
@@ -94,31 +96,33 @@ export function QuotesPage() {
     {
       id: 'number',
       header: 'Quote',
+      className: 'w-[26%]',
       cell: (quote) => <TableName name={quote.quoteNumber} description={quote.title} />,
     },
     {
       id: 'client',
       header: 'Client',
-      cell: (quote) => quoteClientName(quote),
+      className: 'w-[18%]',
+      cell: (quote) => (
+        <TrimmedDescription className="mt-0 text-ink" text={quoteClientName(quote)} />
+      ),
     },
     {
       id: 'type',
       header: 'Type',
-      className: 'w-0',
-      cell: (quote) => {
-        const label = formatWorkLabel(quote.workType, quote.projectTypes)
-        return (
-          <div className="w-40 truncate" title={label}>
-            {label}
-          </div>
-        )
-      },
+      className: 'w-[16%]',
+      cell: (quote) => (
+        <TrimmedDescription
+          className="mt-0"
+          text={formatWorkLabel(quote.workType, quote.projectTypes)}
+        />
+      ),
     },
     {
       id: 'total',
       header: 'Total',
       cell: (quote) => money(quote.grandTotal),
-      className: 'w-28',
+      className: 'w-24 whitespace-nowrap',
     },
     {
       id: 'margin',
@@ -128,7 +132,7 @@ export function QuotesPage() {
           {Number(quote.averageMarginPercent || 0).toFixed(1)}%
         </span>
       ),
-      className: 'w-24',
+      className: 'w-20 whitespace-nowrap',
     },
     {
       id: 'status',
@@ -138,7 +142,11 @@ export function QuotesPage() {
           {QUOTE_STATUS_OPTIONS.find((item) => item.value === quote.status)?.label ?? quote.status}
         </Badge>
       ),
-      className: 'w-36',
+      className: 'w-32',
+    },
+    {
+      ...createdAtColumn<QuoteRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 

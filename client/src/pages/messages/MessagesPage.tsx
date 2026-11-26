@@ -20,6 +20,8 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
+import { formatDate, formatDateTime } from '../../lib/formatDate'
 import {
   communicationsService,
   type MessageChannelAttempt,
@@ -110,13 +112,7 @@ function attemptVariant(status?: string) {
 }
 
 function formatWhen(value: string) {
-  return new Date(value).toLocaleString('en-US', {
-    month: 'short',
-    day: '2-digit',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
+  return formatDateTime(value)
 }
 
 function legacyAttempts(row: MessageLogRecord): MessageChannelAttempt[] {
@@ -272,6 +268,7 @@ export function MessagesPage() {
         </span>
       ),
     },
+    createdAtColumn<MessageTemplateRecord>(),
     {
       id: 'actions',
       header: '',
@@ -294,10 +291,12 @@ export function MessagesPage() {
 
   const logColumns: Array<DataTableColumn<MessageLogRecord>> = [
     {
-      id: 'when',
-      header: 'When',
-      className: 'whitespace-nowrap',
-      cell: (row) => formatWhen(row.sentAt),
+      id: 'createdAt',
+      header: 'Created at',
+      className: 'w-32 whitespace-nowrap',
+      cell: (row) => (
+        <span className="text-sm text-muted">{formatDate(row.createdAt ?? row.sentAt)}</span>
+      ),
     },
     { id: 'client', header: 'Client', cell: (row) => row.clientName },
     {

@@ -17,6 +17,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { accessService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import type { ApprovalLimitRecord, RoleRecord } from '../../types/auth'
@@ -165,6 +166,7 @@ export function ApprovalLimitsPage() {
       cell: (limit) => (limit.isActive ? 'Yes' : 'No'),
       className: 'w-24',
     },
+    createdAtColumn<ApprovalLimitRecord>(),
   ]
 
   return (

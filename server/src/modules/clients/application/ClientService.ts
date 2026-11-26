@@ -128,7 +128,7 @@ export class ClientService {
     return paginate(
       ClientModel.find(filter)
         .populate('locationId', 'name code address')
-        .sort({ updatedAt: -1 })
+        .sort({ createdAt: -1 })
         .lean(),
       filter,
       paging,

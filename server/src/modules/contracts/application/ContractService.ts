@@ -150,7 +150,7 @@ export class ContractService {
           .populate('clientId', 'name email phone type')
           .populate('locationId', 'name code')
           .populate('quoteId', 'quoteNumber title grandTotal status workType projectTypes')
-          .sort({ updatedAt: -1 })
+          .sort({ createdAt: -1 })
           .lean(),
         filter,
         paging,

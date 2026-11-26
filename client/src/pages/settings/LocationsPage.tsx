@@ -19,6 +19,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { organizationService } from '../../services'
 import type { GeocodeHit } from '../../services/organization.types'
 import { useAuthStore } from '../../store/authStore'
@@ -157,6 +158,7 @@ export function LocationsPage() {
       cell: (location) => (location.isActive === false ? 'Inactive' : 'Active'),
       className: 'w-28',
     },
+    createdAtColumn<LocationRecord>(),
   ]
 
   return (

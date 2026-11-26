@@ -16,6 +16,7 @@ import {
 import { PermissionResolver, type TenantContext } from './PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
+import { emailCtaButton } from '../../../infrastructure/notifications/emailLayout.js';
 import { AppError } from '../../../shared/errors/AppError.js';
 import { paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import { env } from '../../../config/env.js';
@@ -107,7 +108,7 @@ export class AccessService {
   }
 
   async listRoles(organizationId: string) {
-    return RoleModel.find({ organizationId, deletedAt: null }).sort({ isSystem: -1, name: 1 }).lean();
+    return RoleModel.find({ organizationId, deletedAt: null }).sort({ createdAt: -1 }).lean();
   }
 
   async createCustomRole(actor: TenantContext, raw: unknown) {
@@ -323,8 +324,19 @@ export class AccessService {
       await this.notifications.sendEmail({
         to: email,
         subject: `You're invited to ${env.APP_NAME}`,
-        text: `Accept your invite: ${inviteUrl}`,
-        html: `<p>You have been invited to join a company on ${env.APP_NAME}.</p><p><a href="${inviteUrl}">Accept invite</a></p>`,
+        heading: "You're invited",
+        text: [
+          `You have been invited to join a company on ${env.APP_NAME}.`,
+          '',
+          `Accept your invite: ${inviteUrl}`,
+          '',
+          'This invite expires in 7 days.',
+        ].join('\n'),
+        html: [
+          `<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#152018;">You have been invited to join a company on ${env.APP_NAME}.</p>`,
+          emailCtaButton('Accept invite', inviteUrl),
+          `<p style="margin:0;font-size:14px;line-height:1.55;color:#6d7669;">This invite expires in 7 days.</p>`,
+        ].join(''),
       });
     } else {
       console.info('[invite] email not sent (SMTP not configured)', email, inviteUrl);
@@ -449,6 +461,7 @@ export class AccessService {
     this.permissionResolver.requirePermission(actor, 'approval_limits.manage');
     return ApprovalLimitModel.find({ organizationId: actor.organizationId })
       .populate('roleId', 'name key systemKey')
+      .sort({ createdAt: -1 })
       .lean();
   }
 

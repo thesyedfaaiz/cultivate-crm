@@ -78,6 +78,7 @@ export interface RoleRecord {
   isLocked: boolean
   systemKey?: string
   permissions: Array<{ permissionKey: string; scope: PermissionScope }>
+  createdAt?: string
 }
 
 export interface LocationRecord {
@@ -89,6 +90,7 @@ export interface LocationRecord {
   isPrimary?: boolean
   isActive?: boolean
   address?: ClientAddress
+  createdAt?: string
 }
 
 export interface MemberRecord {
@@ -107,6 +109,7 @@ export interface MemberRecord {
   }
   roleIds: Array<{ _id: string; name: string; key: string; systemKey?: string }>
   locationIds: Array<{ _id: string; name: string; code?: string }>
+  createdAt?: string
 }
 
 export interface InviteRecord {
@@ -118,6 +121,7 @@ export interface InviteRecord {
   inviteUrl?: string
   roleIds: Array<{ _id: string; name: string }>
   locationIds: Array<{ _id: string; name: string }>
+  createdAt?: string
 }
 
 export interface OrganizationDetails {
@@ -168,6 +172,7 @@ export interface ApprovalLimitRecord {
   maxPercent?: number | null
   isActive: boolean
   roleId: { _id: string; name: string; key: string; systemKey?: string }
+  createdAt?: string
 }
 
 export interface AuditRecord {

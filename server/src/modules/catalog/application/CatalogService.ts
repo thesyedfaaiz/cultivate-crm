@@ -137,7 +137,7 @@ export class CatalogService {
       .filter((item) => item.price === 'rate')
       .map((item) => item.id);
     const [page, active, simple, lump, recipe] = await Promise.all([
-      paginate(ServiceModel.find(filter).sort({ name: 1 }).lean(), filter, query),
+      paginate(ServiceModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
       ServiceModel.countDocuments({ ...filter, isActive: { $ne: false } }),
       ServiceModel.countDocuments({ ...filter, pricingMode: 'simple', workType: { $in: rateTypes } }),
       ServiceModel.countDocuments({ ...filter, workType: { $in: lumpTypes } }),
@@ -349,7 +349,7 @@ export class CatalogService {
     if (query.activeOnly !== false) filter.isActive = true;
     if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
     const [page, active] = await Promise.all([
-      paginate(MaterialModel.find(filter).sort({ name: 1 }).lean(), filter, query),
+      paginate(MaterialModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
       MaterialModel.countDocuments({ ...filter, isActive: { $ne: false } }),
     ]);
     return { ...page, counts: { active } };
@@ -510,7 +510,7 @@ export class CatalogService {
     if (query.activeOnly !== false) filter.isActive = true;
     if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
     const [page, active, withRates] = await Promise.all([
-      paginate(VendorModel.find(filter).sort({ name: 1 }).lean(), filter, query),
+      paginate(VendorModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
       VendorModel.countDocuments({ ...filter, isActive: { $ne: false } }),
       VendorModel.countDocuments({ ...filter, 'materials.0': { $exists: true } }),
     ]);

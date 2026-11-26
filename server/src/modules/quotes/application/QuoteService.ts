@@ -468,7 +468,7 @@ export class QuoteService {
         QuoteModel.find(filter)
           .populate('clientId', 'name email phone type')
           .populate('locationId', 'name code')
-          .sort({ updatedAt: -1 })
+          .sort({ createdAt: -1 })
           .lean(),
         filter,
         paging,
@@ -723,7 +723,7 @@ export class QuoteService {
     } catch (error) {
       console.error('[email] quote send failed', error);
       throw AppError.badRequest(
-        'The quote email could not be sent. Check the Gmail app password and try again.',
+        'The quote email could not be sent. Check outbound email settings and try again.',
       );
     }
     quote.status = 'sent';

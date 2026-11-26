@@ -18,6 +18,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { accessService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import type { PermissionDefinition, PermissionScope, RoleRecord } from '../../types/auth'
@@ -268,6 +269,7 @@ export function RolesPage() {
       cell: (role) => (role.isSystem ? 'System' : 'Custom'),
       className: 'w-28',
     },
+    createdAtColumn<RoleRecord>(),
     {
       id: 'actions',
       header: 'Actions',

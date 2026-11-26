@@ -14,12 +14,15 @@ import {
   Select,
   Stack,
   TableName,
+  TrimmedDescription,
   Toggle,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
+import { formatDateTime } from '../../lib/formatDate'
 import { accessService, organizationService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import type {
@@ -167,6 +170,7 @@ export function UsersPage() {
     {
       id: 'person',
       header: 'Person',
+      className: 'w-[28%]',
       cell: (member) => (
         <TableName
           name={`${member.userId.firstName} ${member.userId.lastName}`}
@@ -177,21 +181,38 @@ export function UsersPage() {
     {
       id: 'roles',
       header: 'Roles',
-      cell: (member) => member.roleIds.map((role) => role.name).join(', '),
+      className: 'w-[22%]',
+      cell: (member) => (
+        <TrimmedDescription
+          className="mt-0"
+          text={member.roleIds.map((role) => role.name).join(', ')}
+        />
+      ),
     },
     {
       id: 'locations',
       header: 'Locations',
-      cell: (member) =>
-        member.locationIds.length
-          ? member.locationIds.map((location) => location.name).join(', ')
-          : 'All (via role scope)',
+      className: 'w-[22%]',
+      cell: (member) => (
+        <TrimmedDescription
+          className="mt-0"
+          text={
+            member.locationIds.length
+              ? member.locationIds.map((location) => location.name).join(', ')
+              : 'All (via role scope)'
+          }
+        />
+      ),
     },
     {
       id: 'status',
       header: 'Status',
       cell: (member) => `${member.status}${member.isOwner ? ' · Owner' : ''}`,
-      className: 'w-36',
+      className: 'w-32 whitespace-nowrap',
+    },
+    {
+      ...createdAtColumn<MemberRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 
@@ -199,24 +220,37 @@ export function UsersPage() {
     {
       id: 'email',
       header: 'Email',
-      cell: (invite) => invite.email,
+      className: 'w-[28%]',
+      cell: (invite) => <TrimmedDescription className="mt-0 text-ink" text={invite.email} />,
     },
     {
       id: 'roles',
       header: 'Roles',
-      cell: (invite) => invite.roleIds.map((role) => role.name).join(', '),
+      className: 'w-[18%]',
+      cell: (invite) => (
+        <TrimmedDescription
+          className="mt-0"
+          text={invite.roleIds.map((role) => role.name).join(', ') || '—'}
+        />
+      ),
     },
     {
       id: 'status',
       header: 'Status',
-      cell: (invite) => invite.status,
-      className: 'w-28',
+      className: 'w-28 whitespace-nowrap',
+      cell: (invite) => (invite.status === 'pending' ? 'Invite sent' : invite.status),
     },
     {
       id: 'expires',
       header: 'Expires',
-      cell: (invite) => new Date(invite.expiresAt).toLocaleString(),
-      className: 'w-48',
+      className: 'w-44 whitespace-nowrap',
+      cell: (invite) => (
+        <span className="text-sm text-muted">{formatDateTime(invite.expiresAt)}</span>
+      ),
+    },
+    {
+      ...createdAtColumn<InviteRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 

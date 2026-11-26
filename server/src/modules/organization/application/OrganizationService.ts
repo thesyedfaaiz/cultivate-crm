@@ -24,6 +24,7 @@ export const updateOrganizationSchema = z.object({
       rateStaleDays: z.number().int().min(1).max(3650).optional(),
       defaultWastagePercent: z.number().min(0).max(100).optional(),
       taxPercent: z.number().min(0).max(100).optional(),
+      minMarginPercent: z.number().min(0).max(100).optional(),
     })
     .optional(),
 });
@@ -101,6 +102,9 @@ export class OrganizationService {
     }
     if (settings?.taxPercent !== undefined) {
       $set['settings.taxPercent'] = Math.round(settings.taxPercent * 100) / 100;
+    }
+    if (settings?.minMarginPercent !== undefined) {
+      $set['settings.minMarginPercent'] = Math.round(settings.minMarginPercent * 100) / 100;
     }
     const organization = await OrganizationModel.findByIdAndUpdate(
       actor.organizationId,
@@ -204,7 +208,7 @@ export class OrganizationService {
       organizationId: actor.organizationId,
       deletedAt: null,
     })
-      .sort({ isPrimary: -1, name: 1 })
+      .sort({ createdAt: -1 })
       .lean();
   }
 

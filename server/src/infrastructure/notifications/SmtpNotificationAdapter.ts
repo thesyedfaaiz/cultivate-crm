@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { env } from '../../config/env.js';
+import { buildOutboundEmailHtml } from './emailLayout.js';
 import type { EmailMessage, NotificationPort, SmsMessage } from './NotificationPort.js';
 
 export class SmtpNotificationAdapter implements NotificationPort {
@@ -22,12 +23,20 @@ export class SmtpNotificationAdapter implements NotificationPort {
   }
 
   async sendEmail(message: EmailMessage) {
+    const html = buildOutboundEmailHtml({
+      text: message.text,
+      html: message.html,
+      heading: message.heading,
+      preheader: message.preheader || message.subject,
+    });
+
     await this.transport.sendMail({
       from: env.SMTP_FROM || env.SMTP_USER,
+      ...(env.SMTP_REPLY_TO ? { replyTo: env.SMTP_REPLY_TO } : {}),
       to: message.to,
       subject: message.subject,
       text: message.text,
-      html: message.html,
+      html,
       attachments: message.attachments?.map((file) => ({
         filename: file.filename,
         content: file.content,

@@ -122,6 +122,7 @@ export function CompanySettingsPage() {
           rateStaleDays: Number(org.settings?.rateStaleDays ?? 30),
           defaultWastagePercent: Number(org.settings?.defaultWastagePercent ?? 0),
           taxPercent: Number(org.settings?.taxPercent ?? 8),
+          minMarginPercent: Number(org.settings?.minMarginPercent ?? 30),
         },
       })
       adopt(updated)
@@ -526,7 +527,8 @@ export function CompanySettingsPage() {
                     Calculator
                   </h2>
                   <p className="mt-1 text-sm text-muted">
-                    The tax new quotes start with, the wastage on a new recipe row, and when a vendor rate counts as old.
+                    Tax and wastage defaults for new quotes, the minimum margin before a line is flagged Low, and when a
+                    vendor rate counts as old.
                   </p>
                 </div>
                 <Row>
@@ -551,6 +553,31 @@ export function CompanySettingsPage() {
                           settings: {
                             ...org.settings,
                             taxPercent: Number(event.target.value || 0),
+                          },
+                        })
+                      }
+                    />
+                  </Field>
+                  <Field
+                    label="Minimum margin %"
+                    htmlFor="min-margin-percent"
+                    hint="Quote lines below this profit % show a Low flag and may need approval."
+                  >
+                    <Input
+                      leadingIcon={<Percent className="size-4" />}
+                      id="min-margin-percent"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      disabled={!canUpdate}
+                      value={org.settings?.minMarginPercent ?? 30}
+                      onChange={(event) =>
+                        setOrg({
+                          ...org,
+                          settings: {
+                            ...org.settings,
+                            minMarginPercent: Number(event.target.value || 0),
                           },
                         })
                       }

@@ -35,6 +35,12 @@ const envSchema = z.object({
     .optional()
     .default('')
     .transform((value) => value.trim()),
+  /** Human inbox for Reply. Change later without touching From (Resend). */
+  SMTP_REPLY_TO: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.trim()),
   /** Addresses are geocoded server-side on write; 'none' disables lookups. */
   GEOCODER_PROVIDER: z.enum(['none', 'nominatim']).default('nominatim'),
   GEOCODER_USER_AGENT: z.string().default('CultivateCRM/1.0 (support@cultivate.local)'),

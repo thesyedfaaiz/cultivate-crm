@@ -269,7 +269,7 @@ export class ProjectService {
           .populate('services.stages.assignedUserIds', 'firstName lastName email')
           .populate('services.actualCostRecordedByUserId', 'firstName lastName email')
           .populate('punchList.assignedToUserId', 'firstName lastName email')
-          .sort({ updatedAt: -1 })
+          .sort({ createdAt: -1 })
           .lean(),
         filter,
         paging,

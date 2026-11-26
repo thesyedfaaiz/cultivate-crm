@@ -8,7 +8,11 @@ export interface EmailMessage {
   to: string;
   subject: string;
   text: string;
+  /** Inner HTML only; the shared layout wraps every outbound message. */
   html?: string;
+  /** Optional heading shown inside the shared template. */
+  heading?: string;
+  preheader?: string;
   attachments?: EmailAttachment[];
 }
 

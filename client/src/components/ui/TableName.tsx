@@ -1,16 +1,13 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
-/** One-line width shared by every description under a table name. */
-const TRIM = 'w-72 max-w-full'
-
 function clean(text?: string | null) {
   return text?.replace(/\s+/g, ' ').trim() ?? ''
 }
 
 /**
- * Description under a table name. Stays one fixed width. On hover the text
- * slides left inside that same width so the rest can be read.
+ * One-line trimmed text. Width follows the parent (table cell / card).
+ * On hover, overflow slides so the full value can be read.
  */
 export function TrimmedDescription({
   text,
@@ -40,9 +37,10 @@ export function TrimmedDescription({
   return (
     <div
       ref={boxRef}
-      className={cn('relative mt-0.5 overflow-hidden text-sm text-muted', TRIM, className)}
+      className={cn('relative mt-0.5 w-full min-w-0 overflow-hidden text-sm text-muted', className)}
       onMouseEnter={play}
       onMouseLeave={() => setShift(0)}
+      title={value}
     >
       <span
         ref={probeRef}
@@ -71,7 +69,7 @@ export function TrimmedDescription({
   )
 }
 
-/** Name, optional badge, and the shared trimmed description line. */
+/** Name, optional badge, and a trimmed description that fills the cell. */
 export function TableName({
   name,
   description,
@@ -83,13 +81,22 @@ export function TableName({
   addon?: ReactNode
   className?: string
 }) {
+  const nameText = typeof name === 'string' || typeof name === 'number' ? String(name) : null
+
   return (
-    <div className={cn('min-w-0', TRIM, className)}>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <strong className="min-w-0 truncate text-ink">{name}</strong>
+    <div className={cn('w-full min-w-0', className)}>
+      <div className="flex min-w-0 items-center gap-2">
+        {nameText !== null ? (
+          <TrimmedDescription
+            text={nameText}
+            className="mt-0 flex-1 text-sm font-semibold text-ink"
+          />
+        ) : (
+          <strong className="min-w-0 truncate text-ink">{name}</strong>
+        )}
         {addon}
       </div>
-      <TrimmedDescription text={description} className={className} />
+      <TrimmedDescription text={description} />
     </div>
   )
 }

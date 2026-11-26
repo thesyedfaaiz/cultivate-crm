@@ -19,6 +19,7 @@ import { usePagedList } from '../../hooks/usePagedList'
 import { formatWorkLabel, isLumpSumWork } from '../../lib/workCatalog'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { PRICING_MODE_OPTIONS, type ServiceRecord } from '../../types/catalog'
 
 export function ServicesPage() {
@@ -81,6 +82,7 @@ export function ServicesPage() {
     {
       id: 'name',
       header: 'Service',
+      className: 'w-[32%]',
       cell: (service) => (
         <TableName
           name={service.name}
@@ -91,7 +93,8 @@ export function ServicesPage() {
     },
     {
       id: 'projectTypes',
-      header: 'Project types',
+      header: 'Types',
+      className: 'w-[18%]',
       cell: (service) => (
         <TrimmedDescription
           className="mt-0"
@@ -102,6 +105,7 @@ export function ServicesPage() {
     {
       id: 'mode',
       header: 'Pricing',
+      className: 'w-[9rem]',
       cell: (service) => (
         <Badge
           variant={service.pricingMode === 'material' ? 'orange' : 'forest'}
@@ -122,14 +126,14 @@ export function ServicesPage() {
     {
       id: 'stages',
       header: 'Stages',
-      className: 'w-24',
+      className: 'w-[4.5rem]',
       cell: (service) => (service.stages?.length ? String(service.stages.length) : '—'),
     },
     {
       id: 'unit',
       header: 'Unit',
       cell: (service) => service.unit,
-      className: 'w-20',
+      className: 'w-14',
     },
     {
       id: 'sell',
@@ -138,7 +142,11 @@ export function ServicesPage() {
         isLumpSumWork(service.workType) || service.pricingMode === 'simple'
           ? `$${Number(service.sellPrice).toFixed(2)}`
           : 'Recipe',
-      className: 'w-28',
+      className: 'w-24 whitespace-nowrap',
+    },
+    {
+      ...createdAtColumn<ServiceRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 

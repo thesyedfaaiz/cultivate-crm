@@ -15,6 +15,7 @@ import {
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { accessService, quotesService } from '../../services'
 import type { ApprovalRequestRecord } from '../../types/auth'
 import { money, type QuoteRecord } from '../../types/quote'
@@ -135,6 +136,7 @@ export function ApprovalQueue({
       className: 'w-24',
       cell: (quote) => `${Math.round(quote.averageMarginPercent ?? 0)}%`,
     },
+    createdAtColumn<QuoteRecord>(),
     {
       id: 'actions',
       header: '',
@@ -195,6 +197,7 @@ export function ApprovalQueue({
       className: 'w-28',
       cell: (item) => money(item.metadata?.value ?? (item.requestedAmountCents ?? 0) / 100),
     },
+    createdAtColumn<ApprovalRequestRecord>(),
     {
       id: 'actions',
       header: '',

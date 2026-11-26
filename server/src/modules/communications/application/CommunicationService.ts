@@ -121,6 +121,7 @@ function summarizeOutcome(attempts: ChannelAttempt[]): {
 function serializeLog(row: {
   _id: Types.ObjectId;
   sentAt: Date;
+  createdAt?: Date;
   templateKey: string;
   templateName: string;
   clientId?: Types.ObjectId | null;
@@ -149,6 +150,7 @@ function serializeLog(row: {
   return {
     _id: String(row._id),
     sentAt: row.sentAt,
+    createdAt: row.createdAt ?? row.sentAt,
     templateKey: row.templateKey,
     templateName: row.templateName,
     clientId: row.clientId ? String(row.clientId) : undefined,
@@ -179,7 +181,7 @@ export class CommunicationService {
   async listTemplates(actor: TenantContext) {
     this.permissionResolver.requirePermission(actor, 'communications.view');
     await this.ensureTemplates(actor.organizationId);
-    return MessageTemplateModel.find({ organizationId: actor.organizationId }).sort({ createdAt: 1 }).lean();
+    return MessageTemplateModel.find({ organizationId: actor.organizationId }).sort({ createdAt: -1 }).lean();
   }
 
   async updateTemplate(actor: TenantContext, templateId: string, raw: unknown) {
@@ -208,7 +210,7 @@ export class CommunicationService {
     const filter = { organizationId: actor.organizationId };
     const [items, total] = await Promise.all([
       MessageLogModel.find(filter)
-        .sort({ sentAt: -1 })
+        .sort({ createdAt: -1 })
         .skip((paging.page - 1) * paging.pageSize)
         .limit(paging.pageSize)
         .lean(),

@@ -11,6 +11,10 @@ import { OrganizationBootstrapService } from '../../organization/application/Org
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
+import {
+  emailCtaButton,
+  escapeHtml,
+} from '../../../infrastructure/notifications/emailLayout.js';
 import { hashPassword, verifyPassword } from '../../../infrastructure/security/password.js';
 import {
   createAuthTokens,
@@ -359,8 +363,21 @@ export class AuthService {
     await this.notifications.sendEmail({
       to: user.email,
       subject: `${env.APP_NAME} password reset`,
-      text: `Reset your password: ${resetUrl}`,
-      html: `<p>Reset your password:</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
+      heading: 'Reset your password',
+      text: [
+        'We received a request to reset your Cultivate CRM password.',
+        '',
+        `Open this link to choose a new password (expires in 1 hour):`,
+        resetUrl,
+        '',
+        'If you did not request this, you can ignore this email.',
+      ].join('\n'),
+      html: [
+        `<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#152018;">We received a request to reset your Cultivate CRM password.</p>`,
+        emailCtaButton('Choose a new password', resetUrl),
+        `<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:#6d7669;">This link expires in 1 hour. If you did not request a reset, you can ignore this email.</p>`,
+        `<p style="margin:0;font-size:13px;color:#6d7669;">Account: ${escapeHtml(user.email)}</p>`,
+      ].join(''),
     });
 
     return { message: 'If that email exists, a reset link was sent' };

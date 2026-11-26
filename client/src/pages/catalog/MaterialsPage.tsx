@@ -14,12 +14,14 @@ import {
   SearchInput,
   Select,
   Stack,
+  TableName,
   Toggle,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import { MATERIAL_UNIT_OPTIONS, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
@@ -120,17 +122,25 @@ export function MaterialsPage() {
     {
       id: 'name',
       header: 'Material',
-      cell: (material) => <strong>{material.name}</strong>,
+      className: 'w-[45%]',
+      cell: (material) => <TableName name={material.name} />,
     },
-    { id: 'unit', header: 'Unit', cell: (material) => material.defaultUnit },
+    {
+      id: 'unit',
+      header: 'Unit',
+      className: 'w-16',
+      cell: (material) => material.defaultUnit,
+    },
     {
       id: 'cost',
       header: 'Manual cost',
+      className: 'w-28 whitespace-nowrap',
       cell: (material) => money(material.manualCost),
     },
     {
       id: 'status',
       header: 'Status',
+      className: 'w-28',
       cell: (material) => (
         <Badge
           variant={material.isActive ? 'forest' : 'cream'}
@@ -139,6 +149,10 @@ export function MaterialsPage() {
           {material.isActive ? 'Active' : 'Archived'}
         </Badge>
       ),
+    },
+    {
+      ...createdAtColumn<MaterialRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 

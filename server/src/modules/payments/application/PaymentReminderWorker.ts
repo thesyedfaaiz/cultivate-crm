@@ -23,7 +23,11 @@ function addDays(date: Date, days: number) {
 }
 
 function formatDate(date: Date) {
-  return date.toISOString().slice(0, 10);
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 /**

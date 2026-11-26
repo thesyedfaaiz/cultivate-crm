@@ -11,6 +11,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { accessService } from '../../services'
 import type { AuditRecord } from '../../types/auth'
 
@@ -55,12 +56,7 @@ export function AuditPage() {
   }, [entries.counts, entries.total])
 
   const columns: Array<DataTableColumn<AuditRecord>> = [
-    {
-      id: 'when',
-      header: 'When',
-      cell: (entry) => new Date(entry.createdAt).toLocaleString(),
-      className: 'w-48',
-    },
+    createdAtColumn<AuditRecord>(),
     {
       id: 'actor',
       header: 'Actor',

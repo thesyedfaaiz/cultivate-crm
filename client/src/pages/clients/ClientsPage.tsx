@@ -21,6 +21,7 @@ import {
 } from '../../components/ui'
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { clientsService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
@@ -135,6 +136,7 @@ export function ClientsPage() {
       {
         id: 'name',
         header: 'Client',
+        className: 'w-[26%]',
         cell: (client) => (
           <TableName name={client.name} description={client.email || client.phone || 'No contact yet'} />
         ),
@@ -147,16 +149,20 @@ export function ClientsPage() {
             {CLIENT_TYPE_OPTIONS.find((item) => item.value === client.type)?.label ?? client.type}
           </Badge>
         ),
-        className: 'w-36',
+        className: 'w-32',
       },
       {
         id: 'location',
         header: 'Location',
-        cell: (client) => clientLocationName(client),
+        className: 'w-[14%]',
+        cell: (client) => (
+          <TrimmedDescription className="mt-0" text={clientLocationName(client)} />
+        ),
       },
       {
         id: 'address',
         header: 'Address',
+        className: 'w-[22%]',
         cell: (client) => (
           <TrimmedDescription className="mt-0 text-ink" text={formatClientAddress(client.address)} />
         ),
@@ -171,6 +177,10 @@ export function ClientsPage() {
           </Badge>
         ),
         className: 'w-28',
+      },
+      {
+        ...createdAtColumn<ClientRecord>(),
+        className: 'w-[7.5rem] whitespace-nowrap',
       },
     ],
     [],

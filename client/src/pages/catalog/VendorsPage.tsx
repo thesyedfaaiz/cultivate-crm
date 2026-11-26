@@ -15,6 +15,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import type { VendorRecord } from '../../types/catalog'
@@ -63,6 +64,7 @@ export function VendorsPage() {
     {
       id: 'name',
       header: 'Vendor',
+      className: 'w-[40%]',
       cell: (vendor) => (
         <TableName name={vendor.name} description={vendor.region || vendor.contactName || '—'} />
       ),
@@ -70,16 +72,19 @@ export function VendorsPage() {
     {
       id: 'rates',
       header: 'Rates',
+      className: 'w-20',
       cell: (vendor) => vendor.materials.length,
     },
     {
       id: 'freight',
       header: 'Delivery',
+      className: 'w-28 whitespace-nowrap',
       cell: (vendor) => (vendor.freightAmount > 0 ? money(vendor.freightAmount) : '—'),
     },
     {
       id: 'status',
       header: 'Status',
+      className: 'w-28',
       cell: (vendor) => (
         <Badge
           variant={vendor.isActive ? 'forest' : 'cream'}
@@ -90,6 +95,10 @@ export function VendorsPage() {
           {vendor.isActive ? 'Active' : 'Archived'}
         </Badge>
       ),
+    },
+    {
+      ...createdAtColumn<VendorRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 

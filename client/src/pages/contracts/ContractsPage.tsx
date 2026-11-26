@@ -9,10 +9,12 @@ import {
   PageKpis,
   Stack,
   TableName,
+  TrimmedDescription,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { createdAtColumn } from '../../lib/createdAtColumn'
 import { contractsService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
@@ -85,24 +87,30 @@ export function ContractsPage() {
     {
       id: 'number',
       header: 'Contract',
+      className: 'w-[28%]',
       cell: (contract) => <TableName name={contract.contractNumber} description={contract.title} />,
     },
     {
       id: 'client',
       header: 'Client',
-      cell: (contract) => contractClientName(contract),
+      className: 'w-[20%]',
+      cell: (contract) => (
+        <TrimmedDescription className="mt-0 text-ink" text={contractClientName(contract)} />
+      ),
     },
     {
       id: 'quote',
       header: 'Quote',
-      cell: (contract) => contractQuoteLabel(contract),
-      className: 'w-28',
+      cell: (contract) => (
+        <TrimmedDescription className="mt-0" text={contractQuoteLabel(contract)} />
+      ),
+      className: 'w-[14%]',
     },
     {
       id: 'value',
       header: 'Current value',
       cell: (contract) => money(contract.currentValue),
-      className: 'w-32',
+      className: 'w-28 whitespace-nowrap',
     },
     {
       id: 'status',
@@ -114,6 +122,10 @@ export function ContractsPage() {
         </Badge>
       ),
       className: 'w-28',
+    },
+    {
+      ...createdAtColumn<ContractRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
     },
   ]
 

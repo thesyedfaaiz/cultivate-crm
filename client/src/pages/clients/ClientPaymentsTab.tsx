@@ -17,6 +17,8 @@ import {
 } from '../../components/ui'
 import type { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
+import { createdAtColumn } from '../../lib/createdAtColumn'
+import { formatDate } from '../../lib/formatDate'
 import { paymentsService } from '../../services'
 import type { PaymentPage } from '../../services/payments.types'
 import { money } from '../../types/quote'
@@ -117,9 +119,11 @@ export function ClientPaymentsTab({
   const columns: Array<DataTableColumn<PaymentRecord>> = [
     {
       id: 'date',
-      header: 'Date',
+      header: 'Paid at',
       className: 'w-32',
-      cell: (payment) => payment.paidAt.slice(0, 10),
+      cell: (payment) => (
+        <span className="text-sm text-muted">{formatDate(payment.paidAt)}</span>
+      ),
     },
     {
       id: 'contract',
@@ -137,6 +141,7 @@ export function ClientPaymentsTab({
       header: 'Note',
       cell: (payment) => payment.note || payment.recordedByName || '—',
     },
+    createdAtColumn<PaymentRecord>(),
     {
       id: 'actions',
       header: '',

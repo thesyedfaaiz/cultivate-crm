@@ -31,11 +31,14 @@ import {
   Select,
   Stack,
   TableName,
+  TrimmedDescription,
   crumb,
   type DataTableColumn,
   type MapMarker,
 } from '../components/ui'
 import { getErrorMessage } from '../lib/api'
+import { createdAtColumn } from '../lib/createdAtColumn'
+import { formatDate } from '../lib/formatDate'
 import { collectPages } from '../services/pagination'
 import { cn } from '../lib/cn'
 import {
@@ -111,10 +114,7 @@ function PortfolioThumb({ item, large = false }: { item: PortfolioItem; large?: 
 }
 
 function formatCardDate(value?: string) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+  return formatDate(value)
 }
 
 export function DashboardPage() {
@@ -263,6 +263,7 @@ export function DashboardPage() {
       className: 'w-32',
       cell: (item) => healthBadge(item.health),
     },
+    createdAtColumn<PortfolioItem>(),
   ]
 
   return (
@@ -453,7 +454,11 @@ function GridView({
                     </div>
                   </div>
                 </div>
-                <div className="mt-2.5">
+                <TrimmedDescription
+                  text={item.projectTitle || item.projectNumber || item.name}
+                  className="mt-1.5 text-left text-xs font-semibold text-ink"
+                />
+                <div className="mt-2">
                   <ProgressBar
                     value={item.progressPercent}
                     empty={!item.hasProgress}

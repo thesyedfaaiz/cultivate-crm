@@ -28,6 +28,7 @@ export interface MaterialRecord {
   defaultUnit: MaterialUnit
   manualCost: number
   isActive: boolean
+  createdAt?: string
 }
 
 export interface VendorRate {
@@ -51,6 +52,7 @@ export interface VendorRecord {
   notes?: string
   isActive: boolean
   materials: VendorRate[]
+  createdAt?: string
 }
 
 /** Named steps copied onto a project when this service is sold. Weights sum to 100. */
@@ -75,6 +77,7 @@ export interface ServiceRecord {
   stages?: ServiceStageTemplate[]
   isDesign?: boolean
   isActive: boolean
+  createdAt?: string
 }
 
 export const SERVICE_UNIT_OPTIONS: ServiceUnit[] = ['SF', 'LF', 'EA', 'CY', 'HR', 'LS', 'JOB']

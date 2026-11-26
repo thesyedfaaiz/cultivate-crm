@@ -73,7 +73,7 @@ export class PaymentService {
         PaymentModel.find(filter)
           .populate('contractId', 'contractNumber title status currentValue')
           .populate('recordedByUserId', 'firstName lastName')
-          .sort({ paidAt: -1, createdAt: -1 })
+          .sort({ createdAt: -1 })
           .lean(),
         filter,
         paging,
