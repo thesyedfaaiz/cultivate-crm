@@ -1169,7 +1169,9 @@ export function ProjectDetailPage() {
             {canViewPayments ? (
               <div className="rounded-xl border border-white/50 bg-white/40 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">Payments</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                    Client payments
+                  </p>
                   <button
                     type="button"
                     className="text-xs font-semibold text-forest-700 underline underline-offset-2 dark:text-forest-300"
@@ -1188,7 +1190,7 @@ export function ProjectDetailPage() {
                   return (
                     <div className="space-y-1.5 text-sm">
                       <div className="flex justify-between gap-3">
-                        <span className="text-muted">Received</span>
+                        <span className="text-muted">Received / contract</span>
                         <span className="font-semibold">
                           {money(received)}
                           {value > 0 ? (
@@ -1206,6 +1208,9 @@ export function ProjectDetailPage() {
                         <span className="text-muted">Balance due</span>
                         <span className="font-semibold">{money(balance)}</span>
                       </div>
+                      <p className="pt-1 text-[11px] text-muted">
+                        Contract amount the client owes — separate from job cost below.
+                      </p>
                     </div>
                   )
                 })()}
@@ -1218,7 +1223,9 @@ export function ProjectDetailPage() {
             ) : null}
             {canViewCosts && !project.recurringBilling?.enabled ? (
               <div className="rounded-xl border border-white/50 bg-white/40 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Cost rollup</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+                  Job cost rollup
+                </p>
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between gap-3">
                     <span className="text-muted">Expected</span>

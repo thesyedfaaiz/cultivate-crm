@@ -41,7 +41,8 @@ export function ClientPaymentsTab({
         <div>
           <h3 className="text-base font-bold text-ink">Payment overview</h3>
           <p className="text-sm text-muted">
-            Totals across this client. Open a project to record or void payments.
+            Client payments against contracts (not job cost). Open a project to record or void —
+            amounts are not edited in place.
           </p>
         </div>
       </div>

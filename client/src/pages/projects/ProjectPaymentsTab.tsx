@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Calendar, Check, DollarSign, FileText, Plus, Trash2, Wallet } from 'lucide-react'
+import { Calendar, Check, DollarSign, FileText, Plus, RotateCcw, Wallet } from 'lucide-react'
 import {
   Alert,
   Button,
@@ -29,6 +29,11 @@ function todayInput() {
   return `${now.getFullYear()}-${month}-${day}`
 }
 
+function paidAtInput(value: string) {
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value)
+  return match?.[1] ?? todayInput()
+}
+
 export function ProjectPaymentsTab({
   projectId,
   canRecord,
@@ -40,16 +45,37 @@ export function ProjectPaymentsTab({
 }) {
   const summary = payments.result.summary
   const contract = summary?.contract ?? summary?.contracts?.[0]
-  const balance = contract?.balance ?? 0
-  const canAdd = canRecord && balance > 0.004
+  const listedReceived = contract?.received ?? summary?.received ?? 0
+  const listedBalance = contract?.balance ?? 0
 
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
+  const [correcting, setCorrecting] = useState(false)
+  /** Bridge until list summary absorbs a just-voided amount (priorReceived → priorReceived - freed). */
+  const [voidBridge, setVoidBridge] = useState<{ freed: number; priorReceived: number } | null>(null)
   const [form, setForm] = useState({ amount: '', paidAt: todayInput(), note: '' })
+
+  const voidCredit =
+    voidBridge && listedReceived > voidBridge.priorReceived - voidBridge.freed + 0.004
+      ? voidBridge.freed
+      : 0
+  const balance = listedBalance + voidCredit
+  const received = Math.max(0, listedReceived - voidCredit)
+  const canAdd = canRecord && balance > 0.004
+
+  function closeForm() {
+    if (saving) return
+    setOpen(false)
+    setCorrecting(false)
+    setVoidBridge(null)
+    setFormError('')
+  }
 
   function openForm() {
     setForm({ amount: '', paidAt: todayInput(), note: '' })
+    setCorrecting(false)
+    setVoidBridge(null)
     setFormError('')
     setOpen(true)
   }
@@ -75,6 +101,8 @@ export function ProjectPaymentsTab({
         note: form.note.trim() || undefined,
       })
       setOpen(false)
+      setCorrecting(false)
+      setVoidBridge(null)
       payments.reload()
     } catch (err) {
       setFormError(getErrorMessage(err))
@@ -83,10 +111,26 @@ export function ProjectPaymentsTab({
     }
   }
 
-  async function voidPayment(paymentId: string) {
+  async function voidAndRerecord(payment: PaymentRecord) {
+    if (
+      !window.confirm(
+        `Void ${money(payment.amount)} and re-record a corrected payment?\n\nThe original stays in the audit trail — amounts are never edited in place.`,
+      )
+    ) {
+      return
+    }
     setSaving(true)
+    setFormError('')
     try {
-      await paymentsService.void(paymentId)
+      await paymentsService.void(payment._id)
+      setVoidBridge({ freed: payment.amount, priorReceived: listedReceived })
+      setForm({
+        amount: String(payment.amount),
+        paidAt: paidAtInput(payment.paidAt),
+        note: payment.note?.trim() || '',
+      })
+      setCorrecting(true)
+      setOpen(true)
       payments.reload()
     } catch (err) {
       setFormError(getErrorMessage(err))
@@ -107,13 +151,22 @@ export function ProjectPaymentsTab({
     {
       id: 'amount',
       header: 'Amount',
-      className: 'w-32 whitespace-nowrap',
+      className: 'w-28 whitespace-nowrap',
       cell: (payment) => <strong>{money(payment.amount)}</strong>,
     },
     {
       id: 'note',
       header: 'Note',
-      cell: (payment) => payment.note || payment.recordedByName || '—',
+      className: 'w-[28%]',
+      cell: (payment) => payment.note?.trim() || '—',
+    },
+    {
+      id: 'recordedBy',
+      header: 'Recorded by',
+      className: 'w-[18%]',
+      cell: (payment) => (
+        <span className="text-sm text-muted">{payment.recordedByName || '—'}</span>
+      ),
     },
     createdAtColumn<PaymentRecord>(),
     {
@@ -123,14 +176,16 @@ export function ProjectPaymentsTab({
       cell: (payment) =>
         canRecord ? (
           <IconButton
-            aria-label="Void payment"
+            aria-label="Void and re-record payment"
+            title="Void & re-record"
             tone="danger"
+            disabled={saving}
             onClick={(event) => {
               event.stopPropagation()
-              void voidPayment(payment._id)
+              void voidAndRerecord(payment)
             }}
           >
-            <Trash2 className="size-3.5" />
+            <RotateCcw className="size-3.5" />
           </IconButton>
         ) : null,
     },
@@ -138,7 +193,7 @@ export function ProjectPaymentsTab({
 
   const paidPercent =
     contract && contract.currentValue > 0
-      ? Math.min(100, Math.round((contract.received / contract.currentValue) * 100))
+      ? Math.min(100, Math.round((received / contract.currentValue) * 100))
       : 0
 
   return (
@@ -174,16 +229,17 @@ export function ProjectPaymentsTab({
         items={[
           {
             id: 'value',
-            label: 'Contract value',
+            label: 'Client owes',
             value: money(contract?.currentValue ?? 0),
+            hint: 'Contract sell value — not job cost / budget',
             icon: <DollarSign className="size-5" />,
             tone: 'blue',
           },
           {
             id: 'received',
             label: 'Received',
-            value: money(contract?.received ?? summary?.received ?? 0),
-            hint: contract ? `${paidPercent}% of contract` : undefined,
+            value: money(received),
+            hint: contract ? `${Math.max(0, paidPercent)}% of contract` : undefined,
             icon: <Check className="size-5" />,
             tone: 'forest',
           },
@@ -191,13 +247,20 @@ export function ProjectPaymentsTab({
             id: 'balance',
             label: 'Balance due',
             value: money(Math.max(0, balance)),
+            hint: 'Still unpaid on this contract',
             icon: <Wallet className="size-5" />,
             tone: 'gold',
           },
         ]}
       />
 
-      {!payments.initialLoading && canRecord && !canAdd ? (
+      <p className="text-xs text-muted">
+        Payments track what the client paid against the contract. Project budget / actual cost are job
+        costs and may differ. Corrections use void &amp; re-record so the audit trail stays intact —
+        amounts are never edited in place.
+      </p>
+
+      {!payments.initialLoading && canRecord && !canAdd && !open ? (
         <p className="text-sm text-muted">
           {contract
             ? 'This project contract is paid in full.'
@@ -219,17 +282,19 @@ export function ProjectPaymentsTab({
 
       <Drawer
         open={open}
-        onClose={() => !saving && setOpen(false)}
+        onClose={closeForm}
         icon={<DollarSign className="size-5" />}
-        title="Record payment"
+        title={correcting ? 'Re-record payment' : 'Record payment'}
         description={
-          contract
-            ? `Received amount against ${contract.contractNumber}. Remaining ${money(balance)}.`
-            : 'Received amount against this project’s contract.'
+          correcting
+            ? `Previous payment was voided (kept in audit). Enter the corrected amount. Remaining ${money(balance)}.`
+            : contract
+              ? `Client payment against ${contract.contractNumber}. Remaining ${money(balance)}. To correct later, void & re-record.`
+              : 'Client payment against this project’s contract. To correct later, void & re-record.'
         }
         footer={
           <>
-            <Button type="button" variant="ghost" disabled={saving} onClick={() => setOpen(false)}>
+            <Button type="button" variant="ghost" disabled={saving} onClick={closeForm}>
               Cancel
             </Button>
             <Button
@@ -238,13 +303,18 @@ export function ProjectPaymentsTab({
               disabled={saving}
               icon={<Check className="size-4" />}
             >
-              {saving ? 'Saving…' : 'Save payment'}
+              {saving ? 'Saving…' : correcting ? 'Save corrected payment' : 'Save payment'}
             </Button>
           </>
         }
       >
         <form id="project-record-payment-form" className="space-y-3" onSubmit={onSubmit}>
           {formError ? <Alert variant="error">{formError}</Alert> : null}
+          {correcting ? (
+            <Alert variant="info">
+              Original row stays voided for the audit trail. This creates a new payment record.
+            </Alert>
+          ) : null}
           <Field label="Amount" htmlFor="project-payment-amount" requiredMark>
             <Input
               leadingIcon={<DollarSign className="size-4" />}

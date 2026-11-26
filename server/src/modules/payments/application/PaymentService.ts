@@ -101,9 +101,11 @@ export class PaymentService {
 
   private async listForClient(actor: TenantContext, clientId: string, paging: PageQuery) {
     const client = await this.loadClient(actor, clientId, 'payments.view');
+    // Prefer ObjectIds from loaded docs — aggregate() does not cast strings.
+    const organizationId = client.organizationId;
 
     const filter = {
-      organizationId: actor.organizationId,
+      organizationId,
       clientId: client._id,
       deletedAt: null,
     };
@@ -119,11 +121,11 @@ export class PaymentService {
         paging,
       ),
       PaymentModel.aggregate<{ _id: Types.ObjectId; received: number }>([
-        { $match: { organizationId: client.organizationId, clientId: client._id, deletedAt: null } },
+        { $match: filter },
         { $group: { _id: '$contractId', received: { $sum: '$amount' } } },
       ]),
       ContractModel.find({
-        organizationId: actor.organizationId,
+        organizationId,
         clientId: client._id,
         deletedAt: null,
         status: { $in: PAYABLE_STATUSES },
@@ -132,7 +134,7 @@ export class PaymentService {
         .sort({ createdAt: -1 })
         .lean(),
       ProjectModel.find({
-        organizationId: actor.organizationId,
+        organizationId,
         clientId: client._id,
         deletedAt: null,
       })
@@ -203,9 +205,11 @@ export class PaymentService {
     if (!project) throw AppError.notFound('Project not found');
 
     const client = await this.loadClient(actor, String(project.clientId), 'payments.view');
+    // Prefer ObjectIds from loaded docs — aggregate() does not cast strings.
+    const organizationId = client.organizationId;
     const contract = await ContractModel.findOne({
       _id: project.contractId,
-      organizationId: actor.organizationId,
+      organizationId,
       clientId: client._id,
       deletedAt: null,
     })
@@ -214,7 +218,7 @@ export class PaymentService {
     if (!contract) throw AppError.notFound('Contract not found for this project');
 
     const filter = {
-      organizationId: actor.organizationId,
+      organizationId,
       contractId: contract._id,
       deletedAt: null,
     };
@@ -333,14 +337,16 @@ export class PaymentService {
       );
     }
 
+    const paidAt = parsePaidDay(input.paidAt);
+    const note = input.note?.trim() || undefined;
     const payment = await PaymentModel.create({
-      organizationId: actor.organizationId,
+      organizationId: client.organizationId,
       clientId: client._id,
       contractId: contract._id,
       locationId: contract.locationId,
       amount: fromCents(amountCents),
-      paidAt: parsePaidDay(input.paidAt),
-      note: input.note?.trim() || undefined,
+      paidAt,
+      note,
       recordedByUserId: actor.userId,
     });
 
@@ -354,6 +360,9 @@ export class PaymentService {
       metadata: {
         clientId: String(client._id),
         contractId: String(contract._id),
+        amount: fromCents(amountCents),
+        paidAt: paidAt.toISOString().slice(0, 10),
+        ...(note ? { note } : {}),
         ...(projectId ? { projectId } : {}),
       },
     });
@@ -378,6 +387,15 @@ export class PaymentService {
       locationId: String(payment.locationId),
     });
 
+    // Soft-delete only — never mutate amount/date on the original row (audit trail).
+    const snapshot = {
+      clientId: String(payment.clientId),
+      contractId: String(payment.contractId),
+      amount: Number(payment.amount),
+      paidAt: payment.paidAt instanceof Date ? payment.paidAt.toISOString().slice(0, 10) : String(payment.paidAt),
+      note: payment.note || undefined,
+      recordedByUserId: payment.recordedByUserId ? String(payment.recordedByUserId) : undefined,
+    };
     payment.deletedAt = new Date();
     await payment.save();
 
@@ -387,11 +405,15 @@ export class PaymentService {
       action: 'payments.void',
       resourceType: 'payment',
       resourceId: String(payment._id),
-      summary: `Voided a payment of ${Number(payment.amount).toFixed(2)}`,
-      metadata: { clientId: String(payment.clientId), contractId: String(payment.contractId) },
+      summary: `Voided a payment of ${snapshot.amount.toFixed(2)} (re-record to correct)`,
+      metadata: snapshot,
     });
 
-    return { id: String(payment._id), deleted: true };
+    return {
+      id: String(payment._id),
+      deleted: true,
+      voided: snapshot,
+    };
   }
 
   private async loadClient(actor: TenantContext, clientId: string, permissionKey: string) {
