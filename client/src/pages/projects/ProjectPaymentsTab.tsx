@@ -3,6 +3,7 @@ import { Calendar, Check, DollarSign, FileText, Plus, RotateCcw, Wallet } from '
 import {
   Alert,
   Button,
+  ConfirmDialog,
   DataTable,
   Drawer,
   Field,
@@ -52,6 +53,7 @@ export function ProjectPaymentsTab({
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
   const [correcting, setCorrecting] = useState(false)
+  const [voidTarget, setVoidTarget] = useState<PaymentRecord | null>(null)
   /** Bridge until list summary absorbs a just-voided amount (priorReceived → priorReceived - freed). */
   const [voidBridge, setVoidBridge] = useState<{ freed: number; priorReceived: number } | null>(null)
   const [form, setForm] = useState({ amount: '', paidAt: todayInput(), note: '' })
@@ -112,13 +114,6 @@ export function ProjectPaymentsTab({
   }
 
   async function voidAndRerecord(payment: PaymentRecord) {
-    if (
-      !window.confirm(
-        `Void ${money(payment.amount)} and re-record a corrected payment?\n\nThe original stays in the audit trail — amounts are never edited in place.`,
-      )
-    ) {
-      return
-    }
     setSaving(true)
     setFormError('')
     try {
@@ -129,10 +124,12 @@ export function ProjectPaymentsTab({
         paidAt: paidAtInput(payment.paidAt),
         note: payment.note?.trim() || '',
       })
+      setVoidTarget(null)
       setCorrecting(true)
       setOpen(true)
       payments.reload()
     } catch (err) {
+      setVoidTarget(null)
       setFormError(getErrorMessage(err))
     } finally {
       setSaving(false)
@@ -182,7 +179,8 @@ export function ProjectPaymentsTab({
             disabled={saving}
             onClick={(event) => {
               event.stopPropagation()
-              void voidAndRerecord(payment)
+              setFormError('')
+              setVoidTarget(payment)
             }}
           >
             <RotateCcw className="size-3.5" />
@@ -349,6 +347,27 @@ export function ProjectPaymentsTab({
           </Field>
         </form>
       </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(voidTarget)}
+        onClose={() => setVoidTarget(null)}
+        onConfirm={() => voidTarget && void voidAndRerecord(voidTarget)}
+        icon={<RotateCcw className="size-5" />}
+        title="Void & re-record?"
+        description={
+          voidTarget
+            ? `${money(voidTarget.amount)} received ${formatDate(voidTarget.paidAt)} will be voided.`
+            : undefined
+        }
+        confirmLabel="Void & re-record"
+        busyLabel="Voiding…"
+        busy={saving}
+      >
+        <p className="text-sm text-muted">
+          The original payment stays in the audit trail — amounts are never edited in place. The
+          corrected amount is entered next.
+        </p>
+      </ConfirmDialog>
     </Stack>
   )
 }

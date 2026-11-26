@@ -37,6 +37,7 @@ import {
   Avatar,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   Field,
   IconButton,
@@ -239,6 +240,12 @@ export function ProjectDetailPage() {
     stageId: string
     top: number
     left: number
+  } | null>(null)
+  const [mediaTarget, setMediaTarget] = useState<{
+    serviceId: string
+    stageId: string
+    photoId: string
+    name: string
   } | null>(null)
   const [advancingStageKey, setAdvancingStageKey] = useState('')
   const [punchOpen, setPunchOpen] = useState(false)
@@ -475,6 +482,7 @@ export function ProjectDetailPage() {
       if (stageTarget) setModalError(message)
       else setError(message)
     } finally {
+      setMediaTarget(null)
       setSaving(false)
     }
   }
@@ -1574,7 +1582,13 @@ export function ProjectDetailPage() {
                           aria-label={`Remove ${photo.name}`}
                           className="absolute top-1 right-1 rounded-full bg-ink/80 p-1 text-white"
                           onClick={() =>
-                            stageTarget && void removePhoto(stageTarget.serviceId, selectedStage._id, photo._id)
+                            stageTarget &&
+                            setMediaTarget({
+                              serviceId: stageTarget.serviceId,
+                              stageId: selectedStage._id,
+                              photoId: photo._id,
+                              name: photo.name,
+                            })
                           }
                         >
                           <X className="size-3" />
@@ -1679,6 +1693,23 @@ export function ProjectDetailPage() {
           ) : null}
         </form>
       </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(mediaTarget)}
+        onClose={() => setMediaTarget(null)}
+        onConfirm={() =>
+          mediaTarget &&
+          void removePhoto(mediaTarget.serviceId, mediaTarget.stageId, mediaTarget.photoId)
+        }
+        icon={<X className="size-5" />}
+        title="Remove media?"
+        description={mediaTarget ? `"${mediaTarget.name}" will be removed from this stage.` : undefined}
+        confirmLabel="Remove"
+        busyLabel="Removing…"
+        busy={saving}
+      >
+        <p className="text-sm text-muted">You can upload another photo or video to this stage.</p>
+      </ConfirmDialog>
     </Stack>
   )
 }

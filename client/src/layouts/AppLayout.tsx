@@ -28,7 +28,7 @@ import { CompanyNameMark } from '../components/brand/CompanyNameMark'
 import { CultivateLogo } from '../components/brand/CultivateLogo'
 import { useCompanyFavicon } from '../components/brand/useCompanyFavicon'
 import { ThemeToggle } from '../components/theme/ThemeToggle'
-import { Avatar, Button, IconButton, Modal, Select, outlineIconButtonClass } from '../components/ui'
+import { Avatar, ConfirmDialog, IconButton, Select, outlineIconButtonClass } from '../components/ui'
 import { cn } from '../lib/cn'
 import { useAuthStore } from '../store/authStore'
 
@@ -357,29 +357,16 @@ export function AppLayout() {
         </main>
       </div>
 
-      <Modal
+      <ConfirmDialog
         open={logoutOpen}
-        onClose={() => {
-          if (!loggingOut) setLogoutOpen(false)
-        }}
+        onClose={() => setLogoutOpen(false)}
+        onConfirm={() => void confirmLogout()}
         title="Sign out?"
         description="You will need to sign in again to access this workspace."
         icon={<LogOut className="size-5" />}
-        size="sm"
-        footer={
-          <>
-            <Button
-              variant="outline"
-              onClick={() => setLogoutOpen(false)}
-              disabled={loggingOut}
-            >
-              Cancel
-            </Button>
-            <Button variant="danger" onClick={() => void confirmLogout()} disabled={loggingOut}>
-              {loggingOut ? 'Signing out…' : 'Sign out'}
-            </Button>
-          </>
-        }
+        confirmLabel="Sign out"
+        busyLabel="Signing out…"
+        busy={loggingOut}
       >
         <p className="text-sm text-muted">
           Signed in as <span className="font-semibold text-ink">{fullName}</span>
@@ -391,7 +378,7 @@ export function AppLayout() {
           ) : null}
           .
         </p>
-      </Modal>
+      </ConfirmDialog>
     </div>
   )
 }

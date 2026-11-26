@@ -4,6 +4,7 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   Drawer,
   Field,
@@ -54,6 +55,7 @@ export function ClientDocumentsTab({
   const [form, setForm] = useState(() => emptyForm(defaultCategory))
   const [file, setFile] = useState<File | null>(null)
   const [editingFile, setEditingFile] = useState(false)
+  const [removeTarget, setRemoveTarget] = useState<ClientDocumentRecord | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   function resetFileInput() {
@@ -152,6 +154,7 @@ export function ClientDocumentsTab({
     } catch (err) {
       setFormError(getErrorMessage(err))
     } finally {
+      setRemoveTarget(null)
       setSaving(false)
     }
   }
@@ -215,7 +218,8 @@ export function ClientDocumentsTab({
               tone="danger"
               onClick={(event) => {
                 event.stopPropagation()
-                void remove(document._id)
+                setFormError('')
+                setRemoveTarget(document)
               }}
             >
               <Trash2 className="size-3.5" />
@@ -372,6 +376,22 @@ export function ClientDocumentsTab({
           </Field>
         </form>
       </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(removeTarget)}
+        onClose={() => setRemoveTarget(null)}
+        onConfirm={() => removeTarget && void remove(removeTarget._id)}
+        icon={<Trash2 className="size-5" />}
+        title="Remove document?"
+        description={removeTarget ? `"${removeTarget.name}" will no longer be listed here.` : undefined}
+        confirmLabel="Remove document"
+        busyLabel="Removing…"
+        busy={saving}
+      >
+        <p className="text-sm text-muted">
+          Uploaded files are removed with the document. Links can be added again later.
+        </p>
+      </ConfirmDialog>
     </Stack>
   )
 }

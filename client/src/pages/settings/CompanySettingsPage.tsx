@@ -20,6 +20,7 @@ import { CompanyNameMark } from '../../components/brand/CompanyNameMark'
 import {
   Alert,
   Button,
+  ConfirmDialog,
   Field,
   Input,
   MapPicker,
@@ -668,31 +669,19 @@ export function CompanySettingsPage() {
         </div>
       </Modal>
 
-      <Modal
+      <ConfirmDialog
         open={removeOpen}
         onClose={() => setRemoveOpen(false)}
-        title="Remove logo"
+        onConfirm={() => void onRemoveLogo()}
+        title="Remove logo?"
         description="The sidebar and quote PDF will show the company name. The browser tab returns to its own icon."
         icon={<Trash2 className="size-5" />}
-        footer={
-          <>
-            <Button type="button" variant="ghost" disabled={logoBusy} onClick={() => setRemoveOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              disabled={logoBusy}
-              icon={<Trash2 className="size-4" />}
-              onClick={() => void onRemoveLogo()}
-            >
-              {logoBusy ? 'Removing…' : 'Remove logo'}
-            </Button>
-          </>
-        }
+        confirmLabel="Remove logo"
+        busyLabel="Removing…"
+        busy={logoBusy}
       >
         <p className="text-sm text-muted">You can upload another logo at any time.</p>
-      </Modal>
+      </ConfirmDialog>
     </Stack>
   )
 }

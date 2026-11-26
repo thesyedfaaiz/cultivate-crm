@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import { isTopOverlay, pushOverlay } from '../../lib/overlayStack'
 import { IconButton } from './IconButton'
 
 const widthClasses = {
@@ -35,6 +36,7 @@ export function Drawer({
   const titleId = useId()
   const allowBackdropCloseRef = useRef(false)
   const backdropPointerDownRef = useRef(false)
+  const overlayIdRef = useRef<symbol>(Symbol('drawer'))
   const [mounted, setMounted] = useState(open)
   const [entered, setEntered] = useState(false)
 
@@ -65,9 +67,11 @@ export function Drawer({
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    const overlayId = overlayIdRef.current
+    const popOverlay = pushOverlay(overlayId)
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && isTopOverlay(overlayId)) onClose()
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -75,6 +79,7 @@ export function Drawer({
       window.clearTimeout(timer)
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', onKeyDown)
+      popOverlay()
     }
   }, [mounted, onClose])
 

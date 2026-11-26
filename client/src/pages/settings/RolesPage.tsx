@@ -5,6 +5,7 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   Field,
   Input,
@@ -85,6 +86,8 @@ export function RolesPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [modalError, setModalError] = useState('')
+  const [deleteTarget, setDeleteTarget] = useState<RoleRecord | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<RoleModalMode>('create')
@@ -227,15 +230,18 @@ export function RolesPage() {
 
   async function deleteRole(role: RoleRecord) {
     if (!canManage || role.isSystem) return
-    const confirmed = window.confirm(`Delete role "${role.name}"?`)
-    if (!confirmed) return
 
+    setDeleting(true)
     setError('')
     try {
       await accessService.deleteRole(role._id)
+      setDeleteTarget(null)
       await load()
     } catch (err) {
+      setDeleteTarget(null)
       setError(getErrorMessage(err))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -292,7 +298,10 @@ export function RolesPage() {
               variant="ghost"
               size="sm"
               aria-label={`Delete ${role.name}`}
-              onClick={() => void deleteRole(role)}
+              onClick={() => {
+                setError('')
+                setDeleteTarget(role)
+              }}
             >
               <Trash2 className="size-3.5 text-danger" />
             </Button>
@@ -394,6 +403,22 @@ export function RolesPage() {
           />
         </form>
       </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteTarget && void deleteRole(deleteTarget)}
+        icon={<Trash2 className="size-5" />}
+        title="Delete role?"
+        description={deleteTarget ? `"${deleteTarget.name}" will be removed.` : undefined}
+        confirmLabel="Delete role"
+        busyLabel="Deleting…"
+        busy={deleting}
+      >
+        <p className="text-sm text-muted">
+          Members on this role lose its permissions and need another role assigned.
+        </p>
+      </ConfirmDialog>
     </Stack>
   )
 }

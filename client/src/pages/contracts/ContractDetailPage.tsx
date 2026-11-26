@@ -17,6 +17,7 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   Field,
   FormErrorAlert,
@@ -101,6 +102,7 @@ export function ContractDetailPage() {
   })
   const coErrors = useFormErrors()
   const [coOpen, setCoOpen] = useState(false)
+  const [fileTarget, setFileTarget] = useState<{ id: string; name: string } | null>(null)
   const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null)
   const [designAvailable, setDesignAvailable] = useState<boolean | null>(null)
   const [designFileCount, setDesignFileCount] = useState<number | null>(null)
@@ -288,6 +290,7 @@ export function ContractDetailPage() {
     } catch (err) {
       formErrors.capture(err)
     } finally {
+      setFileTarget(null)
       setSaving(false)
     }
   }
@@ -564,7 +567,7 @@ export function ContractDetailPage() {
                             <IconButton
                               aria-label={`Remove ${file.name}`}
                               tone="danger"
-                              onClick={() => void removeContractFile(file._id)}
+                              onClick={() => setFileTarget({ id: file._id, name: file.name })}
                             >
                               <Trash2 className="size-3.5" />
                             </IconButton>
@@ -734,6 +737,20 @@ export function ContractDetailPage() {
           </Field>
         </form>
       </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(fileTarget)}
+        onClose={() => setFileTarget(null)}
+        onConfirm={() => fileTarget && void removeContractFile(fileTarget.id)}
+        icon={<Trash2 className="size-5" />}
+        title="Remove file?"
+        description={fileTarget ? `"${fileTarget.name}" will be detached from this contract.` : undefined}
+        confirmLabel="Remove file"
+        busyLabel="Removing…"
+        busy={saving}
+      >
+        <p className="text-sm text-muted">You can upload the file again later.</p>
+      </ConfirmDialog>
     </Stack>
   )
 }

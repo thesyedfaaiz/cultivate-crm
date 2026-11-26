@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import { isTopOverlay, pushOverlay } from '../../lib/overlayStack'
 import { IconButton } from './IconButton'
 
 const sizeClasses = {
@@ -36,6 +37,7 @@ export function Modal({
   /** Prevents the opening click from immediately closing via the backdrop. */
   const allowBackdropCloseRef = useRef(false)
   const backdropPointerDownRef = useRef(false)
+  const overlayIdRef = useRef<symbol>(Symbol('modal'))
 
   useEffect(() => {
     if (!open) {
@@ -50,9 +52,11 @@ export function Modal({
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    const overlayId = overlayIdRef.current
+    const popOverlay = pushOverlay(overlayId)
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && isTopOverlay(overlayId)) onClose()
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -60,6 +64,7 @@ export function Modal({
       window.clearTimeout(timer)
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', onKeyDown)
+      popOverlay()
     }
   }, [open, onClose])
 
