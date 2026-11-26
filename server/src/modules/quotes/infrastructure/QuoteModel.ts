@@ -64,7 +64,10 @@ const lineSchema = new Schema(
     sellBeforeDiscount: { type: Number, default: 0 },
     lineSell: { type: Number, default: 0 },
     marginAmount: { type: Number, default: 0 },
+    /** Profit % on cost (markup). */
     marginPercent: { type: Number, default: 0 },
+    /** Margin % on sell — companion to marginPercent. */
+    marginOnSellPercent: { type: Number, default: 0 },
     lowMargin: { type: Boolean, default: false },
     clientLabel: { type: String },
     clientScope: { type: String },

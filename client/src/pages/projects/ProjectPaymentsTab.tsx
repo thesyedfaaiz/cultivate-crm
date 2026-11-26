@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Calendar, Check, DollarSign, FileText, Plus, RotateCcw, Wallet } from 'lucide-react'
+import { Calendar, Check, DollarSign, FileText, Plus, Trash2, Wallet } from 'lucide-react'
 import {
   Alert,
   Button,
@@ -183,7 +183,7 @@ export function ProjectPaymentsTab({
               setVoidTarget(payment)
             }}
           >
-            <RotateCcw className="size-3.5" />
+            <Trash2 className="size-3.5" />
           </IconButton>
         ) : null,
     },
@@ -352,7 +352,7 @@ export function ProjectPaymentsTab({
         open={Boolean(voidTarget)}
         onClose={() => setVoidTarget(null)}
         onConfirm={() => voidTarget && void voidAndRerecord(voidTarget)}
-        icon={<RotateCcw className="size-5" />}
+        icon={<Trash2 className="size-5" />}
         title="Void & re-record?"
         description={
           voidTarget

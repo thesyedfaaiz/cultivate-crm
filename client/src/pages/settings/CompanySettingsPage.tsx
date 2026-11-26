@@ -560,9 +560,9 @@ export function CompanySettingsPage() {
                     />
                   </Field>
                   <Field
-                    label="Minimum margin %"
+                    label="Minimum profit %"
                     htmlFor="min-margin-percent"
-                    hint="Quote lines below this profit % show a Low flag and may need approval."
+                    hint="Quote lines below this profit % on cost (markup) show a Low flag and may need approval."
                   >
                     <Input
                       leadingIcon={<Percent className="size-4" />}

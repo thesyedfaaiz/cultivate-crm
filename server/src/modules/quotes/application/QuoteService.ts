@@ -419,6 +419,7 @@ export class QuoteService {
         lineSell: line.lineSell,
         marginAmount: line.marginAmount,
         marginPercent: line.marginPercent,
+        marginOnSellPercent: line.marginOnSellPercent,
         lowMargin: line.lowMargin,
         clientLabel: line.clientLabel,
         clientScope: line.clientScope,

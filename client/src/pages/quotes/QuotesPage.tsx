@@ -23,6 +23,7 @@ import {
   money,
   QUOTE_STATUS_OPTIONS,
   quoteClientName,
+  quoteProfitOnCostPercent,
   type QuoteRecord,
 } from '../../types/quote'
 
@@ -126,10 +127,10 @@ export function QuotesPage() {
     },
     {
       id: 'margin',
-      header: 'Margin',
+      header: 'Profit%',
       cell: (quote) => (
         <span className={quote.needsApproval ? 'text-amber-700 dark:text-amber-300' : undefined}>
-          {Number(quote.averageMarginPercent || 0).toFixed(1)}%
+          {quoteProfitOnCostPercent(quote).toFixed(1)}%
         </span>
       ),
       className: 'w-20 whitespace-nowrap',

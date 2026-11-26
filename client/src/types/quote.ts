@@ -60,7 +60,10 @@ export interface QuoteLine {
   sellBeforeDiscount: number
   lineSell: number
   marginAmount: number
+  /** Profit % on cost: (sell − cost) ÷ cost. */
   marginPercent: number
+  /** Margin % on sell: (sell − cost) ÷ sell. */
+  marginOnSellPercent?: number
   lowMargin: boolean
   clientLabel?: string
   clientScope?: string
@@ -68,6 +71,30 @@ export interface QuoteLine {
   marginMode?: 'margin_percent' | 'margin_amount' | 'sell'
   marginPercentInput?: number
   sellTotalInput?: number
+}
+
+/** Profit % on cost (markup). Prefer live cost/sell so old quotes recover the real markup. */
+export function profitOnCostPercent(cost: number, sell: number) {
+  if (!(cost > 0)) return 0
+  return Number((((sell - cost) / cost) * 100).toFixed(2))
+}
+
+/** Margin % on sell. */
+export function marginOnSellPercent(cost: number, sell: number) {
+  if (!(sell > 0)) return 0
+  return Number((((sell - cost) / sell) * 100).toFixed(2))
+}
+
+/** Quote-level profit % on cost from stored totals (works for older quotes too). */
+export function quoteProfitOnCostPercent(quote: {
+  totalCost?: number
+  totalMargin?: number
+  averageMarginPercent?: number
+}) {
+  const cost = Number(quote.totalCost || 0)
+  const margin = Number(quote.totalMargin || 0)
+  if (cost > 0) return Number(((margin / cost) * 100).toFixed(2))
+  return Number(quote.averageMarginPercent || 0)
 }
 
 export interface QuoteRecord {
@@ -159,6 +186,7 @@ export function emptyQuoteLine(kind: QuoteLineKind = 'simple'): QuoteLine {
     lineSell: 0,
     marginAmount: 0,
     marginPercent: 0,
+    marginOnSellPercent: 0,
     lowMargin: false,
     marginMode: usesExplicitSell ? 'sell' : 'margin_percent',
     marginPercentInput: usesExplicitSell ? undefined : 40,

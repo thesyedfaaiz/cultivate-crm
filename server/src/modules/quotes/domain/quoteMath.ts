@@ -76,7 +76,10 @@ export interface ComputedQuoteLine {
   sellBeforeDiscount: number;
   lineSell: number;
   marginAmount: number;
+  /** Profit % on cost: (sell − cost) ÷ cost. Also the target markup when pricing by %. */
   marginPercent: number;
+  /** Margin % on sell: (sell − cost) ÷ sell. Display-only companion to profit on cost. */
+  marginOnSellPercent: number;
   lowMargin: boolean;
   clientLabel: string;
   clientScope: string;
@@ -200,7 +203,9 @@ export function computeLine(
 
   const lineSell = round2(Math.max(0, sellBeforeDiscount - discountAmount));
   const marginAmount = round2(lineSell - lineCost);
-  const marginPercent = lineSell > 0 ? round2((marginAmount / lineSell) * 100) : 0;
+  // Profit % is on cost (markup). Margin on sell is the companion read-only metric.
+  const marginPercent = lineCost > 0 ? round2((marginAmount / lineCost) * 100) : 0;
+  const marginOnSellPercent = lineSell > 0 ? round2((marginAmount / lineSell) * 100) : 0;
   const unitSell = quantity > 0 ? round2(lineSell / quantity) : lineSell;
 
   const qtyLabel =
@@ -232,6 +237,7 @@ export function computeLine(
     lineSell,
     marginAmount,
     marginPercent,
+    marginOnSellPercent,
     lowMargin: marginPercent < options.minMarginPercent,
     clientLabel: input.name,
     clientScope: input.description?.trim() || qtyLabel,
@@ -257,7 +263,8 @@ export function computeQuoteTotals(
   const taxPercent = Math.max(0, options.taxPercent);
   const taxAmount = round2(sellAfterDiscount * (taxPercent / 100));
   const grandTotal = round2(sellAfterDiscount + taxAmount);
-  const averageMarginPercent = sellAfterDiscount > 0 ? round2((totalMargin / sellAfterDiscount) * 100) : 0;
+  // Quote-level estimated profit % is also on cost.
+  const averageMarginPercent = totalCost > 0 ? round2((totalMargin / totalCost) * 100) : 0;
 
   return {
     lines,

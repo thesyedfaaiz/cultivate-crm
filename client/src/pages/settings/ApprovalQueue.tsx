@@ -18,7 +18,7 @@ import { getErrorMessage } from '../../lib/api'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { accessService, quotesService } from '../../services'
 import type { ApprovalRequestRecord } from '../../types/auth'
-import { money, type QuoteRecord } from '../../types/quote'
+import { money, quoteProfitOnCostPercent, type QuoteRecord } from '../../types/quote'
 
 function clientName(quote: QuoteRecord) {
   if (!quote.clientId || typeof quote.clientId === 'string') return '—'
@@ -132,9 +132,9 @@ export function ApprovalQueue({
     },
     {
       id: 'margin',
-      header: 'Margin',
+      header: 'Profit%',
       className: 'w-24',
-      cell: (quote) => `${Math.round(quote.averageMarginPercent ?? 0)}%`,
+      cell: (quote) => `${Math.round(quoteProfitOnCostPercent(quote))}%`,
     },
     createdAtColumn<QuoteRecord>(),
     {

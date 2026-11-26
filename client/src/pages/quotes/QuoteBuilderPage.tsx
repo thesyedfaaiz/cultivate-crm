@@ -75,7 +75,9 @@ import type { ClientRecord } from '../../types/client'
 import type { MaterialRecord, ServiceRecord, VendorRecord } from '../../types/catalog'
 import {
   emptyQuoteLine,
+  marginOnSellPercent,
   money,
+  profitOnCostPercent,
   toQuotePayload,
   type QuoteLine,
   type QuoteLineKind,
@@ -85,6 +87,14 @@ import {
 } from '../../types/quote'
 
 type BuilderLine = QuoteLine & { key: string }
+
+/** Restore target markup from live cost/sell so old margin-on-sell values don't poison the input. */
+function markupInputFromLine(line: Pick<QuoteLine, 'lineCost' | 'lineSell' | 'marginPercent'>) {
+  if (line.lineCost > 0 && line.lineSell > 0) {
+    return profitOnCostPercent(line.lineCost, line.lineSell)
+  }
+  return line.marginPercent || 40
+}
 
 function roundTaxPercent(value: number) {
   if (!Number.isFinite(value)) return null
@@ -321,7 +331,8 @@ export function QuoteBuilderPage() {
                 ...line,
                 key: line._id ?? newLineKey(),
                 marginMode: line.kind === 'material' ? 'margin_percent' : 'sell',
-                marginPercentInput: line.kind === 'material' ? line.marginPercent : undefined,
+                marginPercentInput:
+                  line.kind === 'material' ? markupInputFromLine(line) : undefined,
                 sellTotalInput: line.lineSell,
               }
               return isLumpSumWork(quote.workType) ? lumpLine(mapped) : mapped
@@ -479,6 +490,9 @@ export function QuoteBuilderPage() {
       ...line,
       materials: (line.materials ?? []).map((item) => ({ ...item })),
       extras: (line.extras ?? []).map((item) => ({ ...item })),
+      marginMode: line.kind === 'material' ? 'margin_percent' : line.marginMode,
+      marginPercentInput:
+        line.kind === 'material' ? markupInputFromLine(line) : line.marginPercentInput,
     }
     setDraftLine(isLumpSumWork(workType) ? lumpLine(copy) : copy)
     setLineModalError('')
@@ -541,11 +555,10 @@ export function QuoteBuilderPage() {
       lineSell: Number(Math.max(0, sellTotal - discount).toFixed(2)),
       key: editingKey || source.key || newLineKey(),
     }
-    if (nextLine.lineSell > 0) {
+    if (nextLine.lineSell > 0 || nextLine.lineCost > 0) {
       nextLine.marginAmount = Number((nextLine.lineSell - nextLine.lineCost).toFixed(2))
-      nextLine.marginPercent = Number(
-        (((nextLine.lineSell - nextLine.lineCost) / nextLine.lineSell) * 100).toFixed(2),
-      )
+      nextLine.marginPercent = profitOnCostPercent(nextLine.lineCost, nextLine.lineSell)
+      nextLine.marginOnSellPercent = marginOnSellPercent(nextLine.lineCost, nextLine.lineSell)
     }
 
     if (editingKey) {
@@ -572,7 +585,7 @@ export function QuoteBuilderPage() {
         ...line,
         key: line._id ?? newLineKey(),
         marginMode: line.kind === 'material' ? ('margin_percent' as const) : ('sell' as const),
-        marginPercentInput: line.kind === 'material' ? line.marginPercent : undefined,
+        marginPercentInput: line.kind === 'material' ? markupInputFromLine(line) : undefined,
         sellTotalInput: line.lineSell,
       }
       return isLumpSumWork(workType) ? lumpLine(mapped) : mapped
@@ -861,10 +874,22 @@ export function QuoteBuilderPage() {
     {
       id: 'margin',
       header: 'Profit%',
-      className: 'w-[10%]',
+      className: 'w-[12%]',
       cell: (line) => {
-        const margin = previewByKey.get(line.key)?.marginPercent ?? line.marginPercent
-        return <span className="tabular-nums">{`${(margin || 0).toFixed(1)}%`}</span>
+        const preview = previewByKey.get(line.key)
+        const cost = preview?.lineCost ?? line.lineCost
+        const sell = preview?.lineSell ?? line.lineSell
+        const profit = preview?.marginPercent ?? profitOnCostPercent(cost, sell)
+        const onSell =
+          preview?.marginOnSellPercent ?? marginOnSellPercent(cost, sell)
+        return (
+          <span className="block tabular-nums">
+            {(profit || 0).toFixed(1)}%
+            <span className="mt-0.5 block text-[11px] font-normal text-muted">
+              Margin {onSell.toFixed(1)}%
+            </span>
+          </span>
+        )
       },
     },
     {
@@ -1235,6 +1260,16 @@ export function QuoteBuilderPage() {
                       {(totals?.averageMarginPercent ?? 0).toFixed(1)}%
                     </dd>
                   </div>
+                  <p className="mt-1 text-[11px] text-forest-700/80 dark:text-forest-300/80">
+                    On cost (markup). Margin on sell{' '}
+                    {(totals?.totalCost ?? 0) > 0 && (totals?.subtotal ?? 0) - (totals?.totalDiscount ?? 0) > 0
+                      ? marginOnSellPercent(
+                          totals?.totalCost ?? 0,
+                          (totals?.subtotal ?? 0) - (totals?.totalDiscount ?? 0),
+                        ).toFixed(1)
+                      : '0.0'}
+                    %.
+                  </p>
                 </div>
                 <div className="space-y-2">
                   <Field label="Tax %" htmlFor="tax-percent">
@@ -1558,7 +1593,15 @@ export function QuoteBuilderPage() {
                         }
                       />
                     </Field>
-                    <Field label="Target markup %" htmlFor="draft-margin">
+                    <Field
+                      label="Target markup %"
+                      htmlFor="draft-margin"
+                      hint={`Profit on cost. Margin on sell ≈ ${(
+                        ((draftLine.marginPercentInput ?? 40) /
+                          (100 + (draftLine.marginPercentInput ?? 40))) *
+                        100
+                      ).toFixed(1)}% before discount.`}
+                    >
                       <Input
                         leadingIcon={<Percent className="size-4" />}
                         id="draft-margin"
