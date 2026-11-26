@@ -426,10 +426,14 @@ export function ProjectDetailPage() {
   function openAddStage(service: ProjectServiceItem) {
     const used = service.stages.reduce((sum, stage) => sum + (Number(stage.weight) || 0), 0)
     const remaining = 100 - used
+    const equalShare = Math.max(1, Math.floor(100 / (service.stages.length + 1)))
+    const maxWeight = Math.max(1, 100 - service.stages.length)
+    const suggested =
+      remaining >= 1 && remaining <= maxWeight ? remaining : Math.min(equalShare, maxWeight)
     setAddStageForServiceId(service._id)
     setAddStageForm({
       name: '',
-      weight: remaining >= 1 && remaining <= 100 ? String(remaining) : '',
+      weight: String(suggested),
     })
     setModalError('')
   }
@@ -788,13 +792,27 @@ export function ProjectDetailPage() {
           onClick={(event) => {
             event.stopPropagation()
             const rect = event.currentTarget.getBoundingClientRect()
-            const menuHeight = 180
-            const top =
-              rect.bottom + 6 + menuHeight > window.innerHeight ? rect.top - 6 - menuHeight : rect.bottom + 6
+            const menuWidth = 176
+            const itemCount =
+              1 +
+              (canPhotos && project?.status !== 'done' ? 1 : 0) +
+              (stageEditable &&
+              !serviceHasActualCost(service) &&
+              service.stages.length > 1
+                ? 1
+                : 0)
+            const menuHeight = 8 + itemCount * 36
+            const gap = 6
+            let top = rect.bottom + gap
+            if (top + menuHeight > window.innerHeight - 8) {
+              top = Math.max(8, rect.top - gap - menuHeight)
+            }
+            let left = rect.right - menuWidth
+            left = Math.min(Math.max(8, left), window.innerWidth - menuWidth - 8)
             setStageMenu((current) =>
               current?.stageId === stage._id
                 ? null
-                : { serviceId: service._id, stageId: stage._id, top, left: rect.right - 176 },
+                : { serviceId: service._id, stageId: stage._id, top, left },
             )
           }}
         >
@@ -1516,23 +1534,6 @@ export function ProjectDetailPage() {
                       onRowClick={(stage) => openStage(service._id, stage)}
                       emptyMessage="This service has no stages."
                     />
-                    <p className="mt-3 text-xs text-muted">
-                      Stages on this project are independent of the service catalog. Catalog edits do
-                      not change this job. Add, rename, reweight, or remove stages here for this
-                      project only
-                      {hasActual
-                        ? ' — locked after actual cost is recorded'
-                        : ''}
-                      . Templates for new projects still come from{' '}
-                      <button
-                        type="button"
-                        className="font-medium text-forest-700 underline underline-offset-2 dark:text-forest-300"
-                        onClick={() => navigate('/app/services')}
-                      >
-                        CRM → Services
-                      </button>
-                      .
-                    </p>
                   </div>
                 ) : null}
               </Panel>
@@ -1611,7 +1612,7 @@ export function ProjectDetailPage() {
                 label="Weight %"
                 htmlFor="stage-detail-weight"
                 requiredMark
-                hint="Share of this service. All stage weights must add up to 100."
+                hint="Share of this service. Other stages rebalance so the total stays 100."
               >
                 <Input
                   leadingIcon={<Hash className="size-4" />}
@@ -1874,7 +1875,7 @@ export function ProjectDetailPage() {
         onClose={() => !saving && setAddStageForServiceId(null)}
         icon={<Plus className="size-5" />}
         title="Add stage"
-        description="Adds a stage on this project service only. Catalog templates stay unchanged."
+        description="Adds a stage on this project only. Existing stage weights rebalance to keep the total at 100."
         footer={
           <>
             <Button
@@ -1909,7 +1910,7 @@ export function ProjectDetailPage() {
             label="Weight %"
             htmlFor="add-stage-weight"
             requiredMark
-            hint="Defaults to the remaining weight so the service still totals 100."
+            hint="Other stages shrink automatically so weights still add up to 100."
           >
             <Input
               leadingIcon={<Hash className="size-4" />}

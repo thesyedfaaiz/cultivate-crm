@@ -566,22 +566,31 @@ export class ProjectService {
     if (error) throw AppError.badRequest(error);
   }
 
-  /** Spread integer weights so they still sum to 100 after a delete. */
-  private redistributeWeights(
+  /**
+   * Scale integer weights so they sum to `targetSum` (each stage keeps at least 1).
+   * Used after delete (target 100), and when add/edit makes room for a fixed weight.
+   */
+  private scaleWeightsToSum(
     stages: Array<{ weight?: number }>,
+    targetSum: number,
   ) {
     if (stages.length === 0) return;
+    if (targetSum < stages.length) {
+      throw AppError.badRequest(
+        `Need at least ${stages.length}% left so every stage can keep a weight of 1.`,
+      );
+    }
     const raw = stages.map((stage) => Math.max(1, Number(stage.weight ?? 1)));
     const total = raw.reduce((sum, value) => sum + value, 0);
-    const scaled = raw.map((value) => Math.max(1, Math.floor((value / total) * 100)));
+    const scaled = raw.map((value) => Math.max(1, Math.floor((value / total) * targetSum)));
     let used = scaled.reduce((sum, value) => sum + value, 0);
     let index = 0;
-    while (used < 100 && scaled.length > 0) {
+    while (used < targetSum && scaled.length > 0) {
       scaled[index % scaled.length]! += 1;
       used += 1;
       index += 1;
     }
-    while (used > 100 && scaled.length > 0) {
+    while (used > targetSum && scaled.length > 0) {
       const i = index % scaled.length;
       if (scaled[i]! > 1) {
         scaled[i]! -= 1;
@@ -593,6 +602,11 @@ export class ProjectService {
     stages.forEach((stage, i) => {
       stage.weight = scaled[i] ?? 1;
     });
+  }
+
+  /** Spread integer weights so they still sum to 100 after a delete. */
+  private redistributeWeights(stages: Array<{ weight?: number }>) {
+    this.scaleWeightsToSum(stages, 100);
   }
 
   async updateServiceActualCost(
@@ -661,7 +675,23 @@ export class ProjectService {
     if (structureChange) this.assertServiceStagesMutable(service);
 
     if (input.name !== undefined) stage.name = input.name.trim();
-    if (input.weight !== undefined) stage.weight = input.weight;
+    if (input.weight !== undefined) {
+      if (service.stages.length === 1) {
+        stage.weight = 100;
+      } else {
+        const maxWeight = 100 - (service.stages.length - 1);
+        if (input.weight > maxWeight) {
+          throw AppError.badRequest(
+            `Weight can be at most ${maxWeight}% so every other stage keeps at least 1%.`,
+          );
+        }
+        stage.weight = input.weight;
+        const siblings = service.stages.filter(
+          (item) => String(item._id) !== String(stage._id),
+        );
+        this.scaleWeightsToSum(siblings, 100 - input.weight);
+      }
+    }
     if (input.dueDate !== undefined) stage.dueDate = parseDate(input.dueDate);
     if (input.assignedUserIds !== undefined) {
       await this.assertActiveMembers(actor.organizationId, input.assignedUserIds);
@@ -715,21 +745,30 @@ export class ProjectService {
     }
 
     const name = input.name.trim();
+    const stageCount = service.stages.length;
     const used = service.stages.reduce((sum, stage) => sum + Number(stage.weight ?? 0), 0);
     const remaining = 100 - used;
-    const weight = input.weight ?? remaining;
+    const suggested =
+      remaining >= 1 ? remaining : Math.max(1, Math.floor(100 / (stageCount + 1)));
+    const weight = input.weight ?? suggested;
     if (!Number.isInteger(weight) || weight < 1 || weight > 100) {
-      throw AppError.badRequest(
-        remaining >= 1
-          ? `Set a weight from 1 to ${remaining} so stage weights still add up to 100.`
-          : 'Reduce other stage weights first so there is room for a new stage (total must stay 100).',
-      );
+      throw AppError.badRequest('Weight must be a whole number from 1 to 100.');
+    }
+    if (stageCount > 0) {
+      const maxWeight = 100 - stageCount;
+      if (weight > maxWeight) {
+        throw AppError.badRequest(
+          `Weight can be at most ${maxWeight}% so every existing stage keeps at least 1%.`,
+        );
+      }
+      // Shrink current stages so the new weight still leaves a total of 100.
+      this.scaleWeightsToSum(service.stages, 100 - weight);
     }
 
     const maxSort = service.stages.reduce((max, stage) => Math.max(max, Number(stage.sortOrder ?? 0)), -1);
     service.stages.push({
       name,
-      weight,
+      weight: stageCount === 0 ? 100 : weight,
       status: 'not_started',
       sortOrder: maxSort + 1,
     } as never);

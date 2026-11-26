@@ -1664,7 +1664,7 @@ export function QuoteBuilderPage() {
                         <span className="inline-flex flex-wrap items-center gap-2">
                           <strong>{material.materialName}</strong>
                           <Badge variant={material.added ? 'gold' : 'muted'}>
-                            {material.added ? 'Added' : 'Service'}
+                            {material.added ? 'Custom added' : 'Recipe'}
                           </Badge>
                         </span>
                         <span className="inline-flex items-center gap-2 text-sm text-muted">
