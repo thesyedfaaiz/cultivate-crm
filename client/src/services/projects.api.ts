@@ -6,6 +6,7 @@ import type {
   ProjectListParams,
   ProjectPayload,
   ProjectsService,
+  StageCreatePayload,
   StagePatch,
 } from './projects.types'
 
@@ -19,8 +20,14 @@ export const projectsApi: ProjectsService = {
   update(projectId: string, payload: ProjectPayload) {
     return patch<ProjectRecord>(`/projects/${projectId}`, payload)
   },
+  addStage(projectId: string, serviceId: string, payload: StageCreatePayload) {
+    return post<ProjectRecord>(`/projects/${projectId}/services/${serviceId}/stages`, payload)
+  },
   updateStage(projectId: string, serviceId: string, stageId: string, stagePatch: StagePatch) {
     return patch<ProjectRecord>(`/projects/${projectId}/services/${serviceId}/stages/${stageId}`, stagePatch)
+  },
+  deleteStage(projectId: string, serviceId: string, stageId: string) {
+    return del<ProjectRecord>(`/projects/${projectId}/services/${serviceId}/stages/${stageId}`)
   },
   updateServiceActualCost(projectId: string, serviceId: string, actualCost: number) {
     return patch<ProjectRecord>(`/projects/${projectId}/services/${serviceId}/actual-cost`, {

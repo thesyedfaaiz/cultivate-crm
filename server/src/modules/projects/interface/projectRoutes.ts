@@ -77,6 +77,19 @@ export function createProjectRoutes(container: AppContainer) {
     }),
   );
 
+  router.post(
+    '/:projectId/services/:serviceId/stages',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.addStage(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        paramId(req, 'serviceId'),
+        req.body,
+      );
+      return created(res, project);
+    }),
+  );
+
   router.patch(
     '/:projectId/services/:serviceId/stages/:stageId',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
@@ -86,6 +99,19 @@ export function createProjectRoutes(container: AppContainer) {
         paramId(req, 'serviceId'),
         paramId(req, 'stageId'),
         req.body,
+      );
+      return ok(res, project);
+    }),
+  );
+
+  router.delete(
+    '/:projectId/services/:serviceId/stages/:stageId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.deleteStage(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        paramId(req, 'serviceId'),
+        paramId(req, 'stageId'),
       );
       return ok(res, project);
     }),

@@ -10,7 +10,12 @@ import { MembershipModel } from '../../access/infrastructure/MembershipModel.js'
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
 import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
-import { progressFromServices, progressFromStages, snapshotStages } from '../domain/serviceProgress.js';
+import {
+  progressFromServices,
+  progressFromStages,
+  snapshotStages,
+  stageTemplateError,
+} from '../domain/serviceProgress.js';
 import {
   assertDesignFileOnContract,
   assertDesignServicePresent,
@@ -69,10 +74,17 @@ export const updateProjectSchema = z.object({
 });
 
 export const updateStageSchema = z.object({
+  name: z.string().min(1).max(120).optional(),
+  weight: z.number().int().min(1).max(100).optional(),
   status: z.enum(STAGE_STATUSES).optional(),
   dueDate: z.string().nullable().optional(),
   assignedUserIds: z.array(objectIdString).optional(),
   notes: z.string().max(2000).optional(),
+});
+
+export const addStageSchema = z.object({
+  name: z.string().min(1).max(120),
+  weight: z.number().int().min(1).max(100).optional(),
 });
 
 export const updateServiceActualCostSchema = z.object({
@@ -522,6 +534,67 @@ export class ProjectService {
     );
   }
 
+  private assertProjectStagesMutable(project: InstanceType<typeof ProjectModel>) {
+    if (project.status === 'done') {
+      throw AppError.badRequest('This project is already complete');
+    }
+    if (project.recurringBilling?.enabled) {
+      throw AppError.badRequest('Recurring maintenance projects do not use service stages');
+    }
+  }
+
+  private assertServiceStagesMutable(service: {
+    name?: string;
+    actualCost?: number | null;
+  }) {
+    if (service.actualCost != null) {
+      throw AppError.badRequest(
+        `Actual cost is already recorded on "${service.name ?? 'this service'}". Stage add/remove/rename/reweight is blocked.`,
+      );
+    }
+  }
+
+  private validateServiceStageWeights(
+    service: { stages: Array<{ name?: string; weight?: number }> },
+  ) {
+    const error = stageTemplateError(
+      service.stages.map((stage) => ({
+        name: String(stage.name ?? ''),
+        weight: Number(stage.weight ?? 0),
+      })),
+    );
+    if (error) throw AppError.badRequest(error);
+  }
+
+  /** Spread integer weights so they still sum to 100 after a delete. */
+  private redistributeWeights(
+    stages: Array<{ weight?: number }>,
+  ) {
+    if (stages.length === 0) return;
+    const raw = stages.map((stage) => Math.max(1, Number(stage.weight ?? 1)));
+    const total = raw.reduce((sum, value) => sum + value, 0);
+    const scaled = raw.map((value) => Math.max(1, Math.floor((value / total) * 100)));
+    let used = scaled.reduce((sum, value) => sum + value, 0);
+    let index = 0;
+    while (used < 100 && scaled.length > 0) {
+      scaled[index % scaled.length]! += 1;
+      used += 1;
+      index += 1;
+    }
+    while (used > 100 && scaled.length > 0) {
+      const i = index % scaled.length;
+      if (scaled[i]! > 1) {
+        scaled[i]! -= 1;
+        used -= 1;
+      }
+      index += 1;
+      if (index > scaled.length * 200) break;
+    }
+    stages.forEach((stage, i) => {
+      stage.weight = scaled[i] ?? 1;
+    });
+  }
+
   async updateServiceActualCost(
     actor: TenantContext,
     projectId: string,
@@ -580,15 +653,15 @@ export class ProjectService {
     const input = updateStageSchema.parse(raw);
     const project = await this.loadProjectDoc(actor, projectId);
     this.assertProjectAccess(actor, 'stages.manage', project);
-    if (project.status === 'done') {
-      throw AppError.badRequest('This project is already complete');
-    }
-    if (project.recurringBilling?.enabled) {
-      throw AppError.badRequest('Recurring maintenance projects do not use service stages');
-    }
+    this.assertProjectStagesMutable(project);
 
-    const { stage } = this.findServiceStage(project, serviceId, stageId);
+    const { service, stage } = this.findServiceStage(project, serviceId, stageId);
     const previousStatus = stage.status;
+    const structureChange = input.name !== undefined || input.weight !== undefined;
+    if (structureChange) this.assertServiceStagesMutable(service);
+
+    if (input.name !== undefined) stage.name = input.name.trim();
+    if (input.weight !== undefined) stage.weight = input.weight;
     if (input.dueDate !== undefined) stage.dueDate = parseDate(input.dueDate);
     if (input.assignedUserIds !== undefined) {
       await this.assertActiveMembers(actor.organizationId, input.assignedUserIds);
@@ -599,6 +672,8 @@ export class ProjectService {
       stage.status = input.status;
       stage.completedAt = input.status === 'done' ? new Date() : undefined;
     }
+
+    if (structureChange) this.validateServiceStageWeights(service);
 
     this.refreshProgress(project);
     await project.save();
@@ -620,6 +695,93 @@ export class ProjectService {
         });
       }
     }
+
+    return this.getById(actor, String(project._id));
+  }
+
+  async addStage(actor: TenantContext, projectId: string, serviceId: string, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'stages.manage');
+    const input = addStageSchema.parse(raw);
+    const project = await this.loadProjectDoc(actor, projectId);
+    this.assertProjectAccess(actor, 'stages.manage', project);
+    this.assertProjectStagesMutable(project);
+
+    const service = project.services.id(toObjectId(serviceId, 'serviceId'));
+    if (!service) throw AppError.notFound('Service not found');
+    this.assertServiceStagesMutable(service);
+
+    if (service.stages.length >= 30) {
+      throw AppError.badRequest('A service can have at most 30 stages');
+    }
+
+    const name = input.name.trim();
+    const used = service.stages.reduce((sum, stage) => sum + Number(stage.weight ?? 0), 0);
+    const remaining = 100 - used;
+    const weight = input.weight ?? remaining;
+    if (!Number.isInteger(weight) || weight < 1 || weight > 100) {
+      throw AppError.badRequest(
+        remaining >= 1
+          ? `Set a weight from 1 to ${remaining} so stage weights still add up to 100.`
+          : 'Reduce other stage weights first so there is room for a new stage (total must stay 100).',
+      );
+    }
+
+    const maxSort = service.stages.reduce((max, stage) => Math.max(max, Number(stage.sortOrder ?? 0)), -1);
+    service.stages.push({
+      name,
+      weight,
+      status: 'not_started',
+      sortOrder: maxSort + 1,
+    } as never);
+
+    this.validateServiceStageWeights(service);
+    this.refreshProgress(project);
+    await project.save();
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'stages.manage',
+      resourceType: 'project',
+      resourceId: String(project._id),
+      summary: `Added stage "${name}" (${weight}%) on "${service.name}" of ${project.projectNumber}`,
+      metadata: { serviceId: String(service._id), weight },
+    });
+
+    return this.getById(actor, String(project._id));
+  }
+
+  async deleteStage(actor: TenantContext, projectId: string, serviceId: string, stageId: string) {
+    this.permissionResolver.requirePermission(actor, 'stages.manage');
+    const project = await this.loadProjectDoc(actor, projectId);
+    this.assertProjectAccess(actor, 'stages.manage', project);
+    this.assertProjectStagesMutable(project);
+
+    const { service, stage } = this.findServiceStage(project, serviceId, stageId);
+    this.assertServiceStagesMutable(service);
+
+    if (service.stages.length <= 1) {
+      throw AppError.badRequest('Keep at least one stage on the service');
+    }
+
+    const removedName = stage.name;
+    const removedWeight = stage.weight;
+    // Drop media refs with the stage; StoredFile cleanup is best-effort via discard if needed later.
+    stage.deleteOne();
+    this.redistributeWeights(service.stages);
+    this.validateServiceStageWeights(service);
+    this.refreshProgress(project);
+    await project.save();
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'stages.manage',
+      resourceType: 'project',
+      resourceId: String(project._id),
+      summary: `Removed stage "${removedName}" from "${service.name}" of ${project.projectNumber}`,
+      metadata: { serviceId: String(service._id), removedWeight },
+    });
 
     return this.getById(actor, String(project._id));
   }

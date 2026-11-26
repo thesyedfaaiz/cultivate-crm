@@ -15,6 +15,7 @@ import {
   FileText,
   FolderKanban,
   HardHat,
+  Hash,
   Layers3,
   LayoutDashboard,
   MoreHorizontal,
@@ -25,6 +26,7 @@ import {
   Sparkles,
   Sprout,
   Tag,
+  Trash2,
   Trees,
   Users,
   Video,
@@ -230,11 +232,23 @@ export function ProjectDetailPage() {
 
   const [stageTarget, setStageTarget] = useState<{ serviceId: string; stageId: string } | null>(null)
   const [stageDraft, setStageDraft] = useState({
+    name: '',
+    weight: '',
     status: 'not_started' as StageStatus,
     dueDate: '',
     notes: '',
     assignedUserIds: [] as string[],
   })
+  const [addStageForServiceId, setAddStageForServiceId] = useState<string | null>(null)
+  const [addStageForm, setAddStageForm] = useState({ name: '', weight: '' })
+  const [deleteStageTarget, setDeleteStageTarget] = useState<{
+    serviceId: string
+    stageId: string
+    name: string
+    weight: number
+    hasMedia: boolean
+    status: StageStatus
+  } | null>(null)
   const [stageMenu, setStageMenu] = useState<{
     serviceId: string
     stageId: string
@@ -399,6 +413,8 @@ export function ProjectDetailPage() {
     setStageMenu(null)
     setStageTarget({ serviceId, stageId: stage._id })
     setStageDraft({
+      name: stage.name,
+      weight: String(stage.weight),
       status: stage.status,
       dueDate: stage.dueDate ? stage.dueDate.slice(0, 10) : '',
       notes: stage.notes ?? '',
@@ -407,14 +423,40 @@ export function ProjectDetailPage() {
     setModalError('')
   }
 
+  function openAddStage(service: ProjectServiceItem) {
+    const used = service.stages.reduce((sum, stage) => sum + (Number(stage.weight) || 0), 0)
+    const remaining = 100 - used
+    setAddStageForServiceId(service._id)
+    setAddStageForm({
+      name: '',
+      weight: remaining >= 1 && remaining <= 100 ? String(remaining) : '',
+    })
+    setModalError('')
+  }
+
   async function saveStage(event: FormEvent) {
     event.preventDefault()
     if (!stageTarget || !canStages) return
+    const service = project?.services.find((item) => item._id === stageTarget.serviceId)
+    const canStructure = Boolean(service && !serviceHasActualCost(service))
+    const name = stageDraft.name.trim()
+    const weight = Number(stageDraft.weight)
+    if (canStructure) {
+      if (!name) {
+        setModalError('Stage name is required.')
+        return
+      }
+      if (!Number.isInteger(weight) || weight < 1 || weight > 100) {
+        setModalError('Weight must be a whole number from 1 to 100.')
+        return
+      }
+    }
     setModalError('')
     setSaving(true)
     try {
       setProject(
         await projectsService.updateStage(projectId, stageTarget.serviceId, stageTarget.stageId, {
+          ...(canStructure ? { name, weight } : {}),
           status: stageDraft.status,
           dueDate: stageDraft.dueDate || null,
           notes: stageDraft.notes,
@@ -424,6 +466,53 @@ export function ProjectDetailPage() {
       setStageTarget(null)
     } catch (err) {
       setModalError(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function saveNewStage(event: FormEvent) {
+    event.preventDefault()
+    if (!addStageForServiceId || !canStages) return
+    const name = addStageForm.name.trim()
+    const weight = Number(addStageForm.weight)
+    if (!name) {
+      setModalError('Stage name is required.')
+      return
+    }
+    if (!Number.isInteger(weight) || weight < 1 || weight > 100) {
+      setModalError('Weight must be a whole number from 1 to 100.')
+      return
+    }
+    setModalError('')
+    setSaving(true)
+    try {
+      setProject(await projectsService.addStage(projectId, addStageForServiceId, { name, weight }))
+      setAddStageForServiceId(null)
+    } catch (err) {
+      setModalError(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function confirmDeleteStage() {
+    if (!deleteStageTarget || !canStages) return
+    setSaving(true)
+    setError('')
+    try {
+      setProject(
+        await projectsService.deleteStage(
+          projectId,
+          deleteStageTarget.serviceId,
+          deleteStageTarget.stageId,
+        ),
+      )
+      if (stageTarget?.stageId === deleteStageTarget.stageId) setStageTarget(null)
+      setDeleteStageTarget(null)
+    } catch (err) {
+      setError(getErrorMessage(err))
+      setDeleteStageTarget(null)
     } finally {
       setSaving(false)
     }
@@ -699,7 +788,7 @@ export function ProjectDetailPage() {
           onClick={(event) => {
             event.stopPropagation()
             const rect = event.currentTarget.getBoundingClientRect()
-            const menuHeight = 132
+            const menuHeight = 180
             const top =
               rect.bottom + 6 + menuHeight > window.innerHeight ? rect.top - 6 - menuHeight : rect.bottom + 6
             setStageMenu((current) =>
@@ -1400,6 +1489,26 @@ export function ProjectDetailPage() {
                         </div>
                       </div>
                     ) : null}
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-muted">
+                        Weights on this service must add up to 100
+                        {rows.length
+                          ? ` · now ${rows.reduce((sum, stage) => sum + (stage.weight || 0), 0)}`
+                          : ''}
+                        .
+                      </p>
+                      {stageEditable && !hasActual ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          icon={<Plus className="size-3.5" />}
+                          onClick={() => openAddStage(service)}
+                        >
+                          Add stage
+                        </Button>
+                      ) : null}
+                    </div>
                     <DataTable
                       columns={stageColumns(service)}
                       data={rows}
@@ -1408,8 +1517,13 @@ export function ProjectDetailPage() {
                       emptyMessage="This service has no stages."
                     />
                     <p className="mt-3 text-xs text-muted">
-                      Stages are copied from the service catalog when the project is created. To change
-                      the stage breakdown for future work, edit stages on{' '}
+                      Stages on this project are independent of the service catalog. Catalog edits do
+                      not change this job. Add, rename, reweight, or remove stages here for this
+                      project only
+                      {hasActual
+                        ? ' — locked after actual cost is recorded'
+                        : ''}
+                      . Templates for new projects still come from{' '}
                       <button
                         type="button"
                         className="font-medium text-forest-700 underline underline-offset-2 dark:text-forest-300"
@@ -1417,7 +1531,7 @@ export function ProjectDetailPage() {
                       >
                         CRM → Services
                       </button>
-                      . An empty catalog template becomes one stage named after this service.
+                      .
                     </p>
                   </div>
                 ) : null}
@@ -1477,7 +1591,43 @@ export function ProjectDetailPage() {
         {selectedStage ? (
           <form id="stage-detail-form" className="space-y-4" onSubmit={saveStage}>
             {modalError ? <Alert variant="error">{modalError}</Alert> : null}
+            {(() => {
+              const structureLocked = Boolean(selectedService && serviceHasActualCost(selectedService))
+              return (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Stage name" htmlFor="stage-detail-name" requiredMark>
+                <Input
+                  leadingIcon={<Layers3 className="size-4" />}
+                  id="stage-detail-name"
+                  required
+                  value={stageDraft.name}
+                  disabled={!stageEditable || structureLocked}
+                  onChange={(event) =>
+                    setStageDraft((current) => ({ ...current, name: event.target.value }))
+                  }
+                />
+              </Field>
+              <Field
+                label="Weight %"
+                htmlFor="stage-detail-weight"
+                requiredMark
+                hint="Share of this service. All stage weights must add up to 100."
+              >
+                <Input
+                  leadingIcon={<Hash className="size-4" />}
+                  id="stage-detail-weight"
+                  type="number"
+                  min={1}
+                  max={100}
+                  step={1}
+                  required
+                  value={stageDraft.weight}
+                  disabled={!stageEditable || structureLocked}
+                  onChange={(event) =>
+                    setStageDraft((current) => ({ ...current, weight: event.target.value }))
+                  }
+                />
+              </Field>
               <Field label="Status" htmlFor="stage-detail-status">
                 <Select
                   leadingIcon={<Tag className="size-4" />}
@@ -1511,6 +1661,8 @@ export function ProjectDetailPage() {
                 />
               </Field>
             </div>
+              )
+            })()}
             <Field label="Notes" htmlFor="stage-detail-notes">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
@@ -1635,6 +1787,29 @@ export function ProjectDetailPage() {
                     Add photo or video
                   </button>
                 ) : null}
+                {stageEditable &&
+                menuService &&
+                !serviceHasActualCost(menuService) &&
+                menuService.stages.length > 1 ? (
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-red-500/10"
+                    onClick={() => {
+                      setStageMenu(null)
+                      setDeleteStageTarget({
+                        serviceId: menuService._id,
+                        stageId: menuStage._id,
+                        name: menuStage.name,
+                        weight: menuStage.weight,
+                        hasMedia: (menuStage.photos?.length ?? 0) > 0,
+                        status: menuStage.status,
+                      })
+                    }}
+                  >
+                    <Trash2 className="size-3.5" />
+                    Remove stage
+                  </button>
+                ) : null}
               </div>
             </>,
             document.body,
@@ -1693,6 +1868,88 @@ export function ProjectDetailPage() {
           ) : null}
         </form>
       </Drawer>
+
+      <Drawer
+        open={Boolean(addStageForServiceId)}
+        onClose={() => !saving && setAddStageForServiceId(null)}
+        icon={<Plus className="size-5" />}
+        title="Add stage"
+        description="Adds a stage on this project service only. Catalog templates stay unchanged."
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={saving}
+              onClick={() => setAddStageForServiceId(null)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="add-project-stage-form" disabled={saving} icon={<Check className="size-4" />}>
+              {saving ? 'Saving…' : 'Add stage'}
+            </Button>
+          </>
+        }
+      >
+        <form id="add-project-stage-form" className="space-y-3" onSubmit={saveNewStage}>
+          {modalError ? <Alert variant="error">{modalError}</Alert> : null}
+          <Field label="Stage name" htmlFor="add-stage-name" requiredMark>
+            <Input
+              leadingIcon={<Layers3 className="size-4" />}
+              id="add-stage-name"
+              required
+              value={addStageForm.name}
+              onChange={(event) =>
+                setAddStageForm((current) => ({ ...current, name: event.target.value }))
+              }
+              placeholder="Base prep"
+            />
+          </Field>
+          <Field
+            label="Weight %"
+            htmlFor="add-stage-weight"
+            requiredMark
+            hint="Defaults to the remaining weight so the service still totals 100."
+          >
+            <Input
+              leadingIcon={<Hash className="size-4" />}
+              id="add-stage-weight"
+              type="number"
+              min={1}
+              max={100}
+              step={1}
+              required
+              value={addStageForm.weight}
+              onChange={(event) =>
+                setAddStageForm((current) => ({ ...current, weight: event.target.value }))
+              }
+            />
+          </Field>
+        </form>
+      </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(deleteStageTarget)}
+        onClose={() => setDeleteStageTarget(null)}
+        onConfirm={() => void confirmDeleteStage()}
+        icon={<Trash2 className="size-5" />}
+        title="Remove stage?"
+        description={
+          deleteStageTarget
+            ? `"${deleteStageTarget.name}" (${deleteStageTarget.weight}%) will be removed from this project service.`
+            : undefined
+        }
+        confirmLabel="Remove stage"
+        busyLabel="Removing…"
+        busy={saving}
+      >
+        <p className="text-sm text-muted">
+          Remaining stage weights are redistributed to total 100. The catalog is not changed.
+          {deleteStageTarget?.hasMedia || deleteStageTarget?.status !== 'not_started'
+            ? ' This stage has progress or media — removing it cannot be undone.'
+            : ''}
+        </p>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={Boolean(mediaTarget)}

@@ -1557,7 +1557,7 @@ export function QuoteBuilderPage() {
 
           {!lumpQuote && draftLine.kind === 'material' ? (
             <div className="space-y-3">
-              <div className="rounded-xl border border-line/70 bg-cream-50/40 dark:border-white/10 dark:bg-white/5">
+              <div className="rounded-xl border border-white/45 dark:border-white/10">
                 <button
                   type="button"
                   className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
@@ -1577,7 +1577,7 @@ export function QuoteBuilderPage() {
                   />
                 </button>
                 {pricingDetailsOpen ? (
-                  <div className="grid grid-cols-1 gap-3 border-t border-line/60 px-3 py-3 sm:grid-cols-2 dark:border-white/10">
+                  <div className="grid grid-cols-1 gap-3 border-t border-white/45 px-3 py-3 sm:grid-cols-2 dark:border-white/10">
                     <Field label="Labour cost" htmlFor="draft-labour">
                       <Input
                         leadingIcon={<DollarSign className="size-4" />}
@@ -1705,78 +1705,80 @@ export function QuoteBuilderPage() {
                           />
                         </Field>
                       ) : null}
-                      <Field label="Rate" htmlFor={`material-rate-source-${materialIndex}`}>
-                        <Select
-                          leadingIcon={<Package className="size-4" />}
-                          id={`material-rate-source-${materialIndex}`}
-                          value={material.rateSource === 'vendor' ? material.vendorId ?? 'manual' : 'manual'}
-                          onChange={(event) => {
-                            const next = [...draftLine.materials]
-                            if (event.target.value === 'manual') {
-                              next[materialIndex] = {
-                                ...material,
-                                rateSource: 'manual',
-                                vendorId: undefined,
-                                vendorName: undefined,
-                                rateUpdatedAt: undefined,
-                                stock: undefined,
-                              }
-                            } else {
-                              const offer = offers.find((item) => item.vendor._id === event.target.value)
-                              if (!offer) return
-                              next[materialIndex] = {
-                                ...material,
-                                rateSource: 'vendor',
-                                vendorId: offer.vendor._id,
-                                vendorName: offer.vendor.name,
-                                rate: offer.rate.rate,
-                                rateUpdatedAt: offer.rate.rateUpdatedAt,
-                                stock: offer.rate.stock,
-                              }
-                            }
-                            setDraftLine((current) =>
-                              withVendorFreight({ ...current, materials: next }, vendors),
-                            )
-                          }}
-                        >
-                          <option value="manual">Manual cost</option>
-                          {offers.map((offer) => (
-                            <option key={offer.vendor._id} value={offer.vendor._id}>
-                              {offer.vendor.name} · {money(offer.rate.rate)} · stock {offer.rate.stock}
-                              {isRateStale(offer.rate.rateUpdatedAt, staleDays) ? ' · old rate' : ''}
-                            </option>
-                          ))}
-                        </Select>
-                      </Field>
-                      {material.rateSource === 'vendor' ? (
-                        <div className="flex flex-wrap items-center gap-2 text-sm">
-                          <span>
-                            {money(material.rate)}
-                            {material.stock != null ? ` · stock ${material.stock}` : ''}
-                          </span>
-                          {stale ? <Badge variant="orange">Old rate</Badge> : null}
-                        </div>
-                      ) : (
-                        <Field label="Manual cost" htmlFor={`material-rate-${materialIndex}`}>
-                          <Input
-                            leadingIcon={<DollarSign className="size-4" />}
-                            id={`material-rate-${materialIndex}`}
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={material.rate}
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <Field label="Rate" htmlFor={`material-rate-source-${materialIndex}`}>
+                          <Select
+                            leadingIcon={<Package className="size-4" />}
+                            id={`material-rate-source-${materialIndex}`}
+                            value={material.rateSource === 'vendor' ? material.vendorId ?? 'manual' : 'manual'}
                             onChange={(event) => {
                               const next = [...draftLine.materials]
-                              next[materialIndex] = {
-                                ...material,
-                                rate: Number(event.target.value || 0),
-                                rateSource: 'manual',
+                              if (event.target.value === 'manual') {
+                                next[materialIndex] = {
+                                  ...material,
+                                  rateSource: 'manual',
+                                  vendorId: undefined,
+                                  vendorName: undefined,
+                                  rateUpdatedAt: undefined,
+                                  stock: undefined,
+                                }
+                              } else {
+                                const offer = offers.find((item) => item.vendor._id === event.target.value)
+                                if (!offer) return
+                                next[materialIndex] = {
+                                  ...material,
+                                  rateSource: 'vendor',
+                                  vendorId: offer.vendor._id,
+                                  vendorName: offer.vendor.name,
+                                  rate: offer.rate.rate,
+                                  rateUpdatedAt: offer.rate.rateUpdatedAt,
+                                  stock: offer.rate.stock,
+                                }
                               }
-                              patchDraft({ materials: next })
+                              setDraftLine((current) =>
+                                withVendorFreight({ ...current, materials: next }, vendors),
+                              )
                             }}
-                          />
+                          >
+                            <option value="manual">Manual cost</option>
+                            {offers.map((offer) => (
+                              <option key={offer.vendor._id} value={offer.vendor._id}>
+                                {offer.vendor.name} · {money(offer.rate.rate)} · stock {offer.rate.stock}
+                                {isRateStale(offer.rate.rateUpdatedAt, staleDays) ? ' · old rate' : ''}
+                              </option>
+                            ))}
+                          </Select>
                         </Field>
-                      )}
+                        {material.rateSource === 'vendor' ? (
+                          <div className="flex flex-wrap items-end gap-2 pb-2 text-sm">
+                            <span>
+                              {money(material.rate)}
+                              {material.stock != null ? ` · stock ${material.stock}` : ''}
+                            </span>
+                            {stale ? <Badge variant="orange">Old rate</Badge> : null}
+                          </div>
+                        ) : (
+                          <Field label="Manual cost" htmlFor={`material-rate-${materialIndex}`}>
+                            <Input
+                              leadingIcon={<DollarSign className="size-4" />}
+                              id={`material-rate-${materialIndex}`}
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={material.rate}
+                              onChange={(event) => {
+                                const next = [...draftLine.materials]
+                                next[materialIndex] = {
+                                  ...material,
+                                  rate: Number(event.target.value || 0),
+                                  rateSource: 'manual',
+                                }
+                                patchDraft({ materials: next })
+                              }}
+                            />
+                          </Field>
+                        )}
+                      </div>
                     </div>
                   )
                 })

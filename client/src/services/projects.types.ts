@@ -10,17 +10,26 @@ export interface ProjectListParams extends PageParams {
 export type ProjectPayload = Record<string, unknown>
 
 export type StagePatch = Partial<{
+  name: string
+  weight: number
   status: StageStatus
   dueDate: string | null
   notes: string
   assignedUserIds: string[]
 }>
 
+export type StageCreatePayload = {
+  name: string
+  weight?: number
+}
+
 export interface ProjectsService {
   list(params?: ProjectListParams): Promise<Page<ProjectRecord>>
   get(projectId: string): Promise<ProjectRecord>
   update(projectId: string, payload: ProjectPayload): Promise<ProjectRecord>
+  addStage(projectId: string, serviceId: string, payload: StageCreatePayload): Promise<ProjectRecord>
   updateStage(projectId: string, serviceId: string, stageId: string, patch: StagePatch): Promise<ProjectRecord>
+  deleteStage(projectId: string, serviceId: string, stageId: string): Promise<ProjectRecord>
   updateServiceActualCost(projectId: string, serviceId: string, actualCost: number): Promise<ProjectRecord>
   addStagePhoto(projectId: string, serviceId: string, stageId: string, file: File): Promise<ProjectRecord>
   removeStagePhoto(projectId: string, serviceId: string, stageId: string, photoId: string): Promise<ProjectRecord>
