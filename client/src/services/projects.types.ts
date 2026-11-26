@@ -21,6 +21,10 @@ export type StagePatch = Partial<{
 export type StageCreatePayload = {
   name: string
   weight?: number
+  status?: StageStatus
+  dueDate?: string | null
+  notes?: string
+  assignedUserIds?: string[]
 }
 
 export interface ProjectsService {

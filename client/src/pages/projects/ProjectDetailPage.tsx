@@ -240,7 +240,14 @@ export function ProjectDetailPage() {
     assignedUserIds: [] as string[],
   })
   const [addStageForServiceId, setAddStageForServiceId] = useState<string | null>(null)
-  const [addStageForm, setAddStageForm] = useState({ name: '', weight: '' })
+  const [addStageForm, setAddStageForm] = useState({
+    name: '',
+    weight: '',
+    status: 'not_started' as StageStatus,
+    dueDate: '',
+    notes: '',
+    assignedUserIds: [] as string[],
+  })
   const [deleteStageTarget, setDeleteStageTarget] = useState<{
     serviceId: string
     stageId: string
@@ -434,6 +441,10 @@ export function ProjectDetailPage() {
     setAddStageForm({
       name: '',
       weight: String(suggested),
+      status: 'not_started',
+      dueDate: '',
+      notes: '',
+      assignedUserIds: [],
     })
     setModalError('')
   }
@@ -491,8 +502,23 @@ export function ProjectDetailPage() {
     setModalError('')
     setSaving(true)
     try {
-      setProject(await projectsService.addStage(projectId, addStageForServiceId, { name, weight }))
+      const next = await projectsService.addStage(projectId, addStageForServiceId, {
+        name,
+        weight,
+        status: addStageForm.status,
+        dueDate: addStageForm.dueDate || null,
+        notes: addStageForm.notes,
+        ...(canPickPeople ? { assignedUserIds: addStageForm.assignedUserIds } : {}),
+      })
+      setProject(next)
+      const serviceId = addStageForServiceId
       setAddStageForServiceId(null)
+      const created = next.services
+        .find((service) => service._id === serviceId)
+        ?.stages.slice()
+        .sort((a, b) => (b.sortOrder ?? 0) - (a.sortOrder ?? 0))
+        .find((stage) => stage.name === name)
+      if (created) openStage(serviceId, created)
     } catch (err) {
       setModalError(getErrorMessage(err))
     } finally {
@@ -717,32 +743,24 @@ export function ProjectDetailPage() {
           !project?.recurringBilling?.enabled &&
           (stage.status === 'not_started' || stage.status === 'in_progress')
         const advancing = advancingStageKey === `${service._id}:${stage._id}`
+        const nextStatus = stage.status === 'not_started' ? 'in_progress' : 'done'
+        const nextLabel = stage.status === 'not_started' ? 'Start stage' : 'Complete stage'
         return (
-          <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
+          <div className="flex items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
             <StageStatusPill status={stage.status} />
-            {canAdvance && stage.status === 'not_started' ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
+            {canAdvance ? (
+              <IconButton
+                aria-label={advancing ? 'Updating status' : nextLabel}
+                title={nextLabel}
                 disabled={advancing || saving}
-                icon={<Play className="size-3.5" />}
-                onClick={() => void advanceStageStatus(service._id, stage, 'in_progress')}
+                onClick={() => void advanceStageStatus(service._id, stage, nextStatus)}
               >
-                {advancing ? 'Updating…' : 'In progress'}
-              </Button>
-            ) : null}
-            {canAdvance && stage.status === 'in_progress' ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                disabled={advancing || saving}
-                icon={<Check className="size-3.5" />}
-                onClick={() => void advanceStageStatus(service._id, stage, 'done')}
-              >
-                {advancing ? 'Updating…' : 'Mark as completed'}
-              </Button>
+                {stage.status === 'not_started' ? (
+                  <Play className="size-3.5" />
+                ) : (
+                  <Check className="size-3.5" />
+                )}
+              </IconButton>
             ) : null}
           </div>
         )
@@ -785,7 +803,9 @@ export function ProjectDetailPage() {
     {
       id: 'actions',
       header: '',
-      className: 'w-12',
+      // Fixed fit tables clip a size-8 button in w-12; keep room + visible overflow.
+      className: 'w-20 overflow-visible px-3',
+      headerClassName: 'w-20 px-3',
       cell: (stage) => (
         <IconButton
           aria-label={`Actions for ${stage.name}`}
@@ -1873,9 +1893,10 @@ export function ProjectDetailPage() {
       <Drawer
         open={Boolean(addStageForServiceId)}
         onClose={() => !saving && setAddStageForServiceId(null)}
+        width="lg"
         icon={<Plus className="size-5" />}
         title="Add stage"
-        description="Adds a stage on this project only. Existing stage weights rebalance to keep the total at 100."
+        description="Same fields as edit. Other stage weights rebalance to keep the total at 100. Photos can be added right after save."
         footer={
           <>
             <Button
@@ -1892,40 +1913,105 @@ export function ProjectDetailPage() {
           </>
         }
       >
-        <form id="add-project-stage-form" className="space-y-3" onSubmit={saveNewStage}>
+        <form id="add-project-stage-form" className="space-y-4" onSubmit={saveNewStage}>
           {modalError ? <Alert variant="error">{modalError}</Alert> : null}
-          <Field label="Stage name" htmlFor="add-stage-name" requiredMark>
-            <Input
-              leadingIcon={<Layers3 className="size-4" />}
-              id="add-stage-name"
-              required
-              value={addStageForm.name}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Stage name" htmlFor="add-stage-name" requiredMark>
+              <Input
+                leadingIcon={<Layers3 className="size-4" />}
+                id="add-stage-name"
+                required
+                value={addStageForm.name}
+                onChange={(event) =>
+                  setAddStageForm((current) => ({ ...current, name: event.target.value }))
+                }
+                placeholder="Base prep"
+              />
+            </Field>
+            <Field
+              label="Weight %"
+              htmlFor="add-stage-weight"
+              requiredMark
+              hint="Other stages shrink automatically so weights still add up to 100."
+            >
+              <Input
+                leadingIcon={<Hash className="size-4" />}
+                id="add-stage-weight"
+                type="number"
+                min={1}
+                max={100}
+                step={1}
+                required
+                value={addStageForm.weight}
+                onChange={(event) =>
+                  setAddStageForm((current) => ({ ...current, weight: event.target.value }))
+                }
+              />
+            </Field>
+            <Field label="Status" htmlFor="add-stage-status">
+              <Select
+                leadingIcon={<Tag className="size-4" />}
+                id="add-stage-status"
+                value={addStageForm.status}
+                onChange={(event) =>
+                  setAddStageForm((current) => ({
+                    ...current,
+                    status: event.target.value as StageStatus,
+                  }))
+                }
+              >
+                {STAGE_STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Due date" htmlFor="add-stage-due">
+              <Input
+                leadingIcon={<Calendar className="size-4" />}
+                id="add-stage-due"
+                type="date"
+                value={addStageForm.dueDate}
+                onChange={(event) =>
+                  setAddStageForm((current) => ({ ...current, dueDate: event.target.value }))
+                }
+              />
+            </Field>
+          </div>
+          <Field label="Notes" htmlFor="add-stage-notes">
+            <Textarea
+              leadingIcon={<FileText className="size-4" />}
+              id="add-stage-notes"
+              value={addStageForm.notes}
               onChange={(event) =>
-                setAddStageForm((current) => ({ ...current, name: event.target.value }))
+                setAddStageForm((current) => ({ ...current, notes: event.target.value }))
               }
-              placeholder="Base prep"
             />
           </Field>
-          <Field
-            label="Weight %"
-            htmlFor="add-stage-weight"
-            requiredMark
-            hint="Other stages shrink automatically so weights still add up to 100."
-          >
-            <Input
-              leadingIcon={<Hash className="size-4" />}
-              id="add-stage-weight"
-              type="number"
-              min={1}
-              max={100}
-              step={1}
-              required
-              value={addStageForm.weight}
-              onChange={(event) =>
-                setAddStageForm((current) => ({ ...current, weight: event.target.value }))
-              }
-            />
-          </Field>
+          {canPickPeople ? (
+            <Field label="Assigned staff" htmlFor="add-stage-staff">
+              {people.length === 0 ? (
+                <p className="text-sm text-muted">No active people to assign.</p>
+              ) : (
+                <MultiSelect
+                  id="add-stage-staff"
+                  value={addStageForm.assignedUserIds}
+                  placeholder="Select staff"
+                  options={people.map((member) => ({
+                    value: member.userId._id,
+                    label: memberStaffOptionLabel(member),
+                  }))}
+                  onChange={(assignedUserIds) =>
+                    setAddStageForm((current) => ({ ...current, assignedUserIds }))
+                  }
+                />
+              )}
+            </Field>
+          ) : null}
+          <p className="text-xs text-muted">
+            Photos and video can be added on the stage after you save.
+          </p>
         </form>
       </Drawer>
 

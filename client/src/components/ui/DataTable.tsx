@@ -162,7 +162,8 @@ export function DataTable<T>({
                           className={cn(
                             cellPad,
                             'align-middle',
-                            fit && 'overflow-hidden',
+                            // Last column is usually actions; keep it visible inside the clipped shell.
+                            fit && index < columnCount - 1 && 'overflow-hidden',
                             edgeClass(index),
                             column.className,
                           )}

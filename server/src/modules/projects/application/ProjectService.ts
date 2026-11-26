@@ -85,6 +85,10 @@ export const updateStageSchema = z.object({
 export const addStageSchema = z.object({
   name: z.string().min(1).max(120),
   weight: z.number().int().min(1).max(100).optional(),
+  status: z.enum(STAGE_STATUSES).optional(),
+  dueDate: z.string().nullable().optional(),
+  assignedUserIds: z.array(objectIdString).optional(),
+  notes: z.string().max(2000).optional(),
 });
 
 export const updateServiceActualCostSchema = z.object({
@@ -765,11 +769,23 @@ export class ProjectService {
       this.scaleWeightsToSum(service.stages, 100 - weight);
     }
 
+    const status = input.status ?? 'not_started';
+    if (input.assignedUserIds !== undefined) {
+      await this.assertActiveMembers(actor.organizationId, input.assignedUserIds);
+    }
+
     const maxSort = service.stages.reduce((max, stage) => Math.max(max, Number(stage.sortOrder ?? 0)), -1);
     service.stages.push({
       name,
       weight: stageCount === 0 ? 100 : weight,
-      status: 'not_started',
+      status,
+      dueDate: input.dueDate !== undefined ? parseDate(input.dueDate) : undefined,
+      notes: input.notes?.trim() ? input.notes.trim() : undefined,
+      assignedUserIds:
+        input.assignedUserIds !== undefined
+          ? (input.assignedUserIds.map((id) => toObjectId(id, 'userId')) as never)
+          : undefined,
+      completedAt: status === 'done' ? new Date() : undefined,
       sortOrder: maxSort + 1,
     } as never);
 
@@ -777,14 +793,30 @@ export class ProjectService {
     this.refreshProgress(project);
     await project.save();
 
+    const created = service.stages[service.stages.length - 1];
+    if (status === 'in_progress' || status === 'done') {
+      await this.notifyClientSafe(status === 'in_progress' ? 'stage-started' : 'stage-done', {
+        organizationId: actor.organizationId,
+        clientId: String(project.clientId),
+        projectId: String(project._id),
+        projectName: project.title || project.projectNumber,
+        stageName: name,
+      });
+    }
+
     await this.auditService.record({
       organizationId: actor.organizationId,
       actorUserId: actor.userId,
       action: 'stages.manage',
       resourceType: 'project',
       resourceId: String(project._id),
-      summary: `Added stage "${name}" (${weight}%) on "${service.name}" of ${project.projectNumber}`,
-      metadata: { serviceId: String(service._id), weight },
+      summary: `Added stage "${name}" (${stageCount === 0 ? 100 : weight}%) on "${service.name}" of ${project.projectNumber}`,
+      metadata: {
+        serviceId: String(service._id),
+        stageId: created ? String(created._id) : undefined,
+        weight: stageCount === 0 ? 100 : weight,
+        status,
+      },
     });
 
     return this.getById(actor, String(project._id));
