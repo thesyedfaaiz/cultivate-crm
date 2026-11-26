@@ -11,28 +11,71 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy to Lightsail
+    name: Build and deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Pull, build, restart on server
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Install and build server
+        run: |
+          npm ci --prefix server
+          npm run build --prefix server
+
+      - name: Install and build client
+        run: |
+          npm ci --prefix client
+          npm run build --prefix client
+
+      - name: Pack release (prebuilt dist, no secrets)
+        run: |
+          tar -czf cultivate-crm-deploy.tgz \
+            --exclude=./node_modules \
+            --exclude=./client/node_modules \
+            --exclude=./server/node_modules \
+            --exclude=./.git \
+            --exclude=./server/.env \
+            --exclude=./client/.env \
+            --exclude=./server/.env.prod \
+            --exclude=./server/uploads \
+            --exclude=./cultivate-crm-deploy.tgz \
+            .
+
+      - name: Upload release to Lightsail
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.LIGHTSAIL_HOST }}
+          username: ${{ secrets.LIGHTSAIL_USER }}
+          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          source: cultivate-crm-deploy.tgz
+          target: /home/ubuntu/
+
+      - name: Extract, install prod deps, reload
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.LIGHTSAIL_HOST }}
           username: ${{ secrets.LIGHTSAIL_USER }}
           key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
           script_stop: true
-          command_timeout: 20m
+          command_timeout: 15m
           script: |
             set -euo pipefail
             APP=/home/ubuntu/apps/cultivate-crm
+            mkdir -p "$APP"
+            tar -xzf ~/cultivate-crm-deploy.tgz -C "$APP"
+            rm -f ~/cultivate-crm-deploy.tgz
             cd "$APP"
-            git fetch origin main
-            git reset --hard origin/main
-            npm ci --prefix server
-            npm ci --prefix client
-            npm run build --prefix server
-            npm run build --prefix client
+            npm ci --prefix server --omit=dev
             mkdir -p server/uploads
             sudo cp scripts/nginx-cultivate-crm.conf /etc/nginx/sites-available/cultivate-crm
             sudo ln -sfn /etc/nginx/sites-available/cultivate-crm /etc/nginx/sites-enabled/cultivate-crm
@@ -43,12 +86,22 @@ jobs:
               sudo certbot --nginx -d app.cultivateworld.com --non-interactive --reinstall --redirect || true
             fi
             cd server
+            if [[ ! -f .env ]]; then
+              echo "ERROR: missing $APP/server/.env on the server"
+              exit 1
+            fi
             if pm2 describe cultivate-crm-api >/dev/null 2>&1; then
               pm2 restart cultivate-crm-api --update-env
             else
               pm2 start dist/server.js --name cultivate-crm-api --cwd "$APP/server"
             fi
             pm2 save
+            sleep 3
             curl -fsS http://127.0.0.1:5000/health
             echo
             echo "Deploy OK"
+
+      - name: Verify public health
+        run: |
+          curl -fsS https://app.cultivateworld.com/health
+          echo
