@@ -60,10 +60,12 @@ export interface QuoteLine {
   sellBeforeDiscount: number
   lineSell: number
   marginAmount: number
-  /** Profit % on cost: (sell − cost) ÷ cost. */
+  /** Realized profit % on cost: (sell − cost) ÷ cost. */
   marginPercent: number
   /** Margin % on sell: (sell − cost) ÷ sell. */
   marginOnSellPercent?: number
+  /** Requested target markup % when priced by markup. */
+  targetMarkupPercent?: number
   lowMargin: boolean
   clientLabel?: string
   clientScope?: string
@@ -83,6 +85,25 @@ export function profitOnCostPercent(cost: number, sell: number) {
 export function marginOnSellPercent(cost: number, sell: number) {
   if (!(sell > 0)) return 0
   return Number((((sell - cost) / sell) * 100).toFixed(2))
+}
+
+/** Preferred Target markup input: stored target, then builder input, then derived from cost/sell. */
+export function targetMarkupFromLine(
+  line: Pick<
+    QuoteLine,
+    'lineCost' | 'lineSell' | 'marginPercent' | 'marginPercentInput' | 'targetMarkupPercent'
+  >,
+) {
+  if (typeof line.targetMarkupPercent === 'number' && Number.isFinite(line.targetMarkupPercent)) {
+    return line.targetMarkupPercent
+  }
+  if (typeof line.marginPercentInput === 'number' && Number.isFinite(line.marginPercentInput)) {
+    return line.marginPercentInput
+  }
+  if (line.lineCost > 0 && line.lineSell > 0) {
+    return profitOnCostPercent(line.lineCost, line.lineSell)
+  }
+  return line.marginPercent || 40
 }
 
 /** Quote-level profit % on cost from stored totals (works for older quotes too). */

@@ -76,10 +76,12 @@ export interface ComputedQuoteLine {
   sellBeforeDiscount: number;
   lineSell: number;
   marginAmount: number;
-  /** Profit % on cost: (sell − cost) ÷ cost. Also the target markup when pricing by %. */
+  /** Realized profit % on cost: (sell − cost) ÷ cost. */
   marginPercent: number;
   /** Margin % on sell: (sell − cost) ÷ sell. Display-only companion to profit on cost. */
   marginOnSellPercent: number;
+  /** Requested markup % when priced by margin_percent (survives penny rounding). */
+  targetMarkupPercent?: number;
   lowMargin: boolean;
   clientLabel: string;
   clientScope: string;
@@ -176,6 +178,7 @@ export function computeLine(
         ? 'margin_amount'
         : 'margin_percent');
 
+  let targetMarkupPercent: number | undefined;
   if (marginMode === 'sell') {
     if (input.sellTotal !== undefined) {
       sellBeforeDiscount = Math.max(0, input.sellTotal);
@@ -187,8 +190,8 @@ export function computeLine(
   } else if (marginMode === 'margin_amount') {
     sellBeforeDiscount = lineCost + Math.max(0, input.marginAmount ?? 0);
   } else {
-    const marginPercent = Math.max(0, input.marginPercent ?? 0);
-    sellBeforeDiscount = lineCost * (1 + marginPercent / 100);
+    targetMarkupPercent = Math.max(0, input.marginPercent ?? 0);
+    sellBeforeDiscount = lineCost * (1 + targetMarkupPercent / 100);
   }
 
   sellBeforeDiscount = round2(sellBeforeDiscount);
@@ -238,6 +241,7 @@ export function computeLine(
     marginAmount,
     marginPercent,
     marginOnSellPercent,
+    ...(targetMarkupPercent !== undefined ? { targetMarkupPercent } : {}),
     lowMargin: marginPercent < options.minMarginPercent,
     clientLabel: input.name,
     clientScope: input.description?.trim() || qtyLabel,

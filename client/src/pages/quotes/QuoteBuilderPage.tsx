@@ -78,6 +78,7 @@ import {
   marginOnSellPercent,
   money,
   profitOnCostPercent,
+  targetMarkupFromLine,
   toQuotePayload,
   type QuoteLine,
   type QuoteLineKind,
@@ -87,14 +88,6 @@ import {
 } from '../../types/quote'
 
 type BuilderLine = QuoteLine & { key: string }
-
-/** Restore target markup from live cost/sell so old margin-on-sell values don't poison the input. */
-function markupInputFromLine(line: Pick<QuoteLine, 'lineCost' | 'lineSell' | 'marginPercent'>) {
-  if (line.lineCost > 0 && line.lineSell > 0) {
-    return profitOnCostPercent(line.lineCost, line.lineSell)
-  }
-  return line.marginPercent || 40
-}
 
 function roundTaxPercent(value: number) {
   if (!Number.isFinite(value)) return null
@@ -332,7 +325,7 @@ export function QuoteBuilderPage() {
                 key: line._id ?? newLineKey(),
                 marginMode: line.kind === 'material' ? 'margin_percent' : 'sell',
                 marginPercentInput:
-                  line.kind === 'material' ? markupInputFromLine(line) : undefined,
+                  line.kind === 'material' ? targetMarkupFromLine(line) : undefined,
                 sellTotalInput: line.lineSell,
               }
               return isLumpSumWork(quote.workType) ? lumpLine(mapped) : mapped
@@ -492,7 +485,7 @@ export function QuoteBuilderPage() {
       extras: (line.extras ?? []).map((item) => ({ ...item })),
       marginMode: line.kind === 'material' ? 'margin_percent' : line.marginMode,
       marginPercentInput:
-        line.kind === 'material' ? markupInputFromLine(line) : line.marginPercentInput,
+        line.kind === 'material' ? targetMarkupFromLine(line) : line.marginPercentInput,
     }
     setDraftLine(isLumpSumWork(workType) ? lumpLine(copy) : copy)
     setLineModalError('')
@@ -534,25 +527,43 @@ export function QuoteBuilderPage() {
       return
     }
 
-    const sellTotal = Number((source.unitSell * source.quantity).toFixed(2))
+    const pricedDraft = withVendorFreight(source, vendors)
+    const qtyFactor =
+      source.kind === 'simple' ? source.quantity : Math.max(source.quantity, 1)
+    // Material cost is recipe-based on the server; until preview returns, use last known unitCost.
+    const lineCost = Number((source.unitCost * qtyFactor).toFixed(2))
+    const marginMode =
+      source.kind === 'material' ? source.marginMode ?? 'margin_percent' : 'sell'
+    const targetMarkup =
+      marginMode === 'margin_percent'
+        ? source.marginPercentInput ?? source.targetMarkupPercent ?? 40
+        : undefined
+    // Never price markup lines from stale unitSell — that caused 30% → 39.97% on re-open.
+    const sellBeforeDiscount =
+      marginMode === 'margin_percent' && targetMarkup !== undefined
+        ? Number((lineCost * (1 + targetMarkup / 100)).toFixed(2))
+        : Number((source.unitSell * qtyFactor).toFixed(2))
     const discount =
       source.discountType === 'percent'
-        ? (sellTotal * (source.discountValue || 0)) / 100
+        ? (sellBeforeDiscount * (source.discountValue || 0)) / 100
         : source.discountType === 'amount'
           ? source.discountValue || 0
           : 0
-    const pricedDraft = withVendorFreight(source, vendors)
+    const lineSell = Number(Math.max(0, sellBeforeDiscount - discount).toFixed(2))
     const nextLine: BuilderLine = {
       ...pricedDraft,
       materials: pricedDraft.materials ?? [],
       extras: (pricedDraft.extras ?? []).filter(
         (item) => item.source === 'freight' || item.label.trim(),
       ),
-      marginMode: source.kind === 'material' ? source.marginMode : 'sell',
-      sellTotalInput: sellTotal,
+      marginMode,
+      marginPercentInput: targetMarkup,
+      targetMarkupPercent: targetMarkup,
+      sellTotalInput: sellBeforeDiscount,
+      unitSell: source.quantity > 0 ? Number((lineSell / source.quantity).toFixed(2)) : lineSell,
       // Keep table totals in sync until preview returns.
-      lineCost: Number((source.unitCost * source.quantity).toFixed(2)),
-      lineSell: Number(Math.max(0, sellTotal - discount).toFixed(2)),
+      lineCost,
+      lineSell,
       key: editingKey || source.key || newLineKey(),
     }
     if (nextLine.lineSell > 0 || nextLine.lineCost > 0) {
@@ -585,7 +596,7 @@ export function QuoteBuilderPage() {
         ...line,
         key: line._id ?? newLineKey(),
         marginMode: line.kind === 'material' ? ('margin_percent' as const) : ('sell' as const),
-        marginPercentInput: line.kind === 'material' ? markupInputFromLine(line) : undefined,
+        marginPercentInput: line.kind === 'material' ? targetMarkupFromLine(line) : undefined,
         sellTotalInput: line.lineSell,
       }
       return isLumpSumWork(workType) ? lumpLine(mapped) : mapped
