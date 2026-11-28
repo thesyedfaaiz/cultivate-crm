@@ -1650,148 +1650,189 @@ export function QuoteBuilderPage() {
               {draftLine.materials.length === 0 ? (
                 <p className="text-sm text-muted">Select a material service to load the recipe.</p>
               ) : (
-                draftLine.materials.map((material, materialIndex) => {
-                  const offers = vendorOffers(vendors, material)
-                  const staleDays = settings?.rateStaleDays ?? 30
-                  const stale =
-                    material.rateSource === 'vendor' && isRateStale(material.rateUpdatedAt, staleDays)
-                  return (
-                    <div
-                      key={`${material.materialName}-${materialIndex}`}
-                      className="space-y-3 rounded-xl border border-line p-3 dark:border-white/10"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex flex-wrap items-center gap-2">
-                          <strong>{material.materialName}</strong>
-                          <Badge variant={material.added ? 'gold' : 'muted'}>
-                            {material.added ? 'Custom added' : 'Recipe'}
-                          </Badge>
-                        </span>
-                        <span className="inline-flex items-center gap-2 text-sm text-muted">
-                          {material.qtyPerUnit} {material.materialUnit} · wastage {material.wastagePercent ?? 0}%
-                          {material.added ? (
-                            <IconButton
-                              aria-label={`Remove ${material.materialName}`}
-                              tone="danger"
-                              onClick={() => {
-                                const next = draftLine.materials.filter((_, index) => index !== materialIndex)
-                                setDraftLine((current) =>
-                                  withVendorFreight({ ...current, materials: next }, vendors),
-                                )
-                              }}
+                <div className="overflow-hidden rounded-xl border border-line">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[34rem] border-collapse text-sm [&_input]:!h-9 [&_input]:rounded-lg [&_select]:!h-9 [&_select]:rounded-lg">
+                      <thead>
+                        <tr className="cultivate-table-head text-left text-white">
+                          <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Material</th>
+                          <th className="w-28 px-2 py-2.5 font-semibold whitespace-nowrap">Qty</th>
+                          <th className="min-w-[10rem] px-2 py-2.5 font-semibold whitespace-nowrap">Rate</th>
+                          <th className="w-32 px-2 py-2.5 font-semibold whitespace-nowrap">Cost</th>
+                          <th className="w-12 px-2 py-2.5" aria-label="Actions" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {draftLine.materials.map((material, materialIndex) => {
+                          const offers = vendorOffers(vendors, material)
+                          const staleDays = settings?.rateStaleDays ?? 30
+                          const stale =
+                            material.rateSource === 'vendor' &&
+                            isRateStale(material.rateUpdatedAt, staleDays)
+                          return (
+                            <tr
+                              key={`${material.materialName}-${materialIndex}`}
+                              className="border-b border-line last:border-b-0"
                             >
-                              <Trash2 className="size-3.5" />
-                            </IconButton>
-                          ) : null}
-                        </span>
-                      </div>
-                      {material.added ? (
-                        <Field label="Quantity" htmlFor={`added-qty-${materialIndex}`}>
-                          <Input
-                            leadingIcon={<Hash className="size-4" />}
-                            id={`added-qty-${materialIndex}`}
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={material.qtyPerUnit}
-                            onChange={(event) => {
-                              const next = [...draftLine.materials]
-                              next[materialIndex] = {
-                                ...material,
-                                qtyPerUnit: Number(event.target.value || 0),
-                              }
-                              patchDraft({ materials: next })
-                            }}
-                          />
-                        </Field>
-                      ) : null}
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <Field label="Rate" htmlFor={`material-rate-source-${materialIndex}`}>
-                          <Select
-                            leadingIcon={<Package className="size-4" />}
-                            id={`material-rate-source-${materialIndex}`}
-                            value={material.rateSource === 'vendor' ? material.vendorId ?? 'manual' : 'manual'}
-                            onChange={(event) => {
-                              const next = [...draftLine.materials]
-                              if (event.target.value === 'manual') {
-                                next[materialIndex] = {
-                                  ...material,
-                                  rateSource: 'manual',
-                                  vendorId: undefined,
-                                  vendorName: undefined,
-                                  rateUpdatedAt: undefined,
-                                  stock: undefined,
-                                }
-                              } else {
-                                const offer = offers.find((item) => item.vendor._id === event.target.value)
-                                if (!offer) return
-                                next[materialIndex] = {
-                                  ...material,
-                                  rateSource: 'vendor',
-                                  vendorId: offer.vendor._id,
-                                  vendorName: offer.vendor.name,
-                                  rate: offer.rate.rate,
-                                  rateUpdatedAt: offer.rate.rateUpdatedAt,
-                                  stock: offer.rate.stock,
-                                }
-                              }
-                              setDraftLine((current) =>
-                                withVendorFreight({ ...current, materials: next }, vendors),
-                              )
-                            }}
-                          >
-                            <option value="manual">Manual cost</option>
-                            {offers.map((offer) => (
-                              <option key={offer.vendor._id} value={offer.vendor._id}>
-                                {offer.vendor.name} · {money(offer.rate.rate)} · stock {offer.rate.stock}
-                                {isRateStale(offer.rate.rateUpdatedAt, staleDays) ? ' · old rate' : ''}
-                              </option>
-                            ))}
-                          </Select>
-                        </Field>
-                        {material.rateSource === 'vendor' ? (
-                          <div className="flex flex-wrap items-end gap-2 pb-2 text-sm">
-                            <span>
-                              {money(material.rate)}
-                              {material.stock != null ? ` · stock ${material.stock}` : ''}
-                            </span>
-                            {stale ? <Badge variant="orange">Old rate</Badge> : null}
-                          </div>
-                        ) : (
-                          <Field label="Manual cost" htmlFor={`material-rate-${materialIndex}`}>
-                            <Input
-                              leadingIcon={<DollarSign className="size-4" />}
-                              id={`material-rate-${materialIndex}`}
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={material.rate}
-                              onChange={(event) => {
-                                const next = [...draftLine.materials]
-                                next[materialIndex] = {
-                                  ...material,
-                                  rate: Number(event.target.value || 0),
-                                  rateSource: 'manual',
-                                }
-                                patchDraft({ materials: next })
-                              }}
-                            />
-                          </Field>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })
+                              <td className="px-3 py-2 align-middle">
+                                <div className="flex min-w-0 flex-col gap-1">
+                                  <strong className="truncate text-ink">{material.materialName}</strong>
+                                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                                    <Badge variant={material.added ? 'gold' : 'muted'}>
+                                      {material.added ? 'Custom added' : 'Recipe'}
+                                    </Badge>
+                                    <span className="text-xs text-muted">
+                                      {material.materialUnit}
+                                      {material.wastagePercent
+                                        ? ` · wastage ${material.wastagePercent}%`
+                                        : ''}
+                                    </span>
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-2 py-2 align-middle">
+                                {material.added ? (
+                                  <Input
+                                    id={`added-qty-${materialIndex}`}
+                                    aria-label={`Quantity for ${material.materialName}`}
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={material.qtyPerUnit}
+                                    onChange={(event) => {
+                                      const next = [...draftLine.materials]
+                                      next[materialIndex] = {
+                                        ...material,
+                                        qtyPerUnit: Number(event.target.value || 0),
+                                      }
+                                      patchDraft({ materials: next })
+                                    }}
+                                  />
+                                ) : (
+                                  <span className="font-semibold tabular-nums text-ink">
+                                    {material.qtyPerUnit}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-2 py-2 align-middle">
+                                <Select
+                                  id={`material-rate-source-${materialIndex}`}
+                                  aria-label={`Rate source for ${material.materialName}`}
+                                  value={
+                                    material.rateSource === 'vendor'
+                                      ? material.vendorId ?? 'manual'
+                                      : 'manual'
+                                  }
+                                  onChange={(event) => {
+                                    const next = [...draftLine.materials]
+                                    if (event.target.value === 'manual') {
+                                      next[materialIndex] = {
+                                        ...material,
+                                        rateSource: 'manual',
+                                        vendorId: undefined,
+                                        vendorName: undefined,
+                                        rateUpdatedAt: undefined,
+                                        stock: undefined,
+                                      }
+                                    } else {
+                                      const offer = offers.find(
+                                        (item) => item.vendor._id === event.target.value,
+                                      )
+                                      if (!offer) return
+                                      next[materialIndex] = {
+                                        ...material,
+                                        rateSource: 'vendor',
+                                        vendorId: offer.vendor._id,
+                                        vendorName: offer.vendor.name,
+                                        rate: offer.rate.rate,
+                                        rateUpdatedAt: offer.rate.rateUpdatedAt,
+                                        stock: offer.rate.stock,
+                                      }
+                                    }
+                                    setDraftLine((current) =>
+                                      withVendorFreight({ ...current, materials: next }, vendors),
+                                    )
+                                  }}
+                                >
+                                  <option value="manual">Manual cost</option>
+                                  {offers.map((offer) => (
+                                    <option key={offer.vendor._id} value={offer.vendor._id}>
+                                      {offer.vendor.name} · {money(offer.rate.rate)}
+                                      {isRateStale(offer.rate.rateUpdatedAt, staleDays)
+                                        ? ' · old'
+                                        : ''}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </td>
+                              <td className="px-2 py-2 align-middle">
+                                {material.rateSource === 'vendor' ? (
+                                  <div className="flex flex-col gap-1">
+                                    <span className="font-semibold tabular-nums text-ink">
+                                      {money(material.rate)}
+                                    </span>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="text-xs text-muted">
+                                        {material.stock != null ? `Stock ${material.stock}` : 'Vendor'}
+                                      </span>
+                                      {stale ? <Badge variant="orange">Old rate</Badge> : null}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <Input
+                                    id={`material-rate-${materialIndex}`}
+                                    aria-label={`Manual cost for ${material.materialName}`}
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={material.rate}
+                                    onChange={(event) => {
+                                      const next = [...draftLine.materials]
+                                      next[materialIndex] = {
+                                        ...material,
+                                        rate: Number(event.target.value || 0),
+                                        rateSource: 'manual',
+                                      }
+                                      patchDraft({ materials: next })
+                                    }}
+                                  />
+                                )}
+                              </td>
+                              <td className="px-2 py-2 align-middle">
+                                {material.added ? (
+                                  <IconButton
+                                    aria-label={`Remove ${material.materialName}`}
+                                    tone="danger"
+                                    onClick={() => {
+                                      const next = draftLine.materials.filter(
+                                        (_, index) => index !== materialIndex,
+                                      )
+                                      setDraftLine((current) =>
+                                        withVendorFreight({ ...current, materials: next }, vendors),
+                                      )
+                                    }}
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </IconButton>
+                                ) : null}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               )}
-              <div className="space-y-3 rounded-xl border border-line p-3 dark:border-white/10">
+              <div className="space-y-2 rounded-xl border border-line p-3">
                 <div className="flex items-center gap-1.5">
-                  <strong>Extra materials</strong>
+                  <strong className="text-sm">Extra materials</strong>
                   <Tooltip
                     content="These are priced on this quote only. Plants and other job-specific materials stay off the service recipe."
                     label="About extra materials"
                   />
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_auto] sm:items-end">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_6.5rem_auto] sm:items-end">
                   <Field label="Material" htmlFor="extra-material">
                     <SearchableSelect
                       leadingIcon={<Package className="size-4" />}
@@ -1806,9 +1847,8 @@ export function QuoteBuilderPage() {
                         .map((item) => ({ value: item._id, label: item.name }))}
                     />
                   </Field>
-                  <Field label="Quantity" htmlFor="extra-material-qty">
+                  <Field label="Qty" htmlFor="extra-material-qty">
                     <Input
-                      leadingIcon={<Hash className="size-4" />}
                       id="extra-material-qty"
                       type="number"
                       min="0"
@@ -1817,9 +1857,9 @@ export function QuoteBuilderPage() {
                       onChange={(event) => setExtraMaterialQty(event.target.value)}
                     />
                   </Field>
-                  <Button type="button" variant="outline" onClick={addExtraMaterial}>
-                    <Plus className="size-4" />
-                    Add
+                  <Button type="button" variant="outline" size="sm" onClick={addExtraMaterial}>
+                    <Plus className="size-3.5" />
+                    Add more
                   </Button>
                 </div>
               </div>
