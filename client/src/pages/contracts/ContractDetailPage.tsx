@@ -614,7 +614,7 @@ export function ContractDetailPage() {
                 {money(contract.currentValue - contract.originalValue)}
               </dd>
             </div>
-            <div className="flex justify-between gap-3 border-t border-white/40 pt-2 text-base dark:border-white/10">
+            <div className="flex justify-between gap-3 border-t border-line pt-2 text-base dark:border-white/10">
               <dt className="font-bold">Current contract value</dt>
               <dd className="font-extrabold">{money(contract.currentValue)}</dd>
             </div>

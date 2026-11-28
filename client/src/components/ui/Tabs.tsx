@@ -22,7 +22,7 @@ export function Tabs({
   return (
     <div
       className={cn(
-        'flex gap-1 overflow-x-auto border-b border-white/40 [scrollbar-width:thin] dark:border-white/10',
+        'flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:thin]',
         className,
       )}
     >

@@ -816,7 +816,7 @@ export function ServiceFormPage() {
                 </Button>
               </>
             ) : (
-              <div className="space-y-3 rounded-2xl border border-white/50 p-3 dark:border-white/10">
+              <div className="space-y-3 rounded-2xl border border-line p-3 dark:border-white/10">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium">Create catalog material</p>
                   <Button
@@ -882,7 +882,7 @@ export function ServiceFormPage() {
             )}
           </div>
 
-          <div className="space-y-3 border-t border-white/40 pt-4 dark:border-white/10">
+          <div className="space-y-3 border-t border-line pt-4 dark:border-white/10">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">2. Recipe on this service</p>
             {(line.materialId || line.materialName) && !creatingMaterial ? (
               <p className="text-sm text-muted">

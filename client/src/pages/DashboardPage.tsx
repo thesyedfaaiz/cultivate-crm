@@ -497,7 +497,7 @@ function SelectedPortfolioCard({
   return (
     <div className="cultivate-glass overflow-hidden rounded-[22px]">
       <div className="grid w-full min-w-0 grid-cols-1 gap-0 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="border-b border-white/40 p-4 lg:border-r lg:border-b-0 dark:border-white/10">
+        <div className="border-b border-line p-4 lg:border-r lg:border-b-0 dark:border-white/10">
           <PortfolioThumb item={selected} large />
         </div>
 
@@ -605,7 +605,7 @@ function SelectedPortfolioCard({
             </div>
           </div>
 
-          <div className="border-t border-white/40 pt-4 dark:border-white/10">
+          <div className="border-t border-line pt-4 dark:border-white/10">
             {selected.services.length > 0 ? (
               <PhaseStepper steps={stageStepperSteps(selected.services)} />
             ) : (

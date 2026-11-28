@@ -533,7 +533,7 @@ export function MessagesPage() {
                 detailAttempts.map((attempt, index) => (
                   <div
                     key={`${attempt.channel}-${attempt.to}-${index}`}
-                    className="rounded-xl border border-white/50 bg-white/35 px-3 py-3 dark:border-white/10 dark:bg-white/5"
+                    className="rounded-xl border border-line bg-cream-100 px-3 py-3 dark:border-white/10 dark:bg-white/5"
                   >
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink">{attempt.channel}</span>
@@ -553,7 +553,7 @@ export function MessagesPage() {
 
             <div>
               <p className="mb-1.5 text-sm font-semibold text-ink">Message body</p>
-              <p className="whitespace-pre-wrap rounded-xl border border-white/50 bg-white/35 px-3 py-3 text-sm text-ink dark:border-white/10 dark:bg-white/5">
+              <p className="whitespace-pre-wrap rounded-xl border border-line bg-cream-100 px-3 py-3 text-sm text-ink dark:border-white/10 dark:bg-white/5">
                 {selectedLog.body || '—'}
               </p>
             </div>

@@ -32,10 +32,10 @@ export function SectionCard({
   return (
     <Card className={cn('overflow-hidden', className)}>
       {(title || actions) && (
-        <div className="flex items-start justify-between gap-3 border-b border-white/40 px-5 py-4 dark:border-white/10">
+        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex items-start gap-3">
             {icon ? (
-              <div className="flex size-10 items-center justify-center rounded-full bg-forest-500/10 text-forest-700 ring-1 ring-white/40 dark:bg-forest-500/20 dark:text-forest-300 dark:ring-white/10">
+              <div className="flex size-10 items-center justify-center rounded-full bg-forest-500/10 text-forest-700 ring-1 ring-line dark:bg-forest-500/20 dark:text-forest-300 dark:ring-white/15">
                 {icon}
               </div>
             ) : null}

@@ -21,7 +21,7 @@ export function TH({ className, ...props }: ThHTMLAttributes<HTMLTableCellElemen
   return (
     <th
       className={cn(
-        'border-b border-white/40 px-2.5 py-3 text-left align-top font-semibold text-muted dark:border-white/10',
+        'border-b border-line px-2.5 py-3 text-left align-top font-semibold text-muted',
         className,
       )}
       {...props}
@@ -33,7 +33,7 @@ export function TD({ className, ...props }: TdHTMLAttributes<HTMLTableCellElemen
   return (
     <td
       className={cn(
-        'border-b border-white/30 px-2.5 py-3 text-left align-top dark:border-white/8',
+        'border-b border-line px-2.5 py-3 text-left align-top',
         className,
       )}
       {...props}

@@ -137,7 +137,7 @@ export function DataTable<T>({
                     <tr
                       key={id}
                       className={cn(
-                        'border-b border-white/30 transition last:border-b-0 dark:border-white/8',
+                        'border-b border-line transition last:border-b-0',
                         rowIndex % 2 === 0 ? 'cultivate-glass-row' : 'cultivate-glass-row-alt',
                         onRowClick && 'cursor-pointer hover:bg-forest-500/8',
                         selected && 'bg-gold-500/15 dark:bg-gold-500/20',

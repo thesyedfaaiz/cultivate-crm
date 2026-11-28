@@ -1358,7 +1358,7 @@ export function QuoteBuilderPage() {
                   <dt className="text-muted">Tax</dt>
                   <dd className="font-semibold">{money(totals?.taxAmount ?? 0)}</dd>
                 </div>
-                <div className="flex justify-between gap-3 border-t border-white/40 pt-2 text-base dark:border-white/10">
+                <div className="flex justify-between gap-3 border-t border-line pt-2 text-base dark:border-white/10">
                   <dt className="font-bold">Total</dt>
                   <dd className="font-extrabold">{money(totals?.grandTotal ?? 0)}</dd>
                 </div>
@@ -1557,7 +1557,7 @@ export function QuoteBuilderPage() {
 
           {!lumpQuote && draftLine.kind === 'material' ? (
             <div className="space-y-3">
-              <div className="rounded-xl border border-white/45 dark:border-white/10">
+              <div className="rounded-xl border border-line">
                 <button
                   type="button"
                   className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
@@ -1577,7 +1577,7 @@ export function QuoteBuilderPage() {
                   />
                 </button>
                 {pricingDetailsOpen ? (
-                  <div className="grid grid-cols-1 gap-3 border-t border-white/45 px-3 py-3 sm:grid-cols-2 dark:border-white/10">
+                  <div className="grid grid-cols-1 gap-3 border-t border-line px-3 py-3 sm:grid-cols-2 dark:border-white/10">
                     <Field label="Labour cost" htmlFor="draft-labour">
                       <Input
                         leadingIcon={<DollarSign className="size-4" />}
@@ -1658,7 +1658,7 @@ export function QuoteBuilderPage() {
                   return (
                     <div
                       key={`${material.materialName}-${materialIndex}`}
-                      className="space-y-3 rounded-xl border border-white/45 p-3 dark:border-white/10"
+                      className="space-y-3 rounded-xl border border-line p-3 dark:border-white/10"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex flex-wrap items-center gap-2">
@@ -1783,7 +1783,7 @@ export function QuoteBuilderPage() {
                   )
                 })
               )}
-              <div className="space-y-3 rounded-xl border border-white/45 p-3 dark:border-white/10">
+              <div className="space-y-3 rounded-xl border border-line p-3 dark:border-white/10">
                 <div className="flex items-center gap-1.5">
                   <strong>Extra materials</strong>
                   <Tooltip

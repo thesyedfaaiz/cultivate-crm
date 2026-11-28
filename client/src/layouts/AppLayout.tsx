@@ -209,7 +209,7 @@ export function AppLayout() {
                         'lg:size-11 lg:shrink-0 lg:justify-center lg:gap-0 lg:p-0 lg:px-0 lg:py-0',
                       isActive
                         ? 'cultivate-nav-active cultivate-brand-fill'
-                        : 'text-muted hover:bg-white/35 hover:text-ink dark:hover:bg-white/8',
+                        : 'text-muted hover:bg-cream-100 hover:text-ink dark:hover:bg-white/8',
                     )
                   }
                 >
@@ -223,7 +223,7 @@ export function AppLayout() {
 
         <div
           className={cn(
-            'flex shrink-0 items-center gap-1 border-t border-white/30 p-2 dark:border-white/10',
+            'flex shrink-0 items-center gap-1 border-t border-line p-2 dark:border-white/10',
             collapsed && 'lg:flex-col lg:items-center lg:px-1.5',
           )}
         >
@@ -231,7 +231,7 @@ export function AppLayout() {
             <button
               type="button"
               className={cn(
-                'flex w-full cursor-pointer items-center gap-2.5 rounded-full py-1 pr-2 pl-1 text-left transition hover:bg-white/35 dark:hover:bg-white/8',
+                'flex w-full cursor-pointer items-center gap-2.5 rounded-full py-1 pr-2 pl-1 text-left transition hover:bg-cream-100 dark:hover:bg-white/8',
                 collapsed && 'lg:size-11 lg:justify-center lg:p-0',
               )}
               aria-haspopup="menu"

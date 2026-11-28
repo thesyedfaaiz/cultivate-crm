@@ -13,7 +13,7 @@ const alertVariants = cva(
         success:
           'border border-forest-300/45 bg-forest-50/70 text-forest-700 dark:border-forest-400/30 dark:bg-forest-500/10 dark:text-forest-300',
         info:
-          'border border-white/50 bg-white/45 text-forest-800 dark:border-white/10 dark:bg-white/5 dark:text-forest-200',
+          'border border-line bg-cream-100 text-forest-800 dark:border-white/15 dark:bg-white/5 dark:text-forest-200',
         warning:
           'border border-amber-300/45 bg-amber-50/70 text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200',
       },

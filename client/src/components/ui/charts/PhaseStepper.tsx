@@ -54,7 +54,7 @@ export function PhaseStepper({
                   done && 'border-brand bg-brand text-white',
                   current &&
                     'border-forest-500 bg-white/55 text-forest-700 ring-4 ring-forest-500/15 backdrop-blur-md dark:bg-white/10',
-                  !done && !current && 'border-white/50 bg-white/35 text-muted backdrop-blur-md dark:border-white/10 dark:bg-white/5',
+                  !done && !current && 'border-line bg-cream-100 text-muted backdrop-blur-md dark:border-white/15 dark:bg-white/5',
                 )}
               >
                 {done ? <Check className="size-3.5" strokeWidth={3} /> : null}

@@ -750,15 +750,16 @@ export function ProjectDetailPage() {
             <StageStatusPill status={stage.status} />
             {canAdvance ? (
               <IconButton
+                tone="brand"
                 aria-label={advancing ? 'Updating status' : nextLabel}
                 title={nextLabel}
                 disabled={advancing || saving}
                 onClick={() => void advanceStageStatus(service._id, stage, nextStatus)}
               >
                 {stage.status === 'not_started' ? (
-                  <Play className="size-3.5" />
+                  <Play className="size-3.5 fill-current" />
                 ) : (
-                  <Check className="size-3.5" />
+                  <Check className="size-3.5" strokeWidth={3} />
                 )}
               </IconButton>
             ) : null}
@@ -783,7 +784,7 @@ export function ProjectDetailPage() {
         const extra = (stage.photos?.length ?? 0) - 1
         if (!photo) {
           return (
-            <span className="inline-flex size-10 items-center justify-center rounded-lg border border-dashed border-white/40 text-muted dark:border-white/15">
+            <span className="inline-flex size-10 items-center justify-center rounded-lg border border-dashed border-line text-muted dark:border-white/15">
               <Camera className="size-4" />
             </span>
           )
@@ -1081,7 +1082,7 @@ export function ProjectDetailPage() {
                   <span className="font-semibold">{money(line.lineSell)}</span>
                 </div>
               ))}
-              <div className="flex items-center justify-between gap-3 border-t border-white/40 pt-2 text-base dark:border-white/10">
+              <div className="flex items-center justify-between gap-3 border-t border-line pt-2 text-base dark:border-white/10">
                 <span className="font-bold">Total</span>
                 <span className="font-extrabold">{money(linkedQuote.grandTotal)}</span>
               </div>
@@ -1302,7 +1303,7 @@ export function ProjectDetailPage() {
               <ProgressBar value={progress} empty={project.services.length === 0} />
             </div>
             {canViewPayments ? (
-              <div className="rounded-xl border border-white/50 bg-white/40 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+              <div className="rounded-xl border border-line bg-cream-100 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Client payments
@@ -1357,7 +1358,7 @@ export function ProjectDetailPage() {
               </Alert>
             ) : null}
             {canViewCosts && !project.recurringBilling?.enabled ? (
-              <div className="rounded-xl border border-white/50 bg-white/40 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
+              <div className="rounded-xl border border-line bg-cream-100 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
                   Job cost rollup
                 </p>
@@ -1429,7 +1430,7 @@ export function ProjectDetailPage() {
               <Panel key={service._id} className="overflow-hidden p-0">
                 <button
                   type="button"
-                  className="flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left transition hover:bg-white/35 dark:hover:bg-white/5"
+                  className="flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left transition hover:bg-cream-100 dark:hover:bg-white/5"
                   aria-expanded={serviceIsOpen(service._id)}
                   onClick={() => toggleService(service._id)}
                 >
@@ -1456,9 +1457,9 @@ export function ProjectDetailPage() {
                   <ProgressDonut value={service.progressPercent} empty={rows.length === 0} size={46} stroke={5} />
                 </button>
                 {serviceIsOpen(service._id) ? (
-                  <div className="border-t border-white/40 px-4 pt-3 pb-4 dark:border-white/10">
+                  <div className="border-t border-line px-4 pt-3 pb-4 dark:border-white/10">
                     {canViewCosts && !project.recurringBilling?.enabled ? (
-                      <div className="mb-4 rounded-xl border border-white/50 bg-white/35 px-3 py-3 dark:border-white/10 dark:bg-white/5">
+                      <div className="mb-4 rounded-xl border border-line bg-cream-100 px-3 py-3 dark:border-white/10 dark:bg-white/5">
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                           <p className="text-sm font-semibold text-ink">Service cost</p>
                           {variance ? <Badge variant={variance.tone}>{variance.text}</Badge> : null}
@@ -1786,7 +1787,7 @@ export function ProjectDetailPage() {
                 onClick={() => setStageMenu(null)}
               />
               <div
-                className="fixed z-50 w-44 overflow-hidden rounded-xl border border-white/50 bg-white/90 p-1 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-cream-100/95"
+                className="fixed z-50 w-44 overflow-hidden rounded-xl border border-line bg-white/90 p-1 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-cream-100/95"
                 style={{ top: stageMenu.top, left: Math.max(8, stageMenu.left) }}
               >
                 <button
