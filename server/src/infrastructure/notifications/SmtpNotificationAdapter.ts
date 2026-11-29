@@ -28,6 +28,7 @@ export class SmtpNotificationAdapter implements NotificationPort {
       html: message.html,
       heading: message.heading,
       preheader: message.preheader || message.subject,
+      brand: message.brandId,
     });
 
     await this.transport.sendMail({

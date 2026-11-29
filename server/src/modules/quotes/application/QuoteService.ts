@@ -29,6 +29,10 @@ import {
   workSelectionError,
   type WorkTypeId,
 } from '../../../shared/workCatalog.js';
+import {
+  documentBrandIdForWorkType,
+  getDocumentBrand,
+} from '../../../shared/documentBrand.js';
 
 const materialSchema = z.object({
   materialId: z.string().optional(),
@@ -701,14 +705,16 @@ export class QuoteService {
     if (!clientEmail) {
       throw AppError.badRequest('Add an email on the client before sending this quote.');
     }
-    const org = await OrganizationModel.findById(actor.organizationId).select('name').lean();
-    const company = org?.name || 'Cultivate';
+    const brand = getDocumentBrand(quote.workType);
+    const company = brand.displayName;
     const pdf = await this.pdfBuilder(actor, String(quote._id));
     const emailDelivery = this.notifications.canDeliverEmail() ? 'smtp' : 'console';
     try {
       await this.notifications.sendEmail({
         to: clientEmail,
         subject: `Quote ${quote.quoteNumber} from ${company}`,
+        heading: `Quote ${quote.quoteNumber}`,
+        brandId: documentBrandIdForWorkType(quote.workType),
         text: [
           `Hello ${client?.name || 'there'},`,
           '',

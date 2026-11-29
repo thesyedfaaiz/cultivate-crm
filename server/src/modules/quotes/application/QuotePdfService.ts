@@ -1,18 +1,13 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
 import { QuoteService } from './QuoteService.js';
 import { formatWorkLabel } from '../../../shared/workCatalog.js';
-
-const GREEN = '#2e7d32';
-const GREEN_DARK = '#1b5e20';
-const GRAY = '#5f6368';
-const INK = '#1a1a1a';
-const ROW = '#e8f5e9';
-const HAIR = '#dddddd';
-const RULE = '#e4e4e4';
+import {
+  getDocumentBrand,
+  readBrandLogo,
+  type DocumentBrand,
+} from '../../../shared/documentBrand.js';
 
 const LEFT = 50;
 const RIGHT = 562;
@@ -35,6 +30,7 @@ export interface ClientQuotePdfLine {
 }
 
 export interface ClientQuotePdfInput {
+  brand: DocumentBrand;
   companyName: string;
   companyLines: string[];
   quoteNumber: string;
@@ -52,7 +48,6 @@ export interface ClientQuotePdfInput {
   grandTotal: number;
   terms: string[];
   currency: string;
-  /** Company logo bytes. The company name is drawn when this is absent. */
   logo?: Buffer | null;
 }
 
@@ -81,16 +76,6 @@ function addressLines(address?: AddressBits | null) {
   );
 }
 
-function readStoredLogo(organizationId: string, logoKey?: string | null) {
-  if (!logoKey || logoKey.includes('..') || !logoKey.startsWith(`${organizationId}/`)) return null;
-  const root = path.resolve(process.cwd(), 'uploads');
-  const full = path.resolve(root, logoKey);
-  const relative = path.relative(root, full);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) return null;
-  if (!fs.existsSync(full)) return null;
-  return fs.readFileSync(full);
-}
-
 function termLines(notes?: string | null, terms?: string | null) {
   const raw = [terms, notes].filter((item): item is string => Boolean(item?.trim())).join('\n');
   return raw
@@ -100,6 +85,7 @@ function termLines(notes?: string | null, terms?: string | null) {
 }
 
 export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer> {
+  const brand = input.brand;
   const doc = new PDFDocument({ margin: 0, size: 'LETTER' });
   const chunks: Buffer[] = [];
   doc.on('data', (chunk) => chunks.push(chunk as Buffer));
@@ -116,14 +102,14 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       .save()
       .moveTo(LEFT, lineY)
       .lineTo(RIGHT, lineY)
-      .strokeColor(GREEN)
+      .strokeColor(brand.primary)
       .lineWidth(1.6)
       .stroke()
       .restore();
     doc
       .font('Helvetica')
       .fontSize(8)
-      .fillColor(GRAY)
+      .fillColor(brand.muted)
       .text(`${input.companyName}   •   Thank you for your business`, LEFT, lineY + 8, {
         width: WIDTH,
         align: 'center',
@@ -143,7 +129,10 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
 
   drawFooter();
 
-  doc.roundedRect(LEFT, y, 168, 86, 2).lineWidth(0.7).strokeColor(RULE).stroke();
+  // Logo plate: MS mark is white-on-dark, so use navy fill; Cultivate sits on white.
+  const logoPlate = brand.id === 'ms_global' ? brand.primaryDark : '#ffffff';
+  const logoStroke = brand.id === 'ms_global' ? brand.primaryDark : brand.rule;
+  doc.roundedRect(LEFT, y, 168, 86, 2).fillAndStroke(logoPlate, logoStroke);
   let drewLogo = false;
   if (input.logo) {
     try {
@@ -154,15 +143,19 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     }
   }
   if (!drewLogo) {
-    doc.font('Helvetica-Bold').fontSize(12).fillColor(GREEN).text(input.companyName, LEFT + 12, y + 32, {
-      width: 144,
-      align: 'center',
-    });
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(11)
+      .fillColor(brand.id === 'ms_global' ? '#ffffff' : brand.primary)
+      .text(input.companyName, LEFT + 12, y + 32, {
+        width: 144,
+        align: 'center',
+      });
   }
 
   const metaX = 330;
   const metaW = RIGHT - metaX;
-  doc.font('Helvetica-Bold').fontSize(26).fillColor(GREEN).text('QUOTATION', metaX, y + 2, {
+  doc.font('Helvetica-Bold').fontSize(26).fillColor(brand.primary).text('QUOTATION', metaX, y + 2, {
     width: metaW,
     align: 'right',
   });
@@ -176,13 +169,13 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     doc
       .font(line.bold ? 'Helvetica-Bold' : 'Helvetica')
       .fontSize(10)
-      .fillColor(GRAY)
+      .fillColor(brand.muted)
       .text(line.text, metaX, metaY, { width: metaW, align: 'right', lineBreak: false });
     metaY += 14;
   }
 
   y = Math.max(y + 98, metaY + 8);
-  doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(GREEN).lineWidth(2).stroke();
+  doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(brand.primary).lineWidth(2).stroke();
   y += 16;
 
   const leftX = LEFT;
@@ -199,16 +192,16 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     startY: number,
   ) => {
     let cursor = startY;
-    doc.font('Helvetica-Bold').fontSize(9).fillColor(GREEN).text(label, x, cursor, {
+    doc.font('Helvetica-Bold').fontSize(9).fillColor(brand.primary).text(label, x, cursor, {
       width: colW,
       lineBreak: false,
     });
     cursor += 14;
-    doc.font('Helvetica-Bold').fontSize(11).fillColor(GREEN_DARK).text(name, x, cursor, {
+    doc.font('Helvetica-Bold').fontSize(11).fillColor(brand.primaryDark).text(name, x, cursor, {
       width: colW,
     });
     cursor = doc.y + 3;
-    doc.font('Helvetica').fontSize(9).fillColor(GRAY);
+    doc.font('Helvetica').fontSize(9).fillColor(brand.muted);
     for (const line of lines) {
       doc.text(line, x, cursor, { width: colW });
       cursor = doc.y + 1;
@@ -223,7 +216,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
 
   const drawTableHeader = () => {
     ensure(28);
-    doc.roundedRect(LEFT, y, WIDTH, 24, 2).fill(GREEN);
+    doc.roundedRect(LEFT, y, WIDTH, 24, 2).fill(brand.primaryDark);
     doc.font('Helvetica-Bold').fontSize(9.5).fillColor('#ffffff');
     const textY = y + 7;
     doc.text('#', LEFT + 12, textY, { width: 20, lineBreak: false });
@@ -238,7 +231,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     const titleY = y;
     const workText = (input.workLabel || '').replace(/\s·\s/g, ' | ');
     if (input.title) {
-      doc.font('Helvetica-Bold').fontSize(11).fillColor(GREEN_DARK).text(input.title, LEFT, titleY, {
+      doc.font('Helvetica-Bold').fontSize(11).fillColor(brand.primaryDark).text(input.title, LEFT, titleY, {
         width: workText ? WIDTH * 0.55 : WIDTH,
         lineBreak: false,
       });
@@ -247,7 +240,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       doc
         .font('Helvetica')
         .fontSize(10)
-        .fillColor(GRAY)
+        .fillColor(brand.muted)
         .text(workText, LEFT + WIDTH * 0.55, titleY + 1, {
           width: WIDTH * 0.45,
           align: 'right',
@@ -269,10 +262,10 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       drawTableHeader();
     }
     if (index % 2 === 1) {
-      doc.rect(LEFT, y, WIDTH, rowH).fill(ROW);
+      doc.rect(LEFT, y, WIDTH, rowH).fill(brand.row);
     }
     const textY = y + 4;
-    doc.font('Helvetica').fontSize(9.5).fillColor(INK);
+    doc.font('Helvetica').fontSize(9.5).fillColor(brand.ink);
     doc.text(String(index + 1), LEFT + 12, textY, { width: 20, lineBreak: false });
     doc.text(line.name || '—', LEFT + 40, textY, { width: 128 });
     doc.text(line.scope || '—', LEFT + 176, textY, { width: 210 });
@@ -282,7 +275,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       lineBreak: false,
     });
     y += rowH;
-    doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(HAIR).lineWidth(0.5).stroke();
+    doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(brand.hair).lineWidth(0.5).stroke();
   });
 
   y += 10;
@@ -291,10 +284,10 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     doc
       .font(bold ? 'Helvetica-Bold' : 'Helvetica')
       .fontSize(bold ? 11 : 10)
-      .fillColor(bold ? GREEN_DARK : GRAY)
+      .fillColor(bold ? brand.primaryDark : brand.muted)
       .text(label, 390, y, { width: 70, align: 'right', lineBreak: false });
     doc
-      .fillColor(bold ? GREEN_DARK : INK)
+      .fillColor(bold ? brand.primaryDark : brand.ink)
       .text(value, 468, y, { width: 94, align: 'right', lineBreak: false });
     y += bold ? 18 : 16;
   };
@@ -306,19 +299,19 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
   }
   drawTotal(`Tax (${input.taxPercent}%)`, money(input.taxAmount, input.currency));
   ensure(28);
-  doc.moveTo(360, y).lineTo(RIGHT, y).strokeColor(GREEN).lineWidth(1.2).stroke();
+  doc.moveTo(360, y).lineTo(RIGHT, y).strokeColor(brand.primary).lineWidth(1.2).stroke();
   y += 6;
-  doc.rect(360, y - 2, RIGHT - 360, 22).fill(ROW);
+  doc.rect(360, y - 2, RIGHT - 360, 22).fill(brand.row);
   drawTotal('Total', money(input.grandTotal, input.currency), true);
 
   if (input.terms.length) {
     y += 12;
     ensure(28);
-    doc.font('Helvetica-Bold').fontSize(10).fillColor(GREEN).text('Scope & Terms', LEFT, y, {
+    doc.font('Helvetica-Bold').fontSize(10).fillColor(brand.primary).text('Scope & Terms', LEFT, y, {
       width: WIDTH,
     });
     y = doc.y + 6;
-    doc.font('Helvetica').fontSize(9).fillColor(GRAY);
+    doc.font('Helvetica').fontSize(9).fillColor(brand.muted);
     for (const term of input.terms) {
       const height = doc.heightOfString(`•  ${term}`, { width: WIDTH - 8 });
       ensure(height + 4);
@@ -338,6 +331,7 @@ export class QuotePdfService {
     const quote = await this.quoteService.getById(actor, quoteId);
     const org = await OrganizationModel.findById(actor.organizationId).lean();
     const currency = org?.currency || 'USD';
+    const brand = getDocumentBrand(quote.workType);
     const client =
       quote.clientId && typeof quote.clientId === 'object'
         ? (quote.clientId as {
@@ -347,12 +341,6 @@ export class QuotePdfService {
             address?: AddressBits;
           })
         : null;
-    const companyLines = [
-      ...addressLines(org?.address),
-      org?.primaryPhone,
-      org?.primaryEmail,
-      org?.website,
-    ].filter((line): line is string => Boolean(line?.trim()));
 
     const clientLines = [...addressLines(client?.address), client?.phone, client?.email].filter(
       (line): line is string => Boolean(line?.trim()),
@@ -367,8 +355,9 @@ export class QuotePdfService {
     const discountAmount = Number(quote.totalDiscount || 0);
 
     return renderClientQuotePdf({
-      companyName: org?.name || 'Cultivate',
-      companyLines,
+      brand,
+      companyName: brand.displayName,
+      companyLines: brand.companyLines,
       quoteNumber: quote.quoteNumber,
       quoteDate: quote.quoteDate,
       validUntil: quote.validUntil,
@@ -384,7 +373,7 @@ export class QuotePdfService {
       grandTotal: Number(quote.grandTotal || 0),
       terms: termLines(quote.notes, quote.terms),
       currency,
-      logo: readStoredLogo(actor.organizationId, org?.logoKey),
+      logo: readBrandLogo(brand),
     });
   }
 }

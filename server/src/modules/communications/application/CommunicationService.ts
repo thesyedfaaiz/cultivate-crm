@@ -72,7 +72,7 @@ export type ClientNotifyContext = {
 type ChannelAttempt = {
   channel: 'Email' | 'SMS';
   to: string;
-  mode: 'smtp' | 'console' | 'twilio' | 'skipped';
+  mode: 'smtp' | 'console' | 'twilio' | 'ghl' | 'skipped';
   status: 'sent' | 'logged' | 'failed' | 'skipped';
   error?: string;
 };
@@ -313,14 +313,14 @@ export class CommunicationService {
       } else if (this.notifications.canDeliverSms()) {
         try {
           await this.notifications.sendSms({ to: smsTo, body });
-          attempts.push({ channel: 'SMS', to: smsTo, mode: 'twilio', status: 'sent' });
+          attempts.push({ channel: 'SMS', to: smsTo, mode: 'ghl', status: 'sent' });
         } catch (error) {
           const message = error instanceof Error ? error.message : 'SMS send failed';
           console.error('[sms] client message failed', error);
           attempts.push({
             channel: 'SMS',
             to: smsTo,
-            mode: 'twilio',
+            mode: 'ghl',
             status: 'failed',
             error: message,
           });

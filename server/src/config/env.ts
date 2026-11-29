@@ -51,6 +51,24 @@ const envSchema = z.object({
   PAYMENT_REMINDER_COOLDOWN_DAYS: z.coerce.number().int().positive().default(7),
   /** When contract has no endDate, due = startDate + these days. */
   PAYMENT_REMINDER_DAYS_AFTER_START: z.coerce.number().int().positive().default(30),
+  /** GoHighLevel Private Integration token (pit-…). Empty = SMS stays log-only. */
+  GHL_API_KEY: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.trim()),
+  /** GHL sub-account / location id (from the app URL). */
+  GHL_LOCATION_ID: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.trim()),
+  /** E.164 From number that owns SMS in that location, e.g. +19492094064. */
+  GHL_SMS_FROM: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.trim()),
 });
 
 const parsed = envSchema.safeParse(process.env);

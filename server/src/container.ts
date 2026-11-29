@@ -1,5 +1,7 @@
 import { ConsoleNotificationAdapter } from './infrastructure/notifications/NotificationPort.js';
 import { SmtpNotificationAdapter } from './infrastructure/notifications/SmtpNotificationAdapter.js';
+import { GhlSmsAdapter } from './infrastructure/notifications/GhlSmsAdapter.js';
+import { CompositeNotificationAdapter } from './infrastructure/notifications/CompositeNotificationAdapter.js';
 import { env } from './config/env.js';
 import { LocalStorageAdapter } from './infrastructure/storage/StoragePort.js';
 import { AuditService } from './modules/audit/application/AuditService.js';
@@ -20,8 +22,13 @@ import { FileService } from './modules/files/application/FileService.js';
 import { CommunicationService } from './modules/communications/application/CommunicationService.js';
 import { createPaymentReminderWorker } from './modules/payments/application/PaymentReminderWorker.js';
 
-const notifications =
+const emailNotifications =
   env.SMTP_USER && env.SMTP_PASS ? new SmtpNotificationAdapter() : new ConsoleNotificationAdapter();
+const smsNotifications = new GhlSmsAdapter();
+const notifications =
+  smsNotifications.canDeliverSms()
+    ? new CompositeNotificationAdapter(emailNotifications, smsNotifications)
+    : emailNotifications;
 const storage = new LocalStorageAdapter();
 const auditService = new AuditService();
 const permissionResolver = new PermissionResolver();

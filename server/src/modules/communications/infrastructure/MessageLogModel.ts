@@ -7,7 +7,7 @@ const channelAttemptSchema = new Schema(
     /** How the send was attempted: real SMTP, console log, future Twilio, etc. */
     mode: {
       type: String,
-      enum: ['smtp', 'console', 'twilio', 'skipped'],
+      enum: ['smtp', 'console', 'twilio', 'ghl', 'skipped'],
       required: true,
     },
     /** Outcome of that attempt. */

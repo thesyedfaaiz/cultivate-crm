@@ -13,6 +13,8 @@ export interface EmailMessage {
   /** Optional heading shown inside the shared template. */
   heading?: string;
   preheader?: string;
+  /** Client-doc brand: outdoor → cultivate, inspection/construction → ms_global. */
+  brandId?: 'cultivate' | 'ms_global';
   attachments?: EmailAttachment[];
 }
 
