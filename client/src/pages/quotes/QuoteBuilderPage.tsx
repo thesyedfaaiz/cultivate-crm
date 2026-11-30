@@ -40,6 +40,7 @@ import {
   Panel,
   RecordSkeleton,
   SearchableSelect,
+  SegmentedControl,
   Select,
   Stack,
   TableName,
@@ -253,6 +254,9 @@ export function QuoteBuilderPage() {
   const [preview, setPreview] = useState<QuotePreview | null>(null)
 
   const [lineModalOpen, setLineModalOpen] = useState(false)
+  const [lineDrawerTab, setLineDrawerTab] = useState<'details' | 'materials' | 'extras'>(
+    'details',
+  )
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [draftLine, setDraftLine] = useState<BuilderLine>(createBuilderLine('simple'))
   const [lineModalError, setLineModalError] = useState('')
@@ -474,6 +478,7 @@ export function QuoteBuilderPage() {
     setDraftLine(isLumpSumWork(workType) ? lumpLine(created) : created)
     setLineModalError('')
     setPricingDetailsOpen(false)
+    setLineDrawerTab('details')
     setLineModalOpen(true)
   }
 
@@ -490,6 +495,9 @@ export function QuoteBuilderPage() {
     setDraftLine(isLumpSumWork(workType) ? lumpLine(copy) : copy)
     setLineModalError('')
     setPricingDetailsOpen(false)
+    setLineDrawerTab(
+      line.kind === 'material' && !isLumpSumWork(workType) ? 'materials' : 'details',
+    )
     setLineModalOpen(true)
   }
 
@@ -497,6 +505,7 @@ export function QuoteBuilderPage() {
     setLineModalOpen(false)
     setEditingKey(null)
     setLineModalError('')
+    setLineDrawerTab('details')
   }
 
   function patchDraft(patch: Partial<BuilderLine>) {
@@ -524,6 +533,7 @@ export function QuoteBuilderPage() {
     }
     if (!source.name.trim()) {
       setLineModalError('Name is required.')
+      setLineDrawerTab('details')
       return
     }
 
@@ -986,6 +996,20 @@ export function QuoteBuilderPage() {
     : draftLine.kind === 'custom'
         ? 'Add custom service'
         : 'Add service'
+  const showMaterialTabs = !lumpQuote && draftLine.kind === 'material'
+  const materialCount = draftLine.materials.length
+  const extrasCount =
+    draftLine.extras.filter((item) => item.source !== 'freight').length +
+    withVendorFreight(draftLine, vendors).extras.filter((item) => item.source === 'freight')
+      .length
+  const lineDrawerTabs = [
+    { id: 'details', label: 'Details' },
+    {
+      id: 'materials',
+      label: materialCount ? `Materials (${materialCount})` : 'Materials',
+    },
+    { id: 'extras', label: extrasCount ? `Extras (${extrasCount})` : 'Extras' },
+  ]
 
   return (
     <>
@@ -1406,7 +1430,11 @@ export function QuoteBuilderPage() {
         onClose={closeLineModal}
         icon={<FileText className="size-5" />}
         title={modalTitle}
-        description="Fill in pricing details, then add the line to the quote table."
+        description={
+          showMaterialTabs
+            ? 'Details, materials, and extras — switch tabs to edit each section.'
+            : 'Fill in pricing details, then add the line to the quote table.'
+        }
         width="xl"
         footer={
           <>
@@ -1422,244 +1450,266 @@ export function QuoteBuilderPage() {
         <Stack className="gap-4">
           {lineModalError ? <Alert variant="error">{lineModalError}</Alert> : null}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="forest">{lineKindLabel(draftLine.kind)}</Badge>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {(draftLine.kind === 'simple' || draftLine.kind === 'material') && (
-              <Field label="Service" htmlFor="draft-service">
-                <SearchableSelect
-                  leadingIcon={<Layers3 className="size-4" />}
-                  id="draft-service"
-                  value={draftLine.serviceId ?? ''}
-                  onChange={onDraftServiceChange}
-                  placeholder="Select service"
-                  searchPlaceholder="Search services"
-                  emptyLabel="Select service"
-                  options={services
-                    .filter((service) => serviceFitsWork(service, workType, projectTypes))
-                    .map((service) => ({
-                      value: service._id,
-                      label: service.isDesign ? `${service.name} · Design` : service.name,
-                    }))}
-                />
-              </Field>
-            )}
-            <Field label="Name" htmlFor="draft-name" requiredMark>
-              <Input
-                leadingIcon={<FileText className="size-4" />}
-                id="draft-name"
-                required
-                value={draftLine.name}
-                onChange={(event) => patchDraft({ name: event.target.value })}
-              />
-            </Field>
-            {lumpQuote ? (
-              <p className="text-sm text-muted sm:col-span-2">
-                One cost and one sell price. The quantity stays at 1.
-              </p>
-            ) : (
-              <>
-            <Field label="Quantity" htmlFor="draft-qty">
-              <Input
-                leadingIcon={<Hash className="size-4" />}
-                id="draft-qty"
-                type="number"
-                min="0"
-                step="0.01"
-                value={draftLine.quantity}
-                onChange={(event) => {
-                  const quantity = Number(event.target.value || 0)
-                  patchDraft({
-                    quantity,
-                    ...(draftLine.marginMode === 'sell' || draftLine.kind !== 'material'
-                      ? {
-                          marginMode: 'sell' as const,
-                          sellTotalInput: Number((draftLine.unitSell * quantity).toFixed(2)),
-                        }
-                      : {}),
-                  })
-                }}
-              />
-            </Field>
-            <Field label="Unit" htmlFor="draft-unit">
-              <Input
-                leadingIcon={<Ruler className="size-4" />}
-                id="draft-unit"
-                value={draftLine.unit}
-                onChange={(event) => patchDraft({ unit: event.target.value })}
-              />
-            </Field>
-              </>
-            )}
-          </div>
-
-          <Field label="Scope / description" htmlFor="draft-scope">
-            <Input
-              leadingIcon={<FileText className="size-4" />}
-              id="draft-scope"
-              value={draftLine.description ?? ''}
-              onChange={(event) => patchDraft({ description: event.target.value })}
-              placeholder="What the client sees on the PDF"
+          {showMaterialTabs ? (
+            <SegmentedControl
+              className="w-full"
+              items={lineDrawerTabs}
+              value={lineDrawerTab}
+              onChange={(id) => setLineDrawerTab(id as 'details' | 'materials' | 'extras')}
             />
-          </Field>
-
-          {draftLine.kind === 'simple' || draftLine.kind === 'custom' ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label={lumpQuote ? 'Lump cost' : 'Unit cost'} htmlFor="draft-cost">
-                <Input
-                  leadingIcon={<DollarSign className="size-4" />}
-                  id="draft-cost"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={draftLine.unitCost}
-                  onChange={(event) => patchDraft({ unitCost: Number(event.target.value || 0) })}
-                />
-              </Field>
-              <Field label={lumpQuote ? 'Lump sell' : 'Unit sell'} htmlFor="draft-sell">
-                <Input
-                  leadingIcon={<DollarSign className="size-4" />}
-                  id="draft-sell"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={draftLine.unitSell}
-                  onChange={(event) => {
-                    const unitSell = Number(event.target.value || 0)
-                    patchDraft({
-                      unitSell,
-                      marginMode: 'sell',
-                      sellTotalInput: Number((unitSell * draftLine.quantity).toFixed(2)),
-                    })
-                  }}
-                />
-              </Field>
-              <Field label="Discount %" htmlFor="draft-disc">
-                <Input
-                  leadingIcon={<Percent className="size-4" />}
-                  id="draft-disc"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
-                  onChange={(event) =>
-                    patchDraft({
-                      discountType: 'percent',
-                      discountValue: Number(event.target.value || 0),
-                    })
-                  }
-                />
-              </Field>
-            </div>
           ) : null}
 
-          {!lumpQuote && draftLine.kind === 'material' ? (
-            <div className="space-y-3">
-              <div className="rounded-xl border border-line">
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
-                  onClick={() => setPricingDetailsOpen((open) => !open)}
-                  aria-expanded={pricingDetailsOpen}
-                >
-                  <span>
-                    <span className="block text-sm font-semibold text-ink">Cost &amp; margin</span>
-                    <span className="block text-xs text-muted">
-                      Labour, overhead, target markup — expand only when you need to change them
-                    </span>
-                  </span>
-                  <ChevronDown
-                    className={`size-4 shrink-0 text-muted transition-transform ${
-                      pricingDetailsOpen ? 'rotate-180' : ''
-                    }`}
+          {!showMaterialTabs || lineDrawerTab === 'details' ? (
+            <Stack className="gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {(draftLine.kind === 'simple' || draftLine.kind === 'material') && (
+                  <Field label="Service" htmlFor="draft-service">
+                    <SearchableSelect
+                      leadingIcon={<Layers3 className="size-4" />}
+                      id="draft-service"
+                      value={draftLine.serviceId ?? ''}
+                      onChange={onDraftServiceChange}
+                      placeholder="Select service"
+                      searchPlaceholder="Search services"
+                      emptyLabel="Select service"
+                      options={services
+                        .filter((service) => serviceFitsWork(service, workType, projectTypes))
+                        .map((service) => ({
+                          value: service._id,
+                          label: service.isDesign ? `${service.name} · Design` : service.name,
+                        }))}
+                    />
+                  </Field>
+                )}
+                <Field label="Name" htmlFor="draft-name" requiredMark>
+                  <Input
+                    leadingIcon={<FileText className="size-4" />}
+                    id="draft-name"
+                    required
+                    value={draftLine.name}
+                    onChange={(event) => patchDraft({ name: event.target.value })}
                   />
-                </button>
-                {pricingDetailsOpen ? (
-                  <div className="grid grid-cols-1 gap-3 border-t border-line px-3 py-3 sm:grid-cols-2 dark:border-white/10">
-                    <Field label="Labour cost" htmlFor="draft-labour">
+                </Field>
+                {lumpQuote ? (
+                  <p className="text-sm text-muted sm:col-span-2">
+                    One cost and one sell price. The quantity stays at 1.
+                  </p>
+                ) : (
+                  <>
+                    <Field label="Quantity" htmlFor="draft-qty">
                       <Input
-                        leadingIcon={<DollarSign className="size-4" />}
-                        id="draft-labour"
+                        leadingIcon={<Hash className="size-4" />}
+                        id="draft-qty"
                         type="number"
                         min="0"
                         step="0.01"
-                        value={draftLine.labourCost}
-                        onChange={(event) =>
-                          patchDraft({ labourCost: Number(event.target.value || 0) })
-                        }
-                      />
-                    </Field>
-                    <Field label="Overhead %" htmlFor="draft-oh">
-                      <Input
-                        leadingIcon={<Percent className="size-4" />}
-                        id="draft-oh"
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        value={draftLine.overheadPercent}
-                        onChange={(event) =>
-                          patchDraft({ overheadPercent: Number(event.target.value || 0) })
-                        }
-                      />
-                    </Field>
-                    <Field
-                      label="Target markup %"
-                      htmlFor="draft-margin"
-                      hint={`Profit on cost. Margin on sell ≈ ${(
-                        ((draftLine.marginPercentInput ?? 40) /
-                          (100 + (draftLine.marginPercentInput ?? 40))) *
-                        100
-                      ).toFixed(1)}% before discount.`}
-                    >
-                      <Input
-                        leadingIcon={<Percent className="size-4" />}
-                        id="draft-margin"
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        value={draftLine.marginPercentInput ?? 40}
-                        onChange={(event) =>
+                        value={draftLine.quantity}
+                        onChange={(event) => {
+                          const quantity = Number(event.target.value || 0)
                           patchDraft({
-                            marginMode: 'margin_percent',
-                            marginPercentInput: Number(event.target.value || 0),
+                            quantity,
+                            ...(draftLine.marginMode === 'sell' || draftLine.kind !== 'material'
+                              ? {
+                                  marginMode: 'sell' as const,
+                                  sellTotalInput: Number((draftLine.unitSell * quantity).toFixed(2)),
+                                }
+                              : {}),
                           })
-                        }
+                        }}
                       />
                     </Field>
-                    <Field label="Discount %" htmlFor="draft-disc-material">
+                    <Field label="Unit" htmlFor="draft-unit">
                       <Input
-                        leadingIcon={<Percent className="size-4" />}
-                        id="draft-disc-material"
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
-                        onChange={(event) =>
-                          patchDraft({
-                            discountType: 'percent',
-                            discountValue: Number(event.target.value || 0),
-                          })
-                        }
+                        leadingIcon={<Ruler className="size-4" />}
+                        id="draft-unit"
+                        value={draftLine.unit}
+                        onChange={(event) => patchDraft({ unit: event.target.value })}
                       />
                     </Field>
-                  </div>
-                ) : null}
+                  </>
+                )}
               </div>
+
+              <Field label="Scope / description" htmlFor="draft-scope">
+                <Input
+                  leadingIcon={<FileText className="size-4" />}
+                  id="draft-scope"
+                  value={draftLine.description ?? ''}
+                  onChange={(event) => patchDraft({ description: event.target.value })}
+                  placeholder="What the client sees on the PDF"
+                />
+              </Field>
+
+              {draftLine.kind === 'simple' || draftLine.kind === 'custom' ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Field label={lumpQuote ? 'Lump cost' : 'Unit cost'} htmlFor="draft-cost">
+                    <Input
+                      leadingIcon={<DollarSign className="size-4" />}
+                      id="draft-cost"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={draftLine.unitCost}
+                      onChange={(event) =>
+                        patchDraft({ unitCost: Number(event.target.value || 0) })
+                      }
+                    />
+                  </Field>
+                  <Field label={lumpQuote ? 'Lump sell' : 'Unit sell'} htmlFor="draft-sell">
+                    <Input
+                      leadingIcon={<DollarSign className="size-4" />}
+                      id="draft-sell"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={draftLine.unitSell}
+                      onChange={(event) => {
+                        const unitSell = Number(event.target.value || 0)
+                        patchDraft({
+                          unitSell,
+                          marginMode: 'sell',
+                          sellTotalInput: Number((unitSell * draftLine.quantity).toFixed(2)),
+                        })
+                      }}
+                    />
+                  </Field>
+                  <Field label="Discount %" htmlFor="draft-disc">
+                    <Input
+                      leadingIcon={<Percent className="size-4" />}
+                      id="draft-disc"
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
+                      onChange={(event) =>
+                        patchDraft({
+                          discountType: 'percent',
+                          discountValue: Number(event.target.value || 0),
+                        })
+                      }
+                    />
+                  </Field>
+                </div>
+              ) : null}
+
+              {showMaterialTabs ? (
+                <div className="rounded-xl border border-line">
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
+                    onClick={() => setPricingDetailsOpen((open) => !open)}
+                    aria-expanded={pricingDetailsOpen}
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">Cost &amp; margin</span>
+                      <span className="block text-xs text-muted">
+                        Labour, overhead, target markup — expand only when you need to change them
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`size-4 shrink-0 text-muted transition-transform ${
+                        pricingDetailsOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {pricingDetailsOpen ? (
+                    <div className="grid grid-cols-1 gap-3 border-t border-line px-3 py-3 sm:grid-cols-2 dark:border-white/10">
+                      <Field label="Labour cost" htmlFor="draft-labour">
+                        <Input
+                          leadingIcon={<DollarSign className="size-4" />}
+                          id="draft-labour"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={draftLine.labourCost}
+                          onChange={(event) =>
+                            patchDraft({ labourCost: Number(event.target.value || 0) })
+                          }
+                        />
+                      </Field>
+                      <Field label="Overhead %" htmlFor="draft-oh">
+                        <Input
+                          leadingIcon={<Percent className="size-4" />}
+                          id="draft-oh"
+                          type="number"
+                          min="0"
+                          step="0.1"
+                          value={draftLine.overheadPercent}
+                          onChange={(event) =>
+                            patchDraft({ overheadPercent: Number(event.target.value || 0) })
+                          }
+                        />
+                      </Field>
+                      <Field
+                        label="Target markup %"
+                        htmlFor="draft-margin"
+                        hint={`Profit on cost. Margin on sell ≈ ${(
+                          ((draftLine.marginPercentInput ?? 40) /
+                            (100 + (draftLine.marginPercentInput ?? 40))) *
+                          100
+                        ).toFixed(1)}% before discount.`}
+                      >
+                        <Input
+                          leadingIcon={<Percent className="size-4" />}
+                          id="draft-margin"
+                          type="number"
+                          min="0"
+                          step="0.1"
+                          value={draftLine.marginPercentInput ?? 40}
+                          onChange={(event) =>
+                            patchDraft({
+                              marginMode: 'margin_percent',
+                              marginPercentInput: Number(event.target.value || 0),
+                            })
+                          }
+                        />
+                      </Field>
+                      <Field label="Discount %" htmlFor="draft-disc-material">
+                        <Input
+                          leadingIcon={<Percent className="size-4" />}
+                          id="draft-disc-material"
+                          type="number"
+                          min="0"
+                          step="0.1"
+                          value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
+                          onChange={(event) =>
+                            patchDraft({
+                              discountType: 'percent',
+                              discountValue: Number(event.target.value || 0),
+                            })
+                          }
+                        />
+                      </Field>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </Stack>
+          ) : null}
+
+          {showMaterialTabs && lineDrawerTab === 'materials' ? (
+            <div className="space-y-3">
               {draftLine.materials.length === 0 ? (
-                <p className="text-sm text-muted">Select a material service to load the recipe.</p>
+                <p className="text-sm text-muted">
+                  Pick a service on Details to load the recipe materials.
+                </p>
               ) : (
                 <div className="overflow-hidden rounded-xl border border-line">
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[34rem] border-collapse text-sm [&_input]:!h-9 [&_input]:rounded-lg [&_select]:!h-9 [&_select]:rounded-lg">
-                      <thead>
+                  <div className="max-h-[min(28rem,calc(100vh-16rem))] overflow-auto">
+                    <table className="w-full min-w-[34rem] border-collapse text-sm [&_input]:!h-8 [&_input]:rounded-lg [&_select]:!h-8 [&_select]:rounded-lg">
+                      <thead className="sticky top-0 z-[1]">
                         <tr className="cultivate-table-head text-left text-white">
-                          <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Material</th>
-                          <th className="w-28 px-2 py-2.5 font-semibold whitespace-nowrap">Qty</th>
-                          <th className="min-w-[10rem] px-2 py-2.5 font-semibold whitespace-nowrap">Rate</th>
-                          <th className="w-32 px-2 py-2.5 font-semibold whitespace-nowrap">Cost</th>
-                          <th className="w-12 px-2 py-2.5" aria-label="Actions" />
+                          <th className="px-3 py-2 font-semibold whitespace-nowrap">Material</th>
+                          <th className="w-24 px-2 py-2 font-semibold whitespace-nowrap">Qty</th>
+                          <th className="min-w-[9rem] px-2 py-2 font-semibold whitespace-nowrap">
+                            Rate
+                          </th>
+                          <th className="w-28 px-2 py-2 font-semibold whitespace-nowrap">Cost</th>
+                          <th className="w-10 px-1 py-2" aria-label="Actions" />
                         </tr>
                       </thead>
                       <tbody>
@@ -1674,10 +1724,12 @@ export function QuoteBuilderPage() {
                               key={`${material.materialName}-${materialIndex}`}
                               className="border-b border-line last:border-b-0"
                             >
-                              <td className="px-3 py-2 align-middle">
-                                <div className="flex min-w-0 flex-col gap-1">
-                                  <strong className="truncate text-ink">{material.materialName}</strong>
-                                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                              <td className="px-3 py-1.5 align-middle">
+                                <div className="flex min-w-0 flex-col gap-0.5">
+                                  <strong className="truncate text-ink">
+                                    {material.materialName}
+                                  </strong>
+                                  <span className="inline-flex flex-wrap items-center gap-1">
                                     <Badge variant={material.added ? 'gold' : 'muted'}>
                                       {material.added ? 'Custom added' : 'Recipe'}
                                     </Badge>
@@ -1690,7 +1742,7 @@ export function QuoteBuilderPage() {
                                   </span>
                                 </div>
                               </td>
-                              <td className="px-2 py-2 align-middle">
+                              <td className="px-2 py-1.5 align-middle">
                                 {material.added ? (
                                   <Input
                                     id={`added-qty-${materialIndex}`}
@@ -1714,7 +1766,7 @@ export function QuoteBuilderPage() {
                                   </span>
                                 )}
                               </td>
-                              <td className="px-2 py-2 align-middle">
+                              <td className="px-2 py-1.5 align-middle">
                                 <Select
                                   id={`material-rate-source-${materialIndex}`}
                                   aria-label={`Rate source for ${material.materialName}`}
@@ -1765,15 +1817,17 @@ export function QuoteBuilderPage() {
                                   ))}
                                 </Select>
                               </td>
-                              <td className="px-2 py-2 align-middle">
+                              <td className="px-2 py-1.5 align-middle">
                                 {material.rateSource === 'vendor' ? (
-                                  <div className="flex flex-col gap-1">
+                                  <div className="flex flex-col gap-0.5">
                                     <span className="font-semibold tabular-nums text-ink">
                                       {money(material.rate)}
                                     </span>
-                                    <div className="flex flex-wrap items-center gap-1.5">
+                                    <div className="flex flex-wrap items-center gap-1">
                                       <span className="text-xs text-muted">
-                                        {material.stock != null ? `Stock ${material.stock}` : 'Vendor'}
+                                        {material.stock != null
+                                          ? `Stock ${material.stock}`
+                                          : 'Vendor'}
                                       </span>
                                       {stale ? <Badge variant="orange">Old rate</Badge> : null}
                                     </div>
@@ -1798,7 +1852,7 @@ export function QuoteBuilderPage() {
                                   />
                                 )}
                               </td>
-                              <td className="px-2 py-2 align-middle">
+                              <td className="px-1 py-1.5 align-middle">
                                 {material.added ? (
                                   <IconButton
                                     aria-label={`Remove ${material.materialName}`}
@@ -1808,7 +1862,10 @@ export function QuoteBuilderPage() {
                                         (_, index) => index !== materialIndex,
                                       )
                                       setDraftLine((current) =>
-                                        withVendorFreight({ ...current, materials: next }, vendors),
+                                        withVendorFreight(
+                                          { ...current, materials: next },
+                                          vendors,
+                                        ),
                                       )
                                     }}
                                   >
@@ -1824,6 +1881,11 @@ export function QuoteBuilderPage() {
                   </div>
                 </div>
               )}
+            </div>
+          ) : null}
+
+          {showMaterialTabs && lineDrawerTab === 'extras' ? (
+            <div className="space-y-3">
               <div className="space-y-2 rounded-xl border border-line p-3">
                 <div className="flex items-center gap-1.5">
                   <strong className="text-sm">Extra materials</strong>
@@ -1885,13 +1947,18 @@ export function QuoteBuilderPage() {
                 {withVendorFreight(draftLine, vendors)
                   .extras.filter((item) => item.source === 'freight')
                   .map((extra) => (
-                    <div key={`freight-${extra.vendorId}`} className="flex items-center justify-between gap-3 text-sm">
+                    <div
+                      key={`freight-${extra.vendorId}`}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
                       <span>{extra.label}</span>
                       <span>{money(extra.amount)}</span>
                     </div>
                   ))}
                 {draftLine.extras.filter((item) => item.source !== 'freight').length === 0 &&
-                withVendorFreight(draftLine, vendors).extras.every((item) => item.source !== 'freight') ? (
+                withVendorFreight(draftLine, vendors).extras.every(
+                  (item) => item.source !== 'freight',
+                ) ? (
                   <p className="text-sm text-muted">
                     Equipment, disposal, permits. Vendor delivery is added here automatically.
                   </p>
@@ -1899,13 +1966,18 @@ export function QuoteBuilderPage() {
                 {draftLine.extras
                   .filter((item) => item.source !== 'freight')
                   .map((extra, extraIndex) => (
-                    <div key={`extra-${extraIndex}`} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
+                    <div
+                      key={`extra-${extraIndex}`}
+                      className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_auto]"
+                    >
                       <Input
                         leadingIcon={<FileText className="size-4" />}
                         aria-label="Extra cost label"
                         value={extra.label}
                         onChange={(event) => {
-                          const manual = draftLine.extras.filter((item) => item.source !== 'freight')
+                          const manual = draftLine.extras.filter(
+                            (item) => item.source !== 'freight',
+                          )
                           manual[extraIndex] = { ...extra, label: event.target.value }
                           patchDraft({ extras: manual })
                         }}
@@ -1918,8 +1990,13 @@ export function QuoteBuilderPage() {
                         step="0.01"
                         value={extra.amount}
                         onChange={(event) => {
-                          const manual = draftLine.extras.filter((item) => item.source !== 'freight')
-                          manual[extraIndex] = { ...extra, amount: Number(event.target.value || 0) }
+                          const manual = draftLine.extras.filter(
+                            (item) => item.source !== 'freight',
+                          )
+                          manual[extraIndex] = {
+                            ...extra,
+                            amount: Number(event.target.value || 0),
+                          }
                           patchDraft({ extras: manual })
                         }}
                       />
