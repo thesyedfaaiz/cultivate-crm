@@ -78,8 +78,10 @@ import {
   marginOnSellPercent,
   money,
   profitOnCostPercent,
+  sellTotalBeforeDiscount,
   targetMarkupFromLine,
   toQuotePayload,
+  unitSellBeforeDiscount,
   type QuoteLine,
   type QuoteLineKind,
   type QuotePreview,
@@ -136,9 +138,36 @@ function lineKindLabel(kind: QuoteLineKind) {
   }
 }
 
+/** Map a saved/API line into builder state with pre-discount sell fields. */
+function toBuilderLine(line: QuoteLine, workType: WorkTypeId): BuilderLine {
+  const marginMode: QuoteLine['marginMode'] =
+    line.kind === 'material' ? 'margin_percent' : 'sell'
+  // Server stores unitSell post-discount; rebuild pre-discount sell for the form/payload.
+  const sellBefore = sellTotalBeforeDiscount({
+    ...line,
+    sellTotalInput: undefined,
+  })
+  const mapped: BuilderLine = {
+    ...emptyQuoteLine(line.kind),
+    ...line,
+    key: line._id ?? newLineKey(),
+    marginMode,
+    marginPercentInput: line.kind === 'material' ? targetMarkupFromLine(line) : undefined,
+    sellTotalInput: marginMode === 'sell' ? sellBefore : undefined,
+    unitSell:
+      marginMode === 'sell'
+        ? line.quantity > 0
+          ? Number((sellBefore / line.quantity).toFixed(2))
+          : sellBefore
+        : line.unitSell,
+    sellBeforeDiscount: sellBefore,
+  }
+  return isLumpSumWork(workType) ? lumpLine(mapped) : mapped
+}
+
 function lumpLine(line: BuilderLine): BuilderLine {
   const quantity = 1
-  const sellTotal = Number((line.unitSell * quantity).toFixed(2))
+  const sellTotal = sellTotalBeforeDiscount({ ...line, quantity })
   const discount =
     line.discountType === 'percent'
       ? (sellTotal * (line.discountValue || 0)) / 100
@@ -152,7 +181,9 @@ function lumpLine(line: BuilderLine): BuilderLine {
     quantity,
     materials: [],
     marginMode: 'sell',
+    unitSell: sellTotal,
     sellTotalInput: sellTotal,
+    sellBeforeDiscount: sellTotal,
     lineCost: Number((line.unitCost * quantity).toFixed(2)),
     lineSell: Number(Math.max(0, sellTotal - discount).toFixed(2)),
   }
@@ -319,20 +350,7 @@ export function QuoteBuilderPage() {
           }
           setNotes(quote.notes ?? '')
           setTerms(quote.terms ?? quoteSettings.defaultPaymentTerms)
-          setLines(
-            quote.lines.map((line) => {
-              const mapped: BuilderLine = {
-                ...emptyQuoteLine(line.kind),
-                ...line,
-                key: line._id ?? newLineKey(),
-                marginMode: line.kind === 'material' ? 'margin_percent' : 'sell',
-                marginPercentInput:
-                  line.kind === 'material' ? targetMarkupFromLine(line) : undefined,
-                sellTotalInput: line.lineSell,
-              }
-              return isLumpSumWork(quote.workType) ? lumpLine(mapped) : mapped
-            }),
-          )
+          setLines(quote.lines.map((line) => toBuilderLine(line, quote.workType)))
           try {
             const linked = await contractsService.list({ quoteId, page: 1, pageSize: 1 })
             setLinkedContractId(linked.items[0]?._id ?? null)
@@ -481,13 +499,22 @@ export function QuoteBuilderPage() {
 
   function openEditLine(line: BuilderLine) {
     setEditingKey(line.key)
+    const sellMode = line.kind !== 'material'
+    const sellBefore = sellMode ? sellTotalBeforeDiscount(line) : undefined
     const copy: BuilderLine = {
       ...line,
       materials: (line.materials ?? []).map((item) => ({ ...item })),
       extras: (line.extras ?? []).map((item) => ({ ...item })),
-      marginMode: line.kind === 'material' ? 'margin_percent' : line.marginMode,
+      marginMode: line.kind === 'material' ? 'margin_percent' : line.marginMode ?? 'sell',
       marginPercentInput:
         line.kind === 'material' ? targetMarkupFromLine(line) : line.marginPercentInput,
+      ...(sellMode && sellBefore !== undefined
+        ? {
+            sellTotalInput: sellBefore,
+            sellBeforeDiscount: sellBefore,
+            unitSell: unitSellBeforeDiscount({ ...line, sellTotalInput: sellBefore }),
+          }
+        : {}),
     }
     setDraftLine(isLumpSumWork(workType) ? lumpLine(copy) : copy)
     setLineModalError('')
@@ -545,6 +572,7 @@ export function QuoteBuilderPage() {
         ? source.marginPercentInput ?? source.targetMarkupPercent ?? 40
         : undefined
     // Never price markup lines from stale unitSell — that caused 30% → 39.97% on re-open.
+    // Keep unitSell / sellTotalInput PRE-discount so the next save does not double-discount.
     const sellBeforeDiscount =
       marginMode === 'margin_percent' && targetMarkup !== undefined
         ? Number((lineCost * (1 + targetMarkup / 100)).toFixed(2))
@@ -556,6 +584,10 @@ export function QuoteBuilderPage() {
           ? source.discountValue || 0
           : 0
     const lineSell = Number(Math.max(0, sellBeforeDiscount - discount).toFixed(2))
+    const preDiscountUnitSell =
+      source.quantity > 0
+        ? Number((sellBeforeDiscount / source.quantity).toFixed(2))
+        : sellBeforeDiscount
     const nextLine: BuilderLine = {
       ...pricedDraft,
       materials: pricedDraft.materials ?? [],
@@ -566,10 +598,12 @@ export function QuoteBuilderPage() {
       marginPercentInput: targetMarkup,
       targetMarkupPercent: targetMarkup,
       sellTotalInput: sellBeforeDiscount,
-      unitSell: source.quantity > 0 ? Number((lineSell / source.quantity).toFixed(2)) : lineSell,
+      sellBeforeDiscount,
+      unitSell: preDiscountUnitSell,
       // Keep table totals in sync until preview returns.
       lineCost,
       lineSell,
+      discountAmount: Number(discount.toFixed(2)),
       key: editingKey || source.key || newLineKey(),
     }
     if (nextLine.lineSell > 0 || nextLine.lineCost > 0) {
@@ -596,17 +630,7 @@ export function QuoteBuilderPage() {
   }
 
   function mapSavedLines(saved: QuoteLine[]): BuilderLine[] {
-    return saved.map((line) => {
-      const mapped: BuilderLine = {
-        ...emptyQuoteLine(line.kind),
-        ...line,
-        key: line._id ?? newLineKey(),
-        marginMode: line.kind === 'material' ? ('margin_percent' as const) : ('sell' as const),
-        marginPercentInput: line.kind === 'material' ? targetMarkupFromLine(line) : undefined,
-        sellTotalInput: line.lineSell,
-      }
-      return isLumpSumWork(workType) ? lumpLine(mapped) : mapped
-    })
+    return saved.map((line) => toBuilderLine(line, workType))
   }
 
   function designLineMissing() {

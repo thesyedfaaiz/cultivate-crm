@@ -118,6 +118,82 @@ export function quoteProfitOnCostPercent(quote: {
   return Number(quote.averageMarginPercent || 0)
 }
 
+type SellBeforeDiscountLine = Pick<
+  QuoteLine,
+  | 'quantity'
+  | 'unitSell'
+  | 'lineSell'
+  | 'sellBeforeDiscount'
+  | 'sellTotalInput'
+  | 'discountType'
+  | 'discountValue'
+  | 'discountAmount'
+>
+
+/**
+ * Pre-discount sell total for a line.
+ * Never send post-discount unitSell/lineSell back as sellTotal while a discount is
+ * still applied — that double-discounts on the next save/preview.
+ */
+export function sellTotalBeforeDiscount(line: SellBeforeDiscountLine) {
+  const fromInput =
+    typeof line.sellTotalInput === 'number' && Number.isFinite(line.sellTotalInput)
+      ? line.sellTotalInput
+      : null
+  const fromStored =
+    typeof line.sellBeforeDiscount === 'number' && Number.isFinite(line.sellBeforeDiscount)
+      ? line.sellBeforeDiscount
+      : null
+
+  const lineSell = Number(line.lineSell || 0)
+  const discountActive =
+    ((line.discountType === 'percent' || line.discountType === 'amount') &&
+      (line.discountValue || 0) > 0) ||
+    (typeof line.discountAmount === 'number' && line.discountAmount > 0)
+
+  // Guard: sellTotalInput was remapped from post-discount lineSell (legacy bug).
+  if (
+    fromInput !== null &&
+    fromStored !== null &&
+    discountActive &&
+    fromStored > fromInput + 0.009 &&
+    Math.abs(fromInput - lineSell) < 0.02
+  ) {
+    return Number(fromStored.toFixed(2))
+  }
+
+  if (fromInput !== null && !(fromInput === 0 && fromStored !== null && fromStored > 0)) {
+    return Number(fromInput.toFixed(2))
+  }
+  if (fromStored !== null && fromStored > 0) {
+    return Number(fromStored.toFixed(2))
+  }
+
+  const discountType = line.discountType ?? 'none'
+  const discountValue = Math.max(0, line.discountValue || 0)
+
+  if (discountType === 'percent' && discountValue > 0 && discountValue < 100 && lineSell > 0) {
+    return Number((lineSell / (1 - discountValue / 100)).toFixed(2))
+  }
+  if (discountType === 'amount' && discountValue > 0) {
+    return Number((lineSell + discountValue).toFixed(2))
+  }
+  if (typeof line.discountAmount === 'number' && line.discountAmount > 0 && lineSell > 0) {
+    return Number((lineSell + line.discountAmount).toFixed(2))
+  }
+
+  const qty = Math.max(0, line.quantity || 0)
+  return Number(((line.unitSell || 0) * qty).toFixed(2))
+}
+
+/** Pre-discount unit sell for builder forms / sell-mode payloads. */
+export function unitSellBeforeDiscount(line: SellBeforeDiscountLine) {
+  const before = sellTotalBeforeDiscount(line)
+  const qty = Math.max(0, line.quantity || 0)
+  if (qty > 0) return Number((before / qty).toFixed(2))
+  return before
+}
+
 export interface QuoteRecord {
   _id: string
   quoteNumber: string
@@ -254,9 +330,9 @@ export function toQuotePayload(quote: {
       const marginMode =
         line.marginMode ??
         (line.kind === 'material' ? 'margin_percent' : 'sell')
-      const sellTotal =
-        line.sellTotalInput ??
-        (marginMode === 'sell' ? line.unitSell * line.quantity : undefined)
+      const sellTotal = marginMode === 'sell' ? sellTotalBeforeDiscount(line) : undefined
+      const unitSell =
+        marginMode === 'sell' ? unitSellBeforeDiscount(line) : line.unitSell
 
       return {
         kind: line.kind,
@@ -266,7 +342,7 @@ export function toQuotePayload(quote: {
         unit: line.unit,
         quantity: line.quantity,
         unitCost: line.unitCost,
-        unitSell: line.unitSell,
+        unitSell,
         labourCost: line.labourCost,
         overheadPercent: line.overheadPercent,
         materials: line.materials.map((item) => ({
@@ -292,9 +368,12 @@ export function toQuotePayload(quote: {
         discountValue: line.discountValue,
         marginMode,
         ...(marginMode === 'margin_percent'
-          ? { marginPercent: line.marginPercentInput ?? line.marginPercent }
+          ? {
+              marginPercent:
+                line.marginPercentInput ?? line.targetMarkupPercent ?? line.marginPercent,
+            }
           : {}),
-        ...(marginMode === 'sell' ? { sellTotal, unitSell: line.unitSell } : {}),
+        ...(marginMode === 'sell' ? { sellTotal, unitSell } : {}),
       }
     }),
   }
