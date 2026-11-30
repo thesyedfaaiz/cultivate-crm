@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Check, CheckCircle2, Hash, MapPin, Plus, Star } from 'lucide-react'
+import { Check, CheckCircle2, Hash, MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   Field,
   Input,
@@ -23,27 +24,66 @@ import { createdAtColumn } from '../../lib/createdAtColumn'
 import { organizationService } from '../../services'
 import type { GeocodeHit } from '../../services/organization.types'
 import { useAuthStore } from '../../store/authStore'
+import { addressLatLng } from '../../types/client'
 import type { LocationRecord } from '../../types/auth'
+
+type LocationModalMode = 'create' | 'edit'
+
+type LocationFormState = {
+  name: string
+  code: string
+  line1: string
+  city: string
+  state: string
+  isPrimary: boolean
+  isActive: boolean
+  lat: number | null
+  lng: number | null
+}
+
+const emptyForm = (): LocationFormState => ({
+  name: '',
+  code: '',
+  line1: '',
+  city: '',
+  state: '',
+  isPrimary: false,
+  isActive: true,
+  lat: null,
+  lng: null,
+})
+
+function formFromLocation(location: LocationRecord): LocationFormState {
+  const point = addressLatLng(location.address)
+  return {
+    name: location.name,
+    code: location.code ?? '',
+    line1: location.address?.line1 ?? '',
+    city: location.address?.city ?? '',
+    state: location.address?.state ?? '',
+    isPrimary: Boolean(location.isPrimary),
+    isActive: location.isActive !== false,
+    lat: point?.lat ?? null,
+    lng: point?.lng ?? null,
+  }
+}
 
 export function LocationsPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
+  const bootstrap = useAuthStore((state) => state.bootstrap)
   const canManage = hasPermission('locations.manage')
+
   const [locations, setLocations] = useState<LocationRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [modalError, setModalError] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
-  const [form, setForm] = useState({
-    name: '',
-    code: '',
-    line1: '',
-    city: '',
-    state: '',
-    isPrimary: false,
-    lat: null as number | null,
-    lng: null as number | null,
-  })
+  const [modalMode, setModalMode] = useState<LocationModalMode>('create')
+  const [editingLocation, setEditingLocation] = useState<LocationRecord | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<LocationRecord | null>(null)
+  const [form, setForm] = useState<LocationFormState>(emptyForm)
 
   async function load() {
     setLoading(true)
@@ -90,43 +130,86 @@ export function LocationsPage() {
   }, [locations])
 
   function openCreateModal() {
-    setForm({
-      name: '',
-      code: '',
-      line1: '',
-      city: '',
-      state: '',
-      isPrimary: false,
-      lat: null,
-      lng: null,
-    })
+    setModalMode('create')
+    setEditingLocation(null)
+    setForm(emptyForm())
     setModalError('')
     setModalOpen(true)
   }
 
+  function openEditModal(location: LocationRecord) {
+    setModalMode('edit')
+    setEditingLocation(location)
+    setForm(formFromLocation(location))
+    setModalError('')
+    setModalOpen(true)
+  }
+
+  function closeModal() {
+    if (saving) return
+    setModalOpen(false)
+    setEditingLocation(null)
+    setModalError('')
+  }
+
+  async function refreshAfterChange() {
+    await load()
+    await bootstrap()
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!canManage) return
+
     setSaving(true)
     setModalError('')
+
+    const payload = {
+      name: form.name.trim(),
+      code: form.code.trim() || undefined,
+      isPrimary: form.isPrimary,
+      address: {
+        line1: form.line1 || undefined,
+        city: form.city || undefined,
+        state: form.state || undefined,
+        lat: form.lat,
+        lng: form.lng,
+      },
+    }
+
     try {
-      await organizationService.createLocation({
-        name: form.name,
-        code: form.code || undefined,
-        isPrimary: form.isPrimary,
-        address: {
-          line1: form.line1 || undefined,
-          city: form.city || undefined,
-          state: form.state || undefined,
-          lat: form.lat,
-          lng: form.lng,
-        },
-      })
+      if (modalMode === 'create') {
+        await organizationService.createLocation(payload)
+      } else if (editingLocation) {
+        await organizationService.updateLocation(editingLocation._id, {
+          ...payload,
+          isActive: form.isActive,
+        })
+      }
       setModalOpen(false)
-      await load()
+      setEditingLocation(null)
+      await refreshAfterChange()
     } catch (err) {
       setModalError(getErrorMessage(err))
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function deleteLocation(location: LocationRecord) {
+    if (!canManage) return
+
+    setDeleting(true)
+    setError('')
+    try {
+      await organizationService.deleteLocation(location._id)
+      setDeleteTarget(null)
+      await refreshAfterChange()
+    } catch (err) {
+      setDeleteTarget(null)
+      setError(getErrorMessage(err))
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -159,7 +242,46 @@ export function LocationsPage() {
       className: 'w-28',
     },
     createdAtColumn<LocationRecord>(),
+    ...(canManage
+      ? [
+          {
+            id: 'actions',
+            header: 'Actions',
+            className: 'w-40',
+            cell: (location: LocationRecord) => (
+              <div
+                className="flex items-center gap-2"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => openEditModal(location)}
+                >
+                  <Pencil className="size-3.5" />
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Delete ${location.name}`}
+                  onClick={() => {
+                    setError('')
+                    setDeleteTarget(location)
+                  }}
+                >
+                  <Trash2 className="size-3.5 text-danger" />
+                </Button>
+              </div>
+            ),
+          } satisfies DataTableColumn<LocationRecord>,
+        ]
+      : []),
   ]
+
+  const isEdit = modalMode === 'edit'
 
   return (
     <Stack className="gap-5">
@@ -191,21 +313,31 @@ export function LocationsPage() {
         loading={loading}
         emptyIcon={<MapPin className="size-5" />}
         emptyMessage="No locations yet."
+        onRowClick={canManage ? (location) => openEditModal(location) : undefined}
       />
 
       <Drawer
         open={modalOpen}
-        onClose={() => !saving && setModalOpen(false)}
+        onClose={closeModal}
         icon={<MapPin className="size-5" />}
-        title="Add location"
-        description="Create another branch or market for this company."
+        title={isEdit ? 'Edit location' : 'Add location'}
+        description={
+          isEdit
+            ? 'Update this branch or market for the company.'
+            : 'Create another branch or market for this company.'
+        }
         footer={
           <>
-            <Button type="button" variant="ghost" disabled={saving} onClick={() => setModalOpen(false)}>
+            <Button type="button" variant="ghost" disabled={saving} onClick={closeModal}>
               Cancel
             </Button>
-            <Button type="submit" form="location-form" disabled={saving} icon={<Check className="size-4" />}>
-              {saving ? 'Saving…' : 'Add location'}
+            <Button
+              type="submit"
+              form="location-form"
+              disabled={saving}
+              icon={<Check className="size-4" />}
+            >
+              {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add location'}
             </Button>
           </>
         }
@@ -296,8 +428,32 @@ export function LocationsPage() {
             checked={form.isPrimary}
             onChange={(isPrimary) => setForm({ ...form, isPrimary })}
           />
+          {isEdit ? (
+            <Toggle
+              label="Active"
+              checked={form.isActive}
+              onChange={(isActive) => setForm({ ...form, isActive })}
+            />
+          ) : null}
         </form>
       </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteTarget && void deleteLocation(deleteTarget)}
+        icon={<Trash2 className="size-5" />}
+        title="Delete location?"
+        description={deleteTarget ? `"${deleteTarget.name}" will be removed.` : undefined}
+        confirmLabel="Delete location"
+        busyLabel="Deleting…"
+        busy={deleting}
+      >
+        <p className="text-sm text-muted">
+          Locations still assigned to clients, users, quotes, projects, or contracts cannot be
+          deleted. The only remaining office location also cannot be deleted.
+        </p>
+      </ConfirmDialog>
     </Stack>
   )
 }

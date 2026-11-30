@@ -33,6 +33,12 @@ export const organizationApi: OrganizationService = {
   createLocation(payload: LocationPayload) {
     return post<LocationRecord>('/organization/locations', payload)
   },
+  updateLocation(locationId: string, payload: LocationPayload) {
+    return patch<LocationRecord>(`/organization/locations/${locationId}`, payload)
+  },
+  deleteLocation(locationId: string) {
+    return del<{ deleted: boolean }>(`/organization/locations/${locationId}`)
+  },
   suggest(search: string, signal?: AbortSignal) {
     return get<GeocodeHit[]>(`/organization/geocode/suggest${query({ q: search })}`, { signal })
   },

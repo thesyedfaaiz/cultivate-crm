@@ -90,6 +90,17 @@ export function createOrganizationRoutes(container: AppContainer) {
     }),
   );
 
+  router.delete(
+    '/locations/:locationId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const result = await container.organizationService.deleteLocation(
+        req.tenant!,
+        paramId(req, 'locationId'),
+      );
+      return ok(res, result);
+    }),
+  );
+
   /**
    * Address lookup for the map picker. Proxied so the provider, its rate limit,
    * and its identifying header stay on the server rather than in every browser tab.

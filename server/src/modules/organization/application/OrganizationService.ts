@@ -2,6 +2,11 @@ import { z } from 'zod';
 import { OrganizationModel } from '../infrastructure/OrganizationModel.js';
 import { LocationModel } from '../infrastructure/LocationModel.js';
 import { DivisionModel } from '../infrastructure/DivisionModel.js';
+import { MembershipModel } from '../../access/infrastructure/MembershipModel.js';
+import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
+import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
+import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
@@ -281,6 +286,91 @@ export class OrganizationService {
     });
 
     return location;
+  }
+
+  async deleteLocation(actor: TenantContext, locationId: string) {
+    this.permissionResolver.requirePermission(actor, 'locations.manage');
+    const location = await LocationModel.findOne({
+      _id: locationId,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!location) {
+      throw AppError.notFound('Location not found');
+    }
+
+    const remaining = await LocationModel.countDocuments({
+      organizationId: actor.organizationId,
+      deletedAt: null,
+      _id: { $ne: location._id },
+    });
+    if (remaining === 0) {
+      throw AppError.conflict('Cannot delete the only office location');
+    }
+
+    const orgFilter = { organizationId: actor.organizationId, deletedAt: null };
+    const [clients, members, quotes, projects, contracts] = await Promise.all([
+      ClientModel.countDocuments({ ...orgFilter, locationId: location._id }),
+      MembershipModel.countDocuments({
+        organizationId: actor.organizationId,
+        locationIds: location._id,
+        status: { $in: ['active', 'invited'] },
+      }),
+      QuoteModel.countDocuments({ ...orgFilter, locationId: location._id }),
+      ProjectModel.countDocuments({ ...orgFilter, locationId: location._id }),
+      ContractModel.countDocuments({ ...orgFilter, locationId: location._id }),
+    ]);
+
+    if (clients > 0 || members > 0 || quotes > 0 || projects > 0 || contracts > 0) {
+      const parts = [
+        clients > 0 ? `${clients} client${clients === 1 ? '' : 's'}` : null,
+        members > 0 ? `${members} user${members === 1 ? '' : 's'}` : null,
+        quotes > 0 ? `${quotes} quote${quotes === 1 ? '' : 's'}` : null,
+        projects > 0 ? `${projects} project${projects === 1 ? '' : 's'}` : null,
+        contracts > 0 ? `${contracts} contract${contracts === 1 ? '' : 's'}` : null,
+      ].filter(Boolean);
+      throw AppError.conflict(
+        `Location is still used by ${parts.join(', ')}. Reassign those records first.`,
+      );
+    }
+
+    const wasPrimary = Boolean(location.isPrimary);
+    const originalName = location.name;
+    // Free unique name/code indexes so the same office can be re-created later.
+    await LocationModel.updateOne(
+      { _id: location._id },
+      {
+        $set: {
+          name: `${location.name} (deleted ${String(location._id).slice(-6)})`,
+          isPrimary: false,
+          isActive: false,
+          deletedAt: new Date(),
+        },
+        $unset: { code: 1 },
+      },
+    );
+
+    if (wasPrimary) {
+      const nextPrimary = await LocationModel.findOne({
+        organizationId: actor.organizationId,
+        deletedAt: null,
+      }).sort({ createdAt: 1 });
+      if (nextPrimary) {
+        nextPrimary.isPrimary = true;
+        await nextPrimary.save();
+      }
+    }
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'locations.delete',
+      resourceType: 'location',
+      resourceId: String(location._id),
+      summary: `Deleted location ${originalName}`,
+    });
+
+    return { deleted: true };
   }
 
   async listDivisions(actor: TenantContext) {

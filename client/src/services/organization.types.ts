@@ -37,6 +37,8 @@ export interface OrganizationService {
   removeLogo(): Promise<OrganizationDetails>
   listLocations(): Promise<LocationRecord[]>
   createLocation(payload: LocationPayload): Promise<LocationRecord>
+  updateLocation(locationId: string, payload: LocationPayload): Promise<LocationRecord>
+  deleteLocation(locationId: string): Promise<{ deleted: boolean }>
   /** Suggestions while an address is being typed. */
   suggest(query: string, signal?: AbortSignal): Promise<GeocodeHit[]>
   /** Coordinates for the street, city, and state fields above the map. */

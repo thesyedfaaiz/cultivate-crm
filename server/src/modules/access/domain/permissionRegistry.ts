@@ -24,7 +24,7 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   { key: 'org.view', module: 'organization', description: 'View company profile', defaultScopes: ['organization'] },
   { key: 'org.update', module: 'organization', description: 'Update company profile', defaultScopes: ['organization'] },
   { key: 'locations.view', module: 'organization', description: 'View locations', defaultScopes: ['organization', 'location'] },
-  { key: 'locations.manage', module: 'organization', description: 'Create and update locations', defaultScopes: ['organization'] },
+  { key: 'locations.manage', module: 'organization', description: 'Create, update, and delete locations', defaultScopes: ['organization'] },
   { key: 'divisions.manage', module: 'organization', description: 'Manage divisions', defaultScopes: ['organization'] },
   { key: 'settings.view', module: 'organization', description: 'View settings', defaultScopes: ['organization'] },
   { key: 'settings.manage', module: 'organization', description: 'Manage company settings', defaultScopes: ['organization'] },
