@@ -1008,7 +1008,7 @@ export function QuoteBuilderPage() {
       id: 'materials',
       label: materialCount ? `Materials (${materialCount})` : 'Materials',
     },
-    { id: 'extras', label: extrasCount ? `Extras (${extrasCount})` : 'Extras' },
+    { id: 'extras', label: extrasCount ? `Costs (${extrasCount})` : 'Costs' },
   ]
 
   return (
@@ -1432,7 +1432,7 @@ export function QuoteBuilderPage() {
         title={modalTitle}
         description={
           showMaterialTabs
-            ? 'Details, materials, and extras — switch tabs to edit each section.'
+            ? 'Materials holds the recipe and added items. Costs is fees only.'
             : 'Fill in pricing details, then add the line to the quote table.'
         }
         width="xl"
@@ -1699,7 +1699,7 @@ export function QuoteBuilderPage() {
                 </p>
               ) : (
                 <div className="overflow-hidden rounded-xl border border-line">
-                  <div className="max-h-[min(28rem,calc(100vh-16rem))] overflow-auto">
+                  <div className="max-h-[min(22rem,calc(100vh-22rem))] overflow-auto">
                     <table className="w-full min-w-[34rem] border-collapse text-sm [&_input]:!h-8 [&_input]:rounded-lg [&_select]:!h-8 [&_select]:rounded-lg">
                       <thead className="sticky top-0 z-[1]">
                         <tr className="cultivate-table-head text-left text-white">
@@ -1881,17 +1881,12 @@ export function QuoteBuilderPage() {
                   </div>
                 </div>
               )}
-            </div>
-          ) : null}
-
-          {showMaterialTabs && lineDrawerTab === 'extras' ? (
-            <div className="space-y-3">
               <div className="space-y-2 rounded-xl border border-line p-3">
                 <div className="flex items-center gap-1.5">
-                  <strong className="text-sm">Extra materials</strong>
+                  <strong className="text-sm">Add material</strong>
                   <Tooltip
-                    content="These are priced on this quote only. Plants and other job-specific materials stay off the service recipe."
-                    label="About extra materials"
+                    content="Job-specific materials (plants, extras) stay on this quote only — not on the service recipe. They appear in the table above as Custom added."
+                    label="About added materials"
                   />
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_6.5rem_auto] sm:items-end">
@@ -1921,10 +1916,15 @@ export function QuoteBuilderPage() {
                   </Field>
                   <Button type="button" variant="outline" size="sm" onClick={addExtraMaterial}>
                     <Plus className="size-3.5" />
-                    Add more
+                    Add
                   </Button>
                 </div>
               </div>
+            </div>
+          ) : null}
+
+          {showMaterialTabs && lineDrawerTab === 'extras' ? (
+            <div className="space-y-3">
               <div className="space-y-2">
                 <div className="cultivate-bar">
                   <strong>Extra costs</strong>
