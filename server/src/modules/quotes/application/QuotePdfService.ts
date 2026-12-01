@@ -350,7 +350,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
   if (input.terms.length) {
     y += 12;
     ensure(28);
-    doc.font('Helvetica-Bold').fontSize(10).fillColor(brand.primary).text('Scope & Terms', LEFT, y, {
+    doc.font('Helvetica-Bold').fontSize(10).fillColor(brand.primary).text('Terms and Condition', LEFT, y, {
       width: WIDTH,
     });
     y = doc.y + 6;
