@@ -448,7 +448,76 @@ section('11. Client local estimate vs server (material uses recipe cost, not uni
   );
 }
 
-section('12. Sell-mode discount must not double-apply on re-save');
+section('12. Custom-added materials are absolute (not × line qty)');
+{
+  // TL bug report: Plantation qty 150 SF. Recipe per SF + plants added on the line.
+  // Plants are job totals (Boxwood 8, etc.) and must NOT be multiplied by 150.
+  const plants = [
+    { materialName: 'Boxwood', qtyPerUnit: 8, rate: 22, added: true as const },
+    { materialName: 'Lavender', qtyPerUnit: 12, rate: 9, added: true as const },
+    { materialName: 'Italian Cypress', qtyPerUnit: 4, rate: 85, added: true as const },
+    { materialName: 'Hydrangea', qtyPerUnit: 6, rate: 26, added: true as const },
+  ];
+  // Recipe rates chosen so 150 SF × 0.01 each = $177 (matches TL expected cost).
+  const recipe = [
+    { materialName: 'Topsoil', qtyPerUnit: 0.01, rate: 40, wastagePercent: 0 },
+    { materialName: 'Compost', qtyPerUnit: 0.01, rate: 38, wastagePercent: 0 },
+    { materialName: 'Mulch', qtyPerUnit: 0.01, rate: 40, wastagePercent: 0 },
+  ];
+
+  const at150 = computeLine(
+    {
+      kind: 'material',
+      name: 'Plantation – Test',
+      quantity: 150,
+      unit: 'SF',
+      labourCost: 350,
+      overheadPercent: 10,
+      materials: [...recipe, ...plants],
+      extras: [{ label: 'Extra', amount: 40 }],
+      marginMode: 'margin_percent',
+      marginPercent: 30,
+    },
+    opts,
+  );
+
+  const plantRows = at150.materials.filter((m) => m.added);
+  const plantCost = plantRows.reduce((sum, m) => sum + (m.cost ?? 0), 0);
+  assert('plants stay absolute $780', nearly(plantCost, 780), `got ${plantCost}`);
+  assert(
+    'Boxwood qty is 8 not 1200',
+    nearly(plantRows.find((m) => m.materialName === 'Boxwood')!.materialQty, 8),
+  );
+  assert('lineCost at 150 SF', nearly(at150.lineCost, 1481.7), `got ${at150.lineCost}`);
+  assert('sell at 30% profit', nearly(at150.lineSell, 1926.21), `got ${at150.lineSell}`);
+
+  const at300 = computeLine(
+    {
+      kind: 'material',
+      name: 'Plantation – Test',
+      quantity: 300,
+      unit: 'SF',
+      labourCost: 350,
+      overheadPercent: 10,
+      materials: [...recipe, ...plants],
+      extras: [{ label: 'Extra', amount: 40 }],
+      marginMode: 'margin_percent',
+      marginPercent: 30,
+    },
+    opts,
+  );
+  const plants300 = at300.materials
+    .filter((m) => m.added)
+    .reduce((sum, m) => sum + (m.cost ?? 0), 0);
+  assert('at 300 SF plants still $780', nearly(plants300, 780), `got ${plants300}`);
+  // Recipe doubles 177 → 354; base = 354+780+350+40 = 1524; +10% OH = 1676.4
+  assert('at 300 SF only recipe scales', nearly(at300.lineCost, 1676.4), `got ${at300.lineCost}`);
+  notes.push(
+    'Custom-added materials (plants) are absolute job quantities. Only recipe qtyPerUnit rows multiply by the service line quantity.',
+  );
+}
+
+section('13. Sell-mode discount must not double-apply on re-save');
 {
   // Custom/simple line: user enters sell $135 with 10% discount → lineSell $121.50.
   // Server persists unitSell as post-discount ($121.50). Re-saving with that unitSell
@@ -519,7 +588,7 @@ section('12. Sell-mode discount must not double-apply on re-save');
   );
 }
 
-section('13. Multi-line quote sanity (worked example for TL)');
+section('14. Multi-line quote sanity (worked example for TL)');
 {
   const lines: QuoteLineInput[] = [
     {

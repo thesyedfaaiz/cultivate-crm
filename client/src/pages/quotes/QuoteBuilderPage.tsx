@@ -1878,7 +1878,7 @@ export function QuoteBuilderPage() {
                 <div className="flex items-center gap-1.5">
                   <strong className="text-sm">Add material</strong>
                   <Tooltip
-                    content="Job-specific materials (plants, extras) stay on this quote only — not on the service recipe. They appear in the table above as Custom added."
+                    content="Job-specific materials (plants, extras) stay on this quote only — not on the service recipe. Their qty is a job total and does not multiply by the line SF/quantity."
                     label="About added materials"
                   />
                 </div>
@@ -1897,7 +1897,11 @@ export function QuoteBuilderPage() {
                         .map((item) => ({ value: item._id, label: item.name }))}
                     />
                   </Field>
-                  <Field label="Qty" htmlFor="extra-material-qty">
+                  <Field
+                    label="Qty (job total)"
+                    htmlFor="extra-material-qty"
+                    hint="Not per SF — stays fixed when the line quantity changes."
+                  >
                     <Input
                       id="extra-material-qty"
                       type="number"

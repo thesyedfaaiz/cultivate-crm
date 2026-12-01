@@ -117,7 +117,10 @@ export function computeLine(
   let materialsCost = 0;
   const materials = (input.materials ?? []).map((item) => {
     const wastagePercent = Math.max(0, item.wastagePercent ?? 0);
-    const materialQty = quantity * item.qtyPerUnit * (1 + wastagePercent / 100);
+    // Recipe rows are per unit of the service line. Custom-added rows (plants,
+    // job extras) are absolute job quantities — do not multiply by line qty.
+    const baseQty = item.added ? Math.max(0, item.qtyPerUnit) : quantity * item.qtyPerUnit;
+    const materialQty = baseQty * (1 + wastagePercent / 100);
     const cost = materialQty * Math.max(0, item.rate);
     materialsCost += cost;
     return {
