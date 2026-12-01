@@ -1,3 +1,5 @@
+import { clientFacingScope } from './clientFacingScope.js';
+
 export interface QuoteLineMaterialInput {
   materialId?: string;
   materialName: string;
@@ -216,17 +218,14 @@ export function computeLine(
   const marginOnSellPercent = lineSell > 0 ? round2((marginAmount / lineSell) * 100) : 0;
   const unitSell = quantity > 0 ? round2(lineSell / quantity) : lineSell;
 
-  const qtyLabel =
-    input.kind === 'custom'
-      ? input.unit || 'LS'
-      : `${quantity} ${input.unit || 'EA'}`;
+  const unit = input.unit || (input.kind === 'custom' ? 'LS' : 'EA');
 
   return {
     kind: input.kind,
     serviceId: input.serviceId,
     name: input.name,
     description: input.description,
-    unit: input.unit || 'EA',
+    unit,
     quantity,
     unitCost: round2(unitCost),
     unitSell,
@@ -249,7 +248,12 @@ export function computeLine(
     ...(targetMarkupPercent !== undefined ? { targetMarkupPercent } : {}),
     lowMargin: marginPercent < options.minMarginPercent,
     clientLabel: input.name,
-    clientScope: input.description?.trim() || qtyLabel,
+    clientScope: clientFacingScope({
+      kind: input.kind,
+      quantity,
+      unit,
+      description: input.description,
+    }),
   };
 }
 

@@ -19,6 +19,7 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { organizationService } from '../../services'
@@ -84,6 +85,7 @@ export function LocationsPage() {
   const [editingLocation, setEditingLocation] = useState<LocationRecord | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<LocationRecord | null>(null)
   const [form, setForm] = useState<LocationFormState>(emptyForm)
+  const { dirty: locationDirty, syncBaseline: syncLocationBaseline } = useFormDirty(form)
 
   async function load() {
     setLoading(true)
@@ -130,17 +132,21 @@ export function LocationsPage() {
   }, [locations])
 
   function openCreateModal() {
+    const next = emptyForm()
     setModalMode('create')
     setEditingLocation(null)
-    setForm(emptyForm())
+    setForm(next)
+    syncLocationBaseline(next)
     setModalError('')
     setModalOpen(true)
   }
 
   function openEditModal(location: LocationRecord) {
+    const next = formFromLocation(location)
     setModalMode('edit')
     setEditingLocation(location)
-    setForm(formFromLocation(location))
+    setForm(next)
+    syncLocationBaseline(next)
     setModalError('')
     setModalOpen(true)
   }
@@ -159,7 +165,7 @@ export function LocationsPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!canManage) return
+    if (!canManage || !locationDirty) return
 
     setSaving(true)
     setModalError('')
@@ -334,7 +340,7 @@ export function LocationsPage() {
             <Button
               type="submit"
               form="location-form"
-              disabled={saving}
+              disabled={saving || !locationDirty}
               icon={<Check className="size-4" />}
             >
               {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add location'}

@@ -36,6 +36,7 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
 import { formatDate } from '../../lib/formatDate'
 import { newId } from '../../lib/id'
@@ -106,6 +107,7 @@ export function VendorFormPage() {
   const [loadError, setLoadError] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const { dirty: vendorDirty, syncBaseline: syncVendorBaseline } = useFormDirty(form)
   const [rateOpen, setRateOpen] = useState(false)
   const [rateDraft, setRateDraft] = useState<RateRow>(blankRate())
   const [rateError, setRateError] = useState('')
@@ -156,6 +158,13 @@ export function VendorFormPage() {
       cancelled = true
     }
   }, [canManage, vendorId])
+
+  useEffect(() => {
+    if (!ready) return
+    syncVendorBaseline(form)
+    // Baseline only when the page finishes loading a vendor (or blank create form).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, vendorId, syncVendorBaseline])
 
   const materialName = (materialId: string) =>
     catalog.find((item) => item._id === materialId)?.name ?? 'Unknown material'
@@ -273,6 +282,7 @@ export function VendorFormPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!vendorDirty) return
     setFormError('')
     if (form.rates.some((row) => !row.materialId)) {
       setFormError('Each rate needs a material.')
@@ -361,7 +371,7 @@ export function VendorFormPage() {
             <Button type="button" variant="outline" disabled={saving} onClick={() => navigate('/app/vendors')}>
               Cancel
             </Button>
-            <Button type="submit" form="vendor-form" disabled={saving}>
+            <Button type="submit" form="vendor-form" disabled={saving || !vendorDirty}>
               <Check className="size-4" />
               {saving ? 'Saving…' : 'Save vendor'}
             </Button>

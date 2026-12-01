@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
+import { clientFacingScope } from '../domain/clientFacingScope.js';
 import { QuoteService } from './QuoteService.js';
 import { formatWorkLabel } from '../../../shared/workCatalog.js';
 import {
@@ -8,6 +9,8 @@ import {
   readBrandLogo,
   type DocumentBrand,
 } from '../../../shared/documentBrand.js';
+
+export { clientFacingScope } from '../domain/clientFacingScope.js';
 
 const LEFT = 50;
 const RIGHT = 562;
@@ -82,34 +85,6 @@ function termLines(notes?: string | null, terms?: string | null) {
     .split(/\r?\n/)
     .map((line) => line.replace(/^[\s•\-–]+/, '').trim())
     .filter(Boolean);
-}
-
-/**
- * Client PDF Scope column: clean unit text only.
- * Catalog descriptions like "Client unit: Project." must not appear as-is.
- */
-export function clientFacingScope(line: {
-  quantity?: number | null;
-  unit?: string | null;
-  clientScope?: string | null;
-  description?: string | null;
-}) {
-  const unit = String(line.unit || '').trim();
-  const qty = Number(line.quantity || 0);
-
-  if (/^project$/i.test(unit)) return 'Project';
-  if (unit === 'LS') return 'LS';
-  if (qty > 0 && unit) return `${qty} ${unit}`;
-
-  const raw = String(line.clientScope || line.description || '').trim();
-  const match = raw.match(/^Client unit:\s*([^.]+)/i);
-  if (match) {
-    const token = match[1]!.trim().split('/')[0]!.trim();
-    if (/^project$/i.test(token)) return 'Project';
-    if (qty > 0 && token) return `${qty} ${token}`;
-    return token || raw;
-  }
-  return raw || '-';
 }
 
 export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer> {

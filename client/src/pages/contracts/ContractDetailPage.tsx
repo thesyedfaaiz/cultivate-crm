@@ -36,6 +36,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { StoredFileLink } from '../../components/files/StoredFile'
+import { useFormDirty } from '../../hooks/useFormDirty'
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
@@ -126,18 +127,36 @@ export function ContractDetailPage() {
   const contractFileInput = useRef<HTMLInputElement>(null)
   const [notes, setNotes] = useState('')
   const [coForm, setCoForm] = useState({ description: '', value: '', reason: '' })
+  const contractForm = useMemo(
+    () => ({ status, startDate, endDate, fileName, fileUrl, notes }),
+    [status, startDate, endDate, fileName, fileUrl, notes],
+  )
+  const { dirty: contractDirty, syncBaseline: syncContractBaseline } = useFormDirty(contractForm)
 
   async function load() {
     setLoading(true)
     try {
       const next = await contractsService.get(contractId)
+      const nextStart = next.startDate ? next.startDate.slice(0, 10) : ''
+      const nextEnd = next.endDate ? next.endDate.slice(0, 10) : ''
+      const nextFileName = next.contractFileName ?? ''
+      const nextFileUrl = next.contractFileUrl ?? ''
+      const nextNotes = next.notes ?? ''
       setContract(next)
       setStatus(next.status)
-      setStartDate(next.startDate ? next.startDate.slice(0, 10) : '')
-      setEndDate(next.endDate ? next.endDate.slice(0, 10) : '')
-      setFileName(next.contractFileName ?? '')
-      setFileUrl(next.contractFileUrl ?? '')
-      setNotes(next.notes ?? '')
+      setStartDate(nextStart)
+      setEndDate(nextEnd)
+      setFileName(nextFileName)
+      setFileUrl(nextFileUrl)
+      setNotes(nextNotes)
+      syncContractBaseline({
+        status: next.status,
+        startDate: nextStart,
+        endDate: nextEnd,
+        fileName: nextFileName,
+        fileUrl: nextFileUrl,
+        notes: nextNotes,
+      })
       const quoteKey = typeof next.quoteId === 'string' ? next.quoteId : next.quoteId._id
       try {
         const quote = await quotesService.get(quoteKey)
@@ -245,20 +264,27 @@ export function ContractDetailPage() {
 
   async function saveContract(event: FormEvent) {
     event.preventDefault()
-    if (!canManage) return
+    if (!canManage || !contractDirty) return
     setSaving(true)
     formErrors.clear()
     try {
-      setContract(
-        await contractsService.update(contractId, {
-          status,
-          startDate: startDate || null,
-          endDate: endDate || null,
-          contractFileName: fileName.trim() || '',
-          contractFileUrl: fileUrl.trim() || '',
-          notes,
-        }),
-      )
+      const saved = await contractsService.update(contractId, {
+        status,
+        startDate: startDate || null,
+        endDate: endDate || null,
+        contractFileName: fileName.trim() || '',
+        contractFileUrl: fileUrl.trim() || '',
+        notes,
+      })
+      setContract(saved)
+      syncContractBaseline({
+        status: saved.status,
+        startDate: saved.startDate ? saved.startDate.slice(0, 10) : '',
+        endDate: saved.endDate ? saved.endDate.slice(0, 10) : '',
+        fileName: saved.contractFileName ?? '',
+        fileUrl: saved.contractFileUrl ?? '',
+        notes: saved.notes ?? '',
+      })
     } catch (err) {
       formErrors.capture(err)
     } finally {
@@ -594,7 +620,11 @@ export function ContractDetailPage() {
               />
             </Field>
             {canManage ? (
-              <Button type="submit" disabled={saving} icon={<Check className="size-4" />}>
+              <Button
+                type="submit"
+                disabled={saving || !contractDirty}
+                icon={<Check className="size-4" />}
+              >
                 {saving ? 'Saving…' : 'Save contract'}
               </Button>
             ) : null}

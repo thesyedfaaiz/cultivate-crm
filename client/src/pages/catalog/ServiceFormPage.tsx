@@ -39,6 +39,7 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
 import { newId } from '../../lib/id'
 import { stageTemplateError } from '../../lib/serviceProgress'
@@ -146,6 +147,7 @@ export function ServiceFormPage() {
   const [loadError, setLoadError] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const { dirty: serviceDirty, syncBaseline: syncServiceBaseline } = useFormDirty(form)
   const [lineOpen, setLineOpen] = useState(false)
   const [line, setLine] = useState<RecipeRow>(blankRecipe(0))
   const [lineError, setLineError] = useState('')
@@ -214,6 +216,13 @@ export function ServiceFormPage() {
       cancelled = true
     }
   }, [canManage, serviceId])
+
+  useEffect(() => {
+    if (!ready) return
+    syncServiceBaseline(form)
+    // Baseline only when the page finishes loading a service (or blank create form).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, serviceId, syncServiceBaseline])
 
   function materialLabel(row: RecipeRow) {
     return materials.find((item) => item._id === row.materialId)?.name || row.materialName || 'Material'
@@ -338,6 +347,7 @@ export function ServiceFormPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!serviceDirty) return
     setFormError('')
     const lump = isLumpSumWork(form.workType)
     const pricingMode = lump ? 'simple' : form.pricingMode
@@ -568,7 +578,7 @@ export function ServiceFormPage() {
             <Button type="button" variant="outline" disabled={saving} onClick={() => navigate('/app/services')}>
               Cancel
             </Button>
-            <Button type="submit" form="service-form" disabled={saving}>
+            <Button type="submit" form="service-form" disabled={saving || !serviceDirty}>
               <Check className="size-4" />
               {saving ? 'Saving…' : 'Save service'}
             </Button>

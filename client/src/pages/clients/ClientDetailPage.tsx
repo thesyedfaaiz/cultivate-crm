@@ -30,6 +30,7 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { useFormDirty } from '../../hooks/useFormDirty'
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
@@ -105,6 +106,7 @@ export function ClientDetailPage() {
   const [editOpen, setEditOpen] = useState(false)
   const [tab, setTab] = useState('overview')
   const [form, setForm] = useState<ClientFormValues | null>(null)
+  const { dirty: clientDirty, syncBaseline: syncClientBaseline } = useFormDirty(form)
   const quotes = usePagedList<QuoteRecord>({
     enabled: Boolean(clientId),
     filters: { clientId, unassigned: true },
@@ -196,13 +198,15 @@ export function ClientDetailPage() {
 
   async function onSave(event: FormEvent) {
     event.preventDefault()
-    if (!form) return
+    if (!form || !clientDirty) return
     setSaving(true)
     editErrors.clear()
     try {
       const data = await clientsService.update(clientId, formToPayload(form))
+      const nextForm = clientToForm(data)
       setClient(data)
-      setForm(clientToForm(data))
+      setForm(nextForm)
+      syncClientBaseline(nextForm)
       setEditOpen(false)
     } catch (err) {
       editErrors.capture(err)
@@ -257,7 +261,9 @@ export function ClientDetailPage() {
                 type="button"
                 variant="secondary"
                 onClick={() => {
-                  setForm(clientToForm(client))
+                  const nextForm = clientToForm(client)
+                  setForm(nextForm)
+                  syncClientBaseline(nextForm)
                   editErrors.clear()
                   setEditOpen(true)
                 }}
@@ -417,7 +423,12 @@ export function ClientDetailPage() {
             <Button type="button" variant="ghost" disabled={saving} onClick={() => setEditOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" form="client-edit-form" disabled={saving} icon={<Check className="size-4" />}>
+            <Button
+              type="submit"
+              form="client-edit-form"
+              disabled={saving || !clientDirty}
+              icon={<Check className="size-4" />}
+            >
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
           </>

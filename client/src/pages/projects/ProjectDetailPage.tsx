@@ -58,6 +58,7 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { useFormDirty } from '../../hooks/useFormDirty'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { cn } from '../../lib/cn'
@@ -243,6 +244,11 @@ export function ProjectDetailPage() {
   const [targetCompletionDate, setTargetCompletionDate] = useState('')
   const [supervisorId, setSupervisorId] = useState('')
   const [people, setPeople] = useState<MemberRecord[]>([])
+  const projectForm = useMemo(
+    () => ({ title, status, notes, startDate, targetCompletionDate, supervisorId }),
+    [title, status, notes, startDate, targetCompletionDate, supervisorId],
+  )
+  const { dirty: projectDirty, syncBaseline: syncProjectBaseline } = useFormDirty(projectForm)
 
   const [stageTarget, setStageTarget] = useState<{ serviceId: string; stageId: string } | null>(null)
   const [stageDraft, setStageDraft] = useState({
@@ -298,15 +304,26 @@ export function ProjectDetailPage() {
     setLoading(true)
     try {
       const next = await projectsService.get(projectId)
+      const nextStatus = next.status === 'done' ? 'done' : next.status
+      const nextNotes = next.notes ?? ''
+      const nextStart = next.startDate ? next.startDate.slice(0, 10) : ''
+      const nextTarget = next.targetCompletionDate ? next.targetCompletionDate.slice(0, 10) : ''
+      const nextSupervisor = userIdOf(next.siteSupervisorUserId)
       setProject(next)
       setTitle(next.title)
-      setStatus(next.status === 'done' ? 'done' : next.status)
-      setNotes(next.notes ?? '')
-      setStartDate(next.startDate ? next.startDate.slice(0, 10) : '')
-      setTargetCompletionDate(
-        next.targetCompletionDate ? next.targetCompletionDate.slice(0, 10) : '',
-      )
-      setSupervisorId(userIdOf(next.siteSupervisorUserId))
+      setStatus(nextStatus)
+      setNotes(nextNotes)
+      setStartDate(nextStart)
+      setTargetCompletionDate(nextTarget)
+      setSupervisorId(nextSupervisor)
+      syncProjectBaseline({
+        title: next.title,
+        status: nextStatus,
+        notes: nextNotes,
+        startDate: nextStart,
+        targetCompletionDate: nextTarget,
+        supervisorId: nextSupervisor,
+      })
       setError('')
     } catch (err) {
       setError(getErrorMessage(err))
@@ -407,7 +424,7 @@ export function ProjectDetailPage() {
 
   async function saveProject(event: FormEvent) {
     event.preventDefault()
-    if (!canManage || !project || project.status === 'done') return
+    if (!canManage || !project || project.status === 'done' || !projectDirty) return
     setSaving(true)
     setError('')
     try {
@@ -421,8 +438,26 @@ export function ProjectDetailPage() {
             ? { siteSupervisorUserId: supervisorId }
             : {}),
       })
+      const nextSupervisor = userIdOf(saved.siteSupervisorUserId)
       setProject(saved)
-      setSupervisorId(userIdOf(saved.siteSupervisorUserId))
+      setTitle(saved.title)
+      setStatus(saved.status === 'done' ? 'done' : saved.status)
+      setNotes(saved.notes ?? '')
+      setStartDate(saved.startDate ? saved.startDate.slice(0, 10) : '')
+      setTargetCompletionDate(
+        saved.targetCompletionDate ? saved.targetCompletionDate.slice(0, 10) : '',
+      )
+      setSupervisorId(nextSupervisor)
+      syncProjectBaseline({
+        title: saved.title,
+        status: saved.status === 'done' ? 'done' : saved.status,
+        notes: saved.notes ?? '',
+        startDate: saved.startDate ? saved.startDate.slice(0, 10) : '',
+        targetCompletionDate: saved.targetCompletionDate
+          ? saved.targetCompletionDate.slice(0, 10)
+          : '',
+        supervisorId: nextSupervisor,
+      })
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -1301,7 +1336,11 @@ export function ProjectDetailPage() {
               />
             </Field>
             {canManage && project.status !== 'done' ? (
-              <Button type="submit" disabled={saving} icon={<Check className="size-4" />}>
+              <Button
+                type="submit"
+                disabled={saving || !projectDirty}
+                icon={<Check className="size-4" />}
+              >
                 {saving ? 'Saving…' : 'Save project'}
               </Button>
             ) : null}

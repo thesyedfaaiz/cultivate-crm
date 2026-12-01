@@ -49,6 +49,7 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
 import { newId } from '../../lib/id'
 import {
@@ -420,6 +421,47 @@ export function QuoteBuilderPage() {
     )
   }
 
+  const quoteForm = useMemo(
+    () => ({
+      clientId,
+      locationId,
+      title,
+      workType,
+      projectTypes,
+      quoteDate,
+      validUntil,
+      taxPercent,
+      designAvailable,
+      designChoiceSet,
+      notes,
+      terms,
+      lines,
+    }),
+    [
+      clientId,
+      locationId,
+      title,
+      workType,
+      projectTypes,
+      quoteDate,
+      validUntil,
+      taxPercent,
+      designAvailable,
+      designChoiceSet,
+      notes,
+      terms,
+      lines,
+    ],
+  )
+  const { dirty: quoteDirty, syncBaseline: syncQuoteBaseline } = useFormDirty(quoteForm)
+
+  useEffect(() => {
+    if (loading || readyFor === null) return
+    syncQuoteBaseline(quoteForm)
+    // Only re-baseline when a quote finishes loading, not on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, readyFor, syncQuoteBaseline])
+
   const payloadBase = useMemo(
     () => ({
       clientId,
@@ -687,6 +729,7 @@ export function QuoteBuilderPage() {
       return
     }
     if (!canCreate && !canUpdate) return
+    if (!quoteDirty && !nextStatus) return
     const statusToSave =
       nextStatus ?? ((totals?.needsApproval ?? needsApproval) ? 'pending_approval' : 'draft')
     if (statusToSave !== 'draft' && designLineMissing()) {
@@ -705,10 +748,20 @@ export function QuoteBuilderPage() {
         setQuoteNumber(saved.quoteNumber)
         setStatus(saved.status)
         setNeedsApproval(saved.needsApproval)
-        setLines(mapSavedLines(saved.lines))
+        const nextLines = mapSavedLines(saved.lines)
+        setLines(nextLines)
+        syncQuoteBaseline({
+          ...quoteForm,
+          lines: nextLines,
+          notes: saved.notes ?? notes,
+          terms: saved.terms ?? terms,
+          taxPercent: saved.taxPercent,
+          title: saved.title,
+        })
         return quoteId
       }
       const created = await quotesService.create(body)
+      syncQuoteBaseline(quoteForm)
       if (options?.navigate !== false) {
         navigate(`/app/quotes/${created._id}`, { replace: true })
       }
@@ -1081,7 +1134,7 @@ export function QuoteBuilderPage() {
                   {!isLocked ? (
                     <Button
                       type="submit"
-                      disabled={busy || fieldsDisabled}
+                      disabled={busy || fieldsDisabled || !quoteDirty}
                       variant={status === 'pending_approval' ? 'secondary' : 'primary'}
                     >
                       <Save className="size-4" />
