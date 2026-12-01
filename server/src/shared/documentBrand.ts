@@ -40,7 +40,7 @@ export interface DocumentBrand {
 
 const CULTIVATE: DocumentBrand = {
   id: 'cultivate',
-  displayName: 'Cultivate',
+  displayName: 'Cultivate Gardening & Landscaping LLC',
   shortName: 'Cultivate World',
   primary: '#00641c',
   primaryDark: '#1b5e20',
@@ -57,11 +57,12 @@ const CULTIVATE: DocumentBrand = {
   accentBar: '#00641c',
   link: '#00641c',
   footerMuted: '#8a958a',
-  siteUrl: 'https://app.cultivateworld.com',
-  siteLabel: 'app.cultivateworld.com',
+  siteUrl: 'https://cultivateworld.com',
+  siteLabel: 'cultivateworld.com',
   contactEmail: 'ceo@cultivateworld.com',
   logoFileName: 'cultivate-logo.png',
-  companyLines: ['Outdoor living services', 'app.cultivateworld.com'],
+  // Address is filled from the quote's branch/location at PDF build time.
+  companyLines: ['ceo@cultivateworld.com', 'cultivateworld.com'],
 };
 
 const MS_GLOBAL: DocumentBrand = {

@@ -62,6 +62,8 @@ export interface ComputedQuoteLine {
     vendorId?: string;
     vendorName?: string;
     rateUpdatedAt?: string;
+    /** Custom-added on the quote line (absolute qty); recipe rows omit this. */
+    added?: boolean;
   }>;
   materialsCost: number;
   labourCost: number;

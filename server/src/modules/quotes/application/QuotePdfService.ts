@@ -12,7 +12,7 @@ import {
 const LEFT = 50;
 const RIGHT = 562;
 const WIDTH = RIGHT - LEFT;
-const BOTTOM = 736;
+const BOTTOM = 726;
 
 type AddressBits = {
   line1?: string | null;
@@ -56,7 +56,7 @@ function money(value: number, currency = 'USD') {
 }
 
 function formatDate(value?: Date | string | null) {
-  if (!value) return '—';
+  if (!value) return '-';
   return new Date(value).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
@@ -84,6 +84,34 @@ function termLines(notes?: string | null, terms?: string | null) {
     .filter(Boolean);
 }
 
+/**
+ * Client PDF Scope column: clean unit text only.
+ * Catalog descriptions like "Client unit: Project." must not appear as-is.
+ */
+export function clientFacingScope(line: {
+  quantity?: number | null;
+  unit?: string | null;
+  clientScope?: string | null;
+  description?: string | null;
+}) {
+  const unit = String(line.unit || '').trim();
+  const qty = Number(line.quantity || 0);
+
+  if (/^project$/i.test(unit)) return 'Project';
+  if (unit === 'LS') return 'LS';
+  if (qty > 0 && unit) return `${qty} ${unit}`;
+
+  const raw = String(line.clientScope || line.description || '').trim();
+  const match = raw.match(/^Client unit:\s*([^.]+)/i);
+  if (match) {
+    const token = match[1]!.trim().split('/')[0]!.trim();
+    if (/^project$/i.test(token)) return 'Project';
+    if (qty > 0 && token) return `${qty} ${token}`;
+    return token || raw;
+  }
+  return raw || '-';
+}
+
 export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer> {
   const brand = input.brand;
   const doc = new PDFDocument({ margin: 0, size: 'LETTER' });
@@ -97,7 +125,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
   let y = 36;
 
   const drawFooter = () => {
-    const lineY = doc.page.height - 46;
+    const lineY = doc.page.height - 56;
     doc
       .save()
       .moveTo(LEFT, lineY)
@@ -110,11 +138,25 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       .font('Helvetica')
       .fontSize(8)
       .fillColor(brand.muted)
-      .text(`${input.companyName}   •   Thank you for your business`, LEFT, lineY + 8, {
+      .text(`${input.companyName}   •   Thank you for your business`, LEFT, lineY + 6, {
         width: WIDTH,
         align: 'center',
         lineBreak: false,
       });
+    doc
+      .font('Helvetica')
+      .fontSize(7)
+      .fillColor(brand.muted)
+      .text(
+        'This is a computer-generated invoice and does not require a signature.',
+        LEFT,
+        lineY + 18,
+        {
+          width: WIDTH,
+          align: 'center',
+          lineBreak: false,
+        },
+      );
   };
 
   const nextPage = () => {
@@ -254,8 +296,8 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
 
   input.lines.forEach((line, index) => {
     doc.font('Helvetica').fontSize(9.5);
-    const nameH = doc.heightOfString(line.name || '—', { width: 128 });
-    const scopeH = doc.heightOfString(line.scope || '—', { width: 210 });
+    const nameH = doc.heightOfString(line.name || '-', { width: 128 });
+    const scopeH = doc.heightOfString(line.scope || '-', { width: 210 });
     const rowH = Math.max(18, nameH, scopeH) + 8;
     if (y + rowH > BOTTOM) {
       nextPage();
@@ -267,8 +309,8 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     const textY = y + 4;
     doc.font('Helvetica').fontSize(9.5).fillColor(brand.ink);
     doc.text(String(index + 1), LEFT + 12, textY, { width: 20, lineBreak: false });
-    doc.text(line.name || '—', LEFT + 40, textY, { width: 128 });
-    doc.text(line.scope || '—', LEFT + 176, textY, { width: 210 });
+    doc.text(line.name || '-', LEFT + 40, textY, { width: 128 });
+    doc.text(line.scope || '-', LEFT + 176, textY, { width: 210 });
     doc.text(money(line.amount, input.currency), LEFT + 400, textY, {
       width: 100,
       align: 'right',
@@ -295,7 +337,8 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
   drawTotal('Subtotal', money(input.subtotal, input.currency));
   const discount = Number(input.discountAmount || 0);
   if (discount > 0) {
-    drawTotal('Discount', `− ${money(discount, input.currency)}`);
+    // ASCII hyphen only — Helvetica has no Unicode minus (−), which rendered as " in PDFs.
+    drawTotal('Discount', `- ${money(discount, input.currency)}`);
   }
   drawTotal(`Tax (${input.taxPercent}%)`, money(input.taxAmount, input.currency));
   ensure(28);
@@ -341,14 +384,31 @@ export class QuotePdfService {
             address?: AddressBits;
           })
         : null;
+    const location =
+      quote.locationId && typeof quote.locationId === 'object'
+        ? (quote.locationId as {
+            name?: string;
+            address?: AddressBits;
+          })
+        : null;
 
     const clientLines = [...addressLines(client?.address), client?.phone, client?.email].filter(
       (line): line is string => Boolean(line?.trim()),
     );
 
+    // FROM: legal brand name + quote branch address + contact email + website.
+    const companyLines =
+      brand.id === 'cultivate'
+        ? [
+            ...addressLines(location?.address),
+            brand.contactEmail,
+            brand.siteLabel,
+          ].filter((line): line is string => Boolean(line?.trim()))
+        : brand.companyLines;
+
     const lines = (quote.lines ?? []).map((line) => ({
       name: line.clientLabel || line.name,
-      scope: line.clientScope || line.description || '',
+      scope: clientFacingScope(line),
       amount: Number(line.lineSell || 0),
     }));
     const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
@@ -357,7 +417,7 @@ export class QuotePdfService {
     return renderClientQuotePdf({
       brand,
       companyName: brand.displayName,
-      companyLines: brand.companyLines,
+      companyLines,
       quoteNumber: quote.quoteNumber,
       quoteDate: quote.quoteDate,
       validUntil: quote.validUntil,
