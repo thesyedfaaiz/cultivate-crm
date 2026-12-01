@@ -1316,7 +1316,7 @@ export function QuoteBuilderPage() {
                     </dd>
                   </div>
                   <p className="mt-1 text-[11px] text-forest-700/80 dark:text-forest-300/80">
-                    On cost (markup). Margin on sell{' '}
+                    On cost (profit). Margin on sell{' '}
                     {(totals?.totalCost ?? 0) > 0 && (totals?.subtotal ?? 0) - (totals?.totalDiscount ?? 0) > 0
                       ? marginOnSellPercent(
                           totals?.totalCost ?? 0,
@@ -1646,7 +1646,7 @@ export function QuoteBuilderPage() {
                         }
                       />
                     </Field>
-                    <Field label="Target markup %" htmlFor="draft-margin">
+                    <Field label="Target profit %" htmlFor="draft-margin">
                       <Input
                         leadingIcon={<Percent className="size-4" />}
                         id="draft-margin"

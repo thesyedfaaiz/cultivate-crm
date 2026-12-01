@@ -423,18 +423,20 @@ export function LocationsPage() {
               />
             </Suspense>
           </Field>
-          <Toggle
-            label="Primary location"
-            checked={form.isPrimary}
-            onChange={(isPrimary) => setForm({ ...form, isPrimary })}
-          />
-          {isEdit ? (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Toggle
-              label="Active"
-              checked={form.isActive}
-              onChange={(isActive) => setForm({ ...form, isActive })}
+              label="Primary location"
+              checked={form.isPrimary}
+              onChange={(isPrimary) => setForm({ ...form, isPrimary })}
             />
-          ) : null}
+            {isEdit ? (
+              <Toggle
+                label="Active"
+                checked={form.isActive}
+                onChange={(isActive) => setForm({ ...form, isActive })}
+              />
+            ) : null}
+          </div>
         </form>
       </Drawer>
 
