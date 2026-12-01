@@ -62,7 +62,11 @@ const CULTIVATE: DocumentBrand = {
   contactEmail: 'ceo@cultivateworld.com',
   logoFileName: 'cultivate-logo.png',
   // Address is filled from the quote's branch/location at PDF build time.
-  companyLines: ['ceo@cultivateworld.com', 'cultivateworld.com'],
+  companyLines: [
+    'Outdoor living services',
+    'ceo@cultivateworld.com',
+    'cultivateworld.com',
+  ],
 };
 
 const MS_GLOBAL: DocumentBrand = {

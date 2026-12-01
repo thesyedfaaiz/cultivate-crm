@@ -146,10 +146,12 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
 
   drawFooter();
 
-  // Logo plate: MS mark is white-on-dark, so use navy fill; Cultivate sits on white.
-  const logoPlate = brand.id === 'ms_global' ? brand.primaryDark : '#ffffff';
-  const logoStroke = brand.id === 'ms_global' ? brand.primaryDark : brand.rule;
-  doc.roundedRect(LEFT, y, 168, 86, 2).fillAndStroke(logoPlate, logoStroke);
+  // Logo: no border box. MS mark is white-on-dark, so only that brand keeps a navy plate.
+  const logoBoxW = 168;
+  const logoBoxH = 86;
+  if (brand.id === 'ms_global') {
+    doc.roundedRect(LEFT, y, logoBoxW, logoBoxH, 2).fill(brand.primaryDark);
+  }
   let drewLogo = false;
   if (input.logo) {
     try {
@@ -201,6 +203,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
   let leftY = y;
   let rightY = y;
 
+  // Match MS Global party block: brand-colored label, ink name, muted detail lines.
   const writeParty = (
     label: string,
     name: string,
@@ -214,7 +217,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       lineBreak: false,
     });
     cursor += 14;
-    doc.font('Helvetica-Bold').fontSize(11).fillColor(brand.primaryDark).text(name, x, cursor, {
+    doc.font('Helvetica-Bold').fontSize(11).fillColor(brand.ink).text(name, x, cursor, {
       width: colW,
     });
     cursor = doc.y + 3;
@@ -371,11 +374,12 @@ export class QuotePdfService {
       (line): line is string => Boolean(line?.trim()),
     );
 
-    // FROM: legal brand name + quote branch address + contact email + website.
+    // FROM mirrors MS Global: location, short descriptor, email, website.
     const companyLines =
       brand.id === 'cultivate'
         ? [
             ...addressLines(location?.address),
+            'Outdoor living services',
             brand.contactEmail,
             brand.siteLabel,
           ].filter((line): line is string => Boolean(line?.trim()))
