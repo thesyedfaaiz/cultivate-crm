@@ -79,6 +79,7 @@ import {
   PROJECT_STATUS_OPTIONS,
   STAGE_STATUS_OPTIONS,
   isStageLate,
+  isStageScheduleDelayed,
   money,
   openPunchCount,
   projectClientName,
@@ -86,6 +87,7 @@ import {
   projectCostSummary,
   projectProgress,
   projectUserName,
+  scheduleStatusLabel,
   serviceHasActualCost,
   serviceIsComplete,
   userIdOf,
@@ -94,8 +96,20 @@ import {
   type ProjectServiceStage,
   type ProjectStatus,
   type PunchItem,
+  type ScheduleStatus,
   type StageStatus,
 } from '../../types/project'
+
+function scheduleBadgeVariant(status?: ScheduleStatus) {
+  switch (status) {
+    case 'delayed':
+      return 'danger' as const
+    case 'at_risk':
+      return 'warning' as const
+    default:
+      return 'success' as const
+  }
+}
 
 function costVarianceLabel(expected: number, actual: number) {
   const delta = actual - expected
@@ -721,12 +735,17 @@ export function ProjectDetailPage() {
       header: 'Due date',
       className: 'whitespace-nowrap',
       cell: (stage) => (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Calendar className="size-4 text-muted" />
           <span>{formatDate(stage.dueDate)}</span>
           {isStageLate(stage) ? (
             <Badge variant="warning" icon={<Clock className="size-3" />}>
               Late
+            </Badge>
+          ) : null}
+          {isStageScheduleDelayed(stage) ? (
+            <Badge variant="danger" icon={<Clock className="size-3" />}>
+              Delayed
             </Badge>
           ) : null}
         </div>
@@ -1020,6 +1039,12 @@ export function ProjectDetailPage() {
           <Badge variant={statusVariant(project.status)}>
             {PROJECT_STATUS_OPTIONS.find((item) => item.value === project.status)?.label}
           </Badge>
+          <Badge
+            variant={scheduleBadgeVariant(project.scheduleStatus)}
+            icon={<Clock className="size-3" />}
+          >
+            {scheduleStatusLabel(project.scheduleStatus)}
+          </Badge>
           <Badge variant="forest">{project.projectNumber}</Badge>
           <Badge variant="gold">Budget {money(project.budget)}</Badge>
           {canViewCosts && costSummary.recordedCount > 0 ? (
@@ -1030,6 +1055,13 @@ export function ProjectDetailPage() {
           <Badge variant="muted">Progress {progress}%</Badge>
           {openPunch > 0 ? <Badge variant="warning">{openPunch} punch open</Badge> : null}
         </div>
+        {(project.scheduleSlipDays ?? 0) > 0 ? (
+          <Alert variant="warning" className="mt-3">
+            Schedule slipped +{project.scheduleSlipDays} day
+            {project.scheduleSlipDays === 1 ? '' : 's'} — later stage dates and the target completion
+            moved forward automatically.
+          </Alert>
+        ) : null}
       </div>
 
       {error ? <Alert variant="error">{error}</Alert> : null}

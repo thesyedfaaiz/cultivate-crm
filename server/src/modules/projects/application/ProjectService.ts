@@ -16,6 +16,7 @@ import {
   snapshotStages,
   stageTemplateError,
 } from '../domain/serviceProgress.js';
+import { applyTimelineSlip } from '../domain/timelineSlip.js';
 import {
   assertDesignFileOnContract,
   assertDesignServicePresent,
@@ -244,6 +245,35 @@ export class ProjectService {
     return project;
   }
 
+  /** Apply schedule slip for active one-time projects; persist when dates move. */
+  private async syncTimelineSlip(project: InstanceType<typeof ProjectModel>) {
+    if (project.status !== 'active') return;
+    if (project.recurringBilling?.enabled) return;
+    const { changed } = applyTimelineSlip(project as never, new Date());
+    if (changed) {
+      project.markModified('services');
+      await project.save();
+    }
+  }
+
+  private async presentProject(project: InstanceType<typeof ProjectModel>) {
+    await project.populate([
+      { path: 'clientId', select: 'name email phone type address' },
+      { path: 'locationId', select: 'name code' },
+      { path: 'contractId', select: 'contractNumber title status currentValue' },
+      {
+        path: 'quoteId',
+        select: 'quoteNumber title totalCost grandTotal status workType projectTypes',
+      },
+      { path: 'siteSupervisorUserId', select: 'firstName lastName email' },
+      { path: 'projectManagerUserId', select: 'firstName lastName email' },
+      { path: 'services.stages.assignedUserIds', select: 'firstName lastName email' },
+      { path: 'services.actualCostRecordedByUserId', select: 'firstName lastName email' },
+      { path: 'punchList.assignedToUserId', select: 'firstName lastName email' },
+    ]);
+    return project.toObject();
+  }
+
   async list(
     actor: TenantContext,
     query: {
@@ -297,24 +327,10 @@ export class ProjectService {
 
   async getById(actor: TenantContext, projectId: string) {
     this.permissionResolver.requirePermission(actor, 'projects.view');
-    const project = await ProjectModel.findOne({
-      _id: toObjectId(projectId, 'projectId'),
-      organizationId: actor.organizationId,
-      deletedAt: null,
-    })
-      .populate('clientId', 'name email phone type address')
-      .populate('locationId', 'name code')
-      .populate('contractId', 'contractNumber title status currentValue')
-      .populate('quoteId', 'quoteNumber title totalCost grandTotal status workType projectTypes')
-      .populate('siteSupervisorUserId', 'firstName lastName email')
-      .populate('projectManagerUserId', 'firstName lastName email')
-      .populate('services.stages.assignedUserIds', 'firstName lastName email')
-      .populate('services.actualCostRecordedByUserId', 'firstName lastName email')
-      .populate('punchList.assignedToUserId', 'firstName lastName email')
-      .lean();
-    if (!project) throw AppError.notFound('Project not found');
-    this.assertProjectAccess(actor, 'projects.view', project as never);
-    return project;
+    const project = await this.loadProjectDoc(actor, projectId);
+    this.assertProjectAccess(actor, 'projects.view', project);
+    await this.syncTimelineSlip(project);
+    return this.presentProject(project);
   }
 
   async createFromContract(actor: TenantContext, raw: unknown) {
@@ -406,6 +422,9 @@ export class ProjectService {
       fieldStaffUserIds: [],
       startDate: parseDate(input.startDate) ?? contract.startDate ?? new Date(),
       targetCompletionDate: parseDate(input.targetCompletionDate) ?? contract.endDate,
+      plannedTargetCompletionDate: parseDate(input.targetCompletionDate) ?? contract.endDate,
+      scheduleStatus: 'on_track',
+      scheduleSlipDays: 0,
       notes: input.notes,
       recurringBilling: {
         enabled: recurringEnabled,
@@ -478,7 +497,10 @@ export class ProjectService {
     }
     if (input.startDate !== undefined) project.startDate = parseDate(input.startDate);
     if (input.targetCompletionDate !== undefined) {
-      project.targetCompletionDate = parseDate(input.targetCompletionDate);
+      // Manual edit resets the baseline so auto-shift starts from this plan.
+      const nextTarget = parseDate(input.targetCompletionDate);
+      project.targetCompletionDate = nextTarget;
+      project.plannedTargetCompletionDate = nextTarget;
     }
     if (input.notes !== undefined) project.notes = input.notes;
     if (input.recurringBilling) {
@@ -696,7 +718,11 @@ export class ProjectService {
         this.scaleWeightsToSum(siblings, 100 - input.weight);
       }
     }
-    if (input.dueDate !== undefined) stage.dueDate = parseDate(input.dueDate);
+    if (input.dueDate !== undefined) {
+      const nextDue = parseDate(input.dueDate);
+      stage.dueDate = nextDue;
+      stage.plannedDueDate = nextDue;
+    }
     if (input.assignedUserIds !== undefined) {
       await this.assertActiveMembers(actor.organizationId, input.assignedUserIds);
       stage.assignedUserIds = input.assignedUserIds.map((id) => toObjectId(id, 'userId')) as never;
@@ -775,11 +801,13 @@ export class ProjectService {
     }
 
     const maxSort = service.stages.reduce((max, stage) => Math.max(max, Number(stage.sortOrder ?? 0)), -1);
+    const dueDate = input.dueDate !== undefined ? parseDate(input.dueDate) : undefined;
     service.stages.push({
       name,
       weight: stageCount === 0 ? 100 : weight,
       status,
-      dueDate: input.dueDate !== undefined ? parseDate(input.dueDate) : undefined,
+      dueDate,
+      plannedDueDate: dueDate,
       notes: input.notes?.trim() ? input.notes.trim() : undefined,
       assignedUserIds:
         input.assignedUserIds !== undefined

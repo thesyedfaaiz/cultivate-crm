@@ -4,6 +4,7 @@ import { PROJECT_SUBTYPE_IDS, WORK_TYPE_IDS } from '../../../shared/workCatalog.
 export const PROJECT_STATUSES = ['active', 'on_hold', 'done'] as const;
 export const STAGE_STATUSES = ['not_started', 'in_progress', 'done'] as const;
 export const PUNCH_STATUSES = ['open', 'done'] as const;
+export const SCHEDULE_STATUSES = ['on_track', 'at_risk', 'delayed'] as const;
 
 const serviceStageSchema = new Schema(
   {
@@ -11,6 +12,8 @@ const serviceStageSchema = new Schema(
     weight: { type: Number, required: true, min: 1, max: 100 },
     status: { type: String, enum: STAGE_STATUSES, default: 'not_started', required: true },
     dueDate: { type: Date },
+    /** Baseline due date; auto-shift rewrites `dueDate` only. */
+    plannedDueDate: { type: Date },
     assignedUserIds: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     notes: { type: String, trim: true, maxlength: 2000 },
     photos: {
@@ -93,6 +96,15 @@ const projectSchema = new Schema(
     fieldStaffUserIds: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     startDate: { type: Date },
     targetCompletionDate: { type: Date },
+    /** Baseline completion; auto-shift rewrites `targetCompletionDate` only. */
+    plannedTargetCompletionDate: { type: Date },
+    scheduleStatus: {
+      type: String,
+      enum: SCHEDULE_STATUSES,
+      default: 'on_track',
+    },
+    /** Days the open timeline has slipped from planned dates. */
+    scheduleSlipDays: { type: Number, default: 0, min: 0 },
     completedAt: { type: Date },
     notes: { type: String, trim: true, maxlength: 4000 },
     recurringBilling: { type: recurringBillingSchema, default: () => ({ enabled: false }) },

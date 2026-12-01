@@ -5,6 +5,7 @@ import type { ProjectSubtypeId, WorkTypeId } from '../lib/workCatalog'
 export type ProjectStatus = 'active' | 'on_hold' | 'done'
 export type StageStatus = 'not_started' | 'in_progress' | 'done'
 export type PunchStatus = 'open' | 'done'
+export type ScheduleStatus = 'on_track' | 'at_risk' | 'delayed'
 
 export interface ProjectUserRef {
   _id: string
@@ -26,6 +27,8 @@ export interface ProjectServiceStage {
   weight: number
   status: StageStatus
   dueDate?: string
+  /** Baseline due date; auto-shift only moves `dueDate`. */
+  plannedDueDate?: string
   assignedUserIds?: Array<string | ProjectUserRef>
   notes?: string
   photos?: StagePhoto[]
@@ -77,6 +80,9 @@ export interface ProjectRecord {
   budget: number
   startDate?: string
   targetCompletionDate?: string
+  plannedTargetCompletionDate?: string
+  scheduleStatus?: ScheduleStatus
+  scheduleSlipDays?: number
   completedAt?: string
   notes?: string
   recurringBilling?: RecurringBilling
@@ -156,13 +162,37 @@ export function peopleLabel(users?: Array<ProjectUserRef | string | null | undef
   return names.length ? names.join(', ') : '—'
 }
 
+function todayKey() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
 /** Due date is before today and the stage is still open. Today itself is on time. */
 export function isStageLate(stage: Pick<ProjectServiceStage, 'status' | 'dueDate'>) {
   if (stage.status === 'done' || !stage.dueDate) return false
-  const due = stage.dueDate.slice(0, 10)
-  const now = new Date()
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  return due < today
+  return stage.dueDate.slice(0, 10) < todayKey()
+}
+
+/** Open stage whose planned baseline is still behind today (schedule has slipped). */
+export function isStageScheduleDelayed(
+  stage: Pick<ProjectServiceStage, 'status' | 'dueDate' | 'plannedDueDate'>,
+) {
+  if (stage.status === 'done') return false
+  const planned = (stage.plannedDueDate ?? stage.dueDate)?.slice(0, 10)
+  if (!planned) return false
+  return planned < todayKey()
+}
+
+export function scheduleStatusLabel(status?: ScheduleStatus) {
+  switch (status) {
+    case 'delayed':
+      return 'Delayed'
+    case 'at_risk':
+      return 'At risk'
+    case 'on_track':
+    default:
+      return 'On track'
+  }
 }
 
 export function projectProgress(project: Pick<ProjectRecord, 'services'>) {
