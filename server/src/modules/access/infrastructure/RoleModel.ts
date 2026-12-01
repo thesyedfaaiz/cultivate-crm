@@ -32,7 +32,6 @@ const roleSchema = new Schema(
         'finance',
         'designer',
         'design_manager',
-        'architect',
       ],
     },
     permissions: { type: [rolePermissionSchema], default: [] },

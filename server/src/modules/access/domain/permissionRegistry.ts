@@ -212,18 +212,19 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
   {
     key: 'design_manager',
     name: 'Design Manager',
-    description: 'Leads design work. Not assigned yet.',
-    isLocked: false,
-    permissions: [],
-  },
-  {
-    key: 'architect',
-    name: 'Architect',
-    description: 'Reviews and approves project drawings.',
+    description:
+      'Leads the design team: assigns staff, uploads drawings, and approves them for the client.',
     isLocked: false,
     permissions: [
-      ...grants(['org.view', 'locations.view', 'projects.view', 'drawings.view'], 'organization'),
-      ...grants(['drawings.approve'], 'assigned'),
+      ...grants(
+        ['org.view', 'locations.view', 'users.view', 'projects.view', 'drawings.view'],
+        'organization',
+      ),
+      ...grants(['projects.assign'], 'location'),
+      ...grants(
+        ['drawings.upload', 'drawings.approve', 'media.upload', 'tasks.view', 'tasks.manage'],
+        'assigned',
+      ),
     ],
   },
 ];

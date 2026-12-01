@@ -3,6 +3,7 @@ import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './infrastructure/database/mongoose.js';
 import { container } from './container.js';
 import { migrateWorkTypes } from './shared/migrateWorkTypes.js';
+import { migrateDesignRoles } from './shared/migrateDesignRoles.js';
 
 async function connectUntilReady() {
   for (;;) {
@@ -23,6 +24,7 @@ async function connectUntilReady() {
 async function bootstrap() {
   await connectUntilReady();
   await migrateWorkTypes();
+  await migrateDesignRoles();
   await container.accessService.syncSystemGrants();
   const app = createApp();
 

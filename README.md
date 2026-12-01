@@ -16,7 +16,7 @@ cultivate-crm/
 
 - Public signup that creates a **company (tenant)** + primary **location** + **Owner**
 - Invite-only staff memberships
-- Default system roles: Owner, Admin, Estimator, Project Manager, Site Supervisor, Field Staff, Finance, Designer, Architect
+- Default system roles: Owner, Admin, Estimator, Project Manager, Site Supervisor, Field Staff, Finance, Designer, Design Manager
 - Custom roles built from a canonical permission registry
 - Permission scopes: organization / location / assigned / own
 - Approval limits + approval queue foundation
