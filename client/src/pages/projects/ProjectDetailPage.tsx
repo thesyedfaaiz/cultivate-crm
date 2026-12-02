@@ -223,6 +223,7 @@ export function ProjectDetailPage() {
   const canPhotos = canStages || hasPermission('media.upload')
   const photoInput = useRef<HTMLInputElement>(null)
   const photoTarget = useRef<{ serviceId: string; stageId: string } | null>(null)
+  const completeFileInput = useRef<HTMLInputElement>(null)
   const canAssign = hasPermission('projects.assign')
   const canEditDocuments = hasPermission('clients.update')
   const canPickPeople = hasPermission('users.view')
@@ -291,6 +292,12 @@ export function ProjectDetailPage() {
     name: string
   } | null>(null)
   const [advancingStageKey, setAdvancingStageKey] = useState('')
+  const [completeTarget, setCompleteTarget] = useState<{
+    serviceId: string
+    stage: ProjectServiceStage
+  } | null>(null)
+  const [completeSelectedIds, setCompleteSelectedIds] = useState<string[]>([])
+  const [completeUploading, setCompleteUploading] = useState(false)
   const [punchOpen, setPunchOpen] = useState(false)
   const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
   const [tab, setTab] = useState(() => searchParams.get('tab') || 'overview')
@@ -599,13 +606,11 @@ export function ProjectDetailPage() {
     }
   }
 
-  async function advanceStageStatus(
-    serviceId: string,
-    stage: ProjectServiceStage,
-    nextStatus: Extract<StageStatus, 'in_progress' | 'done'>,
-  ) {
-    if (!canStages || !project || project.status === 'done' || project.recurringBilling?.enabled) {
-      return
+  function pickPhoto(serviceId: string, stageId: string) {
+    photoTarget.current = { serviceId, stageId }
+    photoInput.current?.click()
+  }
+
   function openCompleteStage(serviceId: string, stage: ProjectServiceStage) {
     const photos = stage.photos ?? []
     setCompleteTarget({ serviceId, stage })
@@ -681,6 +686,8 @@ export function ProjectDetailPage() {
       setModalError(getErrorMessage(err))
     } finally {
       setCompleteUploading(false)
+    }
+  }
 
   async function onPhotoPicked(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -868,17 +875,17 @@ export function ProjectDetailPage() {
                 aria-label={advancing ? 'Updating status' : nextLabel}
                 title={nextLabel}
                 disabled={advancing || saving}
-                onClick={() => void advanceStageStatus(service._id, stage, nextStatus)}
+                onClick={() => {
+                  if (nextStatus === 'done') openCompleteStage(service._id, stage)
+                  else void advanceStageStatus(service._id, stage, nextStatus)
+                }}
               >
                 {stage.status === 'not_started' ? (
                   <Play className="size-3.5 fill-current" />
                 ) : (
                   <Check className="size-3.5" strokeWidth={3} />
                 )}
-                onClick={() => {
-                  if (nextStatus === 'done') openCompleteStage(service._id, stage)
-                  else void advanceStageStatus(service._id, stage, nextStatus)
-                }}
+              </IconButton>
             ) : null}
           </div>
         )
