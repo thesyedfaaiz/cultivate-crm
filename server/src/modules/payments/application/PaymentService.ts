@@ -9,6 +9,7 @@ import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { PaymentModel } from '../infrastructure/PaymentModel.js';
+import type { CommunicationService } from '../../communications/application/CommunicationService.js';
 
 const PAYABLE_STATUSES = ['signed', 'active', 'closed'] as const;
 
@@ -81,6 +82,7 @@ export class PaymentService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
+    private readonly communicationService?: CommunicationService,
   ) {}
 
   async list(
@@ -372,6 +374,43 @@ export class PaymentService {
       .populate('recordedByUserId', 'firstName lastName')
       .lean();
     if (!saved) throw AppError.internal('Payment could not be reloaded');
+
+    if (this.communicationService) {
+      try {
+        const project = projectId
+          ? await ProjectModel.findById(projectId)
+              .select('_id title projectManagerUserId siteSupervisorUserId')
+              .lean()
+          : await ProjectModel.findOne({
+              organizationId: actor.organizationId,
+              contractId: contract._id,
+              deletedAt: null,
+            })
+              .select('_id title projectManagerUserId siteSupervisorUserId')
+              .lean();
+        await this.communicationService.notifyStaff('staff-payment-received', {
+          organizationId: actor.organizationId,
+          recipientMode: 'project',
+          projectId: project ? String(project._id) : projectId,
+          projectName: project?.title || contract.title || contract.contractNumber,
+          clientId: String(client._id),
+          clientName: client.name,
+          amount: `$${fromCents(amountCents).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`,
+          projectManagerUserId: project?.projectManagerUserId
+            ? String(project.projectManagerUserId)
+            : null,
+          siteSupervisorUserId: project?.siteSupervisorUserId
+            ? String(project.siteSupervisorUserId)
+            : null,
+        });
+      } catch (error) {
+        console.error('[messages] staff-payment-received failed', error);
+      }
+    }
+
     return this.present(saved);
   }
 

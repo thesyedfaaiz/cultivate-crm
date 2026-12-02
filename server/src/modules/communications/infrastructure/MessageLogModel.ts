@@ -24,10 +24,17 @@ const channelAttemptSchema = new Schema(
 const messageLogSchema = new Schema(
   {
     organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
+    audience: {
+      type: String,
+      enum: ['client', 'staff'],
+      default: 'client',
+      index: true,
+    },
     templateKey: { type: String, required: true, trim: true },
     templateName: { type: String, required: true, trim: true },
     clientId: { type: Schema.Types.ObjectId, ref: 'Client' },
     clientName: { type: String, required: true, trim: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User' },
     projectId: { type: Schema.Types.ObjectId, ref: 'Project' },
     projectName: { type: String, trim: true },
     stageName: { type: String, trim: true },

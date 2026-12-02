@@ -21,6 +21,7 @@ import { ProjectService } from './modules/projects/application/ProjectService.js
 import { FileService } from './modules/files/application/FileService.js';
 import { CommunicationService } from './modules/communications/application/CommunicationService.js';
 import { createPaymentReminderWorker } from './modules/payments/application/PaymentReminderWorker.js';
+import { createProjectRiskAlertWorker } from './modules/projects/application/ProjectRiskAlertWorker.js';
 
 const emailNotifications =
   env.SMTP_USER && env.SMTP_PASS ? new SmtpNotificationAdapter() : new ConsoleNotificationAdapter();
@@ -44,21 +45,28 @@ const organizationService = new OrganizationService(permissionResolver, auditSer
 const clientService = new ClientService(permissionResolver, auditService);
 const fileService = new FileService(permissionResolver, storage);
 const clientDocumentService = new ClientDocumentService(permissionResolver, auditService, fileService);
-const paymentService = new PaymentService(permissionResolver, auditService);
 const catalogService = new CatalogService(permissionResolver, auditService);
+const communicationService = new CommunicationService(
+  permissionResolver,
+  auditService,
+  notifications,
+);
+const paymentService = new PaymentService(permissionResolver, auditService, communicationService);
 const quoteService = new QuoteService(
   permissionResolver,
   auditService,
   notifications,
   accessService,
+  communicationService,
 );
 const quotePdfService = new QuotePdfService(quoteService);
 quoteService.attachPdf((actor, quoteId) => quotePdfService.buildClientPdf(actor, quoteId));
-const contractService = new ContractService(permissionResolver, auditService, accessService, fileService);
-const communicationService = new CommunicationService(
+const contractService = new ContractService(
   permissionResolver,
   auditService,
-  notifications,
+  accessService,
+  fileService,
+  communicationService,
 );
 const projectService = new ProjectService(
   permissionResolver,
@@ -67,6 +75,7 @@ const projectService = new ProjectService(
   communicationService,
 );
 const paymentReminderWorker = createPaymentReminderWorker(communicationService);
+const projectRiskAlertWorker = createProjectRiskAlertWorker(communicationService);
 
 accessService.setDecisionHandler(async (organizationId, resourceType, resourceId, decision, actorUserId) => {
   if (resourceType !== 'contract_change_order') return null;
@@ -97,6 +106,7 @@ export const container = {
   fileService,
   communicationService,
   paymentReminderWorker,
+  projectRiskAlertWorker,
 };
 
 export type AppContainer = typeof container;

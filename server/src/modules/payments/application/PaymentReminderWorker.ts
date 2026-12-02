@@ -139,19 +139,47 @@ export class PaymentReminderWorker {
           contractId: contract._id,
           deletedAt: null,
         })
-          .select('_id title')
+          .select('_id title projectManagerUserId siteSupervisorUserId')
           .lean();
 
         const overdue = dueDate < today;
+        const projectName = project?.title || contract.title || contract.contractNumber;
+        const amount = money(balance);
+        const status = overdue ? 'overdue' : 'due';
+        const date = formatDate(dueDate);
         const log = await this.communications.notifyClient('payment-reminder', {
           organizationId: String(org._id),
           clientId: String(contract.clientId),
           projectId: project ? String(project._id) : undefined,
-          projectName: project?.title || contract.title || contract.contractNumber,
-          amount: money(balance),
-          status: overdue ? 'overdue' : 'due',
-          date: formatDate(dueDate),
+          projectName,
+          amount,
+          status,
+          date,
         });
+        try {
+          const ClientModel = (await import('../../clients/infrastructure/ClientModel.js'))
+            .ClientModel;
+          const client = await ClientModel.findById(contract.clientId).select('name').lean();
+          await this.communications.notifyStaff('staff-payment-due', {
+            organizationId: String(org._id),
+            recipientMode: 'project',
+            projectId: project ? String(project._id) : undefined,
+            projectName,
+            clientId: String(contract.clientId),
+            clientName: client?.name || 'Client',
+            amount,
+            status,
+            date,
+            projectManagerUserId: project?.projectManagerUserId
+              ? String(project.projectManagerUserId)
+              : null,
+            siteSupervisorUserId: project?.siteSupervisorUserId
+              ? String(project.siteSupervisorUserId)
+              : null,
+          });
+        } catch (error) {
+          console.error('[messages] staff-payment-due failed', error);
+        }
         if (log) sent += 1;
       }
     }

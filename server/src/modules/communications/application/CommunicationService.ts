@@ -2,29 +2,49 @@ import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors/AppError.js';
 import { toPage, type PageQuery } from '../../../shared/http/pagination.js';
-import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
+import type {
+  EmailAttachment,
+  NotificationPort,
+} from '../../../infrastructure/notifications/NotificationPort.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
+import { MembershipModel } from '../../access/infrastructure/MembershipModel.js';
+import { RoleModel } from '../../access/infrastructure/RoleModel.js';
+import { UserModel } from '../../identity/infrastructure/UserModel.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { MessageLogModel } from '../infrastructure/MessageLogModel.js';
 import { MessageTemplateModel } from '../infrastructure/MessageTemplateModel.js';
+import { StaffAlertDedupeModel } from '../infrastructure/StaffAlertDedupeModel.js';
 
-const DEFAULT_TEMPLATES = [
+type Audience = 'client' | 'staff';
+
+const DEFAULT_TEMPLATES: Array<{
+  key: string;
+  name: string;
+  when: string;
+  audience: Audience;
+  sms: boolean;
+  email: boolean;
+  enabled: boolean;
+  body: string;
+}> = [
   {
     key: 'stage-started',
     name: 'Stage started',
     when: 'A stage moves to in progress',
-    sms: true,
+    audience: 'client',
+    sms: false,
     email: true,
-    enabled: true,
+    enabled: false,
     body: 'Hi {clientName}, {stage} has started on {project}. We will update you when this stage is finished.',
   },
   {
     key: 'stage-done',
     name: 'Stage finished',
     when: 'A stage is marked done',
-    sms: true,
+    audience: 'client',
+    sms: false,
     email: true,
     enabled: true,
     body: 'Hi {clientName}, {stage} is complete on {project}. The next step is on the schedule.',
@@ -33,7 +53,8 @@ const DEFAULT_TEMPLATES = [
     key: 'project-complete',
     name: 'Project complete',
     when: 'The project is closed',
-    sms: true,
+    audience: 'client',
+    sms: false,
     email: true,
     enabled: true,
     body: 'Hi {clientName}, {project} is complete. Thank you for choosing us.',
@@ -42,12 +63,63 @@ const DEFAULT_TEMPLATES = [
     key: 'payment-reminder',
     name: 'Payment reminder',
     when: 'A payment is due or overdue',
+    audience: 'client',
     sms: true,
     email: true,
     enabled: true,
     body: 'Hi {clientName}, a payment of {amount} for {project} is {status}. The due date is {date}.',
   },
-] as const;
+  {
+    key: 'staff-approval-required',
+    name: 'Approval required',
+    when: 'A quote or change order needs approval',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: 'Approval needed on {project}: {status}. Open the approvals queue in Cultivate CRM.',
+  },
+  {
+    key: 'staff-payment-received',
+    name: 'Payment received',
+    when: 'A payment is recorded',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: 'Payment of {amount} recorded for {project} ({clientName}).',
+  },
+  {
+    key: 'staff-payment-due',
+    name: 'Payment due',
+    when: 'A payment is due or overdue',
+    audience: 'staff',
+    sms: true,
+    email: true,
+    enabled: true,
+    body: 'Payment of {amount} for {project} ({clientName}) is {status}. Due {date}.',
+  },
+  {
+    key: 'staff-project-risk-schedule',
+    name: 'Schedule risk',
+    when: 'An open stage is past its planned due date',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: 'Schedule risk on {project}: {stage} is past due ({date}).',
+  },
+  {
+    key: 'staff-project-risk-money',
+    name: 'Money risk',
+    when: 'Payments exceed value or balance is overdue',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: 'Money risk on {project} ({clientName}): {status}. Amount {amount}. Due {date}.',
+  },
+];
 
 const updateTemplateSchema = z
   .object({
@@ -69,12 +141,40 @@ export type ClientNotifyContext = {
   date?: string;
 };
 
+export type StaffNotifyContext = {
+  organizationId: string;
+  projectId?: string;
+  projectName: string;
+  clientId?: string;
+  clientName?: string;
+  stageName?: string;
+  amount?: string;
+  status?: string;
+  date?: string;
+  /** approval | project — how to resolve recipients */
+  recipientMode: 'approval' | 'project';
+  projectManagerUserId?: string | null;
+  siteSupervisorUserId?: string | null;
+};
+
+export type ClientNotifyOptions = {
+  attachments?: EmailAttachment[];
+  bodyExtra?: string;
+};
+
 type ChannelAttempt = {
   channel: 'Email' | 'SMS';
   to: string;
   mode: 'smtp' | 'console' | 'twilio' | 'ghl' | 'skipped';
   status: 'sent' | 'logged' | 'failed' | 'skipped';
   error?: string;
+};
+
+type StaffRecipient = {
+  userId: string;
+  name: string;
+  email?: string;
+  phone?: string;
 };
 
 function fillBody(
@@ -122,10 +222,12 @@ function serializeLog(row: {
   _id: Types.ObjectId;
   sentAt: Date;
   createdAt?: Date;
+  audience?: string | null;
   templateKey: string;
   templateName: string;
   clientId?: Types.ObjectId | null;
   clientName: string;
+  userId?: Types.ObjectId | null;
   projectId?: Types.ObjectId | null;
   projectName?: string | null;
   stageName?: string | null;
@@ -151,10 +253,12 @@ function serializeLog(row: {
     _id: String(row._id),
     sentAt: row.sentAt,
     createdAt: row.createdAt ?? row.sentAt,
+    audience: (row.audience === 'staff' ? 'staff' : 'client') as Audience,
     templateKey: row.templateKey,
     templateName: row.templateName,
     clientId: row.clientId ? String(row.clientId) : undefined,
     clientName: row.clientName,
+    userId: row.userId ? String(row.userId) : undefined,
     projectId: row.projectId ? String(row.projectId) : undefined,
     projectName: row.projectName || undefined,
     stageName: row.stageName || undefined,
@@ -171,6 +275,11 @@ function serializeLog(row: {
   };
 }
 
+function personLabel(user: { firstName?: string; lastName?: string; email?: string }) {
+  const name = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
+  return name || user.email?.trim() || 'Team member';
+}
+
 export class CommunicationService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
@@ -181,7 +290,9 @@ export class CommunicationService {
   async listTemplates(actor: TenantContext) {
     this.permissionResolver.requirePermission(actor, 'communications.view');
     await this.ensureTemplates(actor.organizationId);
-    return MessageTemplateModel.find({ organizationId: actor.organizationId }).sort({ createdAt: -1 }).lean();
+    return MessageTemplateModel.find({ organizationId: actor.organizationId })
+      .sort({ audience: 1, createdAt: 1 })
+      .lean();
   }
 
   async updateTemplate(actor: TenantContext, templateId: string, raw: unknown) {
@@ -205,9 +316,12 @@ export class CommunicationService {
     return template;
   }
 
-  async listLog(actor: TenantContext, paging: PageQuery) {
+  async listLog(actor: TenantContext, paging: PageQuery & { audience?: Audience }) {
     this.permissionResolver.requirePermission(actor, 'communications.view');
-    const filter = { organizationId: actor.organizationId };
+    const filter: Record<string, unknown> = { organizationId: actor.organizationId };
+    if (paging.audience === 'client' || paging.audience === 'staff') {
+      filter.audience = paging.audience;
+    }
     const [items, total] = await Promise.all([
       MessageLogModel.find(filter)
         .sort({ createdAt: -1 })
@@ -238,11 +352,16 @@ export class CommunicationService {
    * Sends an enabled client template by key. Each channel is recorded with
    * mode (smtp / console / …) and status (sent / logged / failed).
    */
-  async notifyClient(templateKey: string, context: ClientNotifyContext) {
+  async notifyClient(
+    templateKey: string,
+    context: ClientNotifyContext,
+    options?: ClientNotifyOptions,
+  ) {
     await this.ensureTemplates(context.organizationId);
     const template = await MessageTemplateModel.findOne({
       organizationId: context.organizationId,
       key: templateKey,
+      audience: 'client',
       enabled: true,
     }).lean();
     if (!template) return null;
@@ -258,6 +377,71 @@ export class CommunicationService {
 
     const clientName = client.name?.trim() || 'there';
     const stageName = context.stageName?.trim() || undefined;
+    let body = fillBody(template.body, {
+      clientName,
+      project: context.projectName,
+      stage: stageName || 'this stage',
+      amount: context.amount || '',
+      status: context.status || '',
+      date: context.date || '',
+    });
+    if (options?.bodyExtra?.trim()) {
+      body = `${body}\n\n${options.bodyExtra.trim()}`;
+    }
+    const subject = `${template.name} — ${context.projectName}`;
+    const emailTo = client.email?.trim();
+    const smsTo = client.phone?.trim();
+    const attempts = await this.deliverChannels({
+      email: Boolean(template.email),
+      sms: Boolean(template.sms),
+      emailTo,
+      smsTo,
+      subject,
+      body,
+      attachments: options?.attachments,
+      missingEmailError: 'Client has no email address',
+      missingSmsError: 'Client has no phone number',
+    });
+
+    return this.persistLog({
+      organizationId: context.organizationId,
+      audience: 'client',
+      templateKey: template.key,
+      templateName: template.name,
+      clientId: client._id,
+      clientName,
+      projectId: context.projectId,
+      projectName: context.projectName,
+      stageName,
+      amount: context.amount,
+      paymentStatus: context.status,
+      dueDate: context.date,
+      subject,
+      body,
+      attempts,
+      emailTo,
+      smsTo,
+    });
+  }
+
+  /**
+   * Sends an enabled staff template to resolved users (permission / project roles).
+   */
+  async notifyStaff(templateKey: string, context: StaffNotifyContext) {
+    await this.ensureTemplates(context.organizationId);
+    const template = await MessageTemplateModel.findOne({
+      organizationId: context.organizationId,
+      key: templateKey,
+      audience: 'staff',
+      enabled: true,
+    }).lean();
+    if (!template) return null;
+
+    const recipients = await this.resolveStaffRecipients(context);
+    if (recipients.length === 0) return null;
+
+    const clientName = context.clientName?.trim() || 'Client';
+    const stageName = context.stageName?.trim() || undefined;
     const body = fillBody(template.body, {
       clientName,
       project: context.projectName,
@@ -267,118 +451,350 @@ export class CommunicationService {
       date: context.date || '',
     });
     const subject = `${template.name} — ${context.projectName}`;
-    const emailTo = client.email?.trim();
-    const smsTo = client.phone?.trim();
+    const logs = [];
+
+    for (const person of recipients) {
+      const attempts = await this.deliverChannels({
+        email: Boolean(template.email),
+        sms: Boolean(template.sms),
+        emailTo: person.email,
+        smsTo: person.phone,
+        subject,
+        body,
+        missingEmailError: 'Staff member has no email',
+        missingSmsError: 'Staff member has no phone',
+      });
+      const log = await this.persistLog({
+        organizationId: context.organizationId,
+        audience: 'staff',
+        templateKey: template.key,
+        templateName: template.name,
+        clientId: context.clientId,
+        clientName: person.name,
+        userId: person.userId,
+        projectId: context.projectId,
+        projectName: context.projectName,
+        stageName,
+        amount: context.amount,
+        paymentStatus: context.status,
+        dueDate: context.date,
+        subject,
+        body,
+        attempts,
+        emailTo: person.email,
+        smsTo: person.phone,
+      });
+      if (log) logs.push(log);
+    }
+
+    return logs.length > 0 ? logs : null;
+  }
+
+  /** Claim a once-per-day send slot for a staff risk alert. Returns false if already sent today. */
+  async claimDailyStaffAlert(input: {
+    organizationId: string;
+    templateKey: string;
+    projectId: string;
+    dayKey: string;
+  }) {
+    try {
+      await StaffAlertDedupeModel.create({
+        organizationId: input.organizationId,
+        templateKey: input.templateKey,
+        projectId: input.projectId,
+        dayKey: input.dayKey,
+        sentAt: new Date(),
+      });
+      return true;
+    } catch (error) {
+      const code = (error as { code?: number }).code;
+      if (code === 11000) return false;
+      throw error;
+    }
+  }
+
+  private async resolveStaffRecipients(context: StaffNotifyContext): Promise<StaffRecipient[]> {
+    if (context.recipientMode === 'approval') {
+      return this.usersWithPermission(context.organizationId, 'approvals.decide', true);
+    }
+
+    const assignedIds = [
+      context.projectManagerUserId,
+      context.siteSupervisorUserId,
+    ].filter((id): id is string => Boolean(id && Types.ObjectId.isValid(id)));
+
+    if (assignedIds.length > 0) {
+      const users = await UserModel.find({
+        _id: { $in: assignedIds },
+        status: { $ne: 'disabled' },
+      })
+        .select('firstName lastName email phone status')
+        .lean();
+      const byId = new Map(users.map((user) => [String(user._id), user]));
+      const fromProject: StaffRecipient[] = [];
+      for (const id of assignedIds) {
+        const user = byId.get(id);
+        if (!user) continue;
+        fromProject.push({
+          userId: id,
+          name: personLabel(user),
+          email: user.email?.trim() || undefined,
+          phone: user.phone?.trim() || undefined,
+        });
+      }
+      if (fromProject.length > 0) return this.dedupeRecipients(fromProject);
+    }
+
+    return this.usersWithPermission(context.organizationId, 'projects.manage', true);
+  }
+
+  private async usersWithPermission(
+    organizationId: string,
+    permissionKey: string,
+    includeOwners: boolean,
+  ): Promise<StaffRecipient[]> {
+    const roles = await RoleModel.find({
+      organizationId,
+      deletedAt: null,
+      'permissions.permissionKey': permissionKey,
+    })
+      .select('_id')
+      .lean();
+    const roleIds = roles.map((role) => role._id);
+    const membershipFilter: Record<string, unknown> = {
+      organizationId,
+      status: 'active',
+    };
+    if (includeOwners && roleIds.length > 0) {
+      membershipFilter.$or = [{ isOwner: true }, { roleIds: { $in: roleIds } }];
+    } else if (includeOwners) {
+      membershipFilter.isOwner = true;
+    } else if (roleIds.length > 0) {
+      membershipFilter.roleIds = { $in: roleIds };
+    } else {
+      return [];
+    }
+
+    const memberships = await MembershipModel.find(membershipFilter).select('userId').lean();
+    const userIds = [...new Set(memberships.map((row) => String(row.userId)))];
+    if (userIds.length === 0) return [];
+
+    const users = await UserModel.find({
+      _id: { $in: userIds },
+      status: { $ne: 'disabled' },
+    })
+      .select('firstName lastName email phone')
+      .lean();
+
+    return this.dedupeRecipients(
+      users.map((user) => ({
+        userId: String(user._id),
+        name: personLabel(user),
+        email: user.email?.trim() || undefined,
+        phone: user.phone?.trim() || undefined,
+      })),
+    );
+  }
+
+  private dedupeRecipients(rows: StaffRecipient[]) {
+    const seen = new Set<string>();
+    const out: StaffRecipient[] = [];
+    for (const row of rows) {
+      if (seen.has(row.userId)) continue;
+      seen.add(row.userId);
+      if (!row.email && !row.phone) continue;
+      out.push(row);
+    }
+    return out;
+  }
+
+  private async deliverChannels(input: {
+    email: boolean;
+    sms: boolean;
+    emailTo?: string;
+    smsTo?: string;
+    subject: string;
+    body: string;
+    attachments?: EmailAttachment[];
+    missingEmailError: string;
+    missingSmsError: string;
+  }): Promise<ChannelAttempt[]> {
     const attempts: ChannelAttempt[] = [];
 
-    if (template.email) {
-      if (!emailTo) {
+    if (input.email) {
+      if (!input.emailTo) {
         attempts.push({
           channel: 'Email',
-          to: '(no client email)',
+          to: '(no email)',
           mode: 'skipped',
           status: 'skipped',
-          error: 'Client has no email address',
+          error: input.missingEmailError,
         });
       } else if (this.notifications.canDeliverEmail()) {
         try {
-          await this.notifications.sendEmail({ to: emailTo, subject, text: body });
-          attempts.push({ channel: 'Email', to: emailTo, mode: 'smtp', status: 'sent' });
+          await this.notifications.sendEmail({
+            to: input.emailTo,
+            subject: input.subject,
+            text: input.body,
+            attachments: input.attachments,
+          });
+          attempts.push({ channel: 'Email', to: input.emailTo, mode: 'smtp', status: 'sent' });
         } catch (error) {
           const message = error instanceof Error ? error.message : 'Email send failed';
-          console.error('[email] client message failed', error);
+          console.error('[email] message failed', error);
           attempts.push({
             channel: 'Email',
-            to: emailTo,
+            to: input.emailTo,
             mode: 'smtp',
             status: 'failed',
             error: message,
           });
         }
       } else {
-        await this.notifications.sendEmail({ to: emailTo, subject, text: body });
-        attempts.push({ channel: 'Email', to: emailTo, mode: 'console', status: 'logged' });
+        await this.notifications.sendEmail({
+          to: input.emailTo,
+          subject: input.subject,
+          text: input.body,
+          attachments: input.attachments,
+        });
+        attempts.push({ channel: 'Email', to: input.emailTo, mode: 'console', status: 'logged' });
       }
     }
 
-    if (template.sms) {
-      if (!smsTo) {
+    if (input.sms) {
+      if (!input.smsTo) {
         attempts.push({
           channel: 'SMS',
-          to: '(no client phone)',
+          to: '(no phone)',
           mode: 'skipped',
           status: 'skipped',
-          error: 'Client has no phone number',
+          error: input.missingSmsError,
         });
       } else if (this.notifications.canDeliverSms()) {
         try {
-          await this.notifications.sendSms({ to: smsTo, body });
-          attempts.push({ channel: 'SMS', to: smsTo, mode: 'ghl', status: 'sent' });
+          await this.notifications.sendSms({ to: input.smsTo, body: input.body });
+          attempts.push({ channel: 'SMS', to: input.smsTo, mode: 'ghl', status: 'sent' });
         } catch (error) {
           const message = error instanceof Error ? error.message : 'SMS send failed';
-          console.error('[sms] client message failed', error);
+          console.error('[sms] message failed', error);
           attempts.push({
             channel: 'SMS',
-            to: smsTo,
+            to: input.smsTo,
             mode: 'ghl',
             status: 'failed',
             error: message,
           });
         }
       } else {
-        await this.notifications.sendSms({ to: smsTo, body });
-        attempts.push({ channel: 'SMS', to: smsTo, mode: 'console', status: 'logged' });
+        await this.notifications.sendSms({ to: input.smsTo, body: input.body });
+        attempts.push({ channel: 'SMS', to: input.smsTo, mode: 'console', status: 'logged' });
       }
     }
 
-    const actionable = attempts.filter((a) => a.status !== 'skipped');
-    if (actionable.length === 0 && attempts.every((a) => a.status === 'skipped')) {
+    return attempts;
+  }
+
+  private async persistLog(input: {
+    organizationId: string;
+    audience: Audience;
+    templateKey: string;
+    templateName: string;
+    clientId?: string | Types.ObjectId;
+    clientName: string;
+    userId?: string;
+    projectId?: string;
+    projectName?: string;
+    stageName?: string;
+    amount?: string;
+    paymentStatus?: string;
+    dueDate?: string;
+    subject: string;
+    body: string;
+    attempts: ChannelAttempt[];
+    emailTo?: string;
+    smsTo?: string;
+  }) {
+    const actionable = input.attempts.filter((a) => a.status !== 'skipped');
+    if (actionable.length === 0 && input.attempts.every((a) => a.status === 'skipped')) {
       return null;
     }
 
-    const channels = attempts.filter((a) => a.status !== 'skipped').map((a) => a.channel);
-    const { outcome, delivery } = summarizeOutcome(attempts);
-    const to = attempts
-      .filter((a) => a.status !== 'skipped')
-      .map((a) => a.to)
-      .join(' · ');
+    const channels = actionable.map((a) => a.channel);
+    const { outcome, delivery } = summarizeOutcome(input.attempts);
+    const to = actionable.map((a) => a.to).join(' · ');
 
     const log = await MessageLogModel.create({
-      organizationId: context.organizationId,
-      templateKey: template.key,
-      templateName: template.name,
-      clientId: client._id,
-      clientName,
-      projectId: context.projectId,
-      projectName: context.projectName,
-      stageName,
-      amount: context.amount || undefined,
-      paymentStatus: context.status || undefined,
-      dueDate: context.date || undefined,
-      subject,
-      to: to || [emailTo, smsTo].filter(Boolean).join(' · ') || '—',
+      organizationId: input.organizationId,
+      audience: input.audience,
+      templateKey: input.templateKey,
+      templateName: input.templateName,
+      clientId: input.clientId,
+      clientName: input.clientName,
+      userId: input.userId,
+      projectId: input.projectId,
+      projectName: input.projectName,
+      stageName: input.stageName,
+      amount: input.amount || undefined,
+      paymentStatus: input.paymentStatus || undefined,
+      dueDate: input.dueDate || undefined,
+      subject: input.subject,
+      to: to || [input.emailTo, input.smsTo].filter(Boolean).join(' · ') || '—',
       channels,
-      attempts,
+      attempts: input.attempts,
       outcome,
       delivery,
-      body,
+      body: input.body,
       sentAt: new Date(),
     });
 
     return serializeLog(log.toObject() as never);
   }
 
-  private async ensureTemplates(organizationId: string) {
-    const existing = await MessageTemplateModel.countDocuments({ organizationId });
-    if (existing > 0) return;
-    try {
-      await MessageTemplateModel.insertMany(
-        DEFAULT_TEMPLATES.map((template) => ({ ...template, organizationId })),
-        { ordered: false },
-      );
-    } catch (error) {
-      const code = (error as { code?: number }).code;
-      if (code !== 11000) throw error;
+  /**
+   * Upserts every default template key. Existing rows keep custom wording;
+   * missing keys are inserted. One-time nudge: stage-started default-off when
+   * still using legacy “everything on” seed.
+   */
+  async ensureTemplates(organizationId: string) {
+    const existing = await MessageTemplateModel.find({ organizationId }).lean();
+    const byKey = new Map(existing.map((row) => [row.key, row]));
+
+    for (const template of DEFAULT_TEMPLATES) {
+      if (byKey.has(template.key)) continue;
+      try {
+        await MessageTemplateModel.create({ ...template, organizationId });
+      } catch (error) {
+        const code = (error as { code?: number }).code;
+        if (code !== 11000) throw error;
+      }
     }
+
+    // Quiet noisy stage-started once for legacy rows that never had audience set.
+    await MessageTemplateModel.updateOne(
+      { organizationId, key: 'stage-started', audience: { $exists: false } },
+      { $set: { enabled: false, sms: false, audience: 'client' } },
+    );
+
+    // Backfill audience on remaining legacy client rows.
+    await MessageTemplateModel.updateMany(
+      { organizationId, audience: { $exists: false } },
+      { $set: { audience: 'client' } },
+    );
+    await MessageTemplateModel.updateMany(
+      {
+        organizationId,
+        key: {
+          $in: [
+            'staff-approval-required',
+            'staff-payment-received',
+            'staff-payment-due',
+            'staff-project-risk-schedule',
+            'staff-project-risk-money',
+          ],
+        },
+        audience: { $ne: 'staff' },
+      },
+      { $set: { audience: 'staff' } },
+    );
   }
 }

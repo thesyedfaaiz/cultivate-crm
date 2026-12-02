@@ -35,7 +35,14 @@ export function createCommunicationRoutes(container: AppContainer) {
   router.get(
     '/log',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const log = await container.communicationService.listLog(req.tenant!, readPageQuery(req.query));
+      const audience =
+        req.query.audience === 'client' || req.query.audience === 'staff'
+          ? req.query.audience
+          : undefined;
+      const log = await container.communicationService.listLog(req.tenant!, {
+        ...readPageQuery(req.query),
+        audience,
+      });
       return ok(res, log);
     }),
   );

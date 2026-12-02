@@ -16,6 +16,7 @@ export type StagePatch = Partial<{
   dueDate: string | null
   notes: string
   assignedUserIds: string[]
+  notifyMediaFileIds: string[]
 }>
 
 export type StageCreatePayload = {

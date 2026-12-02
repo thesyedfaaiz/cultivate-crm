@@ -45,6 +45,7 @@ import {
   IconButton,
   Input,
   Drawer,
+  Modal,
   PageHeader,
   Panel,
   RecordSkeleton,
@@ -58,6 +59,7 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { Upload } from 'lucide-react'
 import { useFormDirty } from '../../hooks/useFormDirty'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
@@ -604,23 +606,81 @@ export function ProjectDetailPage() {
   ) {
     if (!canStages || !project || project.status === 'done' || project.recurringBilling?.enabled) {
       return
+  function openCompleteStage(serviceId: string, stage: ProjectServiceStage) {
+    const photos = stage.photos ?? []
+    setCompleteTarget({ serviceId, stage })
+    setCompleteSelectedIds(
+      photos
+        .filter((photo) => !/\.(mp4|webm|mov)$/i.test(photo.name))
+        .map((photo) => photo.fileId),
+    )
+    setModalError('')
+  }
+
+  async function advanceStageStatus(
+    serviceId: string,
+    stage: ProjectServiceStage,
+    nextStatus: Extract<StageStatus, 'in_progress' | 'done'>,
+    notifyMediaFileIds?: string[],
+  ) {
+    if (!canStages || !project || project.status === 'done' || project.recurringBilling?.enabled) {
+      return
     }
     const key = `${serviceId}:${stage._id}`
     setAdvancingStageKey(key)
     setError('')
+    setModalError('')
     try {
-      setProject(await projectsService.updateStage(projectId, serviceId, stage._id, { status: nextStatus }))
+      setProject(
+        await projectsService.updateStage(projectId, serviceId, stage._id, {
+          status: nextStatus,
+          ...(nextStatus === 'done' && notifyMediaFileIds
+            ? { notifyMediaFileIds }
+            : {}),
+        }),
+      )
+      if (nextStatus === 'done') {
+        setCompleteTarget(null)
+        setCompleteSelectedIds([])
+      }
     } catch (err) {
-      setError(getErrorMessage(err))
+      const message = getErrorMessage(err)
+      if (completeTarget) setModalError(message)
+      else setError(message)
     } finally {
       setAdvancingStageKey('')
     }
   }
 
-  function pickPhoto(serviceId: string, stageId: string) {
-    photoTarget.current = { serviceId, stageId }
-    photoInput.current?.click()
-  }
+  async function onCompleteModalUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !completeTarget) return
+    setCompleteUploading(true)
+    setModalError('')
+    try {
+      const next = await projectsService.addStagePhoto(
+        projectId,
+        completeTarget.serviceId,
+        completeTarget.stage._id,
+        file,
+      )
+      setProject(next)
+      const service = next.services.find((item) => item._id === completeTarget.serviceId)
+      const stage = service?.stages.find((item) => item._id === completeTarget.stage._id)
+      if (stage) {
+        setCompleteTarget({ serviceId: completeTarget.serviceId, stage })
+        const newest = [...(stage.photos ?? [])].at(-1)
+        if (newest) {
+          setCompleteSelectedIds((current) =>
+            current.includes(newest.fileId) ? current : [...current, newest.fileId],
+          )
+        }
+      }
+    } catch (err) {
+      setModalError(getErrorMessage(err))
+    } finally {
+      setCompleteUploading(false)
 
   async function onPhotoPicked(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -815,7 +875,10 @@ export function ProjectDetailPage() {
                 ) : (
                   <Check className="size-3.5" strokeWidth={3} />
                 )}
-              </IconButton>
+                onClick={() => {
+                  if (nextStatus === 'done') openCompleteStage(service._id, stage)
+                  else void advanceStageStatus(service._id, stage, nextStatus)
+                }}
             ) : null}
           </div>
         )
@@ -2094,6 +2157,125 @@ export function ProjectDetailPage() {
         icon={<Trash2 className="size-5" />}
         title="Remove stage?"
         description={
+      <Modal
+        open={Boolean(completeTarget)}
+        onClose={() => {
+          if (advancingStageKey || completeUploading) return
+          setCompleteTarget(null)
+          setCompleteSelectedIds([])
+        }}
+        title="Complete stage"
+        description={
+          completeTarget
+            ? `Mark "${completeTarget.stage.name}" done and optionally email selected media to the client.`
+            : undefined
+        }
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={Boolean(advancingStageKey) || completeUploading}
+              onClick={() => {
+                setCompleteTarget(null)
+                setCompleteSelectedIds([])
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!completeTarget || Boolean(advancingStageKey) || completeUploading}
+              icon={<Check className="size-4" />}
+              onClick={() => {
+                if (!completeTarget) return
+                void advanceStageStatus(
+                  completeTarget.serviceId,
+                  completeTarget.stage,
+                  'done',
+                  completeSelectedIds,
+                )
+              }}
+            >
+              {advancingStageKey ? 'Completing…' : 'Mark done'}
+            </Button>
+          </>
+        }
+      >
+        {completeTarget ? (
+          <Stack className="gap-3">
+            {modalError ? <Alert variant="error">{modalError}</Alert> : null}
+            <p className="text-sm text-muted">
+              Photos attach to the stage-finished email (size limits apply). Videos are listed in
+              the email only.
+            </p>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-ink">Stage media</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={completeUploading}
+                icon={<Upload className="size-3.5" />}
+                onClick={() => completeFileInput.current?.click()}
+              >
+                {completeUploading ? 'Uploading…' : 'Upload'}
+              </Button>
+              <input
+                ref={completeFileInput}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
+                className="hidden"
+                onChange={(event) => void onCompleteModalUpload(event)}
+              />
+            </div>
+            {(completeTarget.stage.photos ?? []).length === 0 ? (
+              <p className="text-sm text-muted">No media yet. Upload optional photos or videos.</p>
+            ) : (
+              <ul className="space-y-2">
+                {(completeTarget.stage.photos ?? []).map((photo) => {
+                  const isVideo = /\.(mp4|webm|mov)$/i.test(photo.name)
+                  const checked = completeSelectedIds.includes(photo.fileId)
+                  return (
+                    <li key={photo._id} className="flex items-center gap-3">
+                      <input
+                        id={`complete-media-${photo._id}`}
+                        type="checkbox"
+                        className="size-4 accent-forest-700"
+                        checked={checked}
+                        onChange={(event) => {
+                          setCompleteSelectedIds((current) =>
+                            event.target.checked
+                              ? [...current, photo.fileId]
+                              : current.filter((id) => id !== photo.fileId),
+                          )
+                        }}
+                      />
+                      <label
+                        htmlFor={`complete-media-${photo._id}`}
+                        className="flex min-w-0 flex-1 items-center gap-2 text-sm text-ink"
+                      >
+                        {isVideo ? (
+                          <Video className="size-4 shrink-0 text-muted" />
+                        ) : (
+                          <Camera className="size-4 shrink-0 text-muted" />
+                        )}
+                        <span className="truncate">{photo.name}</span>
+                        {isVideo ? (
+                          <Badge variant="muted">Link in email</Badge>
+                        ) : (
+                          <Badge variant="forest">Attach</Badge>
+                        )}
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Stack>
+        ) : null}
+      </Modal>
+
           deleteStageTarget
             ? `"${deleteStageTarget.name}" (${deleteStageTarget.weight}%) will be removed from this project service.`
             : undefined

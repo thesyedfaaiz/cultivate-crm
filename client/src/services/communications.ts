@@ -1,11 +1,14 @@
 import { get, patch, query } from './http'
 import type { Page, PageParams } from './pagination'
 
+export type MessageAudience = 'client' | 'staff'
+
 export interface MessageTemplateRecord {
   _id: string
   key: string
   name: string
   when: string
+  audience?: MessageAudience
   sms: boolean
   email: boolean
   enabled: boolean
@@ -25,10 +28,12 @@ export interface MessageLogRecord {
   _id: string
   sentAt: string
   createdAt?: string
+  audience?: MessageAudience
   templateKey?: string
   templateName: string
   clientId?: string
   clientName: string
+  userId?: string
   projectId?: string
   projectName?: string
   stageName?: string

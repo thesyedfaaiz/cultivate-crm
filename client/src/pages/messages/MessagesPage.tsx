@@ -130,6 +130,7 @@ export function MessagesPage() {
   const navigate = useNavigate()
   const canSend = useAuthStore((state) => state.hasPermission('communications.send'))
   const [tab, setTab] = useState('templates')
+  const [audienceTab, setAudienceTab] = useState<'client' | 'staff'>('client')
   const [templates, setTemplates] = useState<MessageTemplateRecord[]>([])
   const [log, setLog] = useState<MessageLogRecord[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -167,14 +168,28 @@ export function MessagesPage() {
   }, [])
 
   const editing = templates.find((item) => item._id === editingId) ?? null
-  const enabledCount = templates.filter((item) => item.enabled).length
+  const audienceTemplates = useMemo(
+    () =>
+      templates.filter((item) =>
+        audienceTab === 'staff' ? item.audience === 'staff' : item.audience !== 'staff',
+      ),
+    [audienceTab, templates],
+  )
+  const audienceLog = useMemo(
+    () =>
+      log.filter((item) =>
+        audienceTab === 'staff' ? item.audience === 'staff' : item.audience !== 'staff',
+      ),
+    [audienceTab, log],
+  )
+  const enabledCount = audienceTemplates.filter((item) => item.enabled).length
 
   const kpis = useMemo(
     () => [
       {
         id: 'templates',
-        label: 'Message types',
-        value: templates.length,
+        label: audienceTab === 'staff' ? 'Staff alerts' : 'Client messages',
+        value: audienceTemplates.length,
         icon: <MessageSquare className="size-5" />,
         tone: 'forest' as const,
       },
@@ -188,12 +203,12 @@ export function MessagesPage() {
       {
         id: 'log',
         label: 'Sent',
-        value: log.length,
+        value: audienceLog.length,
         icon: <ScrollText className="size-5" />,
         tone: 'blue' as const,
       },
     ],
-    [enabledCount, log.length, templates.length],
+    [audienceLog.length, audienceTab, audienceTemplates.length, enabledCount],
   )
 
   async function saveTemplate(templateId: string, patch: Partial<WordingDraft> & { enabled?: boolean }) {
@@ -239,7 +254,14 @@ export function MessagesPage() {
     {
       id: 'name',
       header: 'Message',
-      cell: (item) => <TableName name={item.name} description={item.when} />,
+      cell: (item) => (
+        <TableName
+          name={item.name}
+          description={
+            item.audience === 'staff' ? `Staff · ${item.when}` : item.when
+          }
+        />
+      ),
     },
     {
       id: 'channels',
@@ -298,7 +320,11 @@ export function MessagesPage() {
         <span className="text-sm text-muted">{formatDate(row.createdAt ?? row.sentAt)}</span>
       ),
     },
-    { id: 'client', header: 'Client', cell: (row) => row.clientName },
+    {
+      id: 'client',
+      header: audienceTab === 'staff' ? 'Recipient' : 'Client',
+      cell: (row) => row.clientName,
+    },
     {
       id: 'template',
       header: 'Message',
@@ -306,7 +332,13 @@ export function MessagesPage() {
         <TableName
           name={row.templateName}
           description={
-            [row.projectName, row.stageName].filter(Boolean).join(' · ') || undefined
+            [
+              row.audience === 'staff' ? 'Staff' : null,
+              row.projectName,
+              row.stageName,
+            ]
+              .filter(Boolean)
+              .join(' · ') || undefined
           }
         />
       ),
@@ -336,15 +368,33 @@ export function MessagesPage() {
         breadcrumbs={[crumb.crm, crumb.here('Messages')]}
         icon={<MessageSquare className="size-5" />}
         title="Messages"
-        description="Client texts and emails. Turn Send on per row. Click a log row for project, stage, wording, and delivery status (real SMTP vs log mode)."
+        description="Client and staff alerts. Turn Send on per row. Email and SMS are independent toggles. Click a log row for delivery detail."
       />
       {error ? <Alert variant="error">{error}</Alert> : null}
       {note ? <Alert variant="success">{note}</Alert> : null}
+      <Tabs
+        items={[
+          { id: 'client', label: 'Client', count: templates.filter((t) => t.audience !== 'staff').length },
+          { id: 'staff', label: 'Staff', count: templates.filter((t) => t.audience === 'staff').length },
+        ]}
+        value={audienceTab}
+        onChange={(next) => setAudienceTab(next === 'staff' ? 'staff' : 'client')}
+      />
       <PageKpis items={kpis} />
       <Tabs
         items={[
-          { id: 'templates', label: 'Templates', count: templates.length, icon: <Mail className="size-4" /> },
-          { id: 'log', label: 'Log', count: log.length, icon: <ScrollText className="size-4" /> },
+          {
+            id: 'templates',
+            label: 'Templates',
+            count: audienceTemplates.length,
+            icon: <Mail className="size-4" />,
+          },
+          {
+            id: 'log',
+            label: 'Log',
+            count: audienceLog.length,
+            icon: <ScrollText className="size-4" />,
+          },
         ]}
         value={tab}
         onChange={setTab}
@@ -353,7 +403,7 @@ export function MessagesPage() {
       {tab === 'templates' ? (
         <DataTable
           columns={templateColumns}
-          data={templates}
+          data={audienceTemplates}
           loading={loading}
           getRowId={(item) => item._id}
           emptyIcon={<MessageSquare className="size-5" />}
@@ -364,12 +414,16 @@ export function MessagesPage() {
       {tab === 'log' ? (
         <DataTable
           columns={logColumns}
-          data={log}
+          data={audienceLog}
           loading={loading}
           getRowId={(row) => row._id}
           onRowClick={(row) => void openLog(row)}
           emptyIcon={<ScrollText className="size-5" />}
-          emptyMessage="No client messages logged yet. Finish a stage or close a project with templates On."
+          emptyMessage={
+            audienceTab === 'staff'
+              ? 'No staff alerts logged yet.'
+              : 'No client messages logged yet. Finish a stage or close a project with templates On.'
+          }
         />
       ) : null}
 

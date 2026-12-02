@@ -109,11 +109,18 @@ export class FileService {
       const project = await ProjectModel.findOne({
         organizationId: actor.organizationId,
         deletedAt: null,
-        'stages.photos.fileId': fileId,
+        'services.stages.photos.fileId': fileId,
       })
         .select('locationId siteSupervisorUserId projectManagerUserId fieldStaffUserIds createdByUserId')
         .lean();
       if (!project) throw AppError.notFound('File not found');
+      // Stage managers already have stages.manage; allow open without projects.view edge cases.
+      if (
+        this.permissionResolver.hasPermission(actor, 'stages.manage') ||
+        this.permissionResolver.hasPermission(actor, 'media.upload')
+      ) {
+        return;
+      }
       const assignedUserIds = [
         project.siteSupervisorUserId,
         project.projectManagerUserId,

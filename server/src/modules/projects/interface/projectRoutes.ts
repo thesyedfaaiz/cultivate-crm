@@ -119,7 +119,17 @@ export function createProjectRoutes(container: AppContainer) {
 
   router.post(
     '/:projectId/services/:serviceId/stages/:stageId/photos',
-    express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: '12mb' }),
+    express.raw({
+      type: [
+        'image/png',
+        'image/jpeg',
+        'image/webp',
+        'video/mp4',
+        'video/webm',
+        'video/quicktime',
+      ],
+      limit: '40mb',
+    }),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const project = await container.projectService.addStagePhoto(
         req.tenant!,

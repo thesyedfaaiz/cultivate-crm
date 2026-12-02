@@ -81,6 +81,8 @@ export const updateStageSchema = z.object({
   dueDate: z.string().nullable().optional(),
   assignedUserIds: z.array(objectIdString).optional(),
   notes: z.string().max(2000).optional(),
+  /** Optional stage photo/video fileIds to include on the stage-done client email. */
+  notifyMediaFileIds: z.array(objectIdString).max(20).optional(),
 });
 
 export const addStageSchema = z.object({
@@ -159,12 +161,69 @@ export class ProjectService {
   private async notifyClientSafe(
     templateKey: string,
     context: Parameters<CommunicationService['notifyClient']>[1],
+    options?: Parameters<CommunicationService['notifyClient']>[2],
   ) {
     try {
-      await this.communicationService.notifyClient(templateKey, context);
+      await this.communicationService.notifyClient(templateKey, context, options);
     } catch (error) {
       console.error(`[messages] ${templateKey} failed`, error);
     }
+  }
+
+  private async buildStageDoneNotifyOptions(
+    actor: TenantContext,
+    stage: { photos?: Array<{ fileId?: Types.ObjectId; name?: string }> },
+    notifyMediaFileIds?: string[],
+  ): Promise<Parameters<CommunicationService['notifyClient']>[2] | undefined> {
+    if (!notifyMediaFileIds || notifyMediaFileIds.length === 0) return undefined;
+
+    const allowed = new Set(
+      (stage.photos ?? []).map((photo) => String(photo.fileId)).filter(Boolean),
+    );
+    const selected = notifyMediaFileIds.filter((id) => allowed.has(id));
+    if (selected.length === 0) return undefined;
+
+    const attachments: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+    const videoLines: string[] = [];
+    const skippedLines: string[] = [];
+    let attachmentBytes = 0;
+    const maxPerFile = 3 * 1024 * 1024;
+    const maxTotal = 8 * 1024 * 1024;
+
+    for (const fileId of selected) {
+      try {
+        const opened = await this.fileService.open(actor, fileId);
+        const type = opened.file.contentType || 'application/octet-stream';
+        const name = opened.file.originalName || 'file';
+        if (type.startsWith('video/')) {
+          videoLines.push(`Video: ${name} (available in the project)`);
+          continue;
+        }
+        if (!type.startsWith('image/')) {
+          skippedLines.push(name);
+          continue;
+        }
+        if (opened.buffer.length > maxPerFile || attachmentBytes + opened.buffer.length > maxTotal) {
+          skippedLines.push(`${name} (too large to attach)`);
+          continue;
+        }
+        attachments.push({
+          filename: name,
+          content: opened.buffer,
+          contentType: type,
+        });
+        attachmentBytes += opened.buffer.length;
+      } catch (error) {
+        console.error('[messages] stage media attach skipped', fileId, error);
+      }
+    }
+
+    const extras = [...videoLines, ...skippedLines.map((line) => `Media: ${line}`)];
+    if (attachments.length === 0 && extras.length === 0) return undefined;
+    return {
+      attachments: attachments.length > 0 ? attachments : undefined,
+      bodyExtra: extras.length > 0 ? extras.join('\n') : undefined,
+    };
   }
 
   private locationFilter(actor: TenantContext, permissionKey: string, requestedLocationId?: string) {
@@ -746,13 +805,21 @@ export class ProjectService {
             ? 'stage-done'
             : null;
       if (notifyKey) {
-        await this.notifyClientSafe(notifyKey, {
-          organizationId: actor.organizationId,
-          clientId: String(project.clientId),
-          projectId: String(project._id),
-          projectName: project.title || project.projectNumber,
-          stageName: stage.name,
-        });
+        const options =
+          notifyKey === 'stage-done'
+            ? await this.buildStageDoneNotifyOptions(actor, stage, input.notifyMediaFileIds)
+            : undefined;
+        await this.notifyClientSafe(
+          notifyKey,
+          {
+            organizationId: actor.organizationId,
+            clientId: String(project.clientId),
+            projectId: String(project._id),
+            projectName: project.title || project.projectNumber,
+            stageName: stage.name,
+          },
+          options,
+        );
       }
     }
 

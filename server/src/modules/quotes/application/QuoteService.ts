@@ -19,6 +19,7 @@ import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { assertDesignServicePresent } from '../domain/designWork.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
 import { AccessService } from '../../access/application/AccessService.js';
+import type { CommunicationService } from '../../communications/application/CommunicationService.js';
 import {
   PROJECT_SUBTYPE_IDS,
   WORK_TYPE_IDS,
@@ -112,10 +113,34 @@ export class QuoteService {
     private readonly auditService: AuditService,
     private readonly notifications: NotificationPort,
     private readonly accessService: AccessService,
+    private readonly communicationService?: CommunicationService,
   ) {}
 
   attachPdf(builder: (actor: TenantContext, quoteId: string) => Promise<Buffer>) {
     this.pdfBuilder = builder;
+  }
+
+  private async notifyApprovalRequired(input: {
+    organizationId: string;
+    quoteNumber: string;
+    title: string;
+    clientId: string;
+    reason: string;
+  }) {
+    if (!this.communicationService) return;
+    try {
+      const client = await ClientModel.findById(input.clientId).select('name').lean();
+      await this.communicationService.notifyStaff('staff-approval-required', {
+        organizationId: input.organizationId,
+        recipientMode: 'approval',
+        projectName: input.title || input.quoteNumber,
+        clientId: input.clientId,
+        clientName: client?.name || 'Client',
+        status: input.reason,
+      });
+    } catch (error) {
+      console.error('[messages] staff-approval-required failed', error);
+    }
   }
 
   private async orgSettings(organizationId: string) {
@@ -555,6 +580,16 @@ export class QuoteService {
       summary: `Created quote ${quote.quoteNumber}`,
     });
 
+    if (quote.status === 'pending_approval') {
+      await this.notifyApprovalRequired({
+        organizationId: actor.organizationId,
+        quoteNumber: quote.quoteNumber,
+        title: quote.title,
+        clientId: String(quote.clientId),
+        reason: `Quote ${quote.quoteNumber} needs approval`,
+      });
+    }
+
     return this.getById(actor, String(quote._id));
   }
 
@@ -604,6 +639,7 @@ export class QuoteService {
     if (payload.designAvailable === false && payload.status !== 'draft') {
       await assertDesignServicePresent(actor.organizationId, hydrated);
     }
+    const previousStatus = existing.status;
     Object.assign(existing, payload);
     await existing.save();
 
@@ -615,6 +651,16 @@ export class QuoteService {
       resourceId: String(existing._id),
       summary: `Updated quote ${existing.quoteNumber}`,
     });
+
+    if (existing.status === 'pending_approval' && previousStatus !== 'pending_approval') {
+      await this.notifyApprovalRequired({
+        organizationId: actor.organizationId,
+        quoteNumber: existing.quoteNumber,
+        title: existing.title,
+        clientId: String(existing.clientId),
+        reason: `Quote ${existing.quoteNumber} needs approval`,
+      });
+    }
 
     return this.getById(actor, String(existing._id));
   }

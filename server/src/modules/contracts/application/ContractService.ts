@@ -8,7 +8,9 @@ import { AccessService } from '../../access/application/AccessService.js';
 import { ApprovalRequestModel } from '../../access/infrastructure/ApprovalRequestModel.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import { FileService } from '../../files/application/FileService.js';
+import type { CommunicationService } from '../../communications/application/CommunicationService.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
+import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import {
   CONTRACT_STATUSES,
   ContractModel,
@@ -69,6 +71,7 @@ export class ContractService {
     private readonly auditService: AuditService,
     private readonly accessService: AccessService,
     private readonly fileService: FileService,
+    private readonly communicationService?: CommunicationService,
   ) {}
 
   private locationFilter(actor: TenantContext, permissionKey: string, requestedLocationId?: string) {
@@ -365,6 +368,26 @@ export class ContractService {
         summary: `Change order pending approval on ${contract.contractNumber}`,
         metadata: { changeOrderId, value: input.value },
       });
+
+      if (this.communicationService) {
+        try {
+          const client = await ClientModel.findById(contract.clientId).select('name').lean();
+          await this.communicationService.notifyStaff('staff-approval-required', {
+            organizationId: actor.organizationId,
+            recipientMode: 'approval',
+            projectName: contract.title || contract.contractNumber,
+            clientId: String(contract.clientId),
+            clientName: client?.name || 'Client',
+            status: `Change order on ${contract.contractNumber}: ${input.description}`,
+            amount: `$${Math.abs(input.value).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`,
+          });
+        } catch (error) {
+          console.error('[messages] staff-approval-required (change order) failed', error);
+        }
+      }
     } else {
       contract.currentValue = Math.max(
         0,

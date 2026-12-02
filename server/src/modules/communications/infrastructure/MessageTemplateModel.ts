@@ -6,6 +6,13 @@ const messageTemplateSchema = new Schema(
     key: { type: String, required: true, trim: true },
     name: { type: String, required: true, trim: true },
     when: { type: String, required: true, trim: true },
+    audience: {
+      type: String,
+      enum: ['client', 'staff'],
+      default: 'client',
+      required: true,
+      index: true,
+    },
     sms: { type: Boolean, default: true },
     email: { type: Boolean, default: true },
     enabled: { type: Boolean, default: true },

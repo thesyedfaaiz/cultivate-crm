@@ -26,11 +26,25 @@ async function bootstrap() {
   await migrateWorkTypes();
   await migrateDesignRoles();
   await container.accessService.syncSystemGrants();
+  // Upsert client + staff message templates for existing orgs (no full reseed).
+  {
+    const { OrganizationModel } = await import(
+      './modules/organization/infrastructure/OrganizationModel.js'
+    );
+    const orgs = await OrganizationModel.find({}).select('_id').lean();
+    for (const org of orgs) {
+      await container.communicationService.ensureTemplates(String(org._id));
+    }
+    if (orgs.length) {
+      console.log(`Message templates ensured for ${orgs.length} organization(s)`);
+    }
+  }
   const app = createApp();
 
   app.listen(env.PORT, () => {
     console.log(`Cultivate CRM API listening on http://localhost:${env.PORT}`);
     container.paymentReminderWorker.start();
+    container.projectRiskAlertWorker.start();
   });
 }
 
