@@ -2157,6 +2157,22 @@ export function ProjectDetailPage() {
         icon={<Trash2 className="size-5" />}
         title="Remove stage?"
         description={
+          deleteStageTarget
+            ? `"${deleteStageTarget.name}" (${deleteStageTarget.weight}%) will be removed from this project service.`
+            : undefined
+        }
+        confirmLabel="Remove stage"
+        busyLabel="Removing…"
+        busy={saving}
+      >
+        <p className="text-sm text-muted">
+          Remaining stage weights are redistributed to total 100. The catalog is not changed.
+          {deleteStageTarget?.hasMedia || deleteStageTarget?.status !== 'not_started'
+            ? ' This stage has progress or media — removing it cannot be undone.'
+            : ''}
+        </p>
+      </ConfirmDialog>
+
       <Modal
         open={Boolean(completeTarget)}
         onClose={() => {
@@ -2275,22 +2291,6 @@ export function ProjectDetailPage() {
           </Stack>
         ) : null}
       </Modal>
-
-          deleteStageTarget
-            ? `"${deleteStageTarget.name}" (${deleteStageTarget.weight}%) will be removed from this project service.`
-            : undefined
-        }
-        confirmLabel="Remove stage"
-        busyLabel="Removing…"
-        busy={saving}
-      >
-        <p className="text-sm text-muted">
-          Remaining stage weights are redistributed to total 100. The catalog is not changed.
-          {deleteStageTarget?.hasMedia || deleteStageTarget?.status !== 'not_started'
-            ? ' This stage has progress or media — removing it cannot be undone.'
-            : ''}
-        </p>
-      </ConfirmDialog>
 
       <ConfirmDialog
         open={Boolean(mediaTarget)}
