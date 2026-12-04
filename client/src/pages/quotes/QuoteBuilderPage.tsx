@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   AlertTriangle,
-  Calculator,
   Calendar,
   Check,
-  Tag,
   DollarSign,
   Eye,
   FileSignature,
@@ -21,8 +19,10 @@ import {
   Ruler,
   Save,
   Send,
+  Tag,
   Trash2,
   User,
+  X,
 } from 'lucide-react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -30,10 +30,10 @@ import {
   Badge,
   Button,
   DataTable,
+  DisabledHint,
   Field,
   IconButton,
   Input,
-  Drawer,
   MultiSelect,
   PageHeader,
   Panel,
@@ -41,6 +41,7 @@ import {
   SearchableSelect,
   SegmentedControl,
   Select,
+  Spinner,
   Stack,
   TableName,
   Textarea,
@@ -49,9 +50,16 @@ import {
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
+import { LinePriceBar } from '../../components/quotes/LinePriceBar'
 import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
 import { newId } from '../../lib/id'
+import { quoteLineAmounts, roundMoney } from '../../lib/linePrice'
+import {
+  DESIGN_SEND_REASON,
+  QUOTE_NOT_READY_REASON,
+  quoteSendReasons,
+} from '../../lib/quoteSend'
 import {
   WORK_CATALOG,
   allowedLineKinds,
@@ -72,13 +80,15 @@ import {
   quotesService,
 } from '../../services'
 import { useAuthStore } from '../../store/authStore'
-import type { ClientRecord } from '../../types/client'
+import { clientLocationIds, clientLocationRefs, type ClientRecord } from '../../types/client'
 import type { MaterialRecord, ServiceRecord, VendorRecord } from '../../types/catalog'
 import {
   emptyQuoteLine,
   marginOnSellPercent,
   money,
   profitOnCostPercent,
+  quoteStatusLabel,
+  quoteStatusVariant,
   sellTotalBeforeDiscount,
   targetMarkupFromLine,
   toQuotePayload,
@@ -108,6 +118,11 @@ function formatTaxPercent(value: number) {
   return Number(rounded.toFixed(2)).toString()
 }
 
+function parseTaxDraft(value: string) {
+  if (value.trim() === '') return null
+  return roundTaxPercent(Number(value))
+}
+
 function todayIso() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -126,6 +141,31 @@ function createBuilderLine(kind: QuoteLineKind = 'simple'): BuilderLine {
   return { ...emptyQuoteLine(kind), key: newLineKey() }
 }
 
+function clientBranch(client: ClientRecord) {
+  const ref = clientLocationRefs(client)[0]
+  if (!ref) return { id: '', name: '' }
+  if (typeof ref === 'string') return { id: ref, name: '' }
+  return { id: ref._id, name: ref.name }
+}
+
+/** Keep a typed quantity as text so a leading 0 does not stick in front of the number. */
+function quantityFieldText(raw: string) {
+  const cleaned = raw.replace(/[^\d.]/g, '')
+  if (!cleaned) return ''
+  const dot = cleaned.indexOf('.')
+  const whole = dot === -1 ? cleaned : cleaned.slice(0, dot)
+  const fraction = dot === -1 ? '' : cleaned.slice(dot + 1).replace(/\./g, '')
+  const digits = whole.replace(/^0+(?=\d)/, '')
+  if (dot === -1) return digits
+  return `${digits || '0'}.${fraction}`
+}
+
+function quantityFromText(text: string) {
+  if (!text || text === '.' || text === '0.') return 0
+  const quantity = Number(text)
+  return Number.isFinite(quantity) ? quantity : 0
+}
+
 function lineKindLabel(kind: QuoteLineKind) {
   switch (kind) {
     case 'simple':
@@ -142,7 +182,10 @@ function lineKindLabel(kind: QuoteLineKind) {
 /** Map a saved/API line into builder state with pre-discount sell fields. */
 function toBuilderLine(line: QuoteLine, workType: WorkTypeId): BuilderLine {
   const marginMode: QuoteLine['marginMode'] =
-    line.kind === 'material' ? 'margin_percent' : 'sell'
+    line.marginMode ??
+    (typeof line.targetMarkupPercent === 'number' || line.kind === 'material'
+      ? 'margin_percent'
+      : 'sell')
   // Server stores unitSell post-discount; rebuild pre-discount sell for the form/payload.
   const sellBefore = sellTotalBeforeDiscount({
     ...line,
@@ -153,8 +196,9 @@ function toBuilderLine(line: QuoteLine, workType: WorkTypeId): BuilderLine {
     ...line,
     key: line._id ?? newLineKey(),
     marginMode,
-    marginPercentInput: line.kind === 'material' ? targetMarkupFromLine(line) : undefined,
+    marginPercentInput: marginMode === 'margin_percent' ? targetMarkupFromLine(line) : undefined,
     sellTotalInput: marginMode === 'sell' ? sellBefore : undefined,
+    targetMarkupPercent: marginMode === 'margin_percent' ? targetMarkupFromLine(line) : undefined,
     unitSell:
       marginMode === 'sell'
         ? line.quantity > 0
@@ -272,10 +316,13 @@ export function QuoteBuilderPage() {
   const [quoteDate, setQuoteDate] = useState(todayIso())
   const [validUntil, setValidUntil] = useState(addDaysIso(30))
   const [taxPercent, setTaxPercent] = useState(8)
+  const [taxEditing, setTaxEditing] = useState(false)
+  const [taxDraft, setTaxDraft] = useState('8')
   const [designAvailable, setDesignAvailable] = useState(false)
   const [designChoiceSet, setDesignChoiceSet] = useState(!quoteId)
   const [extraMaterialId, setExtraMaterialId] = useState('')
   const [extraMaterialQty, setExtraMaterialQty] = useState('1')
+  const [addingMaterial, setAddingMaterial] = useState(false)
   const [savingDefaultTax, setSavingDefaultTax] = useState(false)
   const [defaultTaxMessage, setDefaultTaxMessage] = useState('')
   const [defaultTaxError, setDefaultTaxError] = useState('')
@@ -283,13 +330,17 @@ export function QuoteBuilderPage() {
   const [terms, setTerms] = useState('Net 30')
   const [lines, setLines] = useState<BuilderLine[]>([])
   const [preview, setPreview] = useState<QuotePreview | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  const [previewFailed, setPreviewFailed] = useState(false)
 
-  const [lineModalOpen, setLineModalOpen] = useState(false)
+  const [expandedLineKey, setExpandedLineKey] = useState<string | null>(null)
+  const [pendingLine, setPendingLine] = useState<BuilderLine | null>(null)
   const [lineDrawerTab, setLineDrawerTab] = useState<'details' | 'materials' | 'extras'>(
     'details',
   )
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [draftLine, setDraftLine] = useState<BuilderLine>(createBuilderLine('simple'))
+  const [quantityText, setQuantityText] = useState('1')
   const [lineModalError, setLineModalError] = useState('')
 
   const isEdit = Boolean(quoteId)
@@ -363,12 +414,9 @@ export function QuoteBuilderPage() {
           const selected = clientList.find((item) => item._id === params.get('clientId'))
           if (selected) {
             setClientId(selected._id)
-            const loc =
-              typeof selected.locationId === 'string'
-                ? selected.locationId
-                : selected.locationId._id
-            setLocationId(loc)
-            setSavedLocationName(typeof selected.locationId === 'string' ? '' : selected.locationId.name)
+            const branch = clientBranch(selected)
+            setLocationId(branch.id)
+            setSavedLocationName(branch.name)
             setTitle(`${selected.name} — Quote`)
           }
         } else {
@@ -462,6 +510,11 @@ export function QuoteBuilderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, readyFor, syncQuoteBaseline])
 
+  const linesForPreview = useMemo(() => {
+    if (!pendingLine?.name.trim()) return lines
+    return [...lines, pendingLine]
+  }, [lines, pendingLine])
+
   const payloadBase = useMemo(
     () => ({
       clientId,
@@ -475,7 +528,7 @@ export function QuoteBuilderPage() {
       ...(designChoiceSet ? { designAvailable } : {}),
       notes,
       terms,
-      lines,
+      lines: linesForPreview,
     }),
     [
       clientId,
@@ -490,20 +543,38 @@ export function QuoteBuilderPage() {
       designChoiceSet,
       notes,
       terms,
-      lines,
+      linesForPreview,
     ],
   )
 
   useEffect(() => {
-    if (!clientId || !locationId || !title || lines.length === 0) return
+    if (!clientId || !locationId || !title || linesForPreview.length === 0) {
+      setPreview(null)
+      setPreviewing(false)
+      setPreviewFailed(false)
+      return
+    }
+    let cancelled = false
+    setPreviewing(true)
+    setPreviewFailed(false)
     const handle = window.setTimeout(() => {
       void quotesService
         .preview(toQuotePayload({ ...payloadBase, status: 'draft' }))
-        .then(setPreview)
-        .catch(() => undefined)
+        .then((next) => {
+          if (!cancelled) setPreview(next)
+        })
+        .catch(() => {
+          if (!cancelled) setPreviewFailed(true)
+        })
+        .finally(() => {
+          if (!cancelled) setPreviewing(false)
+        })
     }, 350)
-    return () => window.clearTimeout(handle)
-  }, [payloadBase])
+    return () => {
+      cancelled = true
+      window.clearTimeout(handle)
+    }
+  }, [payloadBase, clientId, locationId, title, linesForPreview.length])
 
   function changeTaxPercent(value: string) {
     setTaxPercent(Number(value || 0))
@@ -511,8 +582,27 @@ export function QuoteBuilderPage() {
     setDefaultTaxError('')
   }
 
+  function beginTaxEdit() {
+    setTaxDraft(formatTaxPercent(taxPercent))
+    setDefaultTaxError('')
+    setTaxEditing(true)
+  }
+
+  function commitTaxEdit() {
+    const next = parseTaxDraft(taxDraft)
+    if (next === null) return
+    changeTaxPercent(String(next))
+    setTaxEditing(false)
+  }
+
+  function cancelTaxEdit() {
+    setTaxDraft(formatTaxPercent(taxPercent))
+    setDefaultTaxError('')
+    setTaxEditing(false)
+  }
+
   async function saveDefaultTax() {
-    const next = roundTaxPercent(taxPercent)
+    const next = taxEditing ? parseTaxDraft(taxDraft) : roundTaxPercent(taxPercent)
     if (!canSetDefaultTax || next === null) return
     setSavingDefaultTax(true)
     setDefaultTaxError('')
@@ -521,6 +611,7 @@ export function QuoteBuilderPage() {
       const updated = await organizationService.update({ settings: { taxPercent: next } })
       const saved = roundTaxPercent(updated.settings?.taxPercent ?? next) ?? next
       setSettings((current) => (current ? { ...current, taxPercent: saved } : current))
+      setTaxDraft(formatTaxPercent(saved))
       setTaxPercent((current) => (sameTaxPercent(current, next) ? saved : current))
       setDefaultTaxMessage(`Saved. New quotes will open at ${formatTaxPercent(saved)}%.`)
     } catch (err) {
@@ -533,45 +624,100 @@ export function QuoteBuilderPage() {
   function openAddLine(kind: QuoteLineKind) {
     setEditingKey(null)
     const created = createBuilderLine(kind)
-    setDraftLine(isLumpSumWork(workType) ? lumpLine(created) : created)
+    const next = isLumpSumWork(workType) ? lumpLine(created) : created
+    setDraftLine(next)
+    setQuantityText(next.quantity ? String(next.quantity) : '')
+    setPendingLine(next)
     setLineModalError('')
     setLineDrawerTab('details')
-    setLineModalOpen(true)
+    setExpandedLineKey(next.key)
+    setAddingMaterial(false)
+    setExtraMaterialId('')
+    setExtraMaterialQty('1')
+  }
+
+  function addLineFromService(serviceId: string) {
+    const service = services.find((item) => item._id === serviceId)
+    if (!service || !serviceFitsWork(service, workType, projectTypes)) return
+    const created = createBuilderLine(service.pricingMode === 'material' ? 'material' : 'simple')
+    const filled = applyServiceToLine(created, service, settings?.overheadPercent ?? 10)
+    const next = isLumpSumWork(workType) ? lumpLine(filled) : filled
+    if (next.marginMode === 'margin_percent') {
+      next.targetMarkupPercent = next.marginPercentInput ?? next.targetMarkupPercent
+    }
+    setEditingKey(null)
+    setDraftLine(next)
+    setQuantityText(next.quantity ? String(next.quantity) : '')
+    setPendingLine(next)
+    setLineModalError('')
+    setLineDrawerTab('details')
+    setExpandedLineKey(next.key)
+    setAddingMaterial(false)
+    setExtraMaterialId('')
+    setExtraMaterialQty('1')
   }
 
   function openEditLine(line: BuilderLine) {
+    setPendingLine(null)
     setEditingKey(line.key)
-    const sellMode = line.kind !== 'material'
-    const sellBefore = sellMode ? sellTotalBeforeDiscount(line) : undefined
+    const marginMode = line.marginMode ?? (line.kind === 'material' ? 'margin_percent' : 'sell')
+    const sellBefore = marginMode === 'sell' ? sellTotalBeforeDiscount(line) : undefined
     const copy: BuilderLine = {
       ...line,
       materials: (line.materials ?? []).map((item) => ({ ...item })),
       extras: (line.extras ?? []).map((item) => ({ ...item })),
-      marginMode: line.kind === 'material' ? 'margin_percent' : line.marginMode ?? 'sell',
+      marginMode,
       marginPercentInput:
-        line.kind === 'material' ? targetMarkupFromLine(line) : line.marginPercentInput,
-      ...(sellMode && sellBefore !== undefined
+        marginMode === 'margin_percent' ? targetMarkupFromLine(line) : undefined,
+      targetMarkupPercent:
+        marginMode === 'margin_percent' ? targetMarkupFromLine(line) : undefined,
+      ...(marginMode === 'sell' && sellBefore !== undefined
         ? {
             sellTotalInput: sellBefore,
             sellBeforeDiscount: sellBefore,
             unitSell: unitSellBeforeDiscount({ ...line, sellTotalInput: sellBefore }),
           }
-        : {}),
+        : { sellTotalInput: undefined }),
     }
-    setDraftLine(isLumpSumWork(workType) ? lumpLine(copy) : copy)
+    const opened = isLumpSumWork(workType) ? lumpLine(copy) : copy
+    setDraftLine(opened)
+    setQuantityText(opened.quantity ? String(opened.quantity) : '')
     setLineModalError('')
     setLineDrawerTab(
       line.kind === 'material' && !isLumpSumWork(workType) ? 'materials' : 'details',
     )
-    setLineModalOpen(true)
+    setExpandedLineKey(line.key)
+    setAddingMaterial(false)
+    setExtraMaterialId('')
+    setExtraMaterialQty('1')
   }
 
   function closeLineModal() {
-    setLineModalOpen(false)
+    setExpandedLineKey(null)
+    setPendingLine(null)
     setEditingKey(null)
     setLineModalError('')
     setLineDrawerTab('details')
+    setAddingMaterial(false)
+    setExtraMaterialId('')
+    setExtraMaterialQty('1')
   }
+
+  useEffect(() => {
+    if (!expandedLineKey) return
+    const stillVisible =
+      pendingLine?.key === expandedLineKey || lines.some((line) => line.key === expandedLineKey)
+    if (!stillVisible) closeLineModal()
+  }, [expandedLineKey, pendingLine, lines])
+
+  useEffect(() => {
+    if (!pendingLine || expandedLineKey !== pendingLine.key) return
+    const key = pendingLine.key
+    const handle = window.requestAnimationFrame(() => {
+      document.querySelector(`[data-expanded-row="${key}"]`)?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => window.cancelAnimationFrame(handle)
+  }, [expandedLineKey, pendingLine])
 
   function patchDraft(patch: Partial<BuilderLine>) {
     setDraftLine((current) => ({ ...current, ...patch }))
@@ -603,49 +749,29 @@ export function QuoteBuilderPage() {
     }
 
     const pricedDraft = withVendorFreight(source, vendors)
-    const qtyFactor =
-      source.kind === 'simple' ? source.quantity : Math.max(source.quantity, 1)
-    // Material cost is recipe-based on the server; until preview returns, use last known unitCost.
-    const lineCost = Number((source.unitCost * qtyFactor).toFixed(2))
-    const marginMode =
-      source.kind === 'material' ? source.marginMode ?? 'margin_percent' : 'sell'
-    const targetMarkup =
-      marginMode === 'margin_percent'
-        ? source.marginPercentInput ?? source.targetMarkupPercent ?? 40
-        : undefined
-    // Never price markup lines from stale unitSell — that caused 30% → 39.97% on re-open.
-    // Keep unitSell / sellTotalInput PRE-discount so the next save does not double-discount.
-    const sellBeforeDiscount =
-      marginMode === 'margin_percent' && targetMarkup !== undefined
-        ? Number((lineCost * (1 + targetMarkup / 100)).toFixed(2))
-        : Number((source.unitSell * qtyFactor).toFixed(2))
-    const discount =
-      source.discountType === 'percent'
-        ? (sellBeforeDiscount * (source.discountValue || 0)) / 100
-        : source.discountType === 'amount'
-          ? source.discountValue || 0
-          : 0
-    const lineSell = Number(Math.max(0, sellBeforeDiscount - discount).toFixed(2))
+    const amounts = quoteLineAmounts(pricedDraft)
+    const profitDriver = amounts.marginMode === 'margin_percent'
     const preDiscountUnitSell =
-      source.quantity > 0
-        ? Number((sellBeforeDiscount / source.quantity).toFixed(2))
-        : sellBeforeDiscount
+      source.quantity > 0 ? roundMoney(amounts.sellBefore / source.quantity) : amounts.sellBefore
     const nextLine: BuilderLine = {
       ...pricedDraft,
       materials: pricedDraft.materials ?? [],
       extras: (pricedDraft.extras ?? []).filter(
         (item) => item.source === 'freight' || item.label.trim(),
       ),
-      marginMode,
-      marginPercentInput: targetMarkup,
-      targetMarkupPercent: targetMarkup,
-      sellTotalInput: sellBeforeDiscount,
-      sellBeforeDiscount,
+      marginMode: amounts.marginMode === 'margin_amount' ? 'sell' : amounts.marginMode,
+      marginPercentInput: profitDriver ? amounts.profit : undefined,
+      targetMarkupPercent: profitDriver ? amounts.profit : undefined,
+      sellTotalInput: amounts.sellBefore,
+      sellBeforeDiscount: amounts.sellBefore,
       unitSell: preDiscountUnitSell,
-      // Keep table totals in sync until preview returns.
-      lineCost,
-      lineSell,
-      discountAmount: Number(discount.toFixed(2)),
+      materialsCost: amounts.materialsCost,
+      labourCost: amounts.labourCost,
+      extrasTotal: amounts.extrasTotal,
+      overheadAmount: amounts.overheadAmount,
+      lineCost: amounts.lineCost,
+      lineSell: amounts.lineSell,
+      discountAmount: amounts.discount,
       key: editingKey || source.key || newLineKey(),
     }
     if (nextLine.lineSell > 0 || nextLine.lineCost > 0) {
@@ -662,13 +788,12 @@ export function QuoteBuilderPage() {
       setLines((current) => [...current, nextLine])
     }
     // Drop stale preview so table shows local totals until the next preview response.
-    setPreview(null)
     closeLineModal()
   }
 
   function removeLine(key: string) {
     setLines((current) => current.filter((line) => line.key !== key))
-    setPreview(null)
+    if (expandedLineKey === key || pendingLine?.key === key) closeLineModal()
   }
 
   function mapSavedLines(saved: QuoteLine[]): BuilderLine[] {
@@ -718,6 +843,7 @@ export function QuoteBuilderPage() {
     })
     setExtraMaterialId('')
     setExtraMaterialQty('1')
+    setAddingMaterial(false)
   }
 
   async function save(
@@ -733,7 +859,7 @@ export function QuoteBuilderPage() {
     const statusToSave =
       nextStatus ?? ((totals?.needsApproval ?? needsApproval) ? 'pending_approval' : 'draft')
     if (statusToSave !== 'draft' && designLineMissing()) {
-      setError('Add a design service to this quote, or mark the design as already available.')
+      setError(DESIGN_SEND_REASON)
       return
     }
     setSaving(true)
@@ -779,36 +905,59 @@ export function QuoteBuilderPage() {
   }
 
   const isLocked = status === 'accepted' || status === 'declined'
+  const awaitingApproval = needsApproval && status === 'pending_approval'
   const fieldsDisabled = isLocked || (isEdit ? !canUpdate : !canCreate)
   const formReady = Boolean(clientId && locationId && title.trim() && lines.length > 0)
-  const clientHasEmail = Boolean(clients.find((item) => item._id === clientId)?.email?.trim())
-  const awaitingApproval = needsApproval && status === 'pending_approval'
-  const canShowSend = canSend && !isLocked && !awaitingApproval
+  const selectedClient = clients.find((item) => item._id === clientId)
+  const clientHasEmail = Boolean(selectedClient?.email?.trim())
+  const hasDesignLine = lines.some((line) =>
+    services.some((service) => service._id === line.serviceId && service.isDesign),
+  )
+  const previewReason = !quoteId && !formReady ? QUOTE_NOT_READY_REASON : null
+  const sendReasons = quoteSendReasons({
+    ready: formReady,
+    hasClient: Boolean(clientId),
+    hasEmail: clientHasEmail,
+    clientName: selectedClient?.name,
+    designAvailable: designChoiceSet ? designAvailable : undefined,
+    hasDesignLine,
+    locked: isLocked,
+    awaitingApproval,
+  })
+  const sendReason = sendReasons.length ? sendReasons.join(' ') : null
+  const saveReason = fieldsDisabled
+    ? 'You do not have permission to edit this quote.'
+    : !quoteDirty
+      ? 'No unsaved changes.'
+      : null
+  const canShowSend = canSend
   const canShowConvert =
     Boolean(quoteId) &&
     canManageContracts &&
     (status === 'approved' || status === 'sent' || status === 'accepted')
+  const convertReason =
+    canShowConvert && !linkedContractId && quoteDirty
+      ? 'Save this quote before converting it to a contract.'
+      : null
   const busy = saving || sending
 
   async function openPreview() {
     setError('')
     setNotice('')
-    if (quoteId && isLocked) {
+    if (!quoteId && !formReady) {
+      setError(QUOTE_NOT_READY_REASON)
+      return
+    }
+    // A saved quote with nothing new to store opens immediately. Saving a clean
+    // draft returns without an id, which used to swallow the click.
+    if (quoteId && (isLocked || !quoteDirty)) {
       navigate(`/app/quotes/${quoteId}/preview`)
       return
     }
-    if (!formReady) {
-      setError('Add a client, location, title, and at least one service line before preview.')
-      return
-    }
     try {
-      if (!quoteId) {
-        const id = await save('draft', { navigate: false })
-        if (!id) return
-        navigate(`/app/quotes/${id}/preview`)
-        return
-      }
-      const id = await save(status === 'sent' || status === 'approved' ? status : undefined)
+      const id = quoteId
+        ? await save(status === 'sent' || status === 'approved' ? status : undefined)
+        : await save('draft', { navigate: false })
       if (!id) return
       navigate(`/app/quotes/${id}/preview`)
     } catch (err) {
@@ -817,24 +966,8 @@ export function QuoteBuilderPage() {
   }
 
   async function markSent() {
-    if (isLocked) {
-      setError('Accepted or declined quotes cannot be sent again.')
-      return
-    }
-    if (awaitingApproval) {
-      setError('Quote needs approval before sending.')
-      return
-    }
-    if (!formReady) {
-      setError('Add a client, location, title, and at least one service line before sending.')
-      return
-    }
-    if (!clientHasEmail) {
-      setError('Add an email on the client before sending this quote.')
-      return
-    }
-    if (designLineMissing()) {
-      setError('Add a design service to this quote, or mark the design as already available.')
+    if (sendReason) {
+      setError(sendReason)
       return
     }
     setSending(true)
@@ -889,14 +1022,28 @@ export function QuoteBuilderPage() {
     }
   }
 
+  const quoteServiceOptions = useMemo(
+    () =>
+      services
+        .filter((service) => serviceFitsWork(service, workType, projectTypes))
+        .map((service) => ({
+          value: service._id,
+          label: service.isDesign ? `${service.name} · Design` : service.name,
+          description: service.pricingMode === 'material' ? `${service.unit} · recipe` : service.unit,
+        })),
+    [services, workType, projectTypes],
+  )
+
   const previewByKey = useMemo(() => {
     const map = new Map<string, QuoteLine>()
-    lines.forEach((line, index) => {
+    linesForPreview.forEach((line, index) => {
       const previewLine = preview?.lines?.[index]
       if (previewLine) map.set(line.key, previewLine)
     })
     return map
-  }, [lines, preview])
+  }, [linesForPreview, preview])
+
+  const tableLines = pendingLine ? [...lines, pendingLine] : lines
 
   const lineColumns: Array<DataTableColumn<BuilderLine>> = [
     {
@@ -904,19 +1051,20 @@ export function QuoteBuilderPage() {
       header: '#',
       className: 'w-[3%]',
       cell: (line) => {
-        const index = lines.findIndex((item) => item.key === line.key)
+        const index = tableLines.findIndex((item) => item.key === line.key)
         return <span className="font-semibold text-muted">{index + 1}</span>
       },
     },
     {
       id: 'name',
       header: 'Service / line',
-      className: 'w-[26%] min-w-0',
+      className: 'w-[20%] min-w-0',
       cell: (line) => (
         <TableName
+          dense
           className="w-full max-w-full"
-          name={line.name || 'Untitled line'}
-          description={line.description}
+          name={(line.key === expandedLineKey ? draftLine.name : line.name) || 'Untitled line'}
+          description={line.key === expandedLineKey ? draftLine.description : line.description}
         />
       ),
     },
@@ -930,7 +1078,12 @@ export function QuoteBuilderPage() {
             {lumpQuote && line.kind !== 'custom' ? 'Lump sum' : lineKindLabel(line.kind)}
           </Badge>
           {line.lowMargin || previewByKey.get(line.key)?.lowMargin ? (
-            <Badge variant="warning">Low</Badge>
+            <Tooltip
+              content={`Profit is below the ${settings?.minMarginPercent ?? 30}% minimum, so this quote needs approval before it can be sent.`}
+              label="Low margin"
+            >
+              <Badge variant="warning">Low</Badge>
+            </Tooltip>
           ) : null}
         </div>
       ),
@@ -968,7 +1121,7 @@ export function QuoteBuilderPage() {
     {
       id: 'margin',
       header: 'Profit%',
-      className: 'w-[12%]',
+      className: 'w-[20%] whitespace-nowrap',
       cell: (line) => {
         const preview = previewByKey.get(line.key)
         const cost = preview?.lineCost ?? line.lineCost
@@ -977,9 +1130,9 @@ export function QuoteBuilderPage() {
         const onSell =
           preview?.marginOnSellPercent ?? marginOnSellPercent(cost, sell)
         return (
-          <span className="block tabular-nums">
+          <span className="whitespace-nowrap tabular-nums">
             {(profit || 0).toFixed(1)}%
-            <span className="mt-0.5 block text-[11px] font-normal text-muted">
+            <span className="ml-1.5 text-[11px] font-normal text-muted">
               Margin {onSell.toFixed(1)}%
             </span>
           </span>
@@ -997,24 +1150,14 @@ export function QuoteBuilderPage() {
           onPointerDown={(event) => event.stopPropagation()}
         >
           <IconButton
-            aria-label="Edit line"
-            disabled={fieldsDisabled || busy}
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              openEditLine(line)
-            }}
-          >
-            <Pencil className="size-3.5" />
-          </IconButton>
-          <IconButton
             aria-label="Remove line"
             tone="danger"
             disabled={fieldsDisabled || busy}
             onClick={(event) => {
               event.preventDefault()
               event.stopPropagation()
-              removeLine(line.key)
+              if (pendingLine?.key === line.key) closeLineModal()
+              else removeLine(line.key)
             }}
           >
             <Trash2 className="size-3.5" />
@@ -1039,12 +1182,15 @@ export function QuoteBuilderPage() {
   const locationChoices =
     !locationId || locations.some((location) => location.id === locationId)
       ? locations
-      : [...locations, { id: locationId, name: savedLocationName || 'Current location' }]
+      : [...locations, { id: locationId, name: savedLocationName || 'Current branch' }]
 
   const savedDefaultTax = settings?.taxPercent
-  const taxIsValid = roundTaxPercent(taxPercent) !== null
+  const activeTaxRounded = taxEditing ? parseTaxDraft(taxDraft) : roundTaxPercent(taxPercent)
+  const taxIsValid = activeTaxRounded !== null
   const taxMatchesDefault =
-    savedDefaultTax !== undefined && sameTaxPercent(taxPercent, savedDefaultTax)
+    savedDefaultTax !== undefined &&
+    activeTaxRounded !== null &&
+    sameTaxPercent(activeTaxRounded, savedDefaultTax)
   let defaultTaxHint = 'Save the tax you want new quotes to start with.'
   if (!taxIsValid) {
     defaultTaxHint = 'Enter a tax from 0 to 100.'
@@ -1060,15 +1206,22 @@ export function QuoteBuilderPage() {
   } else if (taxMatchesDefault) {
     defaultTaxHint = defaultTaxMessage || 'New quotes open with this tax. Quotes already saved keep their own rate.'
   } else if (savedDefaultTax !== undefined) {
-    defaultTaxHint = `Turn this on to start new quotes at ${formatTaxPercent(taxPercent)}%. They currently start at ${formatTaxPercent(savedDefaultTax)}%.`
+    defaultTaxHint = `Turn this on to start new quotes at ${formatTaxPercent(activeTaxRounded ?? taxPercent)}%. They currently start at ${formatTaxPercent(savedDefaultTax)}%.`
   }
 
+  const summaryLoading = linesForPreview.length > 0 && !preview && !previewFailed
   const totals = preview
-  const modalTitle = editingKey
-    ? 'Edit line item'
-    : draftLine.kind === 'custom'
-        ? 'Add custom service'
-        : 'Add service'
+  const subtotal = totals?.subtotal ?? 0
+  const discount = totals?.totalDiscount ?? 0
+  const adjustedSubtotal = subtotal - discount
+  const estimatedCost = totals?.totalCost ?? 0
+  const profitPercent = totals?.averageMarginPercent ?? 0
+  const sellAfterDiscount = adjustedSubtotal
+  const marginOnSell =
+    estimatedCost > 0 && sellAfterDiscount > 0
+      ? marginOnSellPercent(estimatedCost, sellAfterDiscount)
+      : 0
+  const discountShare = subtotal > 0 ? (discount / subtotal) * 100 : 0
   const showMaterialTabs = !lumpQuote && draftLine.kind === 'material'
   const materialCount = draftLine.materials.length
   const extrasCount =
@@ -1086,94 +1239,98 @@ export function QuoteBuilderPage() {
 
   return (
     <>
-        <form className="w-full min-w-0 cultivate-reveal" onSubmit={onSubmit}>
-        <Stack className="gap-5">
-          <div>
-            <PageHeader
+        <form className="flex w-full min-w-0 flex-col cultivate-reveal xl:h-[calc(100dvh-3rem)] xl:overflow-hidden" onSubmit={onSubmit}>
+        <Stack className="gap-2 xl:min-h-0 xl:flex-1 xl:overflow-hidden">
+          <PageHeader
               breadcrumbs={[crumb.crm, crumb.quotes, crumb.here(quoteNumber || 'New')]}
               icon={<FileText className="size-5" />}
               title="Quote Builder"
               description="Pick services, set margin, then email the quote."
+              className="shrink-0"
               onRefresh={() => setReloadKey((value) => value + 1)}
               refreshing={loading}
+              meta={
+                <>
+                  <Badge variant={quoteStatusVariant(status)} icon={<Tag className="size-3" />}>
+                    {quoteStatusLabel(status)}
+                  </Badge>
+                  {(needsApproval || totals?.needsApproval) &&
+                  (status === 'draft' || status === 'pending_approval') ? (
+                    <Badge variant="warning" icon={<AlertTriangle className="size-3" />}>
+                      Low margin or discount over the limit
+                    </Badge>
+                  ) : null}
+                </>
+              }
               actions={
                 <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={busy || (!quoteId && !formReady)}
-                    onClick={() => void openPreview()}
-                  >
-                    <Eye className="size-4" />
-                    Preview
-                  </Button>
-                  {canShowSend ? (
+                  <DisabledHint reason={busy ? null : previewReason}>
                     <Button
                       type="button"
-                      variant="secondary"
-                      disabled={
-                        busy || !formReady || !clientHasEmail || designLineMissing()
-                      }
-                      onClick={() => void markSent()}
+                      size="sm"
+                      variant="outline"
+                      disabled={busy || Boolean(previewReason)}
+                      onClick={() => void openPreview()}
                     >
-                      <Send className="size-4" />
-                      {sending ? 'Sending…' : status === 'sent' ? 'Resend quote' : 'Send quote'}
+                      <Eye className="size-4" />
+                      Preview
                     </Button>
+                  </DisabledHint>
+                  {canShowSend ? (
+                    <DisabledHint reason={busy ? null : sendReason}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        disabled={busy || Boolean(sendReason)}
+                        onClick={() => void markSent()}
+                      >
+                        <Send className="size-4" />
+                        {sending ? 'Sending…' : status === 'sent' ? 'Resend to client' : 'Send to client'}
+                      </Button>
+                    </DisabledHint>
                   ) : null}
                   {canShowConvert ? (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      disabled={busy}
-                      onClick={() => void convertToContract()}
-                    >
-                      <FileSignature className="size-4" />
-                      {linkedContractId ? 'View contract' : 'Convert to contract'}
-                    </Button>
+                    <DisabledHint reason={busy ? null : convertReason}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        disabled={busy || Boolean(convertReason)}
+                        onClick={() => void convertToContract()}
+                      >
+                        <FileSignature className="size-4" />
+                        {linkedContractId ? 'View contract' : 'Convert to contract'}
+                      </Button>
+                    </DisabledHint>
                   ) : null}
                   {!isLocked ? (
-                    <Button
-                      type="submit"
-                      disabled={busy || fieldsDisabled || !quoteDirty}
-                      variant={status === 'pending_approval' ? 'secondary' : 'primary'}
-                    >
-                      <Save className="size-4" />
-                      {saving
-                        ? 'Saving…'
-                        : status === 'pending_approval'
-                          ? 'Sent for approval'
-                          : needsApproval || totals?.needsApproval
+                    <DisabledHint reason={busy ? null : saveReason}>
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={busy || fieldsDisabled || !quoteDirty}
+                        variant={status === 'pending_approval' ? 'secondary' : 'primary'}
+                      >
+                        <Save className="size-4" />
+                        {saving
+                          ? 'Saving…'
+                          : quoteDirty &&
+                              (status === 'pending_approval' || needsApproval || totals?.needsApproval)
                             ? 'Save for approval'
-                            : 'Save draft'}
-                    </Button>
+                            : status === 'pending_approval'
+                              ? 'Sent for approval'
+                              : 'Save draft'}
+                      </Button>
+                    </DisabledHint>
                   ) : null}
                 </>
               }
             />
-            <div className="mt-2 flex flex-wrap gap-2">
-              {quoteNumber ? (
-                <Badge variant="forest" icon={<FileText className="size-3" />}>
-                  {quoteNumber}
-                </Badge>
-              ) : null}
-              <Badge
-                variant={status === 'pending_approval' ? 'warning' : 'muted'}
-                icon={<Tag className="size-3" />}
-              >
-                {status}
-              </Badge>
-              {(needsApproval || totals?.needsApproval) &&
-              (status === 'draft' || status === 'pending_approval') ? (
-                <Badge variant="warning" icon={<AlertTriangle className="size-3" />}>
-                  Needs approval (low margin or discount limit)
-                </Badge>
-              ) : null}
-            </div>
-          </div>
 
           {isLocked ? (
             <Alert variant="info">
-              This quote is {status}. It is read-only. Use Preview to open the client document
+              This quote is {quoteStatusLabel(status).toLowerCase()}. It is read-only. Use Preview to open the client document
               {linkedContractId
                 ? ', or View contract to open the linked contract.'
                 : canShowConvert
@@ -1184,9 +1341,11 @@ export function QuoteBuilderPage() {
           {notice ? <Alert variant="success">{notice}</Alert> : null}
           {error ? <Alert variant="error">{error}</Alert> : null}
 
-          <Panel>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-              <Field label="Client" htmlFor="quote-client" requiredMark>
+          <div className="grid w-full min-w-0 grid-cols-1 items-start gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_18rem] xl:grid-rows-[minmax(0,1fr)] xl:overflow-hidden">
+          <div className="flex min-w-0 flex-col gap-2 xl:h-full xl:min-h-0">
+          <Panel className="min-w-0 shrink-0 p-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <Field size="sm" label="Client" htmlFor="quote-client" requiredMark>
                 <Select
                   leadingIcon={<User className="size-4" />}
                   id="quote-client"
@@ -1198,14 +1357,11 @@ export function QuoteBuilderPage() {
                     setClientId(next)
                     const selected = clients.find((item) => item._id === next)
                     if (selected) {
-                      const loc =
-                        typeof selected.locationId === 'string'
-                          ? selected.locationId
-                          : selected.locationId._id
-                      setLocationId(loc)
-                      setSavedLocationName(
-                        typeof selected.locationId === 'string' ? '' : selected.locationId.name,
-                      )
+                      if (!clientLocationIds(selected).includes(locationId)) {
+                        const branch = clientBranch(selected)
+                        setLocationId(branch.id)
+                        setSavedLocationName(branch.name)
+                      }
                       if (!title) setTitle(`${selected.name} — Quote`)
                     }
                   }}
@@ -1220,7 +1376,7 @@ export function QuoteBuilderPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Assigned Branch" htmlFor="quote-location" requiredMark>
+              <Field size="sm" label="Assigned Branch" htmlFor="quote-location" requiredMark>
                 <Select
                   leadingIcon={<MapPin className="size-4" />}
                   id="quote-location"
@@ -1236,7 +1392,7 @@ export function QuoteBuilderPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Work type" htmlFor="quote-work-type">
+              <Field size="sm" label="Work type" htmlFor="quote-work-type">
                 <Select
                   leadingIcon={<HardHat className="size-4" />}
                   id="quote-work-type"
@@ -1252,7 +1408,7 @@ export function QuoteBuilderPage() {
                 </Select>
               </Field>
               {subtypeOptions.length > 0 ? (
-                <Field label="Project types" htmlFor="quote-project-types">
+                <Field size="sm" label="Project types" htmlFor="quote-project-types">
                   <MultiSelect
                     id="quote-project-types"
                     value={projectTypes}
@@ -1267,7 +1423,7 @@ export function QuoteBuilderPage() {
                   />
                 </Field>
               ) : null}
-              <Field label="Quote date" htmlFor="quote-date">
+              <Field size="sm" label="Quote date" htmlFor="quote-date">
                 <Input
                   leadingIcon={<Calendar className="size-4" />}
                   id="quote-date"
@@ -1277,7 +1433,7 @@ export function QuoteBuilderPage() {
                   onChange={(event) => setQuoteDate(event.target.value)}
                 />
               </Field>
-              <Field label="Valid until" htmlFor="quote-valid">
+              <Field size="sm" label="Valid until" htmlFor="quote-valid">
                 <Input
                   leadingIcon={<Calendar className="size-4" />}
                   id="quote-valid"
@@ -1287,9 +1443,13 @@ export function QuoteBuilderPage() {
                   onChange={(event) => setValidUntil(event.target.value)}
                 />
               </Field>
-            </div>
-            <div className="mt-3">
-              <Field label="Project / quote name" htmlFor="quote-title" requiredMark>
+              <Field
+                size="sm"
+                className="sm:col-span-2 lg:col-span-2"
+                label="Project / quote name"
+                htmlFor="quote-title"
+                requiredMark
+              >
                 <Input
                   leadingIcon={<FileText className="size-4" />}
                   id="quote-title"
@@ -1303,180 +1463,289 @@ export function QuoteBuilderPage() {
             </div>
           </Panel>
 
-          <div className="grid w-full min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="min-w-0 space-y-3">
-              <div className="cultivate-bar">
-                <strong className="text-sm font-bold">Service lines</strong>
-                {!fieldsDisabled ? (
-                  <div className="cultivate-actions">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => openAddLine('simple')}
-                    >
-                      <Plus className="size-4" />
-                      Add service
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => openAddLine('custom')}
-                      icon={<Plus className="size-4" />}
-                    >
-                      Custom service
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-
-              <DataTable
-                fit
-                columns={lineColumns}
-                data={lines}
-                getRowId={(line) => line.key}
-                emptyIcon={<FileText className="size-5" />}
-                emptyMessage="No services yet. Add a service or a custom service."
-              />
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+            <div className="cultivate-bar shrink-0">
+              <strong className="text-sm font-bold">Service lines</strong>
+              {!fieldsDisabled ? (
+                <div className="cultivate-actions">
+                  <SearchableSelect
+                    id="quote-add-service"
+                    variant="field"
+                    size="sm"
+                    className="w-56 sm:w-64"
+                    value=""
+                    disabled={busy}
+                    onChange={addLineFromService}
+                    placeholder="Search services"
+                    emptyText="No services match"
+                    options={quoteServiceOptions}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => openAddLine('custom')}
+                    icon={<Plus className="size-4" />}
+                  >
+                    Custom service
+                  </Button>
+                </div>
+              ) : null}
             </div>
-
-            <Panel className="h-fit min-w-0 space-y-3 xl:sticky xl:top-6">
-              <h3 className="flex items-center gap-2 text-base font-bold">
-                <Calculator className="size-4 text-forest-700 dark:text-forest-300" />
-                Quote summary
-              </h3>
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">Subtotal</dt>
-                  <dd className="font-semibold">{money(totals?.subtotal ?? 0)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">Discount</dt>
-                  <dd className="font-semibold">{money(totals?.totalDiscount ?? 0)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">Estimated cost</dt>
-                  <dd className="font-semibold">{money(totals?.totalCost ?? 0)}</dd>
-                </div>
-                <div className="rounded-2xl border border-forest-300/35 bg-forest-100/60 px-3 py-2 backdrop-blur-md dark:border-forest-400/25 dark:bg-forest-500/10">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-forest-700 dark:text-forest-300">Estimated profit%</dt>
-                    <dd className="font-bold text-forest-800 dark:text-forest-200">
-                      {(totals?.averageMarginPercent ?? 0).toFixed(1)}%
-                    </dd>
-                  </div>
-                  <p className="mt-1 text-[11px] text-forest-700/80 dark:text-forest-300/80">
-                    On cost (profit). Margin on sell{' '}
-                    {(totals?.totalCost ?? 0) > 0 && (totals?.subtotal ?? 0) - (totals?.totalDiscount ?? 0) > 0
-                      ? marginOnSellPercent(
-                          totals?.totalCost ?? 0,
-                          (totals?.subtotal ?? 0) - (totals?.totalDiscount ?? 0),
-                        ).toFixed(1)
-                      : '0.0'}
-                    %.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Field label="Tax %" htmlFor="tax-percent">
-                    <Input
-                      leadingIcon={<Percent className="size-4" />}
-                      id="tax-percent"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.01"
-                      disabled={fieldsDisabled}
-                      value={taxPercent}
-                      onChange={(event) => changeTaxPercent(event.target.value)}
-                    />
-                  </Field>
-                  <div className="flex items-center gap-1.5">
-                    <Toggle
-                      size="sm"
-                      checked={taxMatchesDefault}
-                      disabled={
-                        fieldsDisabled ||
-                        !canSetDefaultTax ||
-                        savingDefaultTax ||
-                        !taxIsValid ||
-                        taxMatchesDefault
-                      }
-                      className={taxMatchesDefault && canSetDefaultTax ? 'cursor-default opacity-100' : undefined}
-                      label={
-                        savingDefaultTax
-                          ? 'Saving default…'
-                          : taxMatchesDefault
-                            ? 'Default for new quotes'
-                            : 'Save as default for new quotes'
-                      }
-                      onChange={(checked) => {
-                        if (checked) void saveDefaultTax()
-                      }}
-                    />
-                    <Tooltip content={defaultTaxHint} label="About default tax" />
-                  </div>
-                  {defaultTaxError ? (
-                    <p className="text-xs font-medium text-danger" role="alert">
-                      {defaultTaxError}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <Toggle
-                      size="sm"
-                      checked={designAvailable}
-                      disabled={fieldsDisabled}
-                      label="Design already available"
-                      onChange={(checked) => {
-                        setDesignAvailable(checked)
-                        setDesignChoiceSet(true)
-                      }}
-                    />
-                    <Tooltip
-                      content="Turn this on when the client already has a design. The design file is uploaded on the contract, and the project cannot start without it. Leave it off to price design as a service. That service is first on the project."
-                      label="About design on this quote"
-                    />
-                  </div>
-                  <p className="text-xs text-muted">
-                    {!designChoiceSet
-                      ? 'Choose whether this client already has a design.'
-                      : designAvailable
-                        ? 'The design file is required on the contract before the project starts.'
-                        : designLineMissing()
-                          ? 'Add a design service before sending this quote.'
-                          : 'Design is the first service on the project.'}
-                  </p>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">Tax</dt>
-                  <dd className="font-semibold">{money(totals?.taxAmount ?? 0)}</dd>
-                </div>
-                <div className="flex justify-between gap-3 border-t border-line pt-2 text-base dark:border-white/10">
-                  <dt className="font-bold">Total</dt>
-                  <dd className="font-extrabold">{money(totals?.grandTotal ?? 0)}</dd>
-                </div>
-              </dl>
-              <Button
-                type="button"
-                className="w-full"
-                disabled={busy || (!quoteId && !formReady)}
-                onClick={() => void openPreview()}
-              >
-                <Eye className="size-4" />
-                Preview client quote
-              </Button>
-              <p className="text-xs break-words text-muted">
-                Preview shows the same client view the PDF and email use — never materials, vendors, cost or margin.
-              </p>
-            </Panel>
+            <DataTable
+              fit
+              compact
+              bodyScroll
+              className="min-h-0 flex-1"
+              columns={lineColumns}
+              data={tableLines}
+              getRowId={(line) => line.key}
+              expandedId={expandedLineKey}
+              onExpandedChange={(id, row) => {
+                if (!id || !row) {
+                  closeLineModal()
+                  return
+                }
+                if (pendingLine && row.key === pendingLine.key) {
+                  setExpandedLineKey(id)
+                  return
+                }
+                openEditLine(row)
+              }}
+              renderExpanded={() => quoteLineEditor()}
+              emptyIcon={<FileText className="size-5" />}
+              emptyMessage="No services yet. Search for a service or add a custom service."
+            />
+          </div>
           </div>
 
-          <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Notes" htmlFor="quote-notes">
+          <div className="min-h-0 xl:h-full xl:overflow-y-auto">
+            <Panel className="h-fit min-w-0 p-4" aria-busy={previewing || summaryLoading}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-bold">Quote summary</h3>
+                {previewing || summaryLoading ? <Spinner className="size-4" /> : null}
+              </div>
+              <dl className="mt-3 space-y-2.5 text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted">Subtotal</dt>
+                  <dd className="font-semibold tabular-nums">
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(subtotal)}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted">Discount</dt>
+                  <dd
+                    className={
+                      !summaryLoading && discount > 0
+                        ? 'font-semibold text-danger tabular-nums'
+                        : 'font-semibold tabular-nums'
+                    }
+                  >
+                    {summaryLoading ? (
+                      <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" />
+                    ) : discount > 0 ? (
+                      money(-discount)
+                    ) : (
+                      money(0)
+                    )}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <dt>
+                    <span className="text-muted">Adjusted subtotal</span>
+                    {!summaryLoading && discount > 0 ? (
+                      <span className="mt-0.5 block text-[11px] text-muted">
+                        {formatTaxPercent(discountShare)}% discount
+                      </span>
+                    ) : null}
+                  </dt>
+                  <dd className="font-semibold tabular-nums">
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(adjustedSubtotal)}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted">Estimated cost</dt>
+                  <dd className="font-semibold tabular-nums">
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(estimatedCost)}
+                  </dd>
+                </div>
+                <div className="rounded-xl bg-[#e7f6ea] px-3 py-2.5 dark:bg-forest-500/15">
+                  <div className="flex items-start justify-between gap-3">
+                    <dt>
+                      <span className="font-medium text-forest-800 dark:text-forest-200">
+                        Estimated profit%
+                      </span>
+                      {summaryLoading ? (
+                        <span className="mt-1 block h-3 w-28 animate-pulse rounded-md bg-forest-700/15" />
+                      ) : (
+                        <span className="mt-0.5 block text-[11px] text-forest-700/80 dark:text-forest-300/80">
+                          On cost. Margin on sell {marginOnSell.toFixed(1)}%
+                        </span>
+                      )}
+                    </dt>
+                    <dd className="text-lg font-bold text-[#128a22] tabular-nums dark:text-forest-300">
+                      {summaryLoading ? (
+                        <span className="inline-block h-6 w-14 animate-pulse rounded-md bg-forest-700/15" />
+                      ) : (
+                        `${profitPercent.toFixed(1)}%`
+                      )}
+                    </dd>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="flex min-w-0 items-center gap-1 text-muted">
+                    {taxEditing ? (
+                      <>
+                        <span className="shrink-0">Tax</span>
+                        <Input
+                          id="tax-percent"
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                          size="xs"
+                          className="w-16"
+                          aria-label="Tax percent"
+                          disabled={fieldsDisabled}
+                          value={taxDraft}
+                          onChange={(event) => {
+                            setTaxDraft(event.target.value)
+                            setDefaultTaxMessage('')
+                            setDefaultTaxError('')
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                              event.preventDefault()
+                              commitTaxEdit()
+                            } else if (event.key === 'Escape') {
+                              event.preventDefault()
+                              cancelTaxEdit()
+                            }
+                          }}
+                        />
+                        <span className="shrink-0">%</span>
+                        <button
+                          type="button"
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[#128a22] hover:bg-black/5 disabled:opacity-40 dark:hover:bg-white/10"
+                          aria-label="Save tax"
+                          disabled={fieldsDisabled || !taxIsValid}
+                          onClick={commitTaxEdit}
+                        >
+                          <Check className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-black/5 hover:text-ink disabled:opacity-40 dark:hover:bg-white/10"
+                          aria-label="Cancel tax edit"
+                          disabled={fieldsDisabled}
+                          onClick={cancelTaxEdit}
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span>Tax {formatTaxPercent(taxPercent)}%</span>
+                        <button
+                          type="button"
+                          className="inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-black/5 hover:text-ink disabled:opacity-40 dark:hover:bg-white/10"
+                          aria-label="Edit tax"
+                          disabled={fieldsDisabled}
+                          onClick={beginTaxEdit}
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
+                      </>
+                    )}
+                  </dt>
+                  <dd className="font-semibold tabular-nums">
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(totals?.taxAmount ?? 0)}
+                  </dd>
+                </div>
+                {taxEditing ? (
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <Toggle
+                        size="sm"
+                        checked={taxMatchesDefault}
+                        disabled={
+                          fieldsDisabled ||
+                          !canSetDefaultTax ||
+                          savingDefaultTax ||
+                          !taxIsValid ||
+                          taxMatchesDefault
+                        }
+                        className={
+                          taxMatchesDefault && canSetDefaultTax ? 'cursor-default opacity-100' : undefined
+                        }
+                        label={
+                          savingDefaultTax
+                            ? 'Saving default…'
+                            : taxMatchesDefault
+                              ? 'Default for new quotes'
+                              : 'Save as default for new quotes'
+                        }
+                        onChange={(checked) => {
+                          if (checked) void saveDefaultTax()
+                        }}
+                      />
+                      <Tooltip content={defaultTaxHint} label="About default tax" />
+                    </div>
+                    {defaultTaxError ? (
+                      <p className="text-xs font-medium text-danger" role="alert">
+                        {defaultTaxError}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="flex items-center gap-1.5 pt-0.5">
+                  <Toggle
+                    size="sm"
+                    checked={designAvailable}
+                    disabled={fieldsDisabled}
+                    label="Design already available"
+                    onChange={(checked) => {
+                      setDesignAvailable(checked)
+                      setDesignChoiceSet(true)
+                    }}
+                  />
+                  <Tooltip
+                    content="Turn this on when the client already has a design. The design file is uploaded on the contract, and the project cannot start without it. Leave it off to price design as a service. That service is first on the project."
+                    label="About design on this quote"
+                  />
+                </div>
+                <div className="flex items-baseline justify-between gap-3 pt-1">
+                  <dt className="text-base font-semibold">Total</dt>
+                  <dd className="text-xl font-extrabold text-[#128a22] tabular-nums dark:text-forest-300">
+                    {summaryLoading ? (
+                      <span className="inline-block h-7 w-20 animate-pulse rounded-md bg-[#128a22]/15" />
+                    ) : (
+                      money(totals?.grandTotal ?? 0)
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-3">
+              <DisabledHint reason={busy ? null : previewReason} className="w-full">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="w-full"
+                  disabled={busy || Boolean(previewReason)}
+                  onClick={() => void openPreview()}
+                >
+                  <Eye className="size-4" />
+                  Preview
+                </Button>
+              </DisabledHint>
+              </div>
+            </Panel>
+          </div>
+          </div>
+
+          <div className="grid w-full min-w-0 shrink-0 grid-cols-1 gap-3 md:grid-cols-2">
+            <Field size="xs" label="Notes" htmlFor="quote-notes">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
                 id="quote-notes"
@@ -1485,7 +1754,7 @@ export function QuoteBuilderPage() {
                 onChange={(event) => setNotes(event.target.value)}
               />
             </Field>
-            <Field label="Terms & conditions" htmlFor="quote-terms">
+            <Field size="xs" label="Terms & conditions" htmlFor="quote-terms">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
                 id="quote-terms"
@@ -1497,50 +1766,115 @@ export function QuoteBuilderPage() {
           </div>
         </Stack>
       </form>
+    </>
+  )
 
-      <Drawer
-        open={lineModalOpen}
-        onClose={closeLineModal}
-        icon={<FileText className="size-5" />}
-        title={modalTitle}
-        description={
-          showMaterialTabs
-            ? 'Recipe and added items on Materials. Fees on Costs.'
-            : 'Fill in pricing details, then add the line to the quote table.'
-        }
-        width="xl"
-        footer={
-          <>
-            <Button type="button" variant="ghost" onClick={closeLineModal}>
-              Cancel
-            </Button>
-            <Button type="button" onClick={saveLineModal} icon={<Check className="size-4" />}>
-              {editingKey ? 'Save changes' : 'Add to quote'}
-            </Button>
-          </>
-        }
+  function quoteLineEditor() {
+    const outdoorPrice = workType === 'outdoor'
+    const priced = outdoorPrice ? quoteLineAmounts(withVendorFreight(draftLine, vendors)) : null
+    const discountActive =
+      (draftLine.discountType === 'percent' || draftLine.discountType === 'amount') &&
+      (draftLine.discountValue || 0) > 0
+
+    function setLineCost(value: number) {
+      if (draftLine.kind === 'material') return
+      const qtyFactor = draftLine.kind === 'simple' ? draftLine.quantity : Math.max(draftLine.quantity, 1)
+      if (qtyFactor > 0) {
+        patchDraft({ unitCost: value / qtyFactor })
+        return
+      }
+      patchDraft({ quantity: 1, unitCost: value })
+    }
+
+    function setLineSell(value: number) {
+      const qty = draftLine.quantity > 0 ? draftLine.quantity : 1
+      patchDraft({
+        marginMode: 'sell',
+        sellTotalInput: value,
+        unitSell: roundMoney(value / qty),
+        marginPercentInput: undefined,
+        targetMarkupPercent: undefined,
+      })
+    }
+
+    function setLineProfit(value: number) {
+      patchDraft({
+        marginMode: 'margin_percent',
+        marginPercentInput: value,
+        targetMarkupPercent: value,
+        sellTotalInput: undefined,
+      })
+    }
+
+    const scopeWide =
+      draftLine.kind !== 'custom' &&
+      ((outdoorPrice && !showMaterialTabs) || (!outdoorPrice && showMaterialTabs))
+    const scopeField = (
+      <Field
+        size="sm"
+        label="Scope / description"
+        htmlFor="draft-scope"
+        className={scopeWide ? 'lg:col-span-2' : undefined}
       >
-        <Stack className="gap-3">
-          {lineModalError ? <Alert variant="error">{lineModalError}</Alert> : null}
+        <Input
+          leadingIcon={<FileText className="size-4" />}
+          id="draft-scope"
+          value={draftLine.description ?? ''}
+          onChange={(event) => patchDraft({ description: event.target.value })}
+          placeholder="What the client sees on the PDF"
+        />
+      </Field>
+    )
 
-          <Badge variant="forest" className="w-fit">
-            {lineKindLabel(draftLine.kind)}
-          </Badge>
+    const discountField = (
+      <Field size="sm" label="Discount %" htmlFor="draft-disc">
+        <Input
+          leadingIcon={<Percent className="size-4" />}
+          id="draft-disc"
+          type="number"
+          min="0"
+          step="0.1"
+          value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
+          onChange={(event) =>
+            patchDraft({
+              discountType: 'percent',
+              discountValue: Number(event.target.value || 0),
+            })
+          }
+        />
+      </Field>
+    )
+
+    return (
+      <div
+        onKeyDown={(event) => {
+          if (
+            event.key === 'Enter' &&
+            event.target instanceof HTMLElement &&
+            event.target.tagName !== 'TEXTAREA'
+          ) {
+            event.preventDefault()
+          }
+        }}
+      >
+        <Stack className="gap-2.5">
+          {lineModalError ? <Alert variant="error">{lineModalError}</Alert> : null}
 
           {showMaterialTabs ? (
             <SegmentedControl
-              className="w-full"
+              size="sm"
               items={lineDrawerTabs}
               value={lineDrawerTab}
               onChange={(id) => setLineDrawerTab(id as 'details' | 'materials' | 'extras')}
             />
           ) : null}
 
+          <fieldset disabled={fieldsDisabled} className="min-w-0 space-y-3 border-0 p-0">
+
           {!showMaterialTabs || lineDrawerTab === 'details' ? (
-            <Stack className="gap-2.5">
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                 {(draftLine.kind === 'simple' || draftLine.kind === 'material') && (
-                  <Field label="Service" htmlFor="draft-service">
+                  <Field size="sm" label="Service" htmlFor="draft-service">
                     <SearchableSelect
                       leadingIcon={<Layers3 className="size-4" />}
                       id="draft-service"
@@ -1549,16 +1883,11 @@ export function QuoteBuilderPage() {
                       placeholder="Select service"
                       searchPlaceholder="Search services"
                       emptyLabel="Select service"
-                      options={services
-                        .filter((service) => serviceFitsWork(service, workType, projectTypes))
-                        .map((service) => ({
-                          value: service._id,
-                          label: service.isDesign ? `${service.name} · Design` : service.name,
-                        }))}
+                      options={quoteServiceOptions}
                     />
                   </Field>
                 )}
-                <Field label="Name" htmlFor="draft-name" requiredMark>
+                <Field size="sm" label="Name" htmlFor="draft-name" requiredMark>
                   <Input
                     leadingIcon={<FileText className="size-4" />}
                     id="draft-name"
@@ -1568,34 +1897,38 @@ export function QuoteBuilderPage() {
                   />
                 </Field>
                 {lumpQuote ? (
-                  <p className="text-sm text-muted sm:col-span-2">
+                  <p className="self-end pb-2 text-xs text-muted lg:col-span-2">
                     One cost and one sell price. The quantity stays at 1.
                   </p>
                 ) : (
                   <>
-                    <Field label="Quantity" htmlFor="draft-qty">
+                    <Field size="sm" label="Quantity" htmlFor="draft-qty">
                       <Input
                         leadingIcon={<Hash className="size-4" />}
                         id="draft-qty"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={draftLine.quantity}
+                        type="text"
+                        inputMode="decimal"
+                        value={quantityText}
                         onChange={(event) => {
-                          const quantity = Number(event.target.value || 0)
+                          const text = quantityFieldText(event.target.value)
+                          const quantity = quantityFromText(text)
+                          setQuantityText(text)
+                          const keepProfit = draftLine.marginMode === 'margin_percent'
+                          const qtyFactor =
+                            draftLine.kind === 'simple' ? quantity : Math.max(quantity, 1)
                           patchDraft({
                             quantity,
-                            ...(draftLine.marginMode === 'sell' || draftLine.kind !== 'material'
-                              ? {
+                            ...(keepProfit
+                              ? { sellTotalInput: undefined }
+                              : {
                                   marginMode: 'sell' as const,
-                                  sellTotalInput: Number((draftLine.unitSell * quantity).toFixed(2)),
-                                }
-                              : {}),
+                                  sellTotalInput: Number((draftLine.unitSell * qtyFactor).toFixed(2)),
+                                }),
                           })
                         }}
                       />
                     </Field>
-                    <Field label="Unit" htmlFor="draft-unit">
+                    <Field size="sm" label="Unit" htmlFor="draft-unit">
                       <Input
                         leadingIcon={<Ruler className="size-4" />}
                         id="draft-unit"
@@ -1605,21 +1938,43 @@ export function QuoteBuilderPage() {
                     </Field>
                   </>
                 )}
-              </div>
 
-              <Field label="Scope / description" htmlFor="draft-scope">
-                <Input
-                  leadingIcon={<FileText className="size-4" />}
-                  id="draft-scope"
-                  value={draftLine.description ?? ''}
-                  onChange={(event) => patchDraft({ description: event.target.value })}
-                  placeholder="What the client sees on the PDF"
+              {draftLine.kind === 'custom' ? scopeField : null}
+
+              {outdoorPrice && priced ? (
+                <LinePriceBar
+                  cost={priced.directCost}
+                  costReadOnly={draftLine.kind === 'material'}
+                  costHint={
+                    draftLine.kind === 'material'
+                      ? 'From the materials on this line'
+                      : draftLine.quantity !== 1
+                        ? `For ${draftLine.quantity || 0} ${draftLine.unit}`
+                        : undefined
+                  }
+                  labour={priced.labourCost}
+                  labourHint={
+                    (draftLine.kind === 'simple' ? draftLine.quantity : Math.max(draftLine.quantity, 1)) !== 1
+                      ? 'For the whole line'
+                      : undefined
+                  }
+                  sell={priced.sellBefore}
+                  profit={priced.profit}
+                  sellHint={discountActive ? 'Before discount' : undefined}
+                  onCost={setLineCost}
+                  onLabour={(value) => patchDraft({ labourCost: value })}
+                  onSell={setLineSell}
+                  onProfit={setLineProfit}
                 />
-              </Field>
+              ) : null}
 
-              {draftLine.kind === 'simple' || draftLine.kind === 'custom' ? (
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <Field label={lumpQuote ? 'Lump cost' : 'Unit cost'} htmlFor="draft-cost">
+              {!outdoorPrice && (draftLine.kind === 'simple' || draftLine.kind === 'custom') ? (
+                <>
+                  <Field
+                    size="sm"
+                    label={lumpQuote ? 'Cost' : 'Unit cost'}
+                    htmlFor="draft-cost"
+                  >
                     <Input
                       leadingIcon={<DollarSign className="size-4" />}
                       id="draft-cost"
@@ -1632,7 +1987,11 @@ export function QuoteBuilderPage() {
                       }
                     />
                   </Field>
-                  <Field label={lumpQuote ? 'Lump sell' : 'Unit sell'} htmlFor="draft-sell">
+                  <Field
+                    size="sm"
+                    label={lumpQuote ? 'Sell' : 'Unit sell'}
+                    htmlFor="draft-sell"
+                  >
                     <Input
                       leadingIcon={<DollarSign className="size-4" />}
                       id="draft-sell"
@@ -1650,30 +2009,12 @@ export function QuoteBuilderPage() {
                       }}
                     />
                   </Field>
-                  <Field label="Discount %" htmlFor="draft-disc">
-                    <Input
-                      leadingIcon={<Percent className="size-4" />}
-                      id="draft-disc"
-                      type="number"
-                      min="0"
-                      step="0.1"
-                      value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
-                      onChange={(event) =>
-                        patchDraft({
-                          discountType: 'percent',
-                          discountValue: Number(event.target.value || 0),
-                        })
-                      }
-                    />
-                  </Field>
-                </div>
+                </>
               ) : null}
 
-              {showMaterialTabs ? (
-                <div className="space-y-2">
-                  <strong className="text-sm text-ink">Cost &amp; margin</strong>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <Field label="Labour cost" htmlFor="draft-labour">
+              {!outdoorPrice && showMaterialTabs ? (
+                <>
+                    <Field size="sm" label="Labour cost" htmlFor="draft-labour">
                       <Input
                         leadingIcon={<DollarSign className="size-4" />}
                         id="draft-labour"
@@ -1686,7 +2027,7 @@ export function QuoteBuilderPage() {
                         }
                       />
                     </Field>
-                    <Field label="Overhead %" htmlFor="draft-oh">
+                    <Field size="sm" label="Overhead %" htmlFor="draft-oh">
                       <Input
                         leadingIcon={<Percent className="size-4" />}
                         id="draft-oh"
@@ -1699,7 +2040,7 @@ export function QuoteBuilderPage() {
                         }
                       />
                     </Field>
-                    <Field label="Target profit %" htmlFor="draft-margin">
+                    <Field size="sm" label="Target profit %" htmlFor="draft-margin">
                       <Input
                         leadingIcon={<Percent className="size-4" />}
                         id="draft-margin"
@@ -1715,26 +2056,53 @@ export function QuoteBuilderPage() {
                         }
                       />
                     </Field>
-                    <Field label="Discount %" htmlFor="draft-disc-material">
-                      <Input
-                        leadingIcon={<Percent className="size-4" />}
-                        id="draft-disc-material"
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
-                        onChange={(event) =>
-                          patchDraft({
-                            discountType: 'percent',
-                            discountValue: Number(event.target.value || 0),
-                          })
-                        }
-                      />
-                    </Field>
-                  </div>
-                </div>
+                    {discountField}
+                </>
               ) : null}
-            </Stack>
+
+              {draftLine.kind === 'custom' ? null : scopeField}
+
+              {outdoorPrice && showMaterialTabs ? (
+                <Field size="sm" label="Overhead %" htmlFor="draft-oh">
+                  <Input
+                    leadingIcon={<Percent className="size-4" />}
+                    id="draft-oh"
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    value={draftLine.overheadPercent}
+                    onChange={(event) =>
+                      patchDraft({ overheadPercent: Number(event.target.value || 0) })
+                    }
+                  />
+                </Field>
+              ) : null}
+
+              {outdoorPrice || !showMaterialTabs ? discountField : null}
+
+              {outdoorPrice && priced ? (
+                <Field
+                  size="sm"
+                  label="Total"
+                  htmlFor="draft-line-total"
+                  hint={
+                    priced.overheadAmount > 0.004 || priced.extrasTotal > 0.004
+                      ? `Cost + labour ${money(priced.directCost + priced.labourCost)}${
+                          priced.overheadAmount > 0.004 ? ` · overhead ${money(priced.overheadAmount)}` : ''
+                        }${priced.extrasTotal > 0.004 ? ` · extras ${money(priced.extrasTotal)}` : ''}`
+                      : undefined
+                  }
+                >
+                  <Input
+                    id="draft-line-total"
+                    readOnly
+                    tabIndex={-1}
+                    value={money(priced.lineCost)}
+                    className="font-semibold text-[#128a22] dark:text-forest-300"
+                  />
+                </Field>
+              ) : null}
+            </div>
           ) : null}
 
           {showMaterialTabs && lineDrawerTab === 'materials' ? (
@@ -1744,18 +2112,17 @@ export function QuoteBuilderPage() {
                   Pick a service on Details to load the recipe materials.
                 </p>
               ) : (
-                <div className="overflow-hidden rounded-xl border border-line">
-                  <div className="max-h-[min(22rem,calc(100vh-22rem))] overflow-auto">
-                    <table className="w-full min-w-[34rem] border-collapse text-sm [&_input]:!h-8 [&_input]:rounded-lg [&_select]:!h-8 [&_select]:rounded-lg">
-                      <thead className="sticky top-0 z-[1]">
-                        <tr className="cultivate-table-head text-left text-white">
-                          <th className="px-3 py-2 font-semibold whitespace-nowrap">Material</th>
-                          <th className="w-24 px-2 py-2 font-semibold whitespace-nowrap">Qty</th>
-                          <th className="min-w-[9rem] px-2 py-2 font-semibold whitespace-nowrap">
-                            Rate
-                          </th>
-                          <th className="w-28 px-2 py-2 font-semibold whitespace-nowrap">Cost</th>
-                          <th className="w-10 px-1 py-2" aria-label="Actions" />
+                <div className="overflow-hidden rounded-lg border border-line">
+                  <div className="max-h-48 overflow-auto">
+                    <table className="w-full border-collapse text-[13px] [&_input]:!h-8 [&_input]:rounded-md [&_input]:text-[13px] [&_select]:!h-8 [&_select]:rounded-md [&_select]:text-[13px]">
+                      <thead>
+                        <tr className="cultivate-table-head text-left text-[13px] text-white">
+                          <th className="px-3 py-2.5 font-semibold">Material</th>
+                          <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Type</th>
+                          <th className="px-3 py-2.5 font-semibold">Qty</th>
+                          <th className="px-3 py-2.5 font-semibold">Rate</th>
+                          <th className="px-3 py-2.5 font-semibold">Cost</th>
+                          <th className="w-10 px-2 py-2.5" aria-label="Actions" />
                         </tr>
                       </thead>
                       <tbody>
@@ -1770,27 +2137,28 @@ export function QuoteBuilderPage() {
                               key={`${material.materialName}-${materialIndex}`}
                               className="border-b border-line last:border-b-0"
                             >
-                              <td className="px-3 py-1.5 align-middle">
-                                <div className="flex min-w-0 flex-col gap-0.5">
-                                  <strong className="truncate text-ink">
-                                    {material.materialName}
-                                  </strong>
-                                  <span className="inline-flex flex-wrap items-center gap-1">
-                                    <Badge variant={material.added ? 'gold' : 'muted'}>
-                                      {material.added ? 'Custom added' : 'Recipe'}
-                                    </Badge>
-                                    <span className="text-xs text-muted">
-                                      {material.materialUnit}
-                                      {material.wastagePercent
-                                        ? ` · wastage ${material.wastagePercent}%`
-                                        : ''}
-                                    </span>
-                                  </span>
-                                </div>
+                              <td className="max-w-[16rem] px-3 py-2 align-middle">
+                                <strong className="block truncate text-[13px] text-ink">
+                                  {material.materialName}
+                                </strong>
                               </td>
-                              <td className="px-2 py-1.5 align-middle">
+                              <td className="px-3 py-2 align-middle whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Badge variant={material.added ? 'gold' : 'muted'}>
+                                    {material.added ? 'Custom added' : 'Recipe'}
+                                  </Badge>
+                                  <span className="text-xs text-muted">
+                                    {material.materialUnit}
+                                    {material.wastagePercent
+                                      ? ` · wastage ${material.wastagePercent}%`
+                                      : ''}
+                                  </span>
+                                </span>
+                              </td>
+                              <td className="px-3 py-2 align-middle">
                                 {material.added ? (
-                                  <Input
+                                    <Input
+                                    size="xs"
                                     id={`added-qty-${materialIndex}`}
                                     aria-label={`Quantity for ${material.materialName}`}
                                     type="number"
@@ -1812,8 +2180,9 @@ export function QuoteBuilderPage() {
                                   </span>
                                 )}
                               </td>
-                              <td className="px-2 py-1.5 align-middle">
+                              <td className="min-w-[9rem] px-3 py-2 align-middle">
                                 <Select
+                                  size="xs"
                                   id={`material-rate-source-${materialIndex}`}
                                   aria-label={`Rate source for ${material.materialName}`}
                                   value={
@@ -1863,7 +2232,7 @@ export function QuoteBuilderPage() {
                                   ))}
                                 </Select>
                               </td>
-                              <td className="px-2 py-1.5 align-middle">
+                              <td className="px-3 py-2 align-middle">
                                 {material.rateSource === 'vendor' ? (
                                   <div className="flex flex-col gap-0.5">
                                     <span className="font-semibold tabular-nums text-ink">
@@ -1880,6 +2249,7 @@ export function QuoteBuilderPage() {
                                   </div>
                                 ) : (
                                   <Input
+                                    size="xs"
                                     id={`material-rate-${materialIndex}`}
                                     aria-label={`Manual cost for ${material.materialName}`}
                                     type="number"
@@ -1898,7 +2268,7 @@ export function QuoteBuilderPage() {
                                   />
                                 )}
                               </td>
-                              <td className="px-1 py-1.5 align-middle">
+                              <td className="px-2 py-2 align-middle">
                                 {material.added ? (
                                   <IconButton
                                     aria-label={`Remove ${material.materialName}`}
@@ -1927,49 +2297,71 @@ export function QuoteBuilderPage() {
                   </div>
                 </div>
               )}
-              <div className="space-y-2 rounded-xl border border-line p-3">
-                <div className="flex items-center gap-1.5">
-                  <strong className="text-sm">Add material</strong>
-                  <Tooltip
-                    content="Job-specific materials (plants, extras) stay on this quote only — not on the service recipe. Their qty is a job total and does not multiply by the line SF/quantity."
-                    label="About added materials"
-                  />
+              {addingMaterial ? (
+                <div className="space-y-2 rounded-xl border border-line p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <strong className="text-sm">Add material</strong>
+                      <Tooltip
+                        content="Job-specific materials (plants, extras) stay on this quote only — not on the service recipe. Their qty is a job total and does not multiply by the line SF/quantity."
+                        label="About added materials"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setAddingMaterial(false)
+                        setExtraMaterialId('')
+                        setExtraMaterialQty('1')
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-[minmax(0,1fr)_8rem_auto]">
+                    <Field size="sm" label="Material" htmlFor="extra-material">
+                      <SearchableSelect
+                        leadingIcon={<Package className="size-4" />}
+                        id="extra-material"
+                        value={extraMaterialId}
+                        onChange={setExtraMaterialId}
+                        placeholder="Select material"
+                        searchPlaceholder="Search materials"
+                        emptyLabel="Select material"
+                        options={catalogMaterials
+                          .filter((item) => item.isActive)
+                          .map((item) => ({ value: item._id, label: item.name }))}
+                      />
+                    </Field>
+                    <Field size="sm" label="Qty (job total)" htmlFor="extra-material-qty">
+                      <Input
+                        id="extra-material-qty"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={extraMaterialQty}
+                        onChange={(event) => setExtraMaterialQty(event.target.value)}
+                      />
+                    </Field>
+                    <Button type="button" variant="outline" size="sm" onClick={addExtraMaterial}>
+                      <Plus className="size-3.5" />
+                      Add
+                    </Button>
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_6.5rem_auto] sm:items-end">
-                  <Field label="Material" htmlFor="extra-material">
-                    <SearchableSelect
-                      leadingIcon={<Package className="size-4" />}
-                      id="extra-material"
-                      value={extraMaterialId}
-                      onChange={setExtraMaterialId}
-                      placeholder="Select material"
-                      searchPlaceholder="Search materials"
-                      emptyLabel="Select material"
-                      options={catalogMaterials
-                        .filter((item) => item.isActive)
-                        .map((item) => ({ value: item._id, label: item.name }))}
-                    />
-                  </Field>
-                  <Field
-                    label="Qty (job total)"
-                    htmlFor="extra-material-qty"
-                    hint="Not per SF — stays fixed when the line quantity changes."
-                  >
-                    <Input
-                      id="extra-material-qty"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={extraMaterialQty}
-                      onChange={(event) => setExtraMaterialQty(event.target.value)}
-                    />
-                  </Field>
-                  <Button type="button" variant="outline" size="sm" onClick={addExtraMaterial}>
-                    <Plus className="size-3.5" />
-                    Add
-                  </Button>
-                </div>
-              </div>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAddingMaterial(true)}
+                >
+                  <Plus className="size-3.5" />
+                  Add material
+                </Button>
+              )}
             </div>
           ) : null}
 
@@ -2021,6 +2413,7 @@ export function QuoteBuilderPage() {
                       className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_auto]"
                     >
                       <Input
+                        size="sm"
                         leadingIcon={<FileText className="size-4" />}
                         aria-label="Extra cost label"
                         value={extra.label}
@@ -2033,6 +2426,7 @@ export function QuoteBuilderPage() {
                         }}
                       />
                       <Input
+                        size="sm"
                         leadingIcon={<DollarSign className="size-4" />}
                         aria-label="Extra cost amount"
                         type="number"
@@ -2069,8 +2463,19 @@ export function QuoteBuilderPage() {
               </div>
             </div>
           ) : null}
+          </fieldset>
+          {!fieldsDisabled ? (
+            <div className="flex justify-end gap-2">
+              <Button type="button" size="sm" variant="ghost" onClick={closeLineModal}>
+                Cancel
+              </Button>
+              <Button type="button" size="sm" onClick={saveLineModal} icon={<Check className="size-4" />}>
+                {editingKey ? 'Save changes' : 'Add to quote'}
+              </Button>
+            </div>
+          ) : null}
         </Stack>
-      </Drawer>
-    </>
-  )
+      </div>
+    )
+  }
 }

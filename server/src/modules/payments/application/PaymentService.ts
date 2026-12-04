@@ -6,6 +6,7 @@ import type { TenantContext } from '../../access/application/PermissionResolver.
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { clientLocationIdList } from '../../clients/domain/clientLocations.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { PaymentModel } from '../infrastructure/PaymentModel.js';
@@ -463,7 +464,7 @@ export class PaymentService {
     });
     if (!client) throw AppError.notFound('Client not found');
     this.permissionResolver.assertResourceAccess(actor, permissionKey, {
-      locationId: String(client.locationId),
+      locationIds: clientLocationIdList(client),
     });
     return client;
   }

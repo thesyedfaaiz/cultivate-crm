@@ -14,6 +14,7 @@ import { FileModel } from '../infrastructure/FileModel.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { clientLocationIdList } from '../../clients/domain/clientLocations.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -148,11 +149,11 @@ export class FileService {
         organizationId: actor.organizationId,
         deletedAt: null,
       })
-        .select('locationId')
+        .select('locationId locationIds')
         .lean();
       if (!client) throw AppError.notFound('File not found');
       this.permissionResolver.assertResourceAccess(actor, 'clients.view', {
-        locationId: String(client.locationId),
+        locationIds: clientLocationIdList(client),
       });
       return;
     }

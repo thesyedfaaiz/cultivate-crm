@@ -8,6 +8,7 @@ import type { TenantContext } from '../../access/application/PermissionResolver.
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import { LocationModel } from '../../organization/infrastructure/LocationModel.js';
+import { clientLocationIdList } from '../domain/clientLocations.js';
 import {
   CLIENT_SOURCES,
   CLIENT_STATUSES,
@@ -19,7 +20,8 @@ const addressSchema = addressInputSchema.optional();
 
 export const createClientSchema = z.object({
   name: z.string().min(1).max(160),
-  locationId: z.string().min(1),
+  locationId: z.string().min(1).optional(),
+  locationIds: z.array(z.string().min(1)).optional(),
   type: z.enum(CLIENT_TYPES).optional(),
   source: z.enum(CLIENT_SOURCES).optional(),
   status: z.enum(CLIENT_STATUSES).optional(),
@@ -49,22 +51,50 @@ function toObjectId(id: string, label: string) {
   return new Types.ObjectId(id);
 }
 
+function chosenLocationIds(input: { locationId?: string; locationIds?: string[] }) {
+  const raw = input.locationIds?.length ? input.locationIds : input.locationId ? [input.locationId] : [];
+  return [...new Set(raw.map((id) => id.trim()).filter(Boolean))];
+}
+
+function presentClient<T extends { locationId?: unknown; locationIds?: unknown[] | null }>(client: T) {
+  const locationIds =
+    Array.isArray(client.locationIds) && client.locationIds.length
+      ? client.locationIds
+      : client.locationId
+        ? [client.locationId]
+        : [];
+  return {
+    ...client,
+    locationId: locationIds[0] ?? client.locationId,
+    locationIds,
+  };
+}
+
 export class ClientService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
     private readonly auditService: AuditService,
   ) {}
 
-  private async assertLocationInOrg(organizationId: string, locationId: string) {
-    const location = await LocationModel.findOne({
-      _id: toObjectId(locationId, 'locationId'),
+  private async assertLocationsInOrg(organizationId: string, locationIds: string[]) {
+    if (locationIds.length === 0) {
+      throw AppError.badRequest('Choose at least one branch');
+    }
+    const found = await LocationModel.countDocuments({
+      _id: { $in: locationIds.map((id) => toObjectId(id, 'locationId')) },
       organizationId,
       deletedAt: null,
-    }).lean();
-    if (!location) {
+    });
+    if (found !== locationIds.length) {
       throw AppError.badRequest('Location not found in this organization');
     }
-    return location;
+  }
+
+  private locationClause(ids: string[]) {
+    const objectIds = ids.map((id) => toObjectId(id, 'locationId'));
+    return {
+      $or: [{ locationIds: { $in: objectIds } }, { locationId: { $in: objectIds } }],
+    };
   }
 
   private locationFilter(actor: TenantContext, permissionKey: string, requestedLocationId?: string) {
@@ -74,31 +104,23 @@ export class ClientService {
     }
 
     if (grant.scope === 'organization') {
-      return requestedLocationId
-        ? { locationId: toObjectId(requestedLocationId, 'locationId') }
-        : {};
+      return requestedLocationId ? this.locationClause([requestedLocationId]) : null;
     }
 
     if (grant.scope === 'location') {
       if (actor.locationIds.length === 0) {
-        return requestedLocationId
-          ? { locationId: toObjectId(requestedLocationId, 'locationId') }
-          : {};
+        return requestedLocationId ? this.locationClause([requestedLocationId]) : null;
       }
       if (requestedLocationId) {
         if (!actor.locationIds.includes(requestedLocationId)) {
           throw AppError.forbidden('Outside assigned locations');
         }
-        return { locationId: toObjectId(requestedLocationId, 'locationId') };
+        return this.locationClause([requestedLocationId]);
       }
-      return {
-        locationId: { $in: actor.locationIds.map((id) => toObjectId(id, 'locationId')) },
-      };
+      return this.locationClause(actor.locationIds);
     }
 
-    return requestedLocationId
-      ? { locationId: toObjectId(requestedLocationId, 'locationId') }
-      : {};
+    return requestedLocationId ? this.locationClause([requestedLocationId]) : null;
   }
 
   async list(actor: TenantContext, rawQuery: unknown) {
@@ -108,31 +130,38 @@ export class ClientService {
     const filter: Record<string, unknown> = {
       organizationId: actor.organizationId,
       deletedAt: null,
-      ...this.locationFilter(actor, 'clients.view', query.locationId),
     };
+    const clauses: Record<string, unknown>[] = [];
+    const locationClause = this.locationFilter(actor, 'clients.view', query.locationId);
+    if (locationClause) clauses.push(locationClause);
 
     if (query.type) filter.type = query.type;
     if (query.status) filter.status = query.status;
     if (query.source) filter.source = query.source;
     if (query.q?.trim()) {
       const term = query.q.trim();
-      filter.$or = [
-        { name: { $regex: term, $options: 'i' } },
-        { email: { $regex: term, $options: 'i' } },
-        { phone: { $regex: term, $options: 'i' } },
-        { 'address.city': { $regex: term, $options: 'i' } },
-        { 'address.line1': { $regex: term, $options: 'i' } },
-      ];
+      clauses.push({
+        $or: [
+          { name: { $regex: term, $options: 'i' } },
+          { email: { $regex: term, $options: 'i' } },
+          { phone: { $regex: term, $options: 'i' } },
+          { 'address.city': { $regex: term, $options: 'i' } },
+          { 'address.line1': { $regex: term, $options: 'i' } },
+        ],
+      });
     }
+    if (clauses.length) filter.$and = clauses;
 
-    return paginate(
+    const page = await paginate(
       ClientModel.find(filter)
         .populate('locationId', 'name code address')
+        .populate('locationIds', 'name code address')
         .sort({ createdAt: -1 })
         .lean(),
       filter,
       paging,
     );
+    return { ...page, items: page.items.map((item) => presentClient(item)) };
   }
 
   async getById(actor: TenantContext, clientId: string) {
@@ -143,6 +172,7 @@ export class ClientService {
       deletedAt: null,
     })
       .populate('locationId', 'name code address')
+      .populate('locationIds', 'name code address')
       .lean();
 
     if (!client) {
@@ -150,19 +180,20 @@ export class ClientService {
     }
 
     this.permissionResolver.assertResourceAccess(actor, 'clients.view', {
-      locationId: String(client.locationId?._id ?? client.locationId),
+      locationIds: clientLocationIdList(client),
     });
 
-    return client;
+    return presentClient(client);
   }
 
   async create(actor: TenantContext, raw: unknown) {
     this.permissionResolver.requirePermission(actor, 'clients.create');
     const input = createClientSchema.parse(raw);
-    await this.assertLocationInOrg(actor.organizationId, input.locationId);
-    this.permissionResolver.assertResourceAccess(actor, 'clients.create', {
-      locationId: input.locationId,
-    });
+    const locationIds = chosenLocationIds(input);
+    await this.assertLocationsInOrg(actor.organizationId, locationIds);
+    for (const locationId of locationIds) {
+      this.permissionResolver.assertResourceAccess(actor, 'clients.create', { locationId });
+    }
 
     const [address, billingAddress] = await Promise.all([
       resolveAddress(input.address),
@@ -171,7 +202,8 @@ export class ClientService {
 
     const client = await ClientModel.create({
       organizationId: actor.organizationId,
-      locationId: input.locationId,
+      locationId: locationIds[0],
+      locationIds,
       name: input.name,
       type: input.type ?? 'residential',
       source: input.source ?? 'other',
@@ -212,15 +244,20 @@ export class ClientService {
     }
 
     this.permissionResolver.assertResourceAccess(actor, 'clients.update', {
-      locationId: String(existing.locationId),
+      locationIds: clientLocationIdList(existing),
     });
 
-    if (input.locationId) {
-      await this.assertLocationInOrg(actor.organizationId, input.locationId);
-      this.permissionResolver.assertResourceAccess(actor, 'clients.update', {
-        locationId: input.locationId,
-      });
-      existing.locationId = toObjectId(input.locationId, 'locationId');
+    const nextLocationIds =
+      input.locationIds !== undefined || input.locationId !== undefined
+        ? chosenLocationIds(input)
+        : null;
+    if (nextLocationIds) {
+      await this.assertLocationsInOrg(actor.organizationId, nextLocationIds);
+      for (const locationId of nextLocationIds) {
+        this.permissionResolver.assertResourceAccess(actor, 'clients.update', { locationId });
+      }
+      existing.locationIds = nextLocationIds.map((id) => toObjectId(id, 'locationId'));
+      existing.locationId = existing.locationIds[0]!;
     }
 
     if (input.name !== undefined) existing.name = input.name;
@@ -272,7 +309,7 @@ export class ClientService {
     }
 
     this.permissionResolver.assertResourceAccess(actor, 'clients.update', {
-      locationId: String(existing.locationId),
+      locationIds: clientLocationIdList(existing),
     });
 
     existing.deletedAt = new Date();
@@ -293,11 +330,12 @@ export class ClientService {
 
   async summary(actor: TenantContext) {
     this.permissionResolver.requirePermission(actor, 'clients.view');
-    const match = {
+    const match: Record<string, unknown> = {
       organizationId: new Types.ObjectId(actor.organizationId),
       deletedAt: null,
-      ...this.locationFilter(actor, 'clients.view'),
     };
+    const locationClause = this.locationFilter(actor, 'clients.view');
+    if (locationClause) match.$and = [locationClause];
 
     const [total, byType, byStatus] = await Promise.all([
       ClientModel.countDocuments(match),

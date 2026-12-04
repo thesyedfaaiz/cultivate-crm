@@ -75,6 +75,7 @@
   --field-border-focus: rgba(47, 107, 45, 0.65);
   --field-ring: rgba(47, 107, 45, 0.16);
   --field-inset: inset 0 1px 2px rgba(21, 47, 18, 0.05);
+  --scrollbar-thumb: rgba(21, 32, 24, 0.38);
   --shell-spot-a: rgba(143, 196, 136, 0.22);
   --shell-spot-b: rgba(47, 107, 45, 0.1);
   --shell-spot-c: rgba(184, 214, 176, 0.18);
@@ -117,10 +118,43 @@
     --field-border-focus: rgba(61, 177, 106, 0.7);
     --field-ring: rgba(61, 177, 106, 0.2);
     --field-inset: none;
+    --scrollbar-thumb: rgba(245, 247, 245, 0.42);
   }
 
   * {
     box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-track-piece,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-button,
+  *::-webkit-scrollbar-button:single-button,
+  *::-webkit-scrollbar-button:double-button,
+  *::-webkit-scrollbar-button:vertical:start:decrement,
+  *::-webkit-scrollbar-button:vertical:end:increment,
+  *::-webkit-scrollbar-button:horizontal:start:decrement,
+  *::-webkit-scrollbar-button:horizontal:end:increment {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
   }
 
   html {
@@ -371,6 +405,11 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  .cultivate-icon-badge.size-9 > svg {
+    width: 1.15rem;
+    height: 1.15rem;
   }
 
   .cultivate-table-head,

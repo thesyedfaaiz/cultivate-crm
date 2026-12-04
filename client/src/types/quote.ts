@@ -254,6 +254,18 @@ export const QUOTE_STATUS_OPTIONS: Array<{ value: QuoteStatus; label: string }> 
   { value: 'expired', label: 'Expired' },
 ]
 
+export function quoteStatusLabel(status: QuoteStatus) {
+  return QUOTE_STATUS_OPTIONS.find((item) => item.value === status)?.label ?? status
+}
+
+export function quoteStatusVariant(status: QuoteStatus) {
+  if (status === 'sent' || status === 'accepted') return 'success' as const
+  if (status === 'pending_approval') return 'warning' as const
+  if (status === 'declined' || status === 'expired') return 'danger' as const
+  if (status === 'approved') return 'forest' as const
+  return 'muted' as const
+}
+
 export function money(value: number, currency = 'USD') {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value || 0)
 }
@@ -329,7 +341,9 @@ export function toQuotePayload(quote: {
     lines: quote.lines.map((line) => {
       const marginMode =
         line.marginMode ??
-        (line.kind === 'material' ? 'margin_percent' : 'sell')
+        (typeof line.targetMarkupPercent === 'number' || line.kind === 'material'
+          ? 'margin_percent'
+          : 'sell')
       const sellTotal = marginMode === 'sell' ? sellTotalBeforeDiscount(line) : undefined
       const unitSell =
         marginMode === 'sell' ? unitSellBeforeDiscount(line) : line.unitSell

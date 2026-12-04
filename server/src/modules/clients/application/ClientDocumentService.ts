@@ -7,6 +7,7 @@ import { PermissionResolver } from '../../access/application/PermissionResolver.
 import { AuditService } from '../../audit/application/AuditService.js';
 import { FileService } from '../../files/application/FileService.js';
 import { ClientModel } from '../infrastructure/ClientModel.js';
+import { clientLocationIdList } from '../domain/clientLocations.js';
 import {
   ClientDocumentModel,
   DOCUMENT_CATEGORIES,
@@ -332,7 +333,7 @@ export class ClientDocumentService {
     });
     if (!client) throw AppError.notFound('Client not found');
     this.permissionResolver.assertResourceAccess(actor, permissionKey, {
-      locationId: String(client.locationId),
+      locationIds: clientLocationIdList(client),
     });
     return client;
   }

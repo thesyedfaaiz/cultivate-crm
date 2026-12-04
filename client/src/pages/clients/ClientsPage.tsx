@@ -153,7 +153,7 @@ export function ClientsPage() {
       },
       {
         id: 'location',
-        header: 'Location',
+        header: 'Branches',
         className: 'w-[14%]',
         cell: (client) => (
           <TrimmedDescription className="mt-0" text={clientLocationName(client)} />

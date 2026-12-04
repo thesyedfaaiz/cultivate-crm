@@ -75,11 +75,13 @@ export function TableName({
   description,
   addon,
   className,
+  dense = false,
 }: {
   name: ReactNode
   description?: string | null
   addon?: ReactNode
   className?: string
+  dense?: boolean
 }) {
   const nameText = typeof name === 'string' || typeof name === 'number' ? String(name) : null
 
@@ -89,14 +91,14 @@ export function TableName({
         {nameText !== null ? (
           <TrimmedDescription
             text={nameText}
-            className="mt-0 flex-1 text-sm font-semibold text-ink"
+            className={cn('mt-0 flex-1 font-semibold text-ink', dense ? 'text-[13px]' : 'text-sm')}
           />
         ) : (
-          <strong className="min-w-0 truncate text-ink">{name}</strong>
+          <strong className={cn('min-w-0 truncate text-ink', dense ? 'text-[13px]' : 'text-sm')}>{name}</strong>
         )}
         {addon}
       </div>
-      <TrimmedDescription text={description} />
+      <TrimmedDescription text={description} className={dense ? 'text-xs' : undefined} />
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
 import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
 
 export const DESIGN_LINE_REQUIRED =
-  'Add a design service to this quote, or mark the design as already available.';
+  'Add a design service, or turn on Design already available.';
 export const DESIGN_FILE_REQUIRED =
   'Upload the design file on this contract before starting the project.';
 

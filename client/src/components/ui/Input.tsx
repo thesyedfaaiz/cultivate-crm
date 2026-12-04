@@ -1,12 +1,12 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { controlMetrics, type ControlSize } from './controlSize'
 
-const controlClass = 'cultivate-field h-11 w-full rounded-[14px] text-sm'
-
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   leadingIcon?: ReactNode
   trailingIcon?: ReactNode
   invalid?: boolean
+  size?: ControlSize
 }
 
 export function Input({
@@ -14,12 +14,16 @@ export function Input({
   leadingIcon,
   trailingIcon,
   invalid,
+  size = 'md',
   ...props
 }: InputProps) {
+  const metrics = controlMetrics[size]
+  const frame = cn('cultivate-field w-full', metrics.frame)
+
   if (!leadingIcon && !trailingIcon) {
     return (
       <input
-        className={cn(controlClass, 'px-3.5', className)}
+        className={cn(frame, metrics.padX, className)}
         aria-invalid={invalid || props['aria-invalid']}
         {...props}
       />
@@ -29,21 +33,32 @@ export function Input({
   return (
     <div className={cn('relative w-full', className)}>
       {leadingIcon ? (
-        <span className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80">
+        <span
+          className={cn(
+            'pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80',
+            metrics.iconLeft,
+          )}
+        >
           {leadingIcon}
         </span>
       ) : null}
       <input
         className={cn(
-          controlClass,
-          leadingIcon ? 'pl-10' : 'pl-3.5',
-          trailingIcon ? 'pr-10' : 'pr-3.5',
+          frame,
+          metrics.padX,
+          leadingIcon && metrics.padLeft,
+          trailingIcon && metrics.padRight,
         )}
         aria-invalid={invalid || props['aria-invalid']}
         {...props}
       />
       {trailingIcon ? (
-        <span className="absolute top-1/2 right-3.5 z-10 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80">
+        <span
+          className={cn(
+            'absolute top-1/2 z-10 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80',
+            metrics.iconRight,
+          )}
+        >
           {trailingIcon}
         </span>
       ) : null}

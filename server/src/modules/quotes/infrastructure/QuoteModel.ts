@@ -70,6 +70,8 @@ const lineSchema = new Schema(
     marginOnSellPercent: { type: Number, default: 0 },
     /** Requested target markup % (margin_percent pricing). */
     targetMarkupPercent: { type: Number },
+    /** Which field drives the price: profit percent or sell. */
+    marginMode: { type: String, enum: ['margin_percent', 'margin_amount', 'sell'] },
     lowMargin: { type: Boolean, default: false },
     clientLabel: { type: String },
     clientScope: { type: String },

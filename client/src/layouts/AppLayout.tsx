@@ -189,7 +189,7 @@ export function AppLayout() {
 
         <nav
           className={cn(
-            'min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-2 [scrollbar-width:thin]',
+            'min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-2',
             collapsed ? 'px-2 lg:px-1.5' : 'px-2.5',
           )}
         >

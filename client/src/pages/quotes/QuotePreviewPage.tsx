@@ -5,22 +5,37 @@ import {
   Alert,
   Badge,
   Button,
+  DisabledHint,
   PageHeader,
   RecordSkeleton,
   Stack,
   crumb,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
-import { quotesService } from '../../services'
+import { quoteSendReasons } from '../../lib/quoteSend'
+import { collectPages } from '../../services/pagination'
+import { catalogService, quotesService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
-import type { QuoteRecord, QuoteStatus } from '../../types/quote'
+import { quoteStatusLabel, quoteStatusVariant, type QuoteRecord } from '../../types/quote'
 
-function statusVariant(status: QuoteStatus) {
-  if (status === 'sent' || status === 'accepted') return 'success' as const
-  if (status === 'pending_approval') return 'warning' as const
-  if (status === 'declined' || status === 'expired') return 'danger' as const
-  if (status === 'approved') return 'forest' as const
-  return 'muted' as const
+function previewClient(quote: QuoteRecord) {
+  return typeof quote.clientId === 'string' ? undefined : quote.clientId
+}
+
+function previewSendInput(quote: QuoteRecord, designServiceIds: Set<string> | null) {
+  const client = previewClient(quote)
+  return {
+    ready: Boolean(quote.title?.trim() && quote.lines.length > 0 && quote.locationId && client),
+    hasClient: Boolean(client?._id || quote.clientId),
+    hasEmail: Boolean(client?.email?.trim()),
+    clientName: client?.name,
+    designAvailable: quote.designAvailable,
+    hasDesignLine: quote.lines.some(
+      (line) => Boolean(line.serviceId) && Boolean(designServiceIds?.has(line.serviceId!)),
+    ),
+    locked: quote.status === 'accepted' || quote.status === 'declined',
+    awaitingApproval: Boolean(quote.needsApproval && quote.status === 'pending_approval'),
+  }
 }
 
 export function QuotePreviewPage() {
@@ -38,6 +53,7 @@ export function QuotePreviewPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pdfTick, setPdfTick] = useState(0)
+  const [designServiceIds, setDesignServiceIds] = useState<Set<string> | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -95,6 +111,25 @@ export function QuotePreviewPage() {
     }
   }, [quoteId, quote?._id, pdfTick])
 
+  useEffect(() => {
+    if (quote?.designAvailable !== false) {
+      setDesignServiceIds(null)
+      return
+    }
+    let cancelled = false
+    void collectPages((paging) => catalogService.listServices(paging))
+      .then((services) => {
+        if (cancelled) return
+        setDesignServiceIds(new Set(services.filter((service) => service.isDesign).map((service) => service._id)))
+      })
+      .catch(() => {
+        if (!cancelled) setDesignServiceIds(new Set())
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [quote?._id, quote?.designAvailable])
+
   async function downloadPdf() {
     if (!quoteId || !quote) return
     setDownloading(true)
@@ -116,12 +151,9 @@ export function QuotePreviewPage() {
 
   async function sendQuote() {
     if (!quoteId || !quote) return
-    if (quote.status === 'accepted' || quote.status === 'declined') {
-      setError('Accepted or declined quotes cannot be sent again.')
-      return
-    }
-    if (quote.needsApproval && quote.status === 'pending_approval') {
-      setError('Quote needs approval before sending.')
+    const blocked = quoteSendReasons(previewSendInput(quote, designServiceIds))
+    if (blocked.length) {
+      setError(blocked.join(' '))
       return
     }
     setSending(true)
@@ -176,9 +208,16 @@ export function QuotePreviewPage() {
   }
 
   const builderPath = `/app/quotes/${quote._id}`
-  const isLocked = quote.status === 'accepted' || quote.status === 'declined'
-  const awaitingApproval = quote.needsApproval && quote.status === 'pending_approval'
-  const canShowSend = canSend && !isLocked && !awaitingApproval
+  const canShowSend = canSend
+  const designCheckPending = quote.designAvailable === false && designServiceIds === null
+  const sendReasons = designCheckPending ? [] : quoteSendReasons(previewSendInput(quote, designServiceIds))
+  const sendReason = designCheckPending
+    ? 'Checking the design service on this quote.'
+    : sendReasons.length
+      ? sendReasons.join(' ')
+      : null
+  const sendBusy = sending || downloading || pdfLoading
+  const downloadReason = pdfLoading ? 'The client PDF is still loading.' : null
 
   return (
     <Stack className="gap-5">
@@ -199,34 +238,38 @@ export function QuotePreviewPage() {
               Back to quote
             </Button>
             {canShowSend ? (
+              <DisabledHint reason={sendBusy ? null : sendReason}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={sendBusy || designCheckPending || Boolean(sendReason)}
+                  onClick={() => void sendQuote()}
+                >
+                  <Send className="size-4" />
+                  {sending
+                    ? 'Sending…'
+                    : quote.status === 'sent'
+                      ? 'Resend to client'
+                      : 'Send to client'}
+                </Button>
+              </DisabledHint>
+            ) : null}
+            <DisabledHint reason={sending || downloading ? null : downloadReason}>
               <Button
                 type="button"
-                variant="secondary"
                 disabled={sending || downloading || pdfLoading}
-                onClick={() => void sendQuote()}
+                onClick={() => void downloadPdf()}
               >
-                <Send className="size-4" />
-                {sending
-                  ? 'Sending…'
-                  : quote.status === 'sent'
-                    ? 'Resend to client'
-                    : 'Send to client'}
+                <Download className="size-4" />
+                {downloading ? 'Downloading…' : 'Download PDF'}
               </Button>
-            ) : null}
-            <Button
-              type="button"
-              disabled={sending || downloading || pdfLoading}
-              onClick={() => void downloadPdf()}
-            >
-              <Download className="size-4" />
-              {downloading ? 'Downloading…' : 'Download PDF'}
-            </Button>
+            </DisabledHint>
           </>
         }
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={statusVariant(quote.status)}>{quote.status}</Badge>
+        <Badge variant={quoteStatusVariant(quote.status)}>{quoteStatusLabel(quote.status)}</Badge>
         <Badge variant="gold" icon={<Shield className="size-3" />}>
           Client view — internal costs hidden
         </Badge>

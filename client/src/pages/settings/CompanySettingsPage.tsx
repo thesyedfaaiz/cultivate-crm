@@ -532,9 +532,8 @@ export function CompanySettingsPage() {
                     vendor rate counts as old.
                   </p>
                 </div>
-                <Row>
+                <Row className="lg:grid-cols-4">
                   <Field
-                    className="sm:col-span-2"
                     label="Default tax %"
                     htmlFor="default-tax-percent"
                     hint="Fills the tax on a new quote. A quote can still use a different rate, and saving a quote does not change this."

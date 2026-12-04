@@ -47,6 +47,7 @@ import {
   CLIENT_STATUS_OPTIONS,
   CLIENT_TYPE_OPTIONS,
   clientLocationName,
+  clientLocationRefs,
   clientToForm,
   formatClientAddress,
   formToPayload,
@@ -54,7 +55,7 @@ import {
   type ClientRecord,
 } from '../../types/client'
 import { money as projectMoney, type ProjectRecord } from '../../types/project'
-import { money, type QuoteRecord } from '../../types/quote'
+import { money, quoteStatusLabel, quoteStatusVariant, type QuoteRecord } from '../../types/quote'
 import { ClientFormFields } from './ClientFormFields'
 
 function typeBadgeVariant(type: ClientRecord['type']) {
@@ -169,7 +170,9 @@ export function ClientDetailPage() {
     {
       id: 'status',
       header: 'Status',
-      cell: (quote) => <Badge variant="muted">{quote.status}</Badge>,
+      cell: (quote) => (
+        <Badge variant={quoteStatusVariant(quote.status)}>{quoteStatusLabel(quote.status)}</Badge>
+      ),
       className: 'w-36',
     },
     createdAtColumn<QuoteRecord>(),
@@ -322,7 +325,7 @@ export function ClientDetailPage() {
                 <dd className="mt-1 text-sm text-ink">{client.secondaryPhone || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Location</dt>
+                <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Branches</dt>
                 <dd className="mt-1 text-sm text-ink">{clientLocationName(client)}</dd>
               </div>
               <div className="sm:col-span-2">
@@ -440,9 +443,15 @@ export function ClientDetailPage() {
             <ClientFormFields
               form={form}
               locations={locations}
-              locationLabel={
-                client && typeof client.locationId !== 'string' ? client.locationId.name : undefined
-              }
+              locationNames={Object.fromEntries(
+                client
+                  ? clientLocationRefs(client).map((location) =>
+                      typeof location === 'string'
+                        ? [location, 'Current location']
+                        : [location._id, location.name],
+                    )
+                  : [],
+              )}
               onChange={setForm}
               errorFor={editErrors.errorFor}
               clearField={editErrors.clearField}

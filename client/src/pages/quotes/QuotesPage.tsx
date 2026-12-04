@@ -10,6 +10,7 @@ import {
   PageKpis,
   Stack,
   TableName,
+  Tooltip,
   TrimmedDescription,
   crumb,
   type DataTableColumn,
@@ -21,28 +22,12 @@ import { quotesService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
   money,
-  QUOTE_STATUS_OPTIONS,
   quoteClientName,
   quoteProfitOnCostPercent,
+  quoteStatusLabel,
+  quoteStatusVariant,
   type QuoteRecord,
 } from '../../types/quote'
-
-function statusVariant(status: QuoteRecord['status']) {
-  switch (status) {
-    case 'sent':
-    case 'accepted':
-      return 'success' as const
-    case 'pending_approval':
-      return 'warning' as const
-    case 'declined':
-    case 'expired':
-      return 'danger' as const
-    case 'approved':
-      return 'forest' as const
-    default:
-      return 'muted' as const
-  }
-}
 
 export function QuotesPage() {
   const navigate = useNavigate()
@@ -128,20 +113,25 @@ export function QuotesPage() {
     {
       id: 'margin',
       header: 'Profit%',
-      cell: (quote) => (
-        <span className={quote.needsApproval ? 'text-amber-700 dark:text-amber-300' : undefined}>
-          {quoteProfitOnCostPercent(quote).toFixed(1)}%
-        </span>
-      ),
+      cell: (quote) => {
+        const label = `${quoteProfitOnCostPercent(quote).toFixed(1)}%`
+        if (!quote.needsApproval) return label
+        return (
+          <Tooltip
+            content="Low margin or discount is over the limit, so this quote needs approval before it can be sent."
+            label="Needs approval"
+          >
+            <span className="text-amber-700 dark:text-amber-300">{label}</span>
+          </Tooltip>
+        )
+      },
       className: 'w-20 whitespace-nowrap',
     },
     {
       id: 'status',
       header: 'Status',
       cell: (quote) => (
-        <Badge variant={statusVariant(quote.status)}>
-          {QUOTE_STATUS_OPTIONS.find((item) => item.value === quote.status)?.label ?? quote.status}
-        </Badge>
+        <Badge variant={quoteStatusVariant(quote.status)}>{quoteStatusLabel(quote.status)}</Badge>
       ),
       className: 'w-32',
     },

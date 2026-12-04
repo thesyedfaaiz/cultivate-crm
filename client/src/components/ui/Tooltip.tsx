@@ -16,12 +16,14 @@ export function Tooltip({
   label = 'More information',
   side = 'top',
   className,
+  tabIndex,
 }: {
   content: ReactNode
   children?: ReactNode
   label?: string
   side?: Side
   className?: string
+  tabIndex?: number
 }) {
   const tooltipId = useId()
   const anchorRef = useRef<HTMLSpanElement>(null)
@@ -149,7 +151,13 @@ export function Tooltip({
   return (
     <span
       ref={anchorRef}
-      className={cn('inline-flex', className)}
+      tabIndex={tabIndex}
+      className={cn(
+        'inline-flex',
+        tabIndex !== undefined &&
+          'rounded-full focus:outline-none focus-visible:ring-1 focus-visible:ring-forest-500/40',
+        className,
+      )}
       onMouseEnter={() => show(false)}
       onMouseLeave={hide}
       onFocus={() => show(true)}
@@ -176,5 +184,26 @@ export function Tooltip({
       )}
       {bubble}
     </span>
+  )
+}
+
+/**
+ * Explains a disabled control. The control itself ignores the pointer so
+ * hover and keyboard focus land on the wrapper and the tooltip can open.
+ */
+export function DisabledHint({
+  reason,
+  children,
+  className,
+}: {
+  reason?: string | null
+  children: ReactNode
+  className?: string
+}) {
+  if (!reason) return <>{children}</>
+  return (
+    <Tooltip content={reason} tabIndex={0} className={cn('cursor-not-allowed', className)}>
+      <span className={cn('pointer-events-none inline-flex', className)}>{children}</span>
+    </Tooltip>
   )
 }

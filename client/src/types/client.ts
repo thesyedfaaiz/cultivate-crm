@@ -45,6 +45,7 @@ export interface ClientRecord {
   _id: string
   organizationId: string
   locationId: ClientLocationRef | string
+  locationIds?: Array<ClientLocationRef | string>
   name: string
   type: ClientType
   source: ClientSource
@@ -68,7 +69,7 @@ export interface ClientSummary {
 
 export interface ClientFormValues {
   name: string
-  locationId: string
+  locationIds: string[]
   type: ClientType
   source: ClientSource
   status: ClientStatus
@@ -111,7 +112,7 @@ export const CLIENT_STATUS_OPTIONS: Array<{ value: ClientStatus; label: string }
 export function emptyClientForm(locationId = ''): ClientFormValues {
   return {
     name: '',
-    locationId,
+    locationIds: locationId ? [locationId] : [],
     type: 'residential',
     source: 'other',
     status: 'active',
@@ -129,12 +130,28 @@ export function emptyClientForm(locationId = ''): ClientFormValues {
   }
 }
 
+export function clientLocationRefs(client: {
+  locationId?: ClientLocationRef | string | null
+  locationIds?: Array<ClientLocationRef | string> | null
+}) {
+  const listed = (client.locationIds ?? []).filter(Boolean)
+  if (listed.length) return listed
+  return client.locationId ? [client.locationId] : []
+}
+
+export function clientLocationIds(client: {
+  locationId?: ClientLocationRef | string | null
+  locationIds?: Array<ClientLocationRef | string> | null
+}) {
+  return clientLocationRefs(client).map((location) =>
+    typeof location === 'string' ? location : location._id,
+  )
+}
+
 export function clientToForm(client: ClientRecord): ClientFormValues {
-  const locationId =
-    typeof client.locationId === 'string' ? client.locationId : client.locationId._id
   return {
     name: client.name,
-    locationId,
+    locationIds: clientLocationIds(client),
     type: client.type,
     source: client.source,
     status: client.status,
@@ -155,7 +172,7 @@ export function clientToForm(client: ClientRecord): ClientFormValues {
 export function formToPayload(form: ClientFormValues) {
   return {
     name: form.name,
-    locationId: form.locationId,
+    locationIds: form.locationIds,
     type: form.type,
     source: form.source,
     status: form.status,
@@ -203,6 +220,8 @@ export function formatClientAddress(address?: ClientAddress) {
 }
 
 export function clientLocationName(client: ClientRecord) {
-  if (typeof client.locationId === 'string') return '—'
-  return client.locationId?.name ?? '—'
+  const names = clientLocationRefs(client)
+    .map((location) => (typeof location === 'string' ? '' : location.name))
+    .filter(Boolean)
+  return names.join(', ') || '—'
 }

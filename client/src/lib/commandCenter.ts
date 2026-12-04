@@ -1,5 +1,5 @@
 import type { ClientRecord, LatLng } from '../types/client'
-import { addressLatLng, formatClientAddress } from '../types/client'
+import { addressLatLng, clientLocationIds, clientLocationName, formatClientAddress } from '../types/client'
 import type { ContractRecord } from '../types/contract'
 import type { ProjectRecord, ProjectServiceItem, StageStatus } from '../types/project'
 import { projectProgress, serviceStatus } from '../types/project'
@@ -60,13 +60,12 @@ export const HEALTH_META: Record<
 }
 
 function locationName(client: ClientRecord) {
-  if (typeof client.locationId === 'string') return 'Unassigned'
-  return client.locationId?.name ?? 'Unassigned'
+  const name = clientLocationName(client)
+  return name === '—' ? 'Unassigned' : name
 }
 
 function locationId(client: ClientRecord) {
-  if (typeof client.locationId === 'string') return client.locationId
-  return client.locationId?._id ?? 'unassigned'
+  return clientLocationIds(client)[0] ?? 'unassigned'
 }
 
 function typeLabel(type: ClientRecord['type']) {

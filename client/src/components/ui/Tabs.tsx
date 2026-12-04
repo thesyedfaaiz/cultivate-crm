@@ -22,7 +22,7 @@ export function Tabs({
   return (
     <div
       className={cn(
-        'flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:thin]',
+        'flex gap-1 overflow-x-auto border-b border-line',
         className,
       )}
     >
@@ -60,16 +60,20 @@ export function SegmentedControl({
   value,
   onChange,
   className,
+  size = 'md',
 }: {
   items: Array<{ id: string; label: string; icon?: ReactNode }>
   value: string
   onChange: (id: string) => void
   className?: string
+  size?: 'sm' | 'md'
 }) {
+  const compact = size === 'sm'
   return (
     <div
       className={cn(
-        'cultivate-glass-soft flex w-full max-w-full rounded-full p-1 sm:inline-flex sm:w-auto',
+        'cultivate-glass-soft flex max-w-full rounded-full',
+        compact ? 'inline-flex w-fit p-0.5' : 'w-full p-1 sm:inline-flex sm:w-auto',
         className,
       )}
     >
@@ -81,7 +85,10 @@ export function SegmentedControl({
             type="button"
             onClick={() => onChange(item.id)}
             className={cn(
-              'inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition sm:flex-none',
+              'inline-flex cursor-pointer items-center justify-center rounded-full font-semibold transition',
+              compact
+                ? 'px-2.5 py-1 text-xs'
+                : 'flex-1 gap-2 px-4 py-2 text-sm sm:flex-none',
               active
                 ? 'bg-brand text-white shadow-[0_1px_2px_rgba(16,24,40,0.08),0_4px_10px_rgba(0,100,28,0.28)]'
                 : 'text-muted hover:text-ink',

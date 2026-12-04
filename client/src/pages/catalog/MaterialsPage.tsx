@@ -222,6 +222,7 @@ export function MaterialsPage() {
               onChange={(event) => setForm({ ...form, name: event.target.value })}
             />
           </Field>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Default unit" htmlFor="material-unit">
             <Select
               leadingIcon={<Ruler className="size-4" />}
@@ -247,6 +248,7 @@ export function MaterialsPage() {
               onChange={(event) => setForm({ ...form, manualCost: event.target.value })}
             />
           </Field>
+          </div>
           <Toggle
             checked={form.isActive}
             onChange={(isActive) => setForm({ ...form, isActive })}

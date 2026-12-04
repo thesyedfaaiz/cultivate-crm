@@ -37,7 +37,7 @@ export function Breadcrumbs({
   className?: string
 }) {
   return (
-    <nav className={cn('mb-2 text-sm text-muted', className)} aria-label="Breadcrumb">
+    <nav className={cn('mb-1 text-sm text-muted', className)} aria-label="Breadcrumb">
       <ol className="flex flex-wrap items-center">
         {items.map((item, index) => {
           const isLast = index === items.length - 1
@@ -76,6 +76,7 @@ export function PageHeader({
   onRefresh,
   refreshing = false,
   className,
+  meta,
 }: {
   title: string
   description?: string
@@ -85,31 +86,37 @@ export function PageHeader({
   onRefresh?: () => void
   refreshing?: boolean
   className?: string
+  meta?: ReactNode
 }) {
   return (
     <div
       className={cn(
         /* No bottom margin — the parent Stack's gap owns spacing to the next
            section, otherwise the two stack up. */
-        'flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between',
+        'flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between',
         className,
       )}
     >
       <div className="min-w-0">
-        {breadcrumbs?.length ? <Breadcrumbs items={pageCrumbs(...breadcrumbs)} /> : null}
-        <div className="flex items-center gap-3">
+        {breadcrumbs?.length ? (
+          <Breadcrumbs items={pageCrumbs(...breadcrumbs)} className="mb-1" />
+        ) : null}
+        <div className="flex items-center gap-2.5">
           {icon ? (
-            <div className="cultivate-icon-badge size-12 shrink-0 rounded-full border-[1.5px] border-[#8ed99a] bg-[#d6f6da] text-[#0b7a12] dark:border-[#1c8a3c] dark:bg-[#0b7a12]/30 dark:text-[#7dce86]">
+            <div className="cultivate-icon-badge size-9 shrink-0 rounded-full border-[1.5px] border-[#8ed99a] bg-[#d6f6da] text-[#0b7a12] dark:border-[#1c8a3c] dark:bg-[#0b7a12]/30 dark:text-[#7dce86]">
               {icon}
             </div>
           ) : null}
           <div className="min-w-0">
-            <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words text-ink sm:text-[1.85rem]">
-              {title}
-            </h1>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-xl leading-tight font-extrabold tracking-tight break-words text-ink">
+                {title}
+              </h1>
+              {meta}
+            </div>
             {/* Single line by contract — keep copy short; long strings ellipsize. */}
             {description ? (
-              <p className="mt-1 max-w-[72ch] truncate text-sm text-muted" title={description}>
+              <p className="mt-0.5 max-w-[72ch] truncate text-sm text-muted" title={description}>
                 {description}
               </p>
             ) : null}

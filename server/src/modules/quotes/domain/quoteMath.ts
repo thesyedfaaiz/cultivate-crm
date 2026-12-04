@@ -89,6 +89,8 @@ export interface ComputedQuoteLine {
   lowMargin: boolean;
   clientLabel: string;
   clientScope: string;
+  /** Pricing driver used for this line. Persisted so reopen does not flip sell and profit. */
+  marginMode: 'margin_percent' | 'margin_amount' | 'sell';
 }
 
 export interface ComputedQuoteTotals {
@@ -162,10 +164,11 @@ export function computeLine(
     lineCost = base + overheadAmount;
     unitCost = quantity > 0 ? lineCost / quantity : lineCost;
   } else if (input.kind === 'simple') {
-    lineCost = unitCost * quantity + extrasTotal;
+    // Labour is a flat line amount, same as a material line. It does not scale with quantity.
+    lineCost = unitCost * quantity + labourCost + extrasTotal;
   } else {
     // custom: unit cost times quantity, and a missing quantity counts as 1
-    lineCost = unitCost * Math.max(quantity, 1) + extrasTotal;
+    lineCost = unitCost * Math.max(quantity, 1) + labourCost + extrasTotal;
   }
 
   const overheadAmount =
@@ -197,11 +200,12 @@ export function computeLine(
   } else if (marginMode === 'margin_amount') {
     sellBeforeDiscount = lineCost + Math.max(0, input.marginAmount ?? 0);
   } else {
-    targetMarkupPercent = Math.max(0, input.marginPercent ?? 0);
+    const requested = input.marginPercent ?? 0;
+    targetMarkupPercent = Number.isFinite(requested) ? requested : 0;
     sellBeforeDiscount = lineCost * (1 + targetMarkupPercent / 100);
   }
 
-  sellBeforeDiscount = round2(sellBeforeDiscount);
+  sellBeforeDiscount = round2(Math.max(0, sellBeforeDiscount));
 
   let discountAmount = 0;
   if (discountType === 'percent') {
@@ -248,6 +252,7 @@ export function computeLine(
     ...(targetMarkupPercent !== undefined ? { targetMarkupPercent } : {}),
     lowMargin: marginPercent < options.minMarginPercent,
     clientLabel: input.name,
+    marginMode,
     clientScope: clientFacingScope({
       kind: input.kind,
       quantity,

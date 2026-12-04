@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import { controlMetrics, type ControlSize } from './controlSize'
 
 export interface SearchableSelectOption {
   value: string
@@ -27,6 +28,8 @@ export function SearchableSelect({
   invalid = false,
   leadingIcon,
   className,
+  size = 'md',
+  variant = 'select',
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
 }: {
@@ -43,9 +46,16 @@ export function SearchableSelect({
   invalid?: boolean
   leadingIcon?: ReactNode
   className?: string
+  size?: ControlSize
+  /**
+   * `select` is a closed control that opens a searchable menu.
+   * `field` is the search box itself: typing filters the list, and choosing a row calls onChange.
+   */
+  variant?: 'select' | 'field'
   'aria-invalid'?: boolean
   'aria-describedby'?: string
 }) {
+  const metrics = controlMetrics[size]
   const listId = useId()
   const anchorRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -76,10 +86,10 @@ export function SearchableSelect({
   }, [query, open])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || variant === 'field') return
     const handle = window.setTimeout(() => searchRef.current?.focus(), 0)
     return () => window.clearTimeout(handle)
-  }, [open])
+  }, [open, variant])
 
   useLayoutEffect(() => {
     if (!open) return
@@ -94,7 +104,7 @@ export function SearchableSelect({
       setPosition({
         top: openUp ? rect.top - 4 : rect.bottom + 4,
         left: rect.left,
-        width: Math.max(rect.width, 220),
+        width: Math.max(rect.width, variant === 'field' ? 280 : 220),
         openUp,
       })
     }
@@ -106,7 +116,7 @@ export function SearchableSelect({
       window.removeEventListener('scroll', place, true)
       window.removeEventListener('resize', place)
     }
-  }, [open, visible.length])
+  }, [open, variant, visible.length])
 
   useEffect(() => {
     if (!open) return
@@ -145,20 +155,31 @@ export function SearchableSelect({
   function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
+      if (!open) {
+        setOpen(true)
+        setActive(0)
+        return
+      }
       if (!visible.length) return
       setActive((current) => (current + 1) % visible.length)
       return
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault()
+      if (!open) {
+        setOpen(true)
+        setActive(0)
+        return
+      }
       if (!visible.length) return
       setActive((current) => (current <= 0 ? visible.length - 1 : current - 1))
       return
     }
     if (event.key === 'Enter') {
       event.preventDefault()
+      if (!open) return
       const option = visible[active]
-      if (option) choose(option.value)
+      if (option?.value) choose(option.value)
       return
     }
     if (event.key === 'Escape') {
@@ -184,6 +205,7 @@ export function SearchableSelect({
             }}
             className="fixed z-[80] overflow-hidden rounded-[14px] border border-line bg-cream-50 text-ink shadow-[0_18px_40px_rgba(21,32,24,0.28)]"
           >
+            {variant === 'field' ? null : (
             <div className="border-b border-line p-2">
               <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
@@ -202,6 +224,7 @@ export function SearchableSelect({
                 />
               </div>
             </div>
+            )}
             <div className="max-h-60 overflow-auto py-1">
               {visible.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-muted">{emptyText}</p>
@@ -255,38 +278,90 @@ export function SearchableSelect({
 
   return (
     <div ref={anchorRef} className={cn('relative w-full', className)}>
-      <button
-        id={id}
-        type="button"
-        disabled={disabled}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-invalid={invalid || ariaInvalid || undefined}
-        aria-describedby={ariaDescribedBy}
-        onClick={() => {
-          if (disabled) return
-          setOpen((current) => !current)
-          if (open) setQuery('')
-        }}
-        className={cn(
-          'cultivate-field flex h-11 w-full cursor-pointer items-center rounded-[14px] pr-10 text-left text-sm disabled:cursor-not-allowed',
-          leadingIcon ? 'pl-10' : 'pl-3.5',
-        )}
-      >
-        {leadingIcon ? (
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80">
-            {leadingIcon}
-          </span>
-        ) : null}
-        <span className={cn('truncate', !selected && 'text-muted')}>{selected?.label ?? placeholder}</span>
-      </button>
-      <ChevronDown
-        className={cn(
-          'pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted transition',
-          open && 'rotate-180',
-        )}
-      />
+      {variant === 'field' ? (
+        <>
+          <Search
+            className={cn(
+              'pointer-events-none absolute top-1/2 z-10 size-4 -translate-y-1/2 text-muted',
+              metrics.iconLeft,
+            )}
+          />
+          <input
+            ref={searchRef}
+            id={id}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
+            aria-invalid={invalid || ariaInvalid || undefined}
+            aria-describedby={ariaDescribedBy}
+            disabled={disabled}
+            value={query}
+            placeholder={placeholder}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setOpen(true)
+            }}
+            onFocus={() => {
+              if (!disabled) setOpen(true)
+            }}
+            onKeyDown={onSearchKeyDown}
+            className={cn(
+              'cultivate-field w-full disabled:cursor-not-allowed',
+              metrics.frame,
+              metrics.padX,
+              metrics.padLeft,
+            )}
+          />
+        </>
+      ) : (
+        <>
+          <button
+            id={id}
+            type="button"
+            disabled={disabled}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-invalid={invalid || ariaInvalid || undefined}
+            aria-describedby={ariaDescribedBy}
+            onClick={() => {
+              if (disabled) return
+              setOpen((current) => !current)
+              if (open) setQuery('')
+            }}
+            className={cn(
+              'cultivate-field flex w-full cursor-pointer items-center text-left disabled:cursor-not-allowed',
+              metrics.frame,
+              metrics.padX,
+              metrics.padRight,
+              leadingIcon && metrics.padLeft,
+            )}
+          >
+            {leadingIcon ? (
+              <span
+                className={cn(
+                  'pointer-events-none absolute top-1/2 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80',
+                  metrics.iconLeft,
+                )}
+              >
+                {leadingIcon}
+              </span>
+            ) : null}
+            <span className={cn('truncate', !selected && 'text-muted')}>{selected?.label ?? placeholder}</span>
+          </button>
+          <ChevronDown
+            className={cn(
+              'pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 text-muted transition',
+              metrics.iconRight,
+              open && 'rotate-180',
+            )}
+          />
+        </>
+      )}
       {menu}
     </div>
   )

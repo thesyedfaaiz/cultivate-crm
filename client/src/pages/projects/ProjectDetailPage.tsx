@@ -1377,8 +1377,7 @@ export function ProjectDetailPage() {
                   onChange={(event) => setTargetCompletionDate(event.target.value)}
                 />
               </Field>
-            </div>
-            {canAssign && canPickPeople ? (
+              {canAssign && canPickPeople ? (
               <Field label="Site supervisor" htmlFor="project-supervisor">
                 <Select
                   leadingIcon={<Users className="size-4" />}
@@ -1396,6 +1395,7 @@ export function ProjectDetailPage() {
                 </Select>
               </Field>
             ) : null}
+            </div>
             <Field label="Notes" htmlFor="project-notes">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}

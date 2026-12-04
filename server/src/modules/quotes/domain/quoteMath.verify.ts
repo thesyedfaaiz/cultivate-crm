@@ -635,6 +635,79 @@ section('14. Multi-line quote sanity (worked example for TL)');
   assert('grand total', nearly(t.grandTotal, 2454.24), `got ${t.grandTotal}`);
 }
 
+section('15. Outdoor price bar: cost + labour is the profit base, and sell and profit round-trip');
+{
+  const fromProfit = computeLine(
+    {
+      kind: 'simple',
+      name: 'Planting',
+      quantity: 1,
+      unitCost: 3000,
+      labourCost: 350,
+      marginMode: 'margin_percent',
+      marginPercent: 30,
+    },
+    opts,
+  );
+  assert('cost + labour total', nearly(fromProfit.lineCost, 3350), `got ${fromProfit.lineCost}`);
+  assert('30% profit sets sell to 4355', nearly(fromProfit.sellBeforeDiscount, 4355), `got ${fromProfit.sellBeforeDiscount}`);
+  assert('stored driver is profit', fromProfit.marginMode === 'margin_percent');
+  assert('target stays 30', nearly(fromProfit.targetMarkupPercent ?? -1, 30));
+
+  const fromSell = computeLine(
+    {
+      kind: 'simple',
+      name: 'Planting',
+      quantity: 1,
+      unitCost: 3000,
+      labourCost: 350,
+      marginMode: 'sell',
+      sellTotal: 4355,
+    },
+    opts,
+  );
+  assert('sell 4355 keeps the total', nearly(fromSell.lineCost, 3350));
+  assert('sell 4355 sets profit to 30%', nearly(fromSell.marginPercent, 30), `got ${fromSell.marginPercent}`);
+  assert('stored driver is sell', fromSell.marginMode === 'sell');
+  assert('sell mode does not store a target', fromSell.targetMarkupPercent === undefined);
+
+  const scaled = computeLine(
+    {
+      kind: 'simple',
+      name: 'Planting',
+      quantity: 3,
+      unitCost: 100,
+      labourCost: 50,
+      extras: [{ label: 'Travel', amount: 25 }],
+      marginMode: 'margin_percent',
+      marginPercent: 30,
+    },
+    opts,
+  );
+  // direct 300 + labour 50 + travel 25 = 375; sell = 375 * 1.3 = 487.5
+  assert('labour stays flat when quantity changes', nearly(scaled.lineCost, 375), `got ${scaled.lineCost}`);
+  assert('profit still applies to the full total', nearly(scaled.sellBeforeDiscount, 487.5), `got ${scaled.sellBeforeDiscount}`);
+
+  const loss = computeLine(
+    {
+      kind: 'simple',
+      name: 'Planting',
+      quantity: 1,
+      unitCost: 100,
+      labourCost: 0,
+      marginMode: 'margin_percent',
+      marginPercent: -25,
+    },
+    opts,
+  );
+  assert('negative profit lowers sell', nearly(loss.sellBeforeDiscount, 75), `got ${loss.sellBeforeDiscount}`);
+  assert('negative profit is stored', nearly(loss.targetMarkupPercent ?? 0, -25));
+
+  notes.push(
+    'Simple and custom line cost includes flat labour. Profit % is on that full cost (plus extras, and overhead on recipe lines). Sell and profit are two drivers of the same total.',
+  );
+}
+
 // Summary
 console.log('\n==============================');
 console.log(`Results: ${passed} passed, ${failed} failed`);

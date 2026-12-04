@@ -22,9 +22,11 @@ const buttonVariants = cva(
           'rounded-none bg-transparent p-0 font-medium text-gold-700 underline-offset-4 hover:underline dark:text-gold-300',
       },
       size: {
+        xs: 'h-7 gap-1 px-2.5 text-xs',
         sm: 'h-9 px-3.5 text-sm',
         md: 'h-11 px-5 text-sm',
         lg: 'h-12 px-6 text-[15px]',
+        xl: 'h-14 px-7 text-base',
         icon: 'size-9 rounded-full p-0',
         'icon-sm': 'size-8 rounded-full p-0',
       },

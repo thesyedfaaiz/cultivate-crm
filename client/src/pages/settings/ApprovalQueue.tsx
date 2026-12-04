@@ -134,7 +134,7 @@ export function ApprovalQueue({
       id: 'margin',
       header: 'Profit%',
       className: 'w-24',
-      cell: (quote) => `${Math.round(quoteProfitOnCostPercent(quote))}%`,
+      cell: (quote) => `${quoteProfitOnCostPercent(quote).toFixed(1)}%`,
     },
     createdAtColumn<QuoteRecord>(),
     {

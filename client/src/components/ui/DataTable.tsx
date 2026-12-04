@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { Skeleton } from './Skeleton'
 import { Pagination, type PaginationProps } from './Pagination'
@@ -32,6 +33,13 @@ export function DataTable<T>({
    * Pass fit={false} only for rare wide builder tables that must scroll.
    */
   fit = true,
+  compact = false,
+  bodyScroll = false,
+  renderExpanded,
+  expandedId = null,
+  onExpandedChange,
+  /** When true, clicking the row toggles the detail panel. The chevron always toggles. */
+  expandOnRowClick = false,
 }: {
   columns: Array<DataTableColumn<T>>
   data: T[]
@@ -48,36 +56,69 @@ export function DataTable<T>({
   onToggleRow?: (id: string, checked: boolean) => void
   pagination?: PaginationProps
   fit?: boolean
+  /** Shorter rows and less cell padding. */
+  compact?: boolean
+  /** Fill the parent and scroll rows inside the table. The header stays put. */
+  bodyScroll?: boolean
+  /** Detail panel rendered under a row. Presence of this prop enables the expand column. */
+  renderExpanded?: (row: T) => ReactNode
+  expandedId?: string | null
+  onExpandedChange?: (id: string | null, row: T | null) => void
+  expandOnRowClick?: boolean
 }) {
+  const expandable = Boolean(renderExpanded)
   const allSelected = Boolean(data.length && selectedIds && selectedIds.length === data.length)
-  const colSpan = columns.length + (selectable ? 1 : 0)
+  const colSpan = columns.length + (selectable ? 1 : 0) + (expandable ? 1 : 0)
+
+  function toggleExpanded(id: string, row: T) {
+    const next = expandedId === id ? null : id
+    onExpandedChange?.(next, next ? row : null)
+  }
   const showSkeleton = loading && data.length === 0
   const skeletonRows = 6
   // Fit still needs roomy left/right padding so edge columns aren't flush to the shell.
-  const cellPad = fit ? 'px-5 py-3.5' : 'px-4 py-3.5'
+  const cellPad = compact ? 'px-3 py-1.5' : fit ? 'px-5 py-3.5' : 'px-4 py-3.5'
   const columnCount = columns.length
+  const edgeStart = compact ? 'pl-3.5' : 'pl-6'
+  const edgeEnd = compact ? 'pr-3.5' : 'pr-6'
 
   function edgeClass(index: number) {
     if (!fit) return undefined
-    if (index === 0 && !selectable) return 'pl-6'
-    if (index === columnCount - 1) return 'pr-6'
+    if (index === 0 && !selectable) return edgeStart
+    if (index === columnCount - 1) return edgeEnd
     return undefined
   }
 
   return (
-    <div className={cn('w-full min-w-0 space-y-3', className)}>
+    <div
+      className={cn(
+        'w-full min-w-0',
+        bodyScroll ? 'flex min-h-0 flex-1 flex-col' : compact ? 'space-y-2' : 'space-y-3',
+        className,
+      )}
+    >
       {toolbar ? <div className="min-w-0">{toolbar}</div> : null}
 
       <div
-        className={cn('cultivate-table-shell', !showSkeleton && 'cultivate-reveal')}
+        className={cn(
+          'cultivate-table-shell',
+          bodyScroll && 'flex min-h-0 flex-1 flex-col',
+          !showSkeleton && 'cultivate-reveal',
+        )}
         aria-busy={showSkeleton}
       >
-        <div className={cn('cultivate-table-scroll', fit && 'cultivate-table-fit')}>
-          <table className="text-sm">
+        <div
+          className={cn(
+            'cultivate-table-scroll',
+            fit && 'cultivate-table-fit',
+            bodyScroll && 'min-h-0 flex-1 overflow-y-auto',
+          )}
+        >
+          <table className={compact ? 'text-[13px]' : 'text-sm'}>
             <thead>
               <tr className="cultivate-table-head text-left text-white">
                 {selectable ? (
-                  <th className={cn('w-12', cellPad, fit && 'pl-6')}>
+                  <th className={cn('w-12', cellPad, fit && edgeStart)}>
                     <Toggle
                       size="sm"
                       checked={allSelected}
@@ -85,6 +126,12 @@ export function DataTable<T>({
                       onChange={(checked) => onToggleAll?.(checked)}
                     />
                   </th>
+                ) : null}
+                {expandable ? (
+                  <th
+                    className={cn('w-10', cellPad)}
+                    aria-label="Expand"
+                  />
                 ) : null}
                 {columns.map((column, index) => (
                   <th
@@ -107,7 +154,12 @@ export function DataTable<T>({
                 Array.from({ length: skeletonRows }, (_, rowIndex) => (
                   <tr key={`skeleton-${rowIndex}`} className="cultivate-glass-row">
                     {selectable ? (
-                      <td className={cn(cellPad, fit && 'pl-6')}>
+                      <td className={cn(cellPad, fit && edgeStart)}>
+                        <Skeleton className="size-4 rounded" />
+                      </td>
+                    ) : null}
+                    {expandable ? (
+                      <td className={cellPad}>
                         <Skeleton className="size-4 rounded" />
                       </td>
                     ) : null}
@@ -133,45 +185,85 @@ export function DataTable<T>({
                 data.map((row, rowIndex) => {
                   const id = getRowId(row)
                   const selected = selectedIds?.includes(id)
+                  const isExpanded = expandable && expandedId === id
+                  const interactive = Boolean(onRowClick || (expandable && expandOnRowClick))
                   return (
-                    <tr
-                      key={id}
-                      className={cn(
-                        'border-b border-line transition last:border-b-0',
-                        rowIndex % 2 === 0 ? 'cultivate-glass-row' : 'cultivate-glass-row-alt',
-                        onRowClick && 'cursor-pointer hover:bg-forest-500/8',
-                        selected && 'bg-gold-500/15 dark:bg-gold-500/20',
-                      )}
-                      onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    >
-                      {selectable ? (
-                        <td
-                          className={cn(cellPad, fit && 'pl-6')}
-                          onClick={(event) => event.stopPropagation()}
+                    <Fragment key={id}>
+                      <tr
+                        className={cn(
+                          'border-b border-line transition',
+                          !isExpanded && 'last:border-b-0',
+                          rowIndex % 2 === 0 ? 'cultivate-glass-row' : 'cultivate-glass-row-alt',
+                          interactive && 'cursor-pointer hover:bg-forest-500/8',
+                          selected && 'bg-gold-500/15 dark:bg-gold-500/20',
+                          isExpanded && 'bg-forest-500/8',
+                        )}
+                        onClick={
+                          onRowClick
+                            ? () => onRowClick(row)
+                            : expandable && expandOnRowClick
+                              ? () => toggleExpanded(id, row)
+                              : undefined
+                        }
+                      >
+                        {selectable ? (
+                          <td
+                            className={cn(cellPad, fit && edgeStart)}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <Toggle
+                              size="sm"
+                              checked={Boolean(selected)}
+                              onChange={(checked) => onToggleRow?.(id, checked)}
+                            />
+                          </td>
+                        ) : null}
+                        {expandable ? (
+                          <td className={cn(cellPad, 'w-10')}>
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-label={isExpanded ? 'Collapse row' : 'Expand row'}
+                              className="inline-flex size-7 items-center justify-center rounded-lg text-forest-800 hover:bg-forest-500/10 dark:text-forest-100"
+                              onClick={(event) => {
+                                event.preventDefault()
+                                event.stopPropagation()
+                                toggleExpanded(id, row)
+                              }}
+                            >
+                              <ChevronRight
+                                className={cn('size-4 transition', isExpanded && 'rotate-90')}
+                              />
+                            </button>
+                          </td>
+                        ) : null}
+                        {columns.map((column, index) => (
+                          <td
+                            key={column.id}
+                            className={cn(
+                              cellPad,
+                              'align-middle',
+                              // Last column is usually actions; keep it visible inside the clipped shell.
+                              fit && index < columnCount - 1 && 'overflow-hidden',
+                              edgeClass(index),
+                              column.className,
+                            )}
+                          >
+                            {column.cell(row)}
+                          </td>
+                        ))}
+                      </tr>
+                      {isExpanded && renderExpanded ? (
+                        <tr
+                          data-expanded-row={id}
+                          className="border-b border-line bg-forest-500/[0.04] last:border-b-0"
                         >
-                          <Toggle
-                            size="sm"
-                            checked={Boolean(selected)}
-                            onChange={(checked) => onToggleRow?.(id, checked)}
-                          />
-                        </td>
+                          <td colSpan={colSpan} className="p-0">
+                            <div className={compact ? 'px-3 py-2' : 'px-4 py-3'}>{renderExpanded(row)}</div>
+                          </td>
+                        </tr>
                       ) : null}
-                      {columns.map((column, index) => (
-                        <td
-                          key={column.id}
-                          className={cn(
-                            cellPad,
-                            'align-middle',
-                            // Last column is usually actions; keep it visible inside the clipped shell.
-                            fit && index < columnCount - 1 && 'overflow-hidden',
-                            edgeClass(index),
-                            column.className,
-                          )}
-                        >
-                          {column.cell(row)}
-                        </td>
-                      ))}
-                    </tr>
+                    </Fragment>
                   )
                 })
               )}

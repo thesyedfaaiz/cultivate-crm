@@ -88,6 +88,7 @@ export class PermissionResolver {
     permissionKey: string,
     options?: {
       locationId?: string;
+      locationIds?: string[];
       assignedUserIds?: string[];
       ownerUserId?: string;
     },
@@ -102,13 +103,17 @@ export class PermissionResolver {
     }
 
     if (grant.scope === 'location') {
-      if (!options?.locationId) {
+      const locationIds = [
+        ...(options?.locationId ? [options.locationId] : []),
+        ...(options?.locationIds ?? []),
+      ];
+      if (locationIds.length === 0) {
         throw AppError.forbidden('Location context required');
       }
       if (ctx.locationIds.length === 0) {
         return;
       }
-      if (!ctx.locationIds.includes(options.locationId)) {
+      if (!locationIds.some((id) => ctx.locationIds.includes(id))) {
         throw AppError.forbidden('Outside assigned locations');
       }
       return;

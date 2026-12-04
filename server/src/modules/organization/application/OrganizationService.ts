@@ -310,7 +310,10 @@ export class OrganizationService {
 
     const orgFilter = { organizationId: actor.organizationId, deletedAt: null };
     const [clients, members, quotes, projects, contracts] = await Promise.all([
-      ClientModel.countDocuments({ ...orgFilter, locationId: location._id }),
+      ClientModel.countDocuments({
+        ...orgFilter,
+        $or: [{ locationId: location._id }, { locationIds: location._id }],
+      }),
       MembershipModel.countDocuments({
         organizationId: actor.organizationId,
         locationIds: location._id,

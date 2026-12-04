@@ -72,7 +72,7 @@ const lineSchema = z.object({
   discountType: z.enum(['none', 'percent', 'amount']).optional(),
   discountValue: z.number().min(0).optional(),
   marginMode: z.enum(['margin_percent', 'margin_amount', 'sell']).optional(),
-  marginPercent: z.number().min(0).optional(),
+  marginPercent: z.number().optional(),
   marginAmount: z.number().min(0).optional(),
   sellTotal: z.number().min(0).optional(),
 });
@@ -452,6 +452,7 @@ export class QuoteService {
         ...(line.targetMarkupPercent !== undefined
           ? { targetMarkupPercent: line.targetMarkupPercent }
           : {}),
+        marginMode: line.marginMode,
         lowMargin: line.lowMargin,
         clientLabel: line.clientLabel,
         clientScope: line.clientScope,
@@ -729,10 +730,10 @@ export class QuoteService {
       locationId: String(quote.locationId),
     });
     if (['accepted', 'declined'].includes(quote.status)) {
-      throw AppError.badRequest('Accepted or declined quotes cannot be sent again');
+      throw AppError.badRequest('Accepted or declined quotes cannot be sent again.');
     }
     if (quote.needsApproval && quote.status === 'pending_approval') {
-      throw AppError.badRequest('Quote needs approval before sending');
+      throw AppError.badRequest('Quote needs approval before sending.');
     }
     if (quote.designAvailable === false) {
       await assertDesignServicePresent(actor.organizationId, quote.lines);
@@ -749,7 +750,9 @@ export class QuoteService {
       .lean();
     const clientEmail = client?.email?.trim();
     if (!clientEmail) {
-      throw AppError.badRequest('Add an email on the client before sending this quote.');
+      throw AppError.badRequest(
+        `${client?.name?.trim() || 'This client'} has no email. Add an email on the client before sending.`,
+      );
     }
     const brand = getDocumentBrand(quote.workType);
     const company = brand.displayName;

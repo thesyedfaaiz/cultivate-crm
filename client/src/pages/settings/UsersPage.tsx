@@ -359,7 +359,7 @@ export function UsersPage() {
               </Select>
             </Field>
           </Row>
-          <Row>
+          <Row className="sm:grid-cols-3">
             <Field label="First name" htmlFor="firstName">
               <Input
                 leadingIcon={<User className="size-4" />}
@@ -376,16 +376,16 @@ export function UsersPage() {
                 onChange={(event) => setForm({ ...form, lastName: event.target.value })}
               />
             </Field>
+            <Field label="Phone number" htmlFor="phone">
+              <Input
+                leadingIcon={<Phone className="size-4" />}
+                id="phone"
+                type="tel"
+                value={form.phone}
+                onChange={(event) => setForm({ ...form, phone: event.target.value })}
+              />
+            </Field>
           </Row>
-          <Field label="Phone number" htmlFor="phone">
-            <Input
-              leadingIcon={<Phone className="size-4" />}
-              id="phone"
-              type="tel"
-              value={form.phone}
-              onChange={(event) => setForm({ ...form, phone: event.target.value })}
-            />
-          </Field>
           <Stack>
             <span className="text-sm text-muted">Assign locations</span>
             <Row>

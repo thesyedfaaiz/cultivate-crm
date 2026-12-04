@@ -380,8 +380,8 @@ export function VendorFormPage() {
       />
       <form id="vendor-form" className="cultivate-reveal space-y-5" onSubmit={onSubmit}>
         {formError ? <Alert variant="error">{formError}</Alert> : null}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Vendor name" htmlFor="vendor-name" requiredMark className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label="Vendor name" htmlFor="vendor-name" requiredMark>
               <Input
                 leadingIcon={<Store className="size-4" />}
                 id="vendor-name"
@@ -432,7 +432,6 @@ export function VendorFormPage() {
               label="Delivery charge"
               htmlFor="vendor-freight"
               hint="Added once on a quote line when any material uses this vendor."
-              className="sm:col-span-2"
             >
               <Input
                 leadingIcon={<DollarSign className="size-4" />}
@@ -445,7 +444,7 @@ export function VendorFormPage() {
                 onChange={(event) => setForm({ ...form, freightAmount: event.target.value })}
               />
             </Field>
-            <Field label="Notes" htmlFor="vendor-notes" className="sm:col-span-2">
+            <Field label="Notes" htmlFor="vendor-notes" className="sm:col-span-2 lg:col-span-4">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
                 id="vendor-notes"
@@ -454,7 +453,7 @@ export function VendorFormPage() {
                 onChange={(event) => setForm({ ...form, notes: event.target.value })}
               />
             </Field>
-            <div className="space-y-3 sm:col-span-2">
+            <div className="space-y-3 sm:col-span-2 lg:col-span-4">
               <DataTable
                 columns={columns}
                 data={form.rates}

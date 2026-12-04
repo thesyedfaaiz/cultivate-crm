@@ -1,8 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import { controlMetrics, type ControlSize } from './controlSize'
 
 export interface MultiSelectOption {
   value: string
@@ -19,10 +20,12 @@ export function MultiSelect({
   onChange,
   options,
   placeholder = 'Select',
+  leadingIcon,
   minSelected = 0,
   disabled = false,
   invalid = false,
   className,
+  size = 'md',
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
 }: {
@@ -31,13 +34,16 @@ export function MultiSelect({
   onChange: (next: string[]) => void
   options: MultiSelectOption[]
   placeholder?: string
+  leadingIcon?: ReactNode
   minSelected?: number
   disabled?: boolean
   invalid?: boolean
   className?: string
+  size?: ControlSize
   'aria-invalid'?: boolean
   'aria-describedby'?: string
 }) {
+  const metrics = controlMetrics[size]
   const listId = useId()
   const anchorRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -192,13 +198,30 @@ export function MultiSelect({
           setOpen((current) => !current)
         }}
         onKeyDown={onTriggerKeyDown}
-        className="cultivate-field flex h-11 w-full cursor-pointer items-center rounded-[14px] pr-10 pl-3.5 text-left text-sm disabled:cursor-not-allowed"
+        className={cn(
+          'cultivate-field flex w-full cursor-pointer items-center text-left disabled:cursor-not-allowed',
+          metrics.frame,
+          metrics.padX,
+          leadingIcon && metrics.padLeft,
+          metrics.padRight,
+        )}
       >
+        {leadingIcon ? (
+          <span
+            className={cn(
+              'pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 text-forest-700/75 dark:text-forest-300/80',
+              metrics.iconLeft,
+            )}
+          >
+            {leadingIcon}
+          </span>
+        ) : null}
         <span className={cn('truncate', selected.length === 0 && 'text-muted')}>{summary}</span>
       </button>
       <ChevronDown
         className={cn(
-          'pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted transition',
+          'pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 text-muted transition',
+          metrics.iconRight,
           open && 'rotate-180',
         )}
       />

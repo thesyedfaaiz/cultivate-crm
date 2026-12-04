@@ -4,6 +4,7 @@ import {
   Field,
   Input,
   MapPicker,
+  MultiSelect,
   Row,
   Select,
   Textarea,
@@ -20,30 +21,29 @@ import type { AuthLocation } from '../../types/auth'
 export function ClientFormFields({
   form,
   locations,
-  locationLabel,
+  locationNames,
   onChange,
   errorFor,
   clearField,
 }: {
   form: ClientFormValues
   locations: AuthLocation[]
-  locationLabel?: string
+  locationNames?: Record<string, string>
   onChange: (next: ClientFormValues) => void
   errorFor?: (...names: string[]) => string | undefined
   clearField?: (...names: string[]) => void
 }) {
   const formRef = useRef(form)
   formRef.current = form
-  const locationChoices =
-    !form.locationId || locations.some((location) => location.id === form.locationId)
-      ? locations
-      : [
-          ...locations,
-          {
-            id: form.locationId,
-            name: locationLabel && locationLabel !== '—' ? locationLabel : 'Current location',
-          },
-        ]
+  const locationChoices: AuthLocation[] = [
+    ...locations,
+    ...form.locationIds
+      .filter((id) => !locations.some((location) => location.id === id))
+      .map((id) => ({
+        id,
+        name: locationNames?.[id] || 'Current location',
+      })),
+  ]
 
   function update<K extends keyof ClientFormValues>(
     key: K,
@@ -142,28 +142,23 @@ export function ClientFormFields({
             ))}
           </Select>
         </Field>
-        <Field label="Assigned Branch" htmlFor="client-location" requiredMark error={err('locationId')}>
-          <Select
+        <Field label="Assigned branches" htmlFor="client-location" requiredMark error={err('locationIds', 'locationId')}>
+          <MultiSelect
             leadingIcon={<MapPin className="size-4" />}
             id="client-location"
-            required
-            value={form.locationId}
-            onChange={(event) => update('locationId', event.target.value)}
-          >
-            <option value="" disabled>
-              Select location
-            </option>
-            {locationChoices.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name}
-                {location.city ? ` · ${location.city}` : ''}
-              </option>
-            ))}
-          </Select>
+            minSelected={1}
+            placeholder="Select branches"
+            value={form.locationIds}
+            onChange={(locationIds) => update('locationIds', locationIds)}
+            options={locationChoices.map((location) => ({
+              value: location.id,
+              label: location.city ? `${location.name} · ${location.city}` : location.name,
+            }))}
+          />
         </Field>
       </Row>
 
-      <Row>
+      <Row className="sm:grid-cols-3">
         <Field label="Email" htmlFor="client-email" error={err('email')}>
           <Input
             leadingIcon={<Mail className="size-4" />}
@@ -183,21 +178,21 @@ export function ClientFormFields({
             placeholder="+1 …"
           />
         </Field>
+        <Field
+          label="Secondary phone"
+          htmlFor="client-secondary-phone"
+          error={err('secondaryPhone')}
+        >
+          <Input
+            leadingIcon={<Phone className="size-4" />}
+            id="client-secondary-phone"
+            value={form.secondaryPhone}
+            onChange={(event) => update('secondaryPhone', event.target.value)}
+          />
+        </Field>
       </Row>
 
-      <Field
-        label="Secondary phone"
-        htmlFor="client-secondary-phone"
-        error={err('secondaryPhone')}
-      >
-        <Input
-          leadingIcon={<Phone className="size-4" />}
-          id="client-secondary-phone"
-          value={form.secondaryPhone}
-          onChange={(event) => update('secondaryPhone', event.target.value)}
-        />
-      </Field>
-
+      <Row>
       <Field
         label="Address"
         htmlFor="client-address-line1"
@@ -227,7 +222,8 @@ export function ClientFormFields({
           }
         />
       </Field>
-      <Row>
+      </Row>
+      <Row className="sm:grid-cols-3">
         <Field label="City" htmlFor="client-city" error={err('city', 'address.city')}>
           <Input
             leadingIcon={<MapPin className="size-4" />}

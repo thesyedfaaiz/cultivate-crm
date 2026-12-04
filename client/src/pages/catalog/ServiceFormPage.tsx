@@ -587,8 +587,8 @@ export function ServiceFormPage() {
       />
       <form id="service-form" className="cultivate-reveal space-y-5" onSubmit={onSubmit}>
         {formError ? <Alert variant="error">{formError}</Alert> : null}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Service name" htmlFor="service-name" requiredMark className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label="Service name" htmlFor="service-name" requiredMark>
               <Input
                 leadingIcon={<Wrench className="size-4" />}
                 id="service-name"
@@ -635,7 +635,7 @@ export function ServiceFormPage() {
               </Field>
             ) : null}
             {lumpService ? (
-              <p className="text-sm text-muted sm:col-span-2">
+              <p className="self-end pb-2 text-sm text-muted sm:col-span-2">
                 {selectedWork?.label} is one lump sum: one cost and one sell price. The unit is LS.
               </p>
             ) : (
@@ -655,7 +655,7 @@ export function ServiceFormPage() {
               </Field>
             )}
             {lumpService ? null : (
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2 lg:col-span-4">
               <p className="mb-1.5 text-sm font-medium text-ink">Pricing mode</p>
               <SegmentedControl
                 items={PRICING_MODE_OPTIONS.map((option) => ({
@@ -675,7 +675,10 @@ export function ServiceFormPage() {
             )}
             {lumpService || form.pricingMode === 'simple' ? (
               <>
-                <Field label={lumpService ? 'Lump cost' : 'Cost price'} htmlFor="service-cost">
+                <Field
+                  label={lumpService ? 'Cost' : 'Cost price'}
+                  htmlFor="service-cost"
+                >
                   <Input
                     leadingIcon={<DollarSign className="size-4" />}
                     id="service-cost"
@@ -687,7 +690,11 @@ export function ServiceFormPage() {
                     onChange={(event) => setForm({ ...form, costPrice: event.target.value })}
                   />
                 </Field>
-                <Field label={lumpService ? 'Lump sell' : 'Sell price'} htmlFor="service-sell" requiredMark>
+                <Field
+                  label={lumpService ? 'Sell' : 'Sell price'}
+                  htmlFor="service-sell"
+                  requiredMark
+                >
                   <Input
                     leadingIcon={<DollarSign className="size-4" />}
                     id="service-sell"
@@ -703,7 +710,7 @@ export function ServiceFormPage() {
               </>
             ) : null}
             {!lumpService && form.pricingMode === 'material' ? (
-              <div className="space-y-3 sm:col-span-2">
+              <div className="space-y-3 sm:col-span-2 lg:col-span-4">
                 <DataTable
                   columns={columns}
                   data={form.recipe}
@@ -717,7 +724,7 @@ export function ServiceFormPage() {
                 </Button>
               </div>
             ) : null}
-            <div className="space-y-3 sm:col-span-2">
+            <div className="space-y-3 sm:col-span-2 lg:col-span-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-ink">Stages</span>
                 <span className="text-sm text-muted">
@@ -739,7 +746,7 @@ export function ServiceFormPage() {
                 Weights are the share of this service only (they must add up to 100). A finished stage adds its weight to the service. On a project, every service counts equally — two services means each is half of project progress. Leave stages empty and the project starts with one stage named after the service.
               </p>
             </div>
-            <Field label="Description" htmlFor="service-description" className="sm:col-span-2">
+            <Field label="Description" htmlFor="service-description" className="sm:col-span-2 lg:col-span-4">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
                 id="service-description"
@@ -909,7 +916,7 @@ export function ServiceFormPage() {
                 service uses.
               </Alert>
             ) : null}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Field
                 label="Qty per service unit"
                 htmlFor="recipe-qty"
@@ -942,7 +949,6 @@ export function ServiceFormPage() {
                   label="Recipe cost override"
                   htmlFor="recipe-cost"
                   hint="Optional. Defaults from the material; used when the quote has no vendor rate."
-                  className="sm:col-span-2"
                 >
                   <Input
                     leadingIcon={<DollarSign className="size-4" />}

@@ -11,6 +11,7 @@ const clientSchema = new Schema(
   {
     organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     locationId: { type: Schema.Types.ObjectId, ref: 'Location', required: true, index: true },
+    locationIds: [{ type: Schema.Types.ObjectId, ref: 'Location', index: true }],
     name: { type: String, required: true, trim: true },
     type: {
       type: String,
@@ -47,6 +48,7 @@ clientSchema.index({ organizationId: 1, name: 1 });
 clientSchema.index({ 'address.geo': '2dsphere' });
 clientSchema.index({ organizationId: 1, email: 1 });
 clientSchema.index({ organizationId: 1, locationId: 1, status: 1 });
+clientSchema.index({ organizationId: 1, locationIds: 1, status: 1 });
 clientSchema.index({
   organizationId: 1,
   name: 'text',
