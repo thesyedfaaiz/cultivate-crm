@@ -34,6 +34,7 @@ export function QuotesPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('quotes.view')
   const canCreate = hasPermission('quotes.create')
+  const canEdit = hasPermission('quotes.update')
   const quotes = usePagedList<QuoteRecord>({
     enabled: canView,
     load: (paging) => quotesService.list(paging),
@@ -110,23 +111,27 @@ export function QuotesPage() {
       cell: (quote) => money(quote.grandTotal),
       className: 'w-24 whitespace-nowrap',
     },
-    {
-      id: 'margin',
-      header: 'Profit%',
-      cell: (quote) => {
-        const label = `${quoteProfitOnCostPercent(quote).toFixed(1)}%`
-        if (!quote.needsApproval) return label
-        return (
-          <Tooltip
-            content="Low margin or discount is over the limit, so this quote needs approval before it can be sent."
-            label="Needs approval"
-          >
-            <span className="text-amber-700 dark:text-amber-300">{label}</span>
-          </Tooltip>
-        )
-      },
-      className: 'w-20 whitespace-nowrap',
-    },
+    ...(canEdit
+      ? [
+          {
+            id: 'margin',
+            header: 'Profit%',
+            cell: (quote: QuoteRecord) => {
+              const label = `${quoteProfitOnCostPercent(quote).toFixed(1)}%`
+              if (!quote.needsApproval) return label
+              return (
+                <Tooltip
+                  content="Low margin or discount is over the limit, so this quote needs approval before it can be sent."
+                  label="Needs approval"
+                >
+                  <span className="text-amber-700 dark:text-amber-300">{label}</span>
+                </Tooltip>
+              )
+            },
+            className: 'w-20 whitespace-nowrap',
+          },
+        ]
+      : []),
     {
       id: 'status',
       header: 'Status',
@@ -178,7 +183,9 @@ export function QuotesPage() {
         getRowId={(quote) => quote._id}
         emptyIcon={<FileText className="size-5" />}
         emptyMessage="No quotes yet. Create one from a client or start a blank quote."
-        onRowClick={(quote) => navigate(`/app/quotes/${quote._id}`)}
+        onRowClick={
+          canCreate || canEdit ? (quote) => navigate(`/app/quotes/${quote._id}`) : undefined
+        }
       />
     </Stack>
   )

@@ -44,6 +44,7 @@ export interface ApprovalLimitPayload {
 
 export interface AccessService {
   listMembers(params?: PageParams): Promise<Page<MemberRecord>>
+  listAssignees(): Promise<MemberRecord[]>
   listInvites(params?: PageParams): Promise<Page<InviteRecord>>
   createInvite(payload: InvitePayload): Promise<InviteRecord>
   listRoles(): Promise<RoleRecord[]>

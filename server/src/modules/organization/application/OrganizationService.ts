@@ -7,6 +7,7 @@ import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
+import { VendorModel } from '../../catalog/infrastructure/VendorModel.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
@@ -36,7 +37,7 @@ export const updateOrganizationSchema = z.object({
 
 export const createLocationSchema = z.object({
   name: z.string().min(1).max(120),
-  code: z.string().max(20).optional(),
+  code: z.string().trim().min(1).max(20),
   phone: z.string().max(40).optional(),
   email: z.string().email().optional(),
   timezone: z.string().max(80).optional(),
@@ -68,6 +69,16 @@ function sniffedLogoType(buffer: Buffer): 'image/png' | 'image/jpeg' | null {
     return 'image/jpeg';
   }
   return null;
+}
+
+function locationConflict(error: unknown): never {
+  const duplicate = error as { code?: number; keyPattern?: Record<string, number> };
+  if (duplicate.code === 11000) {
+    if (duplicate.keyPattern?.code) throw AppError.conflict('A location with this code already exists');
+    if (duplicate.keyPattern?.name) throw AppError.conflict('A location with this name already exists');
+    throw AppError.conflict('A location with these details already exists');
+  }
+  throw error;
 }
 
 export class OrganizationService {
@@ -231,9 +242,10 @@ export class OrganizationService {
     const location = await LocationModel.create({
       organizationId: actor.organizationId,
       ...input,
+      code: input.code.trim().toUpperCase(),
       address: await resolveAddress(input.address),
       isPrimary: input.isPrimary ?? false,
-    });
+    }).catch(locationConflict);
 
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -266,15 +278,16 @@ export class OrganizationService {
       );
     }
 
-    const { address, ...rest } = input;
+    const { address, code, ...rest } = input;
     Object.assign(location, rest);
+    if (code !== undefined) location.code = code.trim().toUpperCase();
     if (address !== undefined) {
       location.address = await resolveAddress(
         address,
         location.address as StoredAddress | undefined,
       );
     }
-    await location.save();
+    await location.save().catch(locationConflict);
 
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -309,7 +322,7 @@ export class OrganizationService {
     }
 
     const orgFilter = { organizationId: actor.organizationId, deletedAt: null };
-    const [clients, members, quotes, projects, contracts] = await Promise.all([
+    const [clients, members, quotes, projects, contracts, vendors] = await Promise.all([
       ClientModel.countDocuments({
         ...orgFilter,
         $or: [{ locationId: location._id }, { locationIds: location._id }],
@@ -322,15 +335,17 @@ export class OrganizationService {
       QuoteModel.countDocuments({ ...orgFilter, locationId: location._id }),
       ProjectModel.countDocuments({ ...orgFilter, locationId: location._id }),
       ContractModel.countDocuments({ ...orgFilter, locationId: location._id }),
+      VendorModel.countDocuments({ ...orgFilter, locationIds: location._id }),
     ]);
 
-    if (clients > 0 || members > 0 || quotes > 0 || projects > 0 || contracts > 0) {
+    if (clients > 0 || members > 0 || quotes > 0 || projects > 0 || contracts > 0 || vendors > 0) {
       const parts = [
         clients > 0 ? `${clients} client${clients === 1 ? '' : 's'}` : null,
         members > 0 ? `${members} user${members === 1 ? '' : 's'}` : null,
         quotes > 0 ? `${quotes} quote${quotes === 1 ? '' : 's'}` : null,
         projects > 0 ? `${projects} project${projects === 1 ? '' : 's'}` : null,
         contracts > 0 ? `${contracts} contract${contracts === 1 ? '' : 's'}` : null,
+        vendors > 0 ? `${vendors} vendor${vendors === 1 ? '' : 's'}` : null,
       ].filter(Boolean);
       throw AppError.conflict(
         `Location is still used by ${parts.join(', ')}. Reassign those records first.`,

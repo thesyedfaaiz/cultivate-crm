@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Store, ToggleLeft, Truck } from 'lucide-react'
+import { MapPin, Plus, Store, ToggleLeft, Truck } from 'lucide-react'
 import {
   Alert,
   Badge,
@@ -9,6 +9,7 @@ import {
   PageHeader,
   PageKpis,
   SearchInput,
+  Select,
   Stack,
   TableName,
   crumb,
@@ -26,11 +27,19 @@ export function VendorsPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canManage = hasPermission('vendors.manage')
   const canView = hasPermission('vendors.view')
+  const locations = useAuthStore((state) => state.locations)
   const [query, setQuery] = useState('')
+  const [locationFilter, setLocationFilter] = useState('')
   const vendors = usePagedList<VendorRecord>({
     enabled: canView,
-    filters: query,
-    load: (paging) => catalogService.listVendors({ activeOnly: false, q: query, ...paging }),
+    filters: { query, locationFilter },
+    load: (paging) =>
+      catalogService.listVendors({
+        activeOnly: false,
+        q: query,
+        locationId: locationFilter,
+        ...paging,
+      }),
   })
 
   const kpis = useMemo(
@@ -66,7 +75,14 @@ export function VendorsPage() {
       header: 'Vendor',
       className: 'w-[40%]',
       cell: (vendor) => (
-        <TableName name={vendor.name} description={vendor.region || vendor.contactName || '—'} />
+        <TableName
+          name={vendor.name}
+          description={
+            (vendor.locations ?? []).map((office) => office.name).filter(Boolean).join(', ') ||
+            vendor.contactName ||
+            '—'
+          }
+        />
       ),
     },
     {
@@ -117,7 +133,7 @@ export function VendorsPage() {
         breadcrumbs={[crumb.crm, crumb.here('Vendors')]}
         icon={<Store className="size-5" />}
         title="Vendors"
-        description="Rates and stock the estimator can pick on a material line. Delivery is one flat charge per vendor."
+        description="Rates and stock the estimator can pick on a material line for the vendor's branches. Delivery is one flat charge per vendor."
         onRefresh={() => vendors.reload()}
         refreshing={vendors.loading}
         actions={
@@ -137,6 +153,20 @@ export function VendorsPage() {
           placeholder="Search vendors"
           className="min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1"
         />
+        <Select
+          leadingIcon={<MapPin className="size-4" />}
+          className="w-full lg:w-auto lg:min-w-40"
+          value={locationFilter}
+          onChange={(event) => setLocationFilter(event.target.value)}
+          aria-label="Filter by location"
+        >
+          <option value="">All locations</option>
+          {locations.map((location) => (
+            <option key={location.id} value={location.id}>
+              {location.name}
+            </option>
+          ))}
+        </Select>
       </div>
       {vendors.error ? <Alert variant="error">{vendors.error}</Alert> : null}
       <DataTable
@@ -146,7 +176,11 @@ export function VendorsPage() {
         loading={vendors.loading}
         pagination={vendors.pagination}
         emptyIcon={<Store className="size-5" />}
-        emptyMessage="No vendors yet. Add a supplier and their material rates."
+        emptyMessage={
+          locationFilter
+            ? 'No vendors supply this location.'
+            : 'No vendors yet. Add a supplier and their material rates.'
+        }
         onRowClick={canManage ? (vendor) => navigate(`/app/vendors/${vendor._id}`) : undefined}
       />
     </Stack>

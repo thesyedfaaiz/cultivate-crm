@@ -73,6 +73,11 @@ export interface QuoteLine {
   marginMode?: 'margin_percent' | 'margin_amount' | 'sell'
   marginPercentInput?: number
   sellTotalInput?: number
+  /** Chosen subcontractor or designer. Their rate replaces material or unit cost. */
+  partnerId?: string
+  partnerName?: string
+  partnerRate?: number
+  partnerUnit?: string
 }
 
 /** Profit % on cost (markup). Prefer live cost/sell so old quotes recover the real markup. */
@@ -380,6 +385,14 @@ export function toQuotePayload(quote: {
         })),
         discountType: line.discountType,
         discountValue: line.discountValue,
+        ...(line.partnerId
+          ? {
+              partnerId: line.partnerId,
+              partnerName: line.partnerName,
+              partnerRate: line.partnerRate ?? 0,
+              ...(line.partnerUnit ? { partnerUnit: line.partnerUnit } : {}),
+            }
+          : {}),
         marginMode,
         ...(marginMode === 'margin_percent'
           ? {

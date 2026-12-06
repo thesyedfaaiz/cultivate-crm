@@ -53,7 +53,9 @@ import {
   clientsByLocation,
   daysRemaining,
   isWorkCategory,
+  OPEN_QUOTE_STATUSES,
   pipelineValue,
+  portfolioFromProjects,
   portfolioStats,
   recordsForWorkCategory,
   stageStepperSteps,
@@ -127,8 +129,12 @@ export function DashboardPage() {
   const canViewContracts = hasPermission('contracts.view')
   const canViewQuotes = hasPermission('quotes.view')
   const canViewProjects = hasPermission('projects.view')
+  const canAnalytical = hasPermission('dashboard.analytical')
+  const canPipeline = hasPermission('financials.view')
+  const openQuotesOnly =
+    canAnalytical && canViewQuotes && !canPipeline && !canViewContracts && !canViewProjects
 
-  const [view, setView] = useState<ViewMode>('analytical')
+  const [view, setView] = useState<ViewMode>(canAnalytical ? 'analytical' : 'grid')
   const [workCategory, setWorkCategory] = useState<WorkCategory | 'all'>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -189,24 +195,55 @@ export function DashboardPage() {
     () => recordsForWorkCategory({ clients, contracts, quotes, projects, category: workCategory }),
     [clients, contracts, quotes, projects, workCategory],
   )
-  const portfolio = useMemo(() => buildPortfolio(scoped), [scoped])
+  const analyticalRecords = useMemo(() => {
+    if (!openQuotesOnly) return scoped
+    const openQuotes = scoped.quotes.filter((quote) => OPEN_QUOTE_STATUSES.includes(quote.status))
+    const clientIds = new Set(
+      openQuotes.map((quote) =>
+        typeof quote.clientId === 'string' ? quote.clientId : quote.clientId?._id,
+      ),
+    )
+    return {
+      ...scoped,
+      quotes: openQuotes,
+      contracts: [],
+      projects: [],
+      clients: scoped.clients.filter((client) => clientIds.has(client._id)),
+    }
+  }, [openQuotesOnly, scoped])
+  const portfolio = useMemo(() => {
+    const built = buildPortfolio(view === 'analytical' ? analyticalRecords : scoped)
+    if (built.length > 0 || canViewClients) return built
+    return portfolioFromProjects(scoped.projects)
+  }, [analyticalRecords, canViewClients, scoped, view])
   const stats = useMemo(() => portfolioStats(portfolio), [portfolio])
   const locationBars = useMemo(() => clientsByLocation(portfolio), [portfolio])
   const pipeline = useMemo(
-    () => pipelineValue({ quotes: scoped.quotes, contracts: scoped.contracts, projects: scoped.projects }),
-    [scoped],
+    () =>
+      canPipeline
+        ? pipelineValue({
+            quotes: analyticalRecords.quotes,
+            contracts: analyticalRecords.contracts,
+            projects: analyticalRecords.projects,
+          })
+        : null,
+    [analyticalRecords, canPipeline],
   )
   const workLabel =
     WORK_CATALOG.find((option) => option.id === workCategory)?.label ?? 'All work'
   const workMix = useMemo(
     () =>
       workDistribution({
-        quotes: scoped.quotes,
-        projects: scoped.projects,
+        quotes: analyticalRecords.quotes,
+        projects: analyticalRecords.projects,
         workType: workCategory,
       }),
-    [scoped, workCategory],
+    [analyticalRecords, workCategory],
   )
+
+  useEffect(() => {
+    if (!canAnalytical && view !== 'grid') setView('grid')
+  }, [canAnalytical, view])
 
   useEffect(() => {
     if (!portfolio.length) {
@@ -301,14 +338,16 @@ export function DashboardPage() {
                 </option>
               ))}
             </Select>
-            <SegmentedControl
-              value={view}
-              onChange={(id) => setView(id as ViewMode)}
-              items={[
-                { id: 'grid', label: 'Grid' },
-                { id: 'analytical', label: 'Analytical' },
-              ]}
-            />
+            {canAnalytical ? (
+              <SegmentedControl
+                value={view}
+                onChange={(id) => setView(id as ViewMode)}
+                items={[
+                  { id: 'grid', label: 'Grid' },
+                  { id: 'analytical', label: 'Analytical' },
+                ]}
+              />
+            ) : null}
           </>
         }
       />
@@ -362,6 +401,7 @@ export function DashboardPage() {
           items={portfolio}
           selected={selected}
           workLabel={workCategory === 'all' ? undefined : workLabel}
+          showClientsLink={canViewClients}
           onSelect={setSelectedId}
           onOpenClient={(id) => navigate(`/app/clients/${id}`)}
           onOpenProject={(id) => navigate(`/app/projects/${id}`)}
@@ -374,6 +414,7 @@ export function DashboardPage() {
           workMix={workMix}
           locationBars={locationBars}
           pipeline={pipeline}
+          showProjectsLink={canViewProjects}
           columns={recentColumns}
           onRowClick={(item) => navigate(`/app/clients/${item.id}`)}
         />
@@ -392,6 +433,7 @@ function GridView({
   items,
   selected,
   workLabel,
+  showClientsLink,
   onSelect,
   onOpenClient,
   onOpenProject,
@@ -399,6 +441,7 @@ function GridView({
   items: PortfolioItem[]
   selected: PortfolioItem | null
   workLabel?: string
+  showClientsLink: boolean
   onSelect: (id: string) => void
   onOpenClient: (id: string) => void
   onOpenProject: (id: string) => void
@@ -417,14 +460,16 @@ function GridView({
               ? `Quotes, contracts, and projects tagged ${workLabel.toLowerCase()} show up here.`
               : 'Add clients and start projects from signed contracts to populate the command center.'}
           </p>
-          <div className="mt-4">
-            <Link
-              to="/app/clients"
-              className="inline-flex rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white"
-            >
-              Go to clients
-            </Link>
-          </div>
+          {showClientsLink ? (
+            <div className="mt-4">
+              <Link
+                to="/app/clients"
+                className="inline-flex rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white"
+              >
+                Go to clients
+              </Link>
+            </div>
+          ) : null}
         </ChartFrame>
       ) : (
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8">
@@ -627,6 +672,7 @@ function AnalyticalView({
   workMix,
   locationBars,
   pipeline,
+  showProjectsLink,
   columns,
   onRowClick,
 }: {
@@ -635,11 +681,12 @@ function AnalyticalView({
   workLabel?: string
   workMix: ReturnType<typeof workDistribution>
   locationBars: Array<{ id: string; label: string; value: number }>
-  pipeline: PipelineStage[]
+  pipeline: PipelineStage[] | null
+  showProjectsLink: boolean
   columns: Array<DataTableColumn<PortfolioItem>>
   onRowClick: (item: PortfolioItem) => void
 }) {
-  const pipelineMax = Math.max(...pipeline.map((stage) => stage.value), 0)
+  const pipelineMax = Math.max(...(pipeline ?? []).map((stage) => stage.value), 0)
 
   const mapMarkers: MapMarker[] = items
     .filter((item) => item.coordinates)
@@ -712,6 +759,7 @@ function AnalyticalView({
           />
         </ChartFrame>
 
+        {pipeline ? (
         <ChartFrame
           title="Pipeline value"
           description={
@@ -740,6 +788,7 @@ function AnalyticalView({
             </ul>
           )}
         </ChartFrame>
+        ) : null}
 
         <ChartFrame title="Clients by location" description="Distribution across operating locations">
           <BarChart
@@ -786,12 +835,14 @@ function AnalyticalView({
           title="Recent portfolio"
           description="Progress comes from each client’s active project stages"
           actions={
+            showProjectsLink ? (
             <Link
               to="/app/projects"
               className="text-sm font-semibold text-forest-700 hover:underline dark:text-gold-300"
             >
               View all projects →
             </Link>
+            ) : null
           }
           bodyClassName="pt-3"
         >

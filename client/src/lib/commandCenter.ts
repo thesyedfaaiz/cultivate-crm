@@ -284,6 +284,46 @@ export function buildPortfolio(input: {
   })
 }
 
+/** Grid for roles that see assigned jobs and not the client list. */
+export function portfolioFromProjects(projects: ProjectRecord[]): PortfolioItem[] {
+  return projects.map((project, index) => {
+    const client = typeof project.clientId === 'object' ? project.clientId : null
+    const location = typeof project.locationId === 'object' ? project.locationId : null
+    const services = (project.services ?? [])
+      .slice()
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+      .map(serviceStep)
+    const health: PortfolioHealth =
+      project.scheduleStatus === 'delayed' || project.status === 'on_hold'
+        ? 'at_risk'
+        : project.scheduleStatus === 'at_risk'
+          ? 'attention'
+          : 'on_track'
+    return {
+      id: project._id,
+      index: index + 1,
+      name: project.title,
+      address: client ? formatClientAddress(client.address) || 'Address not set' : 'Address not set',
+      typeLabel: project.projectNumber,
+      locationName: location?.name ?? 'Unassigned',
+      locationId: location?._id ?? 'unassigned',
+      health,
+      progressPercent: project.progressPercent ?? 0,
+      hasProgress: services.length > 0,
+      projectId: project._id,
+      projectNumber: project.projectNumber,
+      projectTitle: project.title,
+      startDate: project.startDate,
+      targetCompletionDate: project.targetCompletionDate,
+      services,
+      quoteCount: 0,
+      contractValue: 0,
+      createdAt: project.createdAt,
+      coordinates: client ? addressLatLng(client.address) : null,
+    }
+  })
+}
+
 export function portfolioStats(items: PortfolioItem[]) {
   const total = items.length
   const onTrack = items.filter((item) => item.health === 'on_track').length
@@ -311,7 +351,7 @@ export function portfolioStats(items: PortfolioItem[]) {
   }
 }
 
-const OPEN_QUOTE_STATUSES = ['draft', 'pending_approval', 'approved', 'sent']
+export const OPEN_QUOTE_STATUSES = ['draft', 'pending_approval', 'approved', 'sent']
 
 export type PipelineStage = {
   id: string

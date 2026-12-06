@@ -70,11 +70,11 @@ export class ClientDocumentService {
       unassigned?: boolean;
     },
   ) {
-    this.permissionResolver.requirePermission(actor, 'clients.view');
-    const client = await this.loadClient(actor, clientId, 'clients.view');
+    await this.authorizeDocumentRead(actor, clientId, paging.projectId);
+    // The client id is checked above. The query uses that same id.
     const filter: Record<string, unknown> = {
       organizationId: actor.organizationId,
-      clientId: client._id,
+      clientId: toObjectId(clientId, 'clientId'),
       deletedAt: null,
     };
     if (paging.projectId) filter.projectId = toObjectId(paging.projectId, 'projectId');
@@ -92,9 +92,8 @@ export class ClientDocumentService {
   }
 
   async create(actor: TenantContext, clientId: string, raw: unknown) {
-    this.permissionResolver.requirePermission(actor, 'clients.update');
     const input = linkDocumentSchema.parse(raw);
-    const client = await this.loadClient(actor, clientId, 'clients.update');
+    const client = await this.authorizeDocumentWrite(actor, clientId, input.projectId);
     const links = await this.resolveLinks(actor, client._id, input);
     const document = await ClientDocumentModel.create({
       organizationId: actor.organizationId,
@@ -126,9 +125,8 @@ export class ClientDocumentService {
     file: { buffer: Buffer; type: string; name: string },
     rawOptions: unknown,
   ) {
-    this.permissionResolver.requirePermission(actor, 'clients.update');
     const options = uploadDocumentSchema.parse(rawOptions ?? {});
-    const client = await this.loadClient(actor, clientId, 'clients.update');
+    const client = await this.authorizeDocumentWrite(actor, clientId, options.projectId);
     const links = await this.resolveLinks(actor, client._id, options);
     const stored = await this.fileService.store(
       actor,
@@ -166,16 +164,20 @@ export class ClientDocumentService {
     file: { buffer: Buffer; type: string; name: string },
     rawOptions: unknown,
   ) {
-    this.permissionResolver.requirePermission(actor, 'clients.update');
     const options = uploadDocumentSchema.parse(rawOptions ?? {});
-    const client = await this.loadClient(actor, clientId, 'clients.update');
-    const document = await ClientDocumentModel.findOne({
+    const existing = await ClientDocumentModel.findOne({
       _id: toObjectId(documentId, 'documentId'),
       organizationId: actor.organizationId,
-      clientId: client._id,
+      clientId: toObjectId(clientId, 'clientId'),
       deletedAt: null,
     });
-    if (!document) throw AppError.notFound('Document not found');
+    if (!existing) throw AppError.notFound('Document not found');
+    const client = await this.authorizeDocumentWrite(
+      actor,
+      clientId,
+      options.projectId || (existing.projectId ? String(existing.projectId) : undefined),
+    );
+    const document = existing;
 
     const previousFileId = document.fileId ? String(document.fileId) : undefined;
     const stored = await this.fileService.store(
@@ -226,16 +228,19 @@ export class ClientDocumentService {
   }
 
   async update(actor: TenantContext, clientId: string, documentId: string, raw: unknown) {
-    this.permissionResolver.requirePermission(actor, 'clients.update');
     const input = updateDocumentSchema.parse(raw);
-    const client = await this.loadClient(actor, clientId, 'clients.update');
     const document = await ClientDocumentModel.findOne({
       _id: toObjectId(documentId, 'documentId'),
       organizationId: actor.organizationId,
-      clientId: client._id,
+      clientId: toObjectId(clientId, 'clientId'),
       deletedAt: null,
     });
     if (!document) throw AppError.notFound('Document not found');
+    const client = await this.authorizeDocumentWrite(
+      actor,
+      clientId,
+      input.projectId || (document.projectId ? String(document.projectId) : undefined),
+    );
 
     document.name = input.name;
     if (!document.fileId) {
@@ -268,15 +273,18 @@ export class ClientDocumentService {
   }
 
   async remove(actor: TenantContext, clientId: string, documentId: string) {
-    this.permissionResolver.requirePermission(actor, 'clients.update');
-    const client = await this.loadClient(actor, clientId, 'clients.update');
     const document = await ClientDocumentModel.findOne({
       _id: toObjectId(documentId, 'documentId'),
       organizationId: actor.organizationId,
-      clientId: client._id,
+      clientId: toObjectId(clientId, 'clientId'),
       deletedAt: null,
     });
     if (!document) throw AppError.notFound('Document not found');
+    const client = await this.authorizeDocumentWrite(
+      actor,
+      clientId,
+      document.projectId ? String(document.projectId) : undefined,
+    );
 
     document.deletedAt = new Date();
     await document.save();
@@ -293,6 +301,63 @@ export class ClientDocumentService {
     });
 
     return { id: String(document._id), deleted: true };
+  }
+
+  private async authorizeDocumentRead(actor: TenantContext, clientId: string, projectId?: string) {
+    if (this.permissionResolver.hasPermission(actor, 'clients.view')) {
+      await this.loadClient(actor, clientId, 'clients.view');
+      return;
+    }
+    if (projectId && this.permissionResolver.hasPermission(actor, 'projects.view')) {
+      await this.assertProjectDocumentAccess(actor, clientId, projectId);
+      return;
+    }
+    throw AppError.forbidden('Missing permission: clients.view');
+  }
+
+  private async authorizeDocumentWrite(actor: TenantContext, clientId: string, projectId?: string) {
+    if (this.permissionResolver.hasPermission(actor, 'clients.update')) {
+      return this.loadClient(actor, clientId, 'clients.update');
+    }
+    const canFile =
+      this.permissionResolver.hasPermission(actor, 'drawings.upload') ||
+      this.permissionResolver.hasPermission(actor, 'media.upload');
+    if (canFile && projectId && this.permissionResolver.hasPermission(actor, 'projects.view')) {
+      await this.assertProjectDocumentAccess(actor, clientId, projectId);
+      const client = await ClientModel.findOne({
+        _id: toObjectId(clientId, 'clientId'),
+        organizationId: actor.organizationId,
+        deletedAt: null,
+      });
+      if (!client) throw AppError.notFound('Client not found');
+      return client;
+    }
+    throw AppError.forbidden('Missing permission: clients.update');
+  }
+
+  private async assertProjectDocumentAccess(actor: TenantContext, clientId: string, projectId: string) {
+    const project = await ProjectModel.findOne({
+      _id: toObjectId(projectId, 'projectId'),
+      organizationId: actor.organizationId,
+      clientId: toObjectId(clientId, 'clientId'),
+      deletedAt: null,
+    }).lean();
+    if (!project) throw AppError.notFound('Project not found');
+    const stageAssignees = (project.services ?? []).flatMap((service) =>
+      (service.stages ?? []).flatMap((stage) => stage.assignedUserIds ?? []),
+    );
+    this.permissionResolver.assertResourceAccess(actor, 'projects.view', {
+      locationId: String(project.locationId),
+      assignedUserIds: [
+        project.siteSupervisorUserId,
+        project.projectManagerUserId,
+        project.createdByUserId,
+        ...(project.fieldStaffUserIds ?? []),
+        ...stageAssignees,
+      ]
+        .filter(Boolean)
+        .map((id) => String(id)),
+    });
   }
 
   private async resolveLinks(

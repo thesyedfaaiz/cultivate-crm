@@ -90,6 +90,10 @@ export function ClientDetailPage() {
   const canUpdate = hasPermission('clients.update')
   const canViewPayments = hasPermission('payments.view')
   const canRecordPayments = hasPermission('payments.record')
+  const canCreateQuote = hasPermission('quotes.create')
+  const canViewQuotes = hasPermission('quotes.view')
+  const canEditQuote = hasPermission('quotes.update')
+  const canViewProjects = hasPermission('projects.view')
 
   const [client, setClient] = useState<ClientRecord | null>(null)
   const [loading, setLoading] = useState(true)
@@ -109,12 +113,12 @@ export function ClientDetailPage() {
   const [form, setForm] = useState<ClientFormValues | null>(null)
   const { dirty: clientDirty, syncBaseline: syncClientBaseline } = useFormDirty(form)
   const quotes = usePagedList<QuoteRecord>({
-    enabled: Boolean(clientId),
+    enabled: Boolean(clientId) && canViewQuotes,
     filters: { clientId, unassigned: true },
     load: (paging) => quotesService.list({ clientId, unassigned: true, ...paging }),
   })
   const projects = usePagedList<ProjectRecord>({
-    enabled: Boolean(clientId),
+    enabled: Boolean(clientId) && canViewProjects,
     filters: { clientId },
     load: (paging) => projectsService.list({ clientId, ...paging }),
   })
@@ -128,8 +132,6 @@ export function ClientDetailPage() {
     filters: { clientId, unassigned: true },
     load: (paging) => clientsService.listDocuments(clientId, { ...paging, unassigned: true }),
   })
-  const canCreateQuote = hasPermission('quotes.create')
-
   async function load() {
     setLoading(true)
     try {
@@ -151,7 +153,9 @@ export function ClientDetailPage() {
 
   const hubTabs = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="size-4" /> },
-    { id: 'projects', label: 'Projects', count: projects.total, icon: <FolderKanban className="size-4" /> },
+    ...(canViewProjects
+      ? [{ id: 'projects', label: 'Projects', count: projects.total, icon: <FolderKanban className="size-4" /> }]
+      : []),
     { id: 'payments', label: 'Payments', count: canViewPayments ? payments.total : 0, icon: <Wallet className="size-4" /> },
   ]
 
@@ -343,6 +347,7 @@ export function ClientDetailPage() {
               {client.notes?.trim() || 'No notes yet.'}
             </p>
           </Panel>
+          {canViewQuotes ? (
           <Stack className="gap-3 lg:col-span-2">
             <div className="cultivate-bar">
               <div className="flex items-center gap-2 text-forest-700 dark:text-forest-300">
@@ -370,9 +375,14 @@ export function ClientDetailPage() {
               loading={quotes.loading}
               pagination={quotes.pagination}
               emptyMessage="Every quote for this client is already on a project."
-              onRowClick={(quote) => navigate(`/app/quotes/${quote._id}`)}
+              onRowClick={
+                canCreateQuote || canEditQuote
+                  ? (quote) => navigate(`/app/quotes/${quote._id}`)
+                  : undefined
+              }
             />
           </Stack>
+          ) : null}
           <Stack className="gap-3 lg:col-span-2">
             <h3 className="text-base font-bold">Files not on a project</h3>
             <ClientDocumentsTab
@@ -385,7 +395,7 @@ export function ClientDetailPage() {
         </div>
       ) : null}
 
-      {tab === 'projects' ? (
+      {tab === 'projects' && canViewProjects ? (
         <Stack className="gap-3">
           <div className="flex items-center gap-2 text-forest-700 dark:text-forest-300">
             <FolderKanban className="size-5" />

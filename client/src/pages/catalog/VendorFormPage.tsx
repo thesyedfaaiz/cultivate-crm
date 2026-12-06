@@ -26,6 +26,7 @@ import {
   IconButton,
   Input,
   Modal,
+  MultiSelect,
   PageHeader,
   RecordSkeleton,
   SearchableSelect,
@@ -45,6 +46,7 @@ import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
 import { MATERIAL_UNIT_OPTIONS, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
+import type { LocationRecord } from '../../types/auth'
 import { money } from '../../types/quote'
 
 interface RateRow {
@@ -61,7 +63,7 @@ interface VendorForm {
   contactName: string
   phone: string
   email: string
-  region: string
+  locationIds: string[]
   freightAmount: string
   notes: string
   isActive: boolean
@@ -73,7 +75,7 @@ const emptyForm = (): VendorForm => ({
   contactName: '',
   phone: '',
   email: '',
-  region: '',
+  locationIds: [],
   freightAmount: '',
   notes: '',
   isActive: true,
@@ -100,7 +102,9 @@ export function VendorFormPage() {
   const navigate = useNavigate()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canManage = hasPermission('vendors.manage')
+  const sessionLocations = useAuthStore((state) => state.locations)
   const [catalog, setCatalog] = useState<MaterialRecord[]>([])
+  const [offices, setOffices] = useState<LocationRecord[]>([])
   const [staleDays, setStaleDays] = useState(30)
   const [form, setForm] = useState<VendorForm>(emptyForm())
   const [ready, setReady] = useState(false)
@@ -121,11 +125,21 @@ export function VendorFormPage() {
     void Promise.all([
       collectPages((paging) => catalogService.listMaterials({ activeOnly: false, ...paging })),
       organizationService.get().catch(() => null),
+      organizationService.listLocations().catch(() => null),
       vendorId ? catalogService.getVendor(vendorId) : Promise.resolve(null),
     ])
-      .then(([materials, org, vendor]) => {
+      .then(([materials, org, locationList, vendor]) => {
         if (cancelled) return
         setCatalog(materials)
+        setOffices(
+          locationList ??
+            sessionLocations.map((location) => ({
+              _id: location.id,
+              name: location.name,
+              isActive: true,
+              address: location.city ? { city: location.city, state: location.state } : undefined,
+            })),
+        )
         setStaleDays(org?.settings?.rateStaleDays ?? 30)
         if (vendor) {
           setForm({
@@ -133,7 +147,7 @@ export function VendorFormPage() {
             contactName: vendor.contactName ?? '',
             phone: vendor.phone ?? '',
             email: vendor.email ?? '',
-            region: vendor.region ?? '',
+            locationIds: vendor.locationIds ?? [],
             freightAmount: vendor.freightAmount ? String(vendor.freightAmount) : '',
             notes: vendor.notes ?? '',
             isActive: vendor.isActive,
@@ -157,7 +171,7 @@ export function VendorFormPage() {
     return () => {
       cancelled = true
     }
-  }, [canManage, vendorId])
+  }, [canManage, vendorId, sessionLocations])
 
   useEffect(() => {
     if (!ready) return
@@ -168,6 +182,21 @@ export function VendorFormPage() {
 
   const materialName = (materialId: string) =>
     catalog.find((item) => item._id === materialId)?.name ?? 'Unknown material'
+
+  const branchOptions = useMemo(() => {
+    const active = offices.filter((office) => office.isActive !== false)
+    const missing = form.locationIds.filter((id) => !active.some((office) => office._id === id))
+    return [
+      ...active.map((office) => ({
+        value: office._id,
+        label: office.address?.city ? `${office.name} · ${office.address.city}` : office.name,
+      })),
+      ...missing.map((id) => ({
+        value: id,
+        label: offices.find((office) => office._id === id)?.name || 'Current branch',
+      })),
+    ]
+  }, [offices, form.locationIds])
 
   const columns: Array<DataTableColumn<RateRow>> = useMemo(
     () => [
@@ -284,6 +313,10 @@ export function VendorFormPage() {
     event.preventDefault()
     if (!vendorDirty) return
     setFormError('')
+    if (form.locationIds.length === 0) {
+      setFormError('Choose at least one branch.')
+      return
+    }
     if (form.rates.some((row) => !row.materialId)) {
       setFormError('Each rate needs a material.')
       return
@@ -295,7 +328,7 @@ export function VendorFormPage() {
         contactName: form.contactName.trim() || undefined,
         phone: form.phone.trim() || undefined,
         email: form.email.trim(),
-        region: form.region.trim() || undefined,
+        locationIds: form.locationIds,
         freightAmount: Number(form.freightAmount || 0),
         notes: form.notes.trim() || undefined,
         isActive: form.isActive,
@@ -334,7 +367,7 @@ export function VendorFormPage() {
         breadcrumbs={[crumb.crm, crumb.vendors, crumb.here(title)]}
         icon={<Store className="size-5" />}
         title={title}
-        description="Set the delivery charge and the rates this vendor charges for catalog materials."
+        description="Set the branches this vendor supplies, the delivery charge, and the rates for catalog materials."
       />
     )
   }
@@ -365,7 +398,7 @@ export function VendorFormPage() {
         breadcrumbs={[crumb.crm, crumb.vendors, crumb.here(title)]}
         icon={<Store className="size-5" />}
         title={title}
-        description="Set the delivery charge and the rates this vendor charges for catalog materials."
+        description="Set the branches this vendor supplies, the delivery charge, and the rates for catalog materials."
         actions={
           <>
             <Button type="button" variant="outline" disabled={saving} onClick={() => navigate('/app/vendors')}>
@@ -419,13 +452,15 @@ export function VendorFormPage() {
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
               />
             </Field>
-            <Field label="Location" htmlFor="vendor-region">
-              <Input
+            <Field label="Branches" htmlFor="vendor-branches" requiredMark className="sm:col-span-2">
+              <MultiSelect
                 leadingIcon={<MapPin className="size-4" />}
-                id="vendor-region"
-                value={form.region}
-                placeholder="Enter location (e.g., Anaheim, CA)"
-                onChange={(event) => setForm({ ...form, region: event.target.value })}
+                id="vendor-branches"
+                minSelected={1}
+                placeholder="Select branches"
+                value={form.locationIds}
+                onChange={(locationIds) => setForm({ ...form, locationIds })}
+                options={branchOptions}
               />
             </Field>
             <Field

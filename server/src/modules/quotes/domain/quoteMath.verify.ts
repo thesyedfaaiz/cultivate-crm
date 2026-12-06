@@ -69,18 +69,19 @@ section('1. Material cost build-up (materials + wastage + labour + extras + over
 
   // materialQty = 100 * 0.05 * 1.10 = 5.5
   // materialsCost = 5.5 * 40 = 220
-  // base = 220 + 200 + 50 = 470
-  // overhead = 47
-  // lineCost = 517
+  // labour = 200 per unit × 100 = 20,000
+  // base = 220 + 20,000 + 50 = 20,270
+  // overhead = 2,027
+  // lineCost = 22,297
   assert('wastage scales material qty', nearly(line.materials[0]!.materialQty, 5.5), `got ${line.materials[0]!.materialQty}`);
   assert('materialsCost', nearly(line.materialsCost, 220), `got ${line.materialsCost}`);
-  assert('overhead on base (mats+labour+extras)', nearly(line.overheadAmount, 47), `got ${line.overheadAmount}`);
-  assert('lineCost = base + overhead', nearly(line.lineCost, 517), `got ${line.lineCost}`);
-  assert('unitCost = lineCost / qty', nearly(line.unitCost, 5.17), `got ${line.unitCost}`);
+  assert('overhead on base (mats+labour+extras)', nearly(line.overheadAmount, 2027), `got ${line.overheadAmount}`);
+  assert('lineCost = base + overhead', nearly(line.lineCost, 22297), `got ${line.lineCost}`);
+  assert('unitCost = lineCost / qty', nearly(line.unitCost, 222.97), `got ${line.unitCost}`);
 
-  // sell before discount = 517 * 1.5 = 775.5
-  assert('50% target markup → sellBeforeDiscount', nearly(line.sellBeforeDiscount, 775.5), `got ${line.sellBeforeDiscount}`);
-  assert('lineSell with no discount', nearly(line.lineSell, 775.5), `got ${line.lineSell}`);
+  // 22297 * 1.5 = 33445.50, then $334.46 × 100 = 33446 so the unit formula is true.
+  assert('50% target markup → sellBeforeDiscount', nearly(line.sellBeforeDiscount, 33446), `got ${line.sellBeforeDiscount}`);
+  assert('lineSell with no discount', nearly(line.lineSell, 33446), `got ${line.lineSell}`);
   assert('realized Profit% equals target when no discount', nearly(line.marginPercent, 50), `got ${line.marginPercent}`);
   assert('targetMarkupPercent stored', nearly(line.targetMarkupPercent ?? -1, 50));
   assert(
@@ -92,7 +93,7 @@ section('1. Material cost build-up (materials + wastage + labour + extras + over
     'Overhead % applies to materials + labour + extras (including freight). Delivery fees are marked up by overhead too.',
   );
   notes.push(
-    'Labour cost is a flat line amount — it does NOT multiply by quantity. Materials do scale with quantity.',
+    'Labour is a rate per unit, same as cost. The line total is that rate times quantity. Materials scale with quantity too.',
   );
 }
 
@@ -379,7 +380,7 @@ section('9. Payload mapping risk: realized margin must not replace target');
   );
 }
 
-section('10. Quantity scale: materials scale, labour does not');
+section('10. Quantity scale: materials and labour both follow quantity');
 {
   const q1 = computeLine(
     {
@@ -407,14 +408,11 @@ section('10. Quantity scale: materials scale, labour does not');
     },
     opts,
   );
-  // q1: mats=20 + labour=100 = 120
-  // q10: mats=200 + labour=100 = 300  (labour NOT ×10)
+  // q1: mats=20 + labour 100×1 = 120
+  // q10: mats=200 + labour 100×10 = 1,200
   assert('qty1 cost', nearly(q1.lineCost, 120));
-  assert('qty10 cost = 10×mats + same labour', nearly(q10.lineCost, 300), `got ${q10.lineCost}`);
-  assert(
-    'labour did not scale with qty',
-    nearly(q10.labourCost, q1.labourCost) && nearly(q10.lineCost, 300),
-  );
+  assert('qty10 cost = 10×mats + 10×labour', nearly(q10.lineCost, 1200), `got ${q10.lineCost}`);
+  assert('stored labour rate stays per unit', nearly(q10.labourCost, 100) && nearly(q1.labourCost, 100));
 }
 
 section('11. Client local estimate vs server (material uses recipe cost, not unitCost×qty)');
@@ -436,8 +434,8 @@ section('11. Client local estimate vs server (material uses recipe cost, not uni
     },
     opts,
   );
-  // mats=100*0.05*40=200, base=400, oh=40, cost=440
-  assert('server recipe cost', nearly(server.lineCost, 440));
+  // mats=100*0.05*40=200, labour=200×100=20,000, base=20,200, oh=2,020, cost=22,220
+  assert('server recipe cost', nearly(server.lineCost, 22220));
   assert(
     'local unitCost×qty can disagree until preview',
     localGuess !== server.lineCost,
@@ -488,8 +486,10 @@ section('12. Custom-added materials are absolute (not × line qty)');
     'Boxwood qty is 8 not 1200',
     nearly(plantRows.find((m) => m.materialName === 'Boxwood')!.materialQty, 8),
   );
-  assert('lineCost at 150 SF', nearly(at150.lineCost, 1481.7), `got ${at150.lineCost}`);
-  assert('sell at 30% profit', nearly(at150.lineSell, 1926.21), `got ${at150.lineSell}`);
+  // recipe 177 + plants 780 + labour 350×150 + extra 40 = 53,497; +10% = 58,846.7
+  // 30% is 76,500.71, then $510.00 × 150 = 76,500 so the unit formula is true.
+  assert('lineCost at 150 SF', nearly(at150.lineCost, 58846.7), `got ${at150.lineCost}`);
+  assert('sell at 30% profit', nearly(at150.lineSell, 76500), `got ${at150.lineSell}`);
 
   const at300 = computeLine(
     {
@@ -510,8 +510,8 @@ section('12. Custom-added materials are absolute (not × line qty)');
     .filter((m) => m.added)
     .reduce((sum, m) => sum + (m.cost ?? 0), 0);
   assert('at 300 SF plants still $780', nearly(plants300, 780), `got ${plants300}`);
-  // Recipe doubles 177 → 354; base = 354+780+350+40 = 1524; +10% OH = 1676.4
-  assert('at 300 SF only recipe scales', nearly(at300.lineCost, 1676.4), `got ${at300.lineCost}`);
+  // Recipe and labour double. Plants stay 780. base = 354+780+105,000+40 = 106,174; +10% = 116,791.4
+  assert('at 300 SF recipe and labour scale', nearly(at300.lineCost, 116791.4), `got ${at300.lineCost}`);
   notes.push(
     'Custom-added materials (plants) are absolute job quantities. Only recipe qtyPerUnit rows multiply by the service line quantity.',
   );
@@ -621,18 +621,17 @@ section('14. Multi-line quote sanity (worked example for TL)');
   const patio = t.lines[0]!;
   // Base qty = 200*0.05*1.1 = 11, cost = 440
   // Sand qty = 200*0.02 = 4, cost = 120
-  // mats = 560, + labour 500 + freight 120 = 1180, OH 10% = 118, cost = 1298
-  // sell = 1298 * 1.4 = 1817.2
+  // mats = 560, labour 500×200 = 100,000, freight 120
+  // base = 100,680, OH 10% = 10,068, cost = 110,748
+  // 110,748 * 1.4 = 155,047.20, then $775.24 × 200 = 155,048 so the unit formula is true.
   assert('patio materialsCost', nearly(patio.materialsCost, 560), `got ${patio.materialsCost}`);
-  assert('patio lineCost', nearly(patio.lineCost, 1298), `got ${patio.lineCost}`);
-  assert('patio lineSell @40% markup', nearly(patio.lineSell, 1817.2), `got ${patio.lineSell}`);
+  assert('patio lineCost', nearly(patio.lineCost, 110748), `got ${patio.lineCost}`);
+  assert('patio lineSell @40% markup', nearly(patio.lineSell, 155048), `got ${patio.lineSell}`);
   assert('design sell', nearly(t.lines[1]!.lineSell, 450));
-  // subtotal before disc = 1817.2 + 450 = 2267.2
-  // tax on 2267.2 * 8.25% = 187.04
-  // grand = 2454.24
-  assert('quote subtotal', nearly(t.subtotal, 2267.2), `got ${t.subtotal}`);
-  assert('tax 8.25%', nearly(t.taxAmount, 187.04), `got ${t.taxAmount}`);
-  assert('grand total', nearly(t.grandTotal, 2454.24), `got ${t.grandTotal}`);
+  // subtotal = 155,048 + 450 = 155,498; tax 8.25% = 12,828.59; grand = 168,326.59
+  assert('quote subtotal', nearly(t.subtotal, 155498), `got ${t.subtotal}`);
+  assert('tax 8.25%', nearly(t.taxAmount, 12828.59), `got ${t.taxAmount}`);
+  assert('grand total', nearly(t.grandTotal, 168326.59), `got ${t.grandTotal}`);
 }
 
 section('15. Outdoor price bar: cost + labour is the profit base, and sell and profit round-trip');
@@ -684,9 +683,10 @@ section('15. Outdoor price bar: cost + labour is the profit base, and sell and p
     },
     opts,
   );
-  // direct 300 + labour 50 + travel 25 = 375; sell = 375 * 1.3 = 487.5
-  assert('labour stays flat when quantity changes', nearly(scaled.lineCost, 375), `got ${scaled.lineCost}`);
-  assert('profit still applies to the full total', nearly(scaled.sellBeforeDiscount, 487.5), `got ${scaled.sellBeforeDiscount}`);
+  // direct 300 + labour 50×3 + travel 25 = 475. 30% is 617.50, then $205.83 × 3 = 617.49 so the unit formula matches.
+  assert('labour follows quantity', nearly(scaled.lineCost, 475), `got ${scaled.lineCost}`);
+  assert('profit still applies to the full total', nearly(scaled.sellBeforeDiscount, 617.49), `got ${scaled.sellBeforeDiscount}`);
+  assert('stored labour rate is still per unit', nearly(scaled.labourCost, 50));
 
   const loss = computeLine(
     {
@@ -703,9 +703,156 @@ section('15. Outdoor price bar: cost + labour is the profit base, and sell and p
   assert('negative profit lowers sell', nearly(loss.sellBeforeDiscount, 75), `got ${loss.sellBeforeDiscount}`);
   assert('negative profit is stored', nearly(loss.targetMarkupPercent ?? 0, -25));
 
-  notes.push(
-    'Simple and custom line cost includes flat labour. Profit % is on that full cost (plus extras, and overhead on recipe lines). Sell and profit are two drivers of the same total.',
+  const partnerLine = computeLine(
+    {
+      kind: 'simple',
+      name: 'Pavers',
+      unit: 'SF',
+      quantity: 4,
+      unitCost: 80,
+      labourCost: 40,
+      partnerId: 'partner-1',
+      partnerName: 'North Crew',
+      partnerRate: 500,
+      marginMode: 'margin_percent',
+      marginPercent: 30,
+    },
+    opts,
   );
+  // Partner rate follows quantity: 500×4 + labour 40×4 = 2,160. Sell = 2,160 × 1.3.
+  assert('partner charge replaces unit cost', nearly(partnerLine.lineCost, 2160), `got ${partnerLine.lineCost}`);
+  assert('partner profit is on that cost', nearly(partnerLine.sellBeforeDiscount, 2808), `got ${partnerLine.sellBeforeDiscount}`);
+  assert('service unit cost is kept', nearly(partnerLine.unitCost, 80));
+
+  const partnerMaterial = computeLine(
+    {
+      kind: 'material',
+      name: 'Patio',
+      quantity: 2,
+      overheadPercent: 10,
+      labourCost: 50,
+      partnerId: 'partner-2',
+      partnerRate: 400,
+      marginMode: 'margin_percent',
+      marginPercent: 30,
+      materials: [{ materialName: 'Stone', qtyPerUnit: 1, rate: 100 }],
+    },
+    opts,
+  );
+  // 400×2 + labour 50×2. Recipe and overhead stay off the cost.
+  assert(
+    'partner charge skips recipe and overhead',
+    nearly(partnerMaterial.lineCost, 900),
+    `got ${partnerMaterial.lineCost}`,
+  );
+  assert('partner overhead is zero', nearly(partnerMaterial.overheadAmount, 0));
+
+  const perUnit = computeLine(
+    {
+      kind: 'simple',
+      name: 'Pavers',
+      quantity: 4,
+      unitCost: 80,
+      labourCost: 40,
+      partnerId: 'partner-1',
+      partnerRate: 10,
+      partnerUnit: 'SF',
+      marginMode: 'margin_percent',
+      marginPercent: 30,
+    },
+    opts,
+  );
+  assert('per-unit partner rate follows quantity', nearly(perUnit.lineCost, 200), `got ${perUnit.lineCost}`);
+
+  const lumpPartner = computeLine(
+    {
+      kind: 'simple',
+      name: 'Design',
+      unit: 'LS',
+      quantity: 4,
+      labourCost: 200,
+      partnerId: 'partner-3',
+      partnerRate: 500,
+      partnerUnit: 'SF',
+      marginMode: 'margin_percent',
+      marginPercent: 0,
+    },
+    opts,
+  );
+  assert('lump unit quantity stays 1', lumpPartner.quantity === 1, `got ${lumpPartner.quantity}`);
+  assert('lump line cost is the partner rate plus labour', nearly(lumpPartner.lineCost, 700), `got ${lumpPartner.lineCost}`);
+
+  const partnerUnitIgnored = computeLine(
+    {
+      kind: 'simple',
+      name: 'Pavers',
+      unit: 'SF',
+      quantity: 4,
+      labourCost: 0,
+      partnerId: 'partner-4',
+      partnerRate: 10,
+      partnerUnit: 'LS',
+      marginMode: 'margin_percent',
+      marginPercent: 0,
+    },
+    opts,
+  );
+  assert(
+    'line unit decides the quantity, not the partner unit',
+    nearly(partnerUnitIgnored.lineCost, 40),
+    `got ${partnerUnitIgnored.lineCost}`,
+  );
+
+  notes.push(
+    'Measured lines price cost, labour, and the partner rate per unit. LS and JOB lines keep quantity at 1, so those amounts are the whole line. Profit % is on the full cost.',
+  );
+}
+
+section('9. Rounded pieces add up, and a half quantity still scales');
+{
+  const mulch = computeLine(
+    {
+      kind: 'material',
+      name: 'Mulch',
+      quantity: 10,
+      unit: 'SF',
+      labourCost: 0,
+      overheadPercent: 10,
+      marginMode: 'margin_percent',
+      marginPercent: 40,
+      materials: [
+        { materialName: 'Bark', qtyPerUnit: 0.01, materialUnit: 'CY', wastagePercent: 10, rate: 48 },
+        { materialName: 'Mini bark', qtyPerUnit: 0.004, materialUnit: 'CY', wastagePercent: 8, rate: 64 },
+      ],
+    },
+    opts,
+  );
+  assert('each material is rounded before the sum', nearly(mulch.materialsCost, 8.04), `got ${mulch.materialsCost}`);
+  assert('overhead is 10% of the rounded materials', nearly(mulch.overheadAmount, 0.8), `got ${mulch.overheadAmount}`);
+  assert('line total is the rounded pieces added', nearly(mulch.lineCost, 8.84), `got ${mulch.lineCost}`);
+  assert(
+    'profit sell matches the unit times quantity',
+    nearly(mulch.sellBeforeDiscount, 12.4),
+    `got ${mulch.sellBeforeDiscount}`,
+  );
+
+  const half = computeLine(
+    {
+      kind: 'material',
+      name: 'Mulch',
+      quantity: 0.5,
+      unit: 'SF',
+      labourCost: 0,
+      overheadPercent: 10,
+      marginMode: 'margin_percent',
+      marginPercent: 40,
+      materials: [{ materialName: 'Bark', qtyPerUnit: 1, materialUnit: 'CY', wastagePercent: 0, rate: 0.8 }],
+    },
+    opts,
+  );
+  assert('half a unit scales the material cost', nearly(half.lineCost, 0.44), `got ${half.lineCost}`);
+  assert('half a unit scales the sell', nearly(half.sellBeforeDiscount, 0.62), `got ${half.sellBeforeDiscount}`);
+  assert('half a unit sell divides back to the rate', nearly(half.unitSell, 1.24), `got ${half.unitSell}`);
 }
 
 // Summary

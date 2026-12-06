@@ -22,6 +22,9 @@ export const accessApi: AccessService = {
   listMembers(params: PageParams = {}) {
     return get<Page<MemberRecord>>(`/access/members${query(params)}`)
   },
+  listAssignees() {
+    return get<MemberRecord[]>('/access/assignees')
+  },
   listInvites(params: PageParams = {}) {
     return get<Page<InviteRecord>>(`/access/invites${query(params)}`)
   },

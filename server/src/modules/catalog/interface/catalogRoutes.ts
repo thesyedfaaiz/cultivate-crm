@@ -120,6 +120,7 @@ export function createCatalogRoutes(container: AppContainer) {
       const vendors = await container.catalogService.listVendors(req.tenant!, {
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
         activeOnly: req.query.activeOnly !== 'false',
+        locationId: typeof req.query.locationId === 'string' ? req.query.locationId : undefined,
         ...readPageQuery(req.query),
       });
       return ok(res, vendors);
@@ -160,6 +161,62 @@ export function createCatalogRoutes(container: AppContainer) {
       const result = await container.catalogService.archiveVendor(
         req.tenant!,
         paramId(req, 'vendorId'),
+      );
+      return ok(res, result);
+    }),
+  );
+
+  router.get(
+    '/partners',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const partners = await container.catalogService.listPartners(req.tenant!, {
+        q: typeof req.query.q === 'string' ? req.query.q : undefined,
+        serviceId: typeof req.query.serviceId === 'string' ? req.query.serviceId : undefined,
+        role: typeof req.query.role === 'string' ? req.query.role : undefined,
+        activeOnly: req.query.activeOnly !== 'false',
+        ...readPageQuery(req.query),
+      });
+      return ok(res, partners);
+    }),
+  );
+
+  router.post(
+    '/partners',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const partner = await container.catalogService.createPartner(req.tenant!, req.body);
+      return created(res, partner);
+    }),
+  );
+
+  router.get(
+    '/partners/:partnerId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const partner = await container.catalogService.getPartner(
+        req.tenant!,
+        paramId(req, 'partnerId'),
+      );
+      return ok(res, partner);
+    }),
+  );
+
+  router.patch(
+    '/partners/:partnerId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const partner = await container.catalogService.updatePartner(
+        req.tenant!,
+        paramId(req, 'partnerId'),
+        req.body,
+      );
+      return ok(res, partner);
+    }),
+  );
+
+  router.delete(
+    '/partners/:partnerId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const result = await container.catalogService.archivePartner(
+        req.tenant!,
+        paramId(req, 'partnerId'),
       );
       return ok(res, result);
     }),

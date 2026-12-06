@@ -1,4 +1,4 @@
-import { Field, Input } from '../ui'
+import { DecimalInput, Field } from '../ui'
 
 const dollar = (
   <span className="text-[13px] font-semibold text-forest-800 dark:text-forest-200">$</span>
@@ -9,11 +9,13 @@ export function LinePriceBar({
   cost,
   costReadOnly,
   costHint,
+  costTitle,
   labour,
   labourHint,
   sell,
   profit,
   sellHint,
+  profitHint,
   onCost,
   onLabour,
   onSell,
@@ -22,11 +24,13 @@ export function LinePriceBar({
   cost: number
   costReadOnly: boolean
   costHint?: string
+  costTitle?: string
   labour: number
   labourHint?: string
   sell: number
   profit: number
   sellHint?: string
+  profitHint?: string
   onCost: (value: number) => void
   onLabour: (value: number) => void
   onSell: (value: number) => void
@@ -40,47 +44,37 @@ export function LinePriceBar({
           htmlFor="draft-cost"
           hint={costHint}
         >
-          <Input
+          <DecimalInput
             leadingIcon={dollar}
             id="draft-cost"
-            type="number"
-            min="0"
-            step="0.01"
             readOnly={costReadOnly}
             value={cost}
-            title={costReadOnly ? 'Materials on this line' : undefined}
-            onChange={(event) => onCost(Number(event.target.value || 0))}
+            title={costReadOnly ? costTitle : undefined}
+            onValueChange={onCost}
           />
         </Field>
         <Field size="sm" label="Labour" htmlFor="draft-labour" hint={labourHint}>
-          <Input
+          <DecimalInput
             leadingIcon={dollar}
             id="draft-labour"
-            type="number"
-            min="0"
-            step="0.01"
             value={labour}
-            onChange={(event) => onLabour(Number(event.target.value || 0))}
+            onValueChange={onLabour}
           />
         </Field>
         <Field size="sm" label="Sell" htmlFor="draft-sell" hint={sellHint}>
-          <Input
+          <DecimalInput
             leadingIcon={dollar}
             id="draft-sell"
-            type="number"
-            min="0"
-            step="0.01"
             value={sell}
-            onChange={(event) => onSell(Number(event.target.value || 0))}
+            onValueChange={onSell}
           />
         </Field>
-        <Field size="sm" label="Profit %" htmlFor="draft-margin">
-          <Input
+        <Field size="sm" label="Target profit %" htmlFor="draft-margin" hint={profitHint}>
+          <DecimalInput
             id="draft-margin"
-            type="number"
-            step="0.1"
+            allowNegative
             value={profit}
-            onChange={(event) => onProfit(Number(event.target.value || 0))}
+            onValueChange={onProfit}
           />
         </Field>
     </>

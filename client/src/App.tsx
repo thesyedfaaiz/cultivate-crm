@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { GuestRoute } from './components/GuestRoute'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { RequireAccess } from './components/RequireAccess'
 import { ThemeProvider } from './components/theme/ThemeProvider'
 import { LoadingState } from './components/ui'
 import { AppLayout } from './layouts/AppLayout'
@@ -12,6 +13,8 @@ import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { MaterialsPage } from './pages/catalog/MaterialsPage'
 import { ServiceFormPage } from './pages/catalog/ServiceFormPage'
 import { ServicesPage } from './pages/catalog/ServicesPage'
+import { PartnerFormPage } from './pages/catalog/PartnerFormPage'
+import { PartnersPage } from './pages/catalog/PartnersPage'
 import { VendorFormPage } from './pages/catalog/VendorFormPage'
 import { VendorsPage } from './pages/catalog/VendorsPage'
 import { ClientDetailPage } from './pages/clients/ClientDetailPage'
@@ -64,32 +67,238 @@ export default function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/app" element={<AppLayout />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="clients" element={<ClientsPage />} />
-              <Route path="clients/:clientId" element={<ClientDetailPage />} />
-              <Route path="services" element={<ServicesPage />} />
-              <Route path="services/new" element={<ServiceFormPage />} />
-              <Route path="services/:serviceId" element={<ServiceFormPage />} />
-              <Route path="materials" element={<MaterialsPage />} />
-              <Route path="vendors" element={<VendorsPage />} />
-              <Route path="vendors/new" element={<VendorFormPage />} />
-              <Route path="vendors/:vendorId" element={<VendorFormPage />} />
-              <Route path="quotes" element={<QuotesPage />} />
-              <Route path="quotes/new" element={<QuoteBuilderPage />} />
-              <Route path="quotes/:quoteId/preview" element={<QuotePreviewPage />} />
-              <Route path="quotes/:quoteId" element={<QuoteBuilderPage />} />
-              <Route path="contracts" element={<ContractsPage />} />
-              <Route path="contracts/:contractId" element={<ContractDetailPage />} />
-              <Route path="projects" element={<ProjectsPage />} />
-              <Route path="projects/:projectId" element={<ProjectDetailPage />} />
-              <Route path="messages" element={<MessagesPage />} />
-              <Route path="settings/company" element={<CompanySettingsPage />} />
-              <Route path="settings/locations" element={<LocationsPage />} />
-              <Route path="settings/users" element={<UsersPage />} />
-              <Route path="settings/roles" element={<RolesPage />} />
-              <Route path="settings/approval-limits" element={<ApprovalLimitsPage />} />
-              <Route path="settings/approvals" element={<ApprovalsPage />} />
-              <Route path="settings/audit" element={<AuditPage />} />
+              <Route
+                index
+                element={
+                  <RequireAccess permission="dashboard.grid" title="Command Center">
+                    <DashboardPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="clients"
+                element={
+                  <RequireAccess permission="clients.view" title="Clients">
+                    <ClientsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="clients/:clientId"
+                element={
+                  <RequireAccess permission="clients.view" title="Client">
+                    <ClientDetailPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="services"
+                element={
+                  <RequireAccess permission="catalog.view" title="Services">
+                    <ServicesPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="services/new"
+                element={
+                  <RequireAccess permission="catalog.manage" title="Service">
+                    <ServiceFormPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="services/:serviceId"
+                element={
+                  <RequireAccess permission="catalog.manage" title="Service">
+                    <ServiceFormPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="materials"
+                element={
+                  <RequireAccess permission="catalog.view" title="Materials">
+                    <MaterialsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="vendors"
+                element={
+                  <RequireAccess permission="vendors.view" title="Vendors">
+                    <VendorsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="vendors/new"
+                element={
+                  <RequireAccess permission="vendors.manage" title="Vendor">
+                    <VendorFormPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="vendors/:vendorId"
+                element={
+                  <RequireAccess permission="vendors.manage" title="Vendor">
+                    <VendorFormPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="partners"
+                element={
+                  <RequireAccess permission="partners.view" title="Partners">
+                    <PartnersPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="partners/new"
+                element={
+                  <RequireAccess permission="partners.manage" title="Partner">
+                    <PartnerFormPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="partners/:partnerId"
+                element={
+                  <RequireAccess permission="partners.manage" title="Partner">
+                    <PartnerFormPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="quotes"
+                element={
+                  <RequireAccess permission="quotes.view" title="Quotes">
+                    <QuotesPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="quotes/new"
+                element={
+                  <RequireAccess anyOf={['quotes.create', 'quotes.update']} title="Quote">
+                    <QuoteBuilderPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="quotes/:quoteId/preview"
+                element={
+                  <RequireAccess permission="quotes.view" title="Quote preview">
+                    <QuotePreviewPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="quotes/:quoteId"
+                element={
+                  <RequireAccess anyOf={['quotes.create', 'quotes.update']} title="Quote">
+                    <QuoteBuilderPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="contracts"
+                element={
+                  <RequireAccess permission="contracts.view" title="Contracts">
+                    <ContractsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="contracts/:contractId"
+                element={
+                  <RequireAccess permission="contracts.view" title="Contract">
+                    <ContractDetailPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="projects"
+                element={
+                  <RequireAccess permission="projects.view" title="Projects">
+                    <ProjectsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="projects/:projectId"
+                element={
+                  <RequireAccess permission="projects.view" title="Project">
+                    <ProjectDetailPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="messages"
+                element={
+                  <RequireAccess permission="communications.view" title="Messages">
+                    <MessagesPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="settings/company"
+                element={
+                  <RequireAccess permission="settings.view" title="Company">
+                    <CompanySettingsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="settings/locations"
+                element={
+                  <RequireAccess permission="locations.manage" title="Office locations">
+                    <LocationsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="settings/users"
+                element={
+                  <RequireAccess permission="users.view" title="Users">
+                    <UsersPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="settings/roles"
+                element={
+                  <RequireAccess permission="roles.view" title="Roles">
+                    <RolesPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="settings/approval-limits"
+                element={
+                  <RequireAccess permission="approval_limits.manage" title="Approval limits">
+                    <ApprovalLimitsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="settings/approvals"
+                element={
+                  <RequireAccess permission="approvals.view" title="Approvals">
+                    <ApprovalsPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="settings/audit"
+                element={
+                  <RequireAccess permission="audit.view" title="Audit Log">
+                    <AuditPage />
+                  </RequireAccess>
+                }
+              />
             </Route>
           </Route>
 

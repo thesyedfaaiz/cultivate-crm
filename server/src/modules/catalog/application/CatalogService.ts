@@ -6,7 +6,9 @@ import type { TenantContext } from '../../access/application/PermissionResolver.
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import { MaterialModel } from '../infrastructure/MaterialModel.js';
+import { PartnerModel } from '../infrastructure/PartnerModel.js';
 import { VendorModel } from '../infrastructure/VendorModel.js';
+import { LocationModel } from '../../organization/infrastructure/LocationModel.js';
 import {
   MATERIAL_UNITS,
   PRICING_MODES,
@@ -22,6 +24,7 @@ import {
   type WorkTypeId,
 } from '../../../shared/workCatalog.js';
 import { stageTemplateError } from '../../projects/domain/serviceProgress.js';
+import { PARTNER_TRADE_IDS } from '../domain/partnerTrades.js';
 
 const stageTemplateSchema = z.object({
   name: z.string().min(1).max(120),
@@ -45,6 +48,31 @@ const materialSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+const partnerServiceSchema = z.object({
+  serviceId: z.string().min(1),
+  rate: z.number().min(0),
+  unit: z.enum(SERVICE_UNITS).optional(),
+});
+
+const partnerSchema = z.object({
+  name: z.string().min(1).max(160),
+  type: z.enum(['subcontractor', 'designer', 'both']).optional(),
+  roles: z.array(z.enum(['subcontractor', 'designer'])).min(1).optional(),
+  trade: z.enum(PARTNER_TRADE_IDS).optional(),
+  contactName: z.string().max(120).optional(),
+  phone: z.string().max(40).optional(),
+  email: z.string().email().optional().or(z.literal('')),
+  notes: z.string().max(2000).optional(),
+  isActive: z.boolean().optional(),
+  services: z.array(partnerServiceSchema).optional(),
+});
+
+function partnerRoles(input: { type?: 'subcontractor' | 'designer' | 'both'; roles?: Array<'subcontractor' | 'designer'> }) {
+  if (input.type === 'both') return ['subcontractor', 'designer'] as const;
+  if (input.type) return [input.type] as const;
+  return [...new Set(input.roles ?? [])];
+}
+
 const vendorRateSchema = z.object({
   materialId: z.string().min(1),
   rate: z.number().min(0),
@@ -57,7 +85,7 @@ const vendorSchema = z.object({
   contactName: z.string().max(120).optional(),
   phone: z.string().max(40).optional(),
   email: z.string().email().optional().or(z.literal('')),
-  region: z.string().max(120).optional(),
+  locationIds: z.array(z.string().min(1)).min(1),
   freightAmount: z.number().min(0).optional(),
   notes: z.string().max(2000).optional(),
   isActive: z.boolean().optional(),
@@ -319,7 +347,7 @@ export class CatalogService {
   }
 
   private async assertUniqueName(
-    collection: 'material' | 'vendor',
+    collection: 'material' | 'vendor' | 'partner',
     organizationId: string,
     name: string,
     ignoreId?: string,
@@ -333,8 +361,84 @@ export class CatalogService {
     const existing =
       collection === 'material'
         ? await MaterialModel.findOne(filter).lean()
-        : await VendorModel.findOne(filter).lean();
+        : collection === 'vendor'
+          ? await VendorModel.findOne(filter).lean()
+          : await PartnerModel.findOne(filter).lean();
     if (existing) throw AppError.conflict(`“${name.trim()}” is already in the catalog`);
+  }
+
+  private async resolvePartnerServices(
+    organizationId: string,
+    incoming: Array<{ serviceId: string; rate: number; unit?: string }>,
+  ) {
+    const ids = [...new Set(incoming.map((item) => item.serviceId))];
+    const services = ids.length
+      ? await ServiceModel.find({
+          organizationId,
+          _id: { $in: ids.map((id) => toObjectId(id, 'serviceId')) },
+          deletedAt: null,
+        }).lean()
+      : [];
+    const byId = new Map(services.map((item) => [String(item._id), item]));
+    return ids.map((id) => {
+      const service = byId.get(id);
+      if (!service) throw AppError.badRequest('One of the partner services is unknown');
+      const source = incoming.find((item) => item.serviceId === id);
+      return {
+        serviceId: service._id,
+        serviceName: service.name,
+        rate: source?.rate ?? 0,
+        unit: service.unit,
+      };
+    });
+  }
+
+  private partnerIdentity(input: z.infer<typeof partnerSchema>) {
+    const roles = partnerRoles(input);
+    if (!roles.length) throw AppError.badRequest('Choose a partner type');
+    const isSubcontractor = roles.includes('subcontractor');
+    if (isSubcontractor && !input.trade) {
+      throw AppError.badRequest('Choose a trade for this subcontractor');
+    }
+    return { roles: [...roles], trade: isSubcontractor ? input.trade : undefined };
+  }
+
+  private presentPartner(partner: {
+    _id: Types.ObjectId;
+    name: string;
+    roles?: string[] | null;
+    trade?: string | null;
+    contactName?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    notes?: string | null;
+    isActive?: boolean | null;
+    services?: Array<{
+      serviceId: Types.ObjectId;
+      serviceName: string;
+      rate: number;
+      unit?: string | null;
+    }> | null;
+    createdAt?: Date | null;
+  }) {
+    return {
+      _id: String(partner._id),
+      name: partner.name,
+      roles: partner.roles ?? [],
+      trade: (partner.roles ?? []).includes('subcontractor') ? partner.trade ?? undefined : undefined,
+      contactName: partner.contactName,
+      phone: partner.phone,
+      email: partner.email,
+      notes: partner.notes,
+      isActive: partner.isActive !== false,
+      services: (partner.services ?? []).map((item) => ({
+        serviceId: String(item.serviceId),
+        serviceName: item.serviceName,
+        rate: item.rate,
+        unit: item.unit || undefined,
+      })),
+      createdAt: partner.createdAt,
+    };
   }
 
   async listMaterials(
@@ -419,13 +523,25 @@ export class CatalogService {
     return { id: String(material._id), deleted: true };
   }
 
+  private async assertVendorLocations(organizationId: string, locationIds: string[]) {
+    const unique = [...new Set(locationIds)];
+    if (unique.length === 0) throw AppError.badRequest('Choose at least one branch');
+    const found = await LocationModel.countDocuments({
+      organizationId,
+      deletedAt: null,
+      _id: { $in: unique.map((id) => toObjectId(id, 'locationId')) },
+    });
+    if (found !== unique.length) throw AppError.badRequest('One of the branches is unknown');
+    return unique.map((id) => toObjectId(id, 'locationId'));
+  }
+
   private async presentVendor(vendor: {
     _id: Types.ObjectId;
     name: string;
     contactName?: string | null;
     phone?: string | null;
     email?: string | null;
-    region?: string | null;
+    locationIds?: Array<Types.ObjectId | { _id?: Types.ObjectId; name?: string } | null> | null;
     freightAmount?: number | null;
     notes?: string | null;
     isActive?: boolean | null;
@@ -443,13 +559,21 @@ export class CatalogService {
       ? await MaterialModel.find({ _id: { $in: ids } }).select('name').lean()
       : [];
     const names = new Map(materials.map((item) => [String(item._id), item.name]));
+    const locations = (vendor.locationIds ?? []).flatMap((item) => {
+      if (!item) return [];
+      if (item instanceof Types.ObjectId) return [{ _id: String(item), name: '' }];
+      const id = item._id ? String(item._id) : '';
+      if (!id) return [];
+      return [{ _id: id, name: item.name ?? '' }];
+    });
     return {
       _id: vendor._id,
       name: vendor.name,
       contactName: vendor.contactName,
       phone: vendor.phone,
       email: vendor.email,
-      region: vendor.region,
+      locationIds: locations.map((item) => item._id),
+      locations,
       freightAmount: vendor.freightAmount ?? 0,
       notes: vendor.notes,
       isActive: vendor.isActive !== false,
@@ -500,7 +624,7 @@ export class CatalogService {
 
   async listVendors(
     actor: TenantContext,
-    query: { q?: string; activeOnly?: boolean } & PageQuery,
+    query: { q?: string; activeOnly?: boolean; locationId?: string } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'vendors.view');
     const filter: Record<string, unknown> = {
@@ -509,8 +633,13 @@ export class CatalogService {
     };
     if (query.activeOnly !== false) filter.isActive = true;
     if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
+    if (query.locationId) filter.locationIds = toObjectId(query.locationId, 'locationId');
     const [page, active, withRates] = await Promise.all([
-      paginate(VendorModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
+      paginate(
+        VendorModel.find(filter).populate('locationIds', 'name').sort({ createdAt: -1 }).lean(),
+        filter,
+        query,
+      ),
       VendorModel.countDocuments({ ...filter, isActive: { $ne: false } }),
       VendorModel.countDocuments({ ...filter, 'materials.0': { $exists: true } }),
     ]);
@@ -524,7 +653,9 @@ export class CatalogService {
       _id: toObjectId(vendorId, 'vendorId'),
       organizationId: actor.organizationId,
       deletedAt: null,
-    }).lean();
+    })
+      .populate('locationIds', 'name')
+      .lean();
     if (!vendor) throw AppError.notFound('Vendor not found');
     return this.presentVendor(vendor);
   }
@@ -534,13 +665,14 @@ export class CatalogService {
     const input = vendorSchema.parse(raw);
     await this.assertUniqueName('vendor', actor.organizationId, input.name);
     const materials = await this.resolveVendorRates(actor.organizationId, input.materials ?? [], []);
+    const locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
     const vendor = await VendorModel.create({
       organizationId: actor.organizationId,
       name: input.name.trim(),
       contactName: input.contactName,
       phone: input.phone,
       email: input.email || undefined,
-      region: input.region,
+      locationIds,
       freightAmount: input.freightAmount ?? 0,
       notes: input.notes,
       materials,
@@ -573,7 +705,9 @@ export class CatalogService {
     if (input.contactName !== undefined) vendor.contactName = input.contactName;
     if (input.phone !== undefined) vendor.phone = input.phone;
     if (input.email !== undefined) vendor.email = input.email || undefined;
-    if (input.region !== undefined) vendor.region = input.region;
+    if (input.locationIds !== undefined) {
+      vendor.locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
+    }
     if (input.freightAmount !== undefined) vendor.freightAmount = input.freightAmount;
     if (input.notes !== undefined) vendor.notes = input.notes;
     if (input.isActive !== undefined) vendor.isActive = input.isActive;
@@ -608,5 +742,121 @@ export class CatalogService {
     vendor.isActive = false;
     await vendor.save();
     return { id: String(vendor._id), deleted: true };
+  }
+
+  async listPartners(
+    actor: TenantContext,
+    query: { q?: string; activeOnly?: boolean; serviceId?: string; role?: string } & PageQuery,
+  ) {
+    this.permissionResolver.requirePermission(actor, 'partners.view');
+    const filter: Record<string, unknown> = {
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    };
+    if (query.activeOnly !== false) filter.isActive = true;
+    if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
+    if (query.serviceId) filter['services.serviceId'] = toObjectId(query.serviceId, 'serviceId');
+    if (query.role === 'subcontractor' || query.role === 'designer') filter.roles = query.role;
+    const [page, active, withServices] = await Promise.all([
+      paginate(PartnerModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
+      PartnerModel.countDocuments({ ...filter, isActive: { $ne: false } }),
+      PartnerModel.countDocuments({ ...filter, 'services.0': { $exists: true } }),
+    ]);
+    return {
+      ...page,
+      items: page.items.map((partner) => this.presentPartner(partner)),
+      counts: { active, withServices },
+    };
+  }
+
+  async getPartner(actor: TenantContext, partnerId: string) {
+    this.permissionResolver.requirePermission(actor, 'partners.view');
+    const partner = await PartnerModel.findOne({
+      _id: toObjectId(partnerId, 'partnerId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    }).lean();
+    if (!partner) throw AppError.notFound('Partner not found');
+    return this.presentPartner(partner);
+  }
+
+  async createPartner(actor: TenantContext, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'partners.manage');
+    const input = partnerSchema.parse(raw);
+    const identity = this.partnerIdentity(input);
+    await this.assertUniqueName('partner', actor.organizationId, input.name);
+    const services = await this.resolvePartnerServices(actor.organizationId, input.services ?? []);
+    const partner = await PartnerModel.create({
+      organizationId: actor.organizationId,
+      name: input.name.trim(),
+      roles: identity.roles,
+      trade: identity.trade,
+      contactName: input.contactName,
+      phone: input.phone,
+      email: input.email || undefined,
+      notes: input.notes,
+      services,
+      isActive: input.isActive ?? true,
+    });
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'partners.create',
+      resourceType: 'partner',
+      resourceId: String(partner._id),
+      summary: `Created partner ${partner.name}`,
+    });
+    return this.presentPartner(partner.toObject());
+  }
+
+  async updatePartner(actor: TenantContext, partnerId: string, raw: unknown) {
+    this.permissionResolver.requirePermission(actor, 'partners.manage');
+    const input = partnerSchema.parse(raw);
+    const identity = this.partnerIdentity(input);
+    const partner = await PartnerModel.findOne({
+      _id: toObjectId(partnerId, 'partnerId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!partner) throw AppError.notFound('Partner not found');
+    await this.assertUniqueName('partner', actor.organizationId, input.name, partnerId);
+    partner.name = input.name.trim();
+    partner.roles = identity.roles;
+    partner.set('trade', identity.trade);
+    partner.contactName = input.contactName;
+    partner.phone = input.phone;
+    partner.email = input.email || undefined;
+    partner.notes = input.notes;
+    if (input.isActive !== undefined) partner.isActive = input.isActive;
+    if (input.services !== undefined) {
+      partner.services = (await this.resolvePartnerServices(
+        actor.organizationId,
+        input.services,
+      )) as typeof partner.services;
+    }
+    await partner.save();
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'partners.update',
+      resourceType: 'partner',
+      resourceId: String(partner._id),
+      summary: `Updated partner ${partner.name}`,
+    });
+    return this.presentPartner(partner.toObject());
+  }
+
+  async archivePartner(actor: TenantContext, partnerId: string) {
+    this.permissionResolver.requirePermission(actor, 'partners.manage');
+    const partner = await PartnerModel.findOne({
+      _id: toObjectId(partnerId, 'partnerId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    });
+    if (!partner) throw AppError.notFound('Partner not found');
+    partner.deletedAt = new Date();
+    partner.isActive = false;
+    await partner.save();
+    return { id: String(partner._id), deleted: true };
   }
 }

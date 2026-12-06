@@ -4,6 +4,7 @@ import { Types } from 'mongoose';
 import { ServiceModel } from '../modules/catalog/infrastructure/ServiceModel.js';
 import { MaterialModel } from '../modules/catalog/infrastructure/MaterialModel.js';
 import { VendorModel } from '../modules/catalog/infrastructure/VendorModel.js';
+import { LocationModel } from '../modules/organization/infrastructure/LocationModel.js';
 import { MessageTemplateModel } from '../modules/communications/infrastructure/MessageTemplateModel.js';
 
 const dataDir = path.resolve(process.cwd(), 'src/seed/client-catalog');
@@ -337,6 +338,13 @@ export async function seedClientCatalogForOrg(
   }
 
   let vendorCount = 0;
+  const offices = await LocationModel.find({
+    organizationId,
+    deletedAt: null,
+    isActive: { $ne: false },
+  })
+    .select('_id')
+    .lean();
   for (const vendor of vendors) {
     const exists = await VendorModel.exists({ organizationId, name: vendor.name, deletedAt: null });
     if (exists) continue;
@@ -357,7 +365,7 @@ export async function seedClientCatalogForOrg(
     await VendorModel.create({
       organizationId,
       name: vendor.name,
-      region: vendor.region || undefined,
+      locationIds: offices.map((office) => office._id),
       notes: vendor.notes || undefined,
       freightAmount: vendor.freightAmount ?? 0,
       materials: links,

@@ -19,6 +19,7 @@ export const crumb = {
   projects: { label: 'Projects', href: '/app/projects' } satisfies BreadcrumbItem,
   services: { label: 'Services', href: '/app/services' } satisfies BreadcrumbItem,
   vendors: { label: 'Vendors', href: '/app/vendors' } satisfies BreadcrumbItem,
+  partners: { label: 'Partners', href: '/app/partners' } satisfies BreadcrumbItem,
   here: (label: string): BreadcrumbItem => ({ label }),
 }
 

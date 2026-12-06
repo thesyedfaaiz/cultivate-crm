@@ -74,7 +74,6 @@ import type { ClientDocumentRecord } from '../../types/document'
 import type { PaymentRecord } from '../../types/payment'
 import type { QuoteRecord } from '../../types/quote'
 import { ProjectPaymentsTab } from './ProjectPaymentsTab'
-import { collectPages } from '../../services/pagination'
 import { StoredImage } from '../../components/files/StoredFile'
 import { useAuthStore } from '../../store/authStore'
 import type { MemberRecord } from '../../types/auth'
@@ -225,8 +224,13 @@ export function ProjectDetailPage() {
   const photoTarget = useRef<{ serviceId: string; stageId: string } | null>(null)
   const completeFileInput = useRef<HTMLInputElement>(null)
   const canAssign = hasPermission('projects.assign')
-  const canEditDocuments = hasPermission('clients.update')
-  const canPickPeople = hasPermission('users.view')
+  const canEditDocuments =
+    hasPermission('clients.update') ||
+    hasPermission('drawings.upload') ||
+    hasPermission('media.upload')
+  const canPickPeople = hasPermission('projects.assign') || hasPermission('users.view')
+  const canSeeQuotes = hasPermission('quotes.view')
+  const canSeeContracts = hasPermission('contracts.view')
   const canViewCosts = hasPermission('costs.view') || hasPermission('costs.manage')
   const canManageCosts = hasPermission('costs.manage')
   const canViewPayments = hasPermission('payments.view')
@@ -357,7 +361,7 @@ export function ProjectDetailPage() {
   useEffect(() => {
     if (!canPickPeople) return
     let cancelled = false
-    void collectPages((paging) => accessService.listMembers(paging))
+    void accessService.listAssignees()
       .then((rows) => {
         if (cancelled) return
         setPeople(
@@ -1151,7 +1155,7 @@ export function ProjectDetailPage() {
             {scheduleStatusLabel(project.scheduleStatus)}
           </Badge>
           <Badge variant="forest">{project.projectNumber}</Badge>
-          <Badge variant="gold">Budget {money(project.budget)}</Badge>
+          {canViewCosts ? <Badge variant="gold">Budget {money(project.budget)}</Badge> : null}
           {canViewCosts && costSummary.recordedCount > 0 ? (
             <Badge variant={costSummary.variance > 0.005 ? 'warning' : 'success'}>
               Actual {money(costSummary.actual)}
@@ -1174,8 +1178,12 @@ export function ProjectDetailPage() {
       <Tabs
         items={[
           { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="size-4" /> },
-          { id: 'quote', label: 'Quote', icon: <FileText className="size-4" /> },
-          { id: 'contract', label: 'Contract', icon: <FileSignature className="size-4" /> },
+          ...(canSeeQuotes
+            ? [{ id: 'quote', label: 'Quote', icon: <FileText className="size-4" /> }]
+            : []),
+          ...(canSeeContracts
+            ? [{ id: 'contract', label: 'Contract', icon: <FileSignature className="size-4" /> }]
+            : []),
           { id: 'stages', label: 'Services', count: project.services.length, icon: <Layers3 className="size-4" /> },
           ...(canViewPayments
             ? [
@@ -1194,7 +1202,7 @@ export function ProjectDetailPage() {
         onChange={onTabChange}
       />
 
-      {tab === 'quote' ? (
+      {tab === 'quote' && canSeeQuotes ? (
         <Panel className="space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -1230,7 +1238,7 @@ export function ProjectDetailPage() {
         </Panel>
       ) : null}
 
-      {tab === 'contract' ? (
+      {tab === 'contract' && canSeeContracts ? (
         <Panel className="space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -1335,14 +1343,16 @@ export function ProjectDetailPage() {
                   {project.status === 'done' ? <option value="done">Done</option> : null}
                 </Select>
               </Field>
+              {canViewCosts ? (
               <Field label="Expected cost (from quote)" htmlFor="project-budget">
                 <Input
                   id="project-budget"
                   leadingIcon={<DollarSign className="size-4" />}
-                  value={money(canViewCosts ? costSummary.expected : project.budget)}
+                  value={money(costSummary.expected)}
                   disabled
                 />
               </Field>
+              ) : null}
               {canViewCosts ? (
                 <Field label="Actual cost recorded" htmlFor="project-actual-cost">
                   <Input

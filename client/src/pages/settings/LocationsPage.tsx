@@ -170,9 +170,16 @@ export function LocationsPage() {
     setSaving(true)
     setModalError('')
 
+    const code = form.code.trim()
+    if (!code) {
+      setModalError('Code is required.')
+      setSaving(false)
+      return
+    }
+
     const payload = {
       name: form.name.trim(),
-      code: form.code.trim() || undefined,
+      code,
       isPrimary: form.isPrimary,
       address: {
         line1: form.line1 || undefined,
@@ -360,12 +367,14 @@ export function LocationsPage() {
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
               />
             </Field>
-            <Field label="Code" htmlFor="code">
+            <Field label="Code" htmlFor="code" requiredMark>
               <Input
                 leadingIcon={<Hash className="size-4" />}
                 id="code"
+                required
                 value={form.code}
                 onChange={(event) => setForm({ ...form, code: event.target.value })}
+                placeholder="PR"
               />
             </Field>
           </Row>

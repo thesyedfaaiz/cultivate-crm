@@ -18,7 +18,8 @@ const vendorSchema = new Schema(
     contactName: { type: String, trim: true },
     phone: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
-    region: { type: String, trim: true },
+    /** Offices this vendor supplies. A quote offers the vendor only for its assigned branch. */
+    locationIds: [{ type: Schema.Types.ObjectId, ref: 'Location' }],
     freightAmount: { type: Number, min: 0, default: 0 },
     notes: { type: String, trim: true, maxlength: 2000 },
     materials: { type: [vendorRateSchema], default: [] },
@@ -29,6 +30,7 @@ const vendorSchema = new Schema(
 );
 
 vendorSchema.index({ organizationId: 1, name: 1 });
+vendorSchema.index({ organizationId: 1, locationIds: 1 });
 
 export type VendorDocument = InferSchemaType<typeof vendorSchema> & { _id: Types.ObjectId };
 

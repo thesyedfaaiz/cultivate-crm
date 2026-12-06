@@ -1,7 +1,7 @@
-import type { MaterialRecord, ServiceRecord, VendorRecord } from '../types/catalog'
+import type { MaterialRecord, PartnerRecord, ServiceRecord, VendorRecord } from '../types/catalog'
 import type { Page } from './pagination'
 import { get, patch, post, query } from './http'
-import type { CatalogService, MaterialPayload, ServicePayload, VendorPayload } from './catalog.types'
+import type { CatalogService, MaterialPayload, PartnerPayload, ServicePayload, VendorPayload } from './catalog.types'
 
 export const catalogApi: CatalogService = {
   listServices(options = {}) {
@@ -36,5 +36,17 @@ export const catalogApi: CatalogService = {
   },
   updateVendor(vendorId: string, payload: VendorPayload) {
     return patch<VendorRecord>(`/catalog/vendors/${vendorId}`, payload)
+  },
+  listPartners(options = {}) {
+    return get<Page<PartnerRecord>>(`/catalog/partners${query(options)}`)
+  },
+  getPartner(partnerId: string) {
+    return get<PartnerRecord>(`/catalog/partners/${partnerId}`)
+  },
+  createPartner(payload: PartnerPayload) {
+    return post<PartnerRecord>('/catalog/partners', payload)
+  },
+  updatePartner(partnerId: string, payload: PartnerPayload) {
+    return patch<PartnerRecord>(`/catalog/partners/${partnerId}`, payload)
   },
 }

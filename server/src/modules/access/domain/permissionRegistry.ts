@@ -84,10 +84,14 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   // Future modules (keys reserved)
   { key: 'vendors.view', module: 'vendors', description: 'View vendors', defaultScopes: ['organization', 'location'] },
   { key: 'vendors.manage', module: 'vendors', description: 'Manage vendors', defaultScopes: ['organization'] },
+  { key: 'partners.view', module: 'partners', description: 'View subcontractors and designers', defaultScopes: ['organization', 'location'] },
+  { key: 'partners.manage', module: 'partners', description: 'Manage subcontractors and designers', defaultScopes: ['organization'] },
   { key: 'drawings.view', module: 'drawings', description: 'View drawings', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'drawings.upload', module: 'drawings', description: 'Upload drawings', defaultScopes: ['assigned'] },
   { key: 'drawings.approve', module: 'drawings', description: 'Approve drawings', defaultScopes: ['assigned'] },
   { key: 'reports.view', module: 'reports', description: 'View reports and dashboards', defaultScopes: ['organization', 'location'] },
+  { key: 'dashboard.grid', module: 'reports', description: 'Command Center grid', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'dashboard.analytical', module: 'reports', description: 'Command Center analytical view', defaultScopes: ['organization', 'location'] },
   // Reserved for a later client-login portal. Not granted to staff roles in Phase 1.
   { key: 'portal.access', module: 'portal', description: 'Access client portal (future)', defaultScopes: ['own'] },
 ];
@@ -102,44 +106,74 @@ function grants(
 }
 
 const FULL_ORG = allKeys.filter((key) => key !== 'portal.access');
+/** Owner decides the approval queue. Admin can see it and still runs the company. */
+const ADMIN_KEYS = FULL_ORG.filter((key) => key !== 'approvals.decide');
 
+/**
+ * Starting grants for every company. Kept in step with Role access & rights.docx.
+ * Partners are included so an estimator can price a subcontractor. Design Manager
+ * stays so a design lead can assign work. Startup rewrites system roles to this set.
+ */
 export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
   {
     key: 'owner',
     name: 'Owner',
-    description: 'Full company control. Permissions cannot be reduced.',
+    description: 'Full company control, including approvals and the full dashboard.',
     isLocked: true,
     permissions: grants(FULL_ORG, 'organization'),
   },
   {
     key: 'admin',
     name: 'Admin',
-    description: 'Full operations including users, roles, locations, and settings.',
+    description: 'Runs the company, users, and the price sheet. Cannot decide owner-level approvals.',
     isLocked: true,
-    permissions: grants(FULL_ORG, 'organization'),
+    permissions: grants(ADMIN_KEYS, 'organization'),
   },
   {
     key: 'estimator',
     name: 'Estimator',
-    description: 'Builds quotes and applies discounts within limit.',
+    description: 'Builds quotes and can see cost and profit. No settings or approvals.',
     isLocked: false,
     permissions: [
       ...grants(
-        ['org.view', 'locations.view', 'settings.view', 'catalog.view', 'vendors.view', 'clients.view', 'leads.view', 'leads.manage'],
+        [
+          'org.view',
+          'locations.view',
+          'catalog.view',
+          'vendors.view',
+          'partners.view',
+          'dashboard.grid',
+          'dashboard.analytical',
+        ],
         'organization',
       ),
-      ...grants(['clients.create', 'clients.update', 'quotes.view', 'quotes.create', 'quotes.update', 'quotes.discount.apply', 'quotes.send'], 'location'),
+      ...grants(
+        [
+          'clients.view',
+          'clients.create',
+          'clients.update',
+          'quotes.view',
+          'quotes.create',
+          'quotes.update',
+          'quotes.discount.apply',
+          'quotes.send',
+        ],
+        'location',
+      ),
     ],
   },
   {
     key: 'project_manager',
     name: 'Project Manager',
-    description: 'Runs projects, service stages, staff assignment, and client updates.',
+    description: 'Runs clients, contracts, and projects. Enters actual cost and does not see profit.',
     isLocked: false,
     permissions: [
-      ...grants(['org.view', 'locations.view', 'settings.view', 'users.view', 'clients.view', 'quotes.view', 'contracts.view', 'catalog.view', 'communications.view', 'costs.view'], 'organization'),
+      ...grants(['org.view', 'locations.view', 'dashboard.grid', 'dashboard.analytical'], 'organization'),
       ...grants(
         [
+          'clients.view',
+          'clients.update',
+          'contracts.view',
           'projects.view',
           'projects.manage',
           'projects.assign',
@@ -147,8 +181,10 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
           'tasks.view',
           'tasks.manage',
           'change_orders.manage',
+          'communications.view',
           'communications.send',
           'media.upload',
+          'costs.view',
           'costs.manage',
         ],
         'location',
@@ -158,42 +194,48 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
   {
     key: 'site_supervisor',
     name: 'Site Supervisor',
-    description: 'Oversees field execution on assigned projects and records actual service cost when work is done.',
+    description: 'Updates stages, the punch list, and photos on assigned projects. No prices.',
     isLocked: false,
     permissions: [
-      ...grants(['org.view', 'locations.view', 'costs.view'], 'organization'),
-      ...grants(['projects.view', 'stages.manage', 'tasks.view', 'tasks.manage', 'media.upload', 'costs.manage', 'communications.view'], 'assigned'),
+      ...grants(['org.view', 'locations.view', 'dashboard.grid'], 'organization'),
+      ...grants(
+        ['projects.view', 'stages.manage', 'tasks.view', 'tasks.manage', 'media.upload'],
+        'assigned',
+      ),
     ],
   },
   {
     key: 'field_staff',
     name: 'Field Staff',
-    description: 'Executes assigned tasks. No financial access.',
+    description: 'Views assigned tasks and marks them done. No prices or client financials.',
     isLocked: false,
     permissions: [
-      ...grants(['org.view'], 'organization'),
-      ...grants(['projects.view', 'tasks.view', 'tasks.manage', 'media.upload'], 'assigned'),
+      ...grants(['org.view', 'dashboard.grid'], 'organization'),
+      ...grants(['projects.view', 'tasks.view', 'tasks.manage'], 'assigned'),
     ],
   },
   {
     key: 'finance',
     name: 'Finance',
-    description: 'Records payments and views receivables and costs.',
+    description: 'Contracts, payments, pipeline, and actual costs. Cannot edit quotes or the price sheet.',
     isLocked: false,
     permissions: [
       ...grants(
         [
           'org.view',
           'locations.view',
-          'settings.view',
           'clients.view',
+          'quotes.view',
           'contracts.view',
           'projects.view',
           'payments.view',
           'payments.record',
           'costs.view',
+          'costs.manage',
           'financials.view',
           'reports.view',
+          'dashboard.grid',
+          'dashboard.analytical',
         ],
         'organization',
       ),
@@ -202,29 +244,22 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
   {
     key: 'designer',
     name: 'Designer',
-    description: 'Uploads and manages project drawings.',
+    description: 'Assigned projects only: design files and documents. No pricing.',
     isLocked: false,
     permissions: [
-      ...grants(['org.view', 'locations.view', 'projects.view', 'drawings.view'], 'organization'),
-      ...grants(['drawings.upload', 'media.upload'], 'assigned'),
+      ...grants(['org.view', 'locations.view', 'dashboard.grid'], 'organization'),
+      ...grants(['projects.view', 'drawings.view', 'drawings.upload', 'media.upload'], 'assigned'),
     ],
   },
   {
     key: 'design_manager',
     name: 'Design Manager',
-    description:
-      'Leads the design team: assigns staff, uploads drawings, and approves them for the client.',
+    description: 'Assigns the design team and approves drawings on office projects. No pricing.',
     isLocked: false,
     permissions: [
-      ...grants(
-        ['org.view', 'locations.view', 'users.view', 'projects.view', 'drawings.view'],
-        'organization',
-      ),
-      ...grants(['projects.assign'], 'location'),
-      ...grants(
-        ['drawings.upload', 'drawings.approve', 'media.upload', 'tasks.view', 'tasks.manage'],
-        'assigned',
-      ),
+      ...grants(['org.view', 'locations.view', 'dashboard.grid'], 'organization'),
+      ...grants(['projects.view', 'projects.assign', 'tasks.view', 'tasks.manage'], 'location'),
+      ...grants(['drawings.view', 'drawings.upload', 'drawings.approve', 'media.upload'], 'assigned'),
     ],
   },
 ];

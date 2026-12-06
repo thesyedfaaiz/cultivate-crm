@@ -1,9 +1,10 @@
-import type { MaterialRecord, ServiceRecord, VendorRecord } from '../types/catalog'
+import type { MaterialRecord, PartnerRecord, ServiceRecord, VendorRecord } from '../types/catalog'
 import type { Page, PageParams } from './pagination'
 
 export type ServicePayload = Record<string, unknown>
 export type MaterialPayload = Record<string, unknown>
 export type VendorPayload = Record<string, unknown>
+export type PartnerPayload = Record<string, unknown>
 
 export interface CatalogListParams {
   q?: string
@@ -18,8 +19,12 @@ export interface CatalogService {
   listMaterials(options?: CatalogListParams & PageParams): Promise<Page<MaterialRecord>>
   createMaterial(payload: MaterialPayload): Promise<MaterialRecord>
   updateMaterial(materialId: string, payload: MaterialPayload): Promise<MaterialRecord>
-  listVendors(options?: CatalogListParams & PageParams): Promise<Page<VendorRecord>>
+  listVendors(options?: CatalogListParams & PageParams & { locationId?: string }): Promise<Page<VendorRecord>>
   getVendor(vendorId: string): Promise<VendorRecord>
   createVendor(payload: VendorPayload): Promise<VendorRecord>
   updateVendor(vendorId: string, payload: VendorPayload): Promise<VendorRecord>
+  listPartners(options?: CatalogListParams & PageParams & { serviceId?: string; role?: string }): Promise<Page<PartnerRecord>>
+  getPartner(partnerId: string): Promise<PartnerRecord>
+  createPartner(payload: PartnerPayload): Promise<PartnerRecord>
+  updatePartner(partnerId: string, payload: PartnerPayload): Promise<PartnerRecord>
 }

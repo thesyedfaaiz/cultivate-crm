@@ -41,13 +41,38 @@ export interface VendorRate {
   rateUpdatedAt?: string
 }
 
+export type PartnerRole = 'subcontractor' | 'designer'
+
+export interface PartnerServiceRate {
+  serviceId: string
+  serviceName: string
+  rate: number
+  unit?: ServiceUnit
+}
+
+export interface PartnerRecord {
+  _id: string
+  name: string
+  roles: PartnerRole[]
+  trade?: string
+  contactName?: string
+  phone?: string
+  email?: string
+  notes?: string
+  isActive: boolean
+  services: PartnerServiceRate[]
+  createdAt?: string
+}
+
 export interface VendorRecord {
   _id: string
   name: string
   contactName?: string
   phone?: string
   email?: string
-  region?: string
+  /** Offices this vendor supplies. */
+  locationIds: string[]
+  locations?: Array<{ _id: string; name: string }>
   freightAmount: number
   notes?: string
   isActive: boolean

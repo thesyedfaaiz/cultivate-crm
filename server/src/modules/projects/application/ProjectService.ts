@@ -139,12 +139,17 @@ function projectAssignedUserIds(project: {
   projectManagerUserId?: Types.ObjectId | null;
   fieldStaffUserIds?: Types.ObjectId[] | null;
   createdByUserId?: Types.ObjectId | null;
+  services?: Array<{ stages?: Array<{ assignedUserIds?: Types.ObjectId[] | null }> }> | null;
 }) {
+  const stageAssignees = (project.services ?? []).flatMap((service) =>
+    (service.stages ?? []).flatMap((stage) => stage.assignedUserIds ?? []),
+  );
   return [
     project.siteSupervisorUserId,
     project.projectManagerUserId,
     project.createdByUserId,
     ...(project.fieldStaffUserIds ?? []),
+    ...stageAssignees,
   ]
     .filter(Boolean)
     .map((id) => String(id));
@@ -253,7 +258,16 @@ export class ProjectService {
       };
     }
 
-    return {};
+    const userId = toObjectId(actor.userId, 'userId');
+    return {
+      $or: [
+        { siteSupervisorUserId: userId },
+        { projectManagerUserId: userId },
+        { fieldStaffUserIds: userId },
+        { createdByUserId: userId },
+        { 'services.stages.assignedUserIds': userId },
+      ],
+    };
   }
 
   private assertProjectAccess(
@@ -333,6 +347,43 @@ export class ProjectService {
     return project.toObject();
   }
 
+  private pricingFlags(actor: TenantContext) {
+    const seeCost =
+      this.permissionResolver.hasPermission(actor, 'costs.view') ||
+      this.permissionResolver.hasPermission(actor, 'costs.manage');
+    const seePrice = (
+      ['contracts.view', 'payments.view', 'financials.view', 'quotes.view'] as const
+    ).some((key) => this.permissionResolver.hasPermission(actor, key));
+    return { seeCost, seePrice };
+  }
+
+  /** Field roles can open a project without receiving its prices. */
+  private redactPricing<T>(project: T, flags: { seeCost: boolean; seePrice: boolean }): T {
+    const record = project as T & {
+      budget?: number;
+      recurringBilling?: { amount?: number };
+      services?: Array<{ cost?: number; actualCost?: number }>;
+      contractId?: { currentValue?: number } | string;
+      quoteId?: { totalCost?: number; grandTotal?: number } | string;
+    };
+    if (!flags.seeCost) {
+      record.budget = undefined;
+      if (record.recurringBilling) record.recurringBilling.amount = undefined;
+      for (const service of record.services ?? []) {
+        service.cost = undefined;
+        service.actualCost = undefined;
+      }
+      if (record.quoteId && typeof record.quoteId === 'object') record.quoteId.totalCost = undefined;
+    }
+    if (!flags.seePrice) {
+      if (record.contractId && typeof record.contractId === 'object') {
+        record.contractId.currentValue = undefined;
+      }
+      if (record.quoteId && typeof record.quoteId === 'object') record.quoteId.grandTotal = undefined;
+    }
+    return record;
+  }
+
   async list(
     actor: TenantContext,
     query: {
@@ -381,7 +432,12 @@ export class ProjectService {
       ),
       countBy(ProjectModel, filter, 'status', PROJECT_STATUSES),
     ]);
-    return { ...page, counts };
+    const flags = this.pricingFlags(actor);
+    return {
+      ...page,
+      items: page.items.map((item) => this.redactPricing(item, flags)),
+      counts,
+    };
   }
 
   async getById(actor: TenantContext, projectId: string) {
@@ -389,7 +445,8 @@ export class ProjectService {
     const project = await this.loadProjectDoc(actor, projectId);
     this.assertProjectAccess(actor, 'projects.view', project);
     await this.syncTimelineSlip(project);
-    return this.presentProject(project);
+    const presented = await this.presentProject(project);
+    return this.redactPricing(presented, this.pricingFlags(actor));
   }
 
   async createFromContract(actor: TenantContext, raw: unknown) {

@@ -52,6 +52,7 @@ const lineSchema = new Schema(
     unitSell: { type: Number, default: 0 },
     materials: { type: [materialSchema], default: [] },
     materialsCost: { type: Number, default: 0 },
+    /** Rate per unit. The line total multiplies this by quantity. */
     labourCost: { type: Number, default: 0 },
     extras: { type: [extraSchema], default: [] },
     extrasTotal: { type: Number, default: 0 },
@@ -72,6 +73,12 @@ const lineSchema = new Schema(
     targetMarkupPercent: { type: Number },
     /** Which field drives the price: profit percent or sell. */
     marginMode: { type: String, enum: ['margin_percent', 'margin_amount', 'sell'] },
+    partnerId: { type: Schema.Types.ObjectId, ref: 'Partner' },
+    partnerName: { type: String, trim: true },
+    /** Unit rate that replaces material or unit cost on this line. */
+    partnerRate: { type: Number, min: 0 },
+    /** LS and JOB are one charge. Any other unit multiplies the rate by quantity. */
+    partnerUnit: { type: String, trim: true },
     lowMargin: { type: Boolean, default: false },
     clientLabel: { type: String },
     clientScope: { type: String },

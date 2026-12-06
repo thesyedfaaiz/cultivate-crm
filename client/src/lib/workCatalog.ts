@@ -2,7 +2,8 @@
  * Same catalog as `server/src/shared/workCatalog.ts`. Keep the ids in step.
  * Every work type is a service with stages. Outdoor Living Services is a unit
  * rate or a material recipe and has project subtypes. Construction/Housing
- * and Inspection are one lump sum and have no subtypes.
+ * and Inspection are one lump sum and have no subtypes. An outdoor service
+ * whose unit is LS or JOB is also one price: its quantity stays at 1.
  */
 
 export const WORK_TYPE_IDS = ['outdoor', 'construction', 'inspection'] as const
@@ -73,6 +74,12 @@ export function serviceWorkTypes() {
 
 export function isLumpSumWork(workType: string | undefined | null) {
   return workTypeDefinition(workType)?.price === 'lump'
+}
+
+/** LS and JOB are one charge for the line. Every other unit is a rate per quantity. */
+export function isLumpUnit(unit: string | undefined | null) {
+  const value = unit?.trim().toUpperCase()
+  return value === 'LS' || value === 'JOB'
 }
 
 export function allowedLineKinds(workType: WorkTypeId) {

@@ -7,6 +7,7 @@ import {
   FileSignature,
   FileText,
   FolderKanban,
+  Handshake,
   LayoutDashboard,
   MessageSquare,
   LogOut,
@@ -35,28 +36,30 @@ import { useAuthStore } from '../store/authStore'
 const SIDEBAR_COLLAPSED_KEY = 'cultivate-sidebar-collapsed'
 
 const links = [
-  { to: '/app', label: 'Command Center', icon: LayoutDashboard, end: true },
-  { to: '/app/clients', label: 'Clients', icon: ContactRound },
-  { to: '/app/quotes', label: 'Quotes', icon: FileText },
-  { to: '/app/contracts', label: 'Contracts', icon: FileSignature },
-  { to: '/app/projects', label: 'Projects', icon: FolderKanban },
-  { to: '/app/messages', label: 'Messages', icon: MessageSquare },
-  { to: '/app/services', label: 'Services', icon: Shovel },
-  { to: '/app/materials', label: 'Materials', icon: Package },
-  { to: '/app/vendors', label: 'Vendors', icon: Store },
-  { to: '/app/settings/company', label: 'Company', icon: Building2 },
-  { to: '/app/settings/locations', label: 'Office locations', icon: MapPin },
-  { to: '/app/settings/users', label: 'Users', icon: Users },
-  { to: '/app/settings/roles', label: 'Roles', icon: Shield },
-  { to: '/app/settings/approval-limits', label: 'Approval limits', icon: Scale },
-  { to: '/app/settings/approvals', label: 'Approvals', icon: ClipboardCheck },
-  { to: '/app/settings/audit', label: 'Audit Log', icon: ScrollText },
+  { to: '/app', label: 'Command Center', icon: LayoutDashboard, end: true, permission: 'dashboard.grid' },
+  { to: '/app/clients', label: 'Clients', icon: ContactRound, permission: 'clients.view' },
+  { to: '/app/quotes', label: 'Quotes', icon: FileText, permission: 'quotes.view' },
+  { to: '/app/contracts', label: 'Contracts', icon: FileSignature, permission: 'contracts.view' },
+  { to: '/app/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
+  { to: '/app/messages', label: 'Messages', icon: MessageSquare, permission: 'communications.view' },
+  { to: '/app/services', label: 'Services', icon: Shovel, permission: 'catalog.view' },
+  { to: '/app/materials', label: 'Materials', icon: Package, permission: 'catalog.view' },
+  { to: '/app/vendors', label: 'Vendors', icon: Store, permission: 'vendors.view' },
+  { to: '/app/partners', label: 'Partners', icon: Handshake, permission: 'partners.view' },
+  { to: '/app/settings/company', label: 'Company', icon: Building2, permission: 'settings.view' },
+  { to: '/app/settings/locations', label: 'Office locations', icon: MapPin, permission: 'locations.manage' },
+  { to: '/app/settings/users', label: 'Users', icon: Users, permission: 'users.view' },
+  { to: '/app/settings/roles', label: 'Roles', icon: Shield, permission: 'roles.view' },
+  { to: '/app/settings/approval-limits', label: 'Approval limits', icon: Scale, permission: 'approval_limits.manage' },
+  { to: '/app/settings/approvals', label: 'Approvals', icon: ClipboardCheck, permission: 'approvals.view' },
+  { to: '/app/settings/audit', label: 'Audit Log', icon: ScrollText, permission: 'audit.view' },
 ]
 
 export function AppLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const user = useAuthStore((state) => state.user)
+  const hasPermission = useAuthStore((state) => state.hasPermission)
   const organization = useAuthStore((state) => state.organization)
   useCompanyFavicon(organization?.logoUrl)
   const membership = useAuthStore((state) => state.membership)
@@ -194,7 +197,7 @@ export function AppLayout() {
           )}
         >
           <div className={cn('flex flex-col gap-1', collapsed && 'lg:items-center lg:gap-1.5')}>
-            {links.map((link) => {
+            {links.filter((link) => hasPermission(link.permission)).map((link) => {
               const Icon = link.icon
               return (
                 <NavLink

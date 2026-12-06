@@ -1,3 +1,4 @@
+import { isLumpUnit } from '../../../shared/workCatalog.js';
 import { clientFacingScope } from './clientFacingScope.js';
 
 export interface QuoteLineMaterialInput {
@@ -30,6 +31,7 @@ export interface QuoteLineInput {
   quantity: number;
   unitCost?: number;
   unitSell?: number;
+  /** Labour rate per unit. Multiplied by quantity in the line total. */
   labourCost?: number;
   overheadPercent?: number;
   materials?: QuoteLineMaterialInput[];
@@ -40,6 +42,12 @@ export interface QuoteLineInput {
   marginPercent?: number;
   marginAmount?: number;
   sellTotal?: number;
+  /** Charge from the chosen subcontractor or designer. Replaces material or unit cost. */
+  partnerId?: string;
+  partnerName?: string;
+  partnerRate?: number;
+  /** LS and JOB stay one charge. Any other unit multiplies the rate by quantity. */
+  partnerUnit?: string;
 }
 
 export interface ComputedQuoteLine {
@@ -91,6 +99,10 @@ export interface ComputedQuoteLine {
   clientScope: string;
   /** Pricing driver used for this line. Persisted so reopen does not flip sell and profit. */
   marginMode: 'margin_percent' | 'margin_amount' | 'sell';
+  partnerId?: string;
+  partnerName?: string;
+  partnerRate?: number;
+  partnerUnit?: string;
 }
 
 export interface ComputedQuoteTotals {
@@ -110,11 +122,30 @@ function round2(value: number) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+/** Measured lines use the typed quantity, including a half. A custom line with no quantity still counts as 1. */
+function lineQtyFactor(kind: QuoteLineInput['kind'], quantity: number) {
+  if (kind === 'custom') return quantity > 0 ? quantity : 1;
+  return quantity;
+}
+
+/** Cents of the rate, times quantity, then cents again. The formula and the total use this same product. */
+function extendRate(rate: number, quantity: number) {
+  return round2(round2(rate) * quantity);
+}
+
+/** A profit-driven sell is split per unit, then multiplied back so the shown rate times quantity is the charged sell. */
+function snapSellToUnit(total: number, quantity: number) {
+  if (!(quantity > 0) || quantity === 1) return total;
+  const unit = round2(total / quantity);
+  return round2(unit * quantity);
+}
+
 export function computeLine(
   input: QuoteLineInput,
   options: { defaultOverheadPercent: number; minMarginPercent: number },
 ): ComputedQuoteLine {
-  const quantity = Math.max(0, input.quantity || 0);
+  // LS and JOB are one job. Quantity stays 1 so cost, labour, and sell are the whole line.
+  const quantity = isLumpUnit(input.unit) ? 1 : Math.max(0, input.quantity || 0);
   const overheadPercent =
     input.overheadPercent === undefined ? options.defaultOverheadPercent : input.overheadPercent;
   const discountType = input.discountType ?? 'none';
@@ -127,7 +158,7 @@ export function computeLine(
     // job extras) are absolute job quantities — do not multiply by line qty.
     const baseQty = item.added ? Math.max(0, item.qtyPerUnit) : quantity * item.qtyPerUnit;
     const materialQty = baseQty * (1 + wastagePercent / 100);
-    const cost = materialQty * Math.max(0, item.rate);
+    const cost = round2(materialQty * Math.max(0, item.rate));
     materialsCost += cost;
     return {
       ...(item.materialId ? { materialId: item.materialId } : {}),
@@ -146,37 +177,39 @@ export function computeLine(
     };
   });
 
-  const labourCost = Math.max(0, input.labourCost ?? 0);
+  // Labour is a rate per line unit. On an LS or JOB line the quantity is 1, so this is the whole labour amount.
+  const labourRate = Math.max(0, input.labourCost ?? 0);
   const extras = (input.extras ?? []).map((item) => ({
     label: item.label,
     amount: Math.max(0, item.amount),
     ...(item.source ? { source: item.source } : {}),
     ...(item.vendorId ? { vendorId: item.vendorId } : {}),
   }));
-  const extrasTotal = extras.reduce((sum, item) => sum + item.amount, 0);
+  const extrasTotal = extras.reduce((sum, item) => sum + round2(item.amount), 0);
 
-  let lineCost = 0;
   let unitCost = Math.max(0, input.unitCost ?? 0);
-
-  if (input.kind === 'material') {
-    const base = materialsCost + labourCost + extrasTotal;
-    const overheadAmount = base * (overheadPercent / 100);
-    lineCost = base + overheadAmount;
-    unitCost = quantity > 0 ? lineCost / quantity : lineCost;
-  } else if (input.kind === 'simple') {
-    // Labour is a flat line amount, same as a material line. It does not scale with quantity.
-    lineCost = unitCost * quantity + labourCost + extrasTotal;
-  } else {
-    // custom: unit cost times quantity, and a missing quantity counts as 1
-    lineCost = unitCost * Math.max(quantity, 1) + labourCost + extrasTotal;
-  }
-
+  const partnerRate =
+    input.partnerId && Number.isFinite(input.partnerRate)
+      ? Math.max(0, input.partnerRate as number)
+      : null;
+  const qtyFactor = lineQtyFactor(input.kind, quantity);
+  // Labour is a rate per unit. A custom line with no quantity counts as 1. On LS or JOB the quantity is 1.
+  const labourQty = qtyFactor;
+  const labourTotal = extendRate(labourRate, labourQty);
+  const directCost =
+    partnerRate != null
+      ? extendRate(partnerRate, qtyFactor)
+      : input.kind === 'material'
+        ? materialsCost
+        : extendRate(unitCost, qtyFactor);
+  const base = directCost + labourTotal + extrasTotal;
+  // Overhead is a percent of the rounded pieces, so the pieces add up to the line total.
   const overheadAmount =
-    input.kind === 'material'
-      ? round2((materialsCost + labourCost + extrasTotal) * (overheadPercent / 100))
-      : 0;
-
-  lineCost = round2(lineCost);
+    partnerRate == null && input.kind === 'material' ? round2(base * (overheadPercent / 100)) : 0;
+  let lineCost = round2(base + overheadAmount);
+  if (partnerRate == null && input.kind === 'material') {
+    unitCost = quantity > 0 ? lineCost / quantity : lineCost;
+  }
 
   let sellBeforeDiscount = 0;
   // Infer pricing intent: explicit unit/total sell wins over default margin %.
@@ -193,16 +226,20 @@ export function computeLine(
     if (input.sellTotal !== undefined) {
       sellBeforeDiscount = Math.max(0, input.sellTotal);
     } else {
-      const qtyFactor =
-        input.kind === 'simple' ? quantity : Math.max(quantity, 1);
-      sellBeforeDiscount = Math.max(0, input.unitSell ?? 0) * qtyFactor;
+      sellBeforeDiscount = extendRate(Math.max(0, input.unitSell ?? 0), qtyFactor);
     }
   } else if (marginMode === 'margin_amount') {
-    sellBeforeDiscount = lineCost + Math.max(0, input.marginAmount ?? 0);
+    sellBeforeDiscount = snapSellToUnit(
+      round2(lineCost + Math.max(0, input.marginAmount ?? 0)),
+      qtyFactor,
+    );
   } else {
     const requested = input.marginPercent ?? 0;
     targetMarkupPercent = Number.isFinite(requested) ? requested : 0;
-    sellBeforeDiscount = lineCost * (1 + targetMarkupPercent / 100);
+    sellBeforeDiscount = snapSellToUnit(
+      round2(Math.max(0, lineCost * (1 + targetMarkupPercent / 100))),
+      qtyFactor,
+    );
   }
 
   sellBeforeDiscount = round2(Math.max(0, sellBeforeDiscount));
@@ -235,7 +272,7 @@ export function computeLine(
     unitSell,
     materials,
     materialsCost: round2(materialsCost),
-    labourCost: round2(labourCost),
+    labourCost: round2(labourRate),
     extras,
     extrasTotal: round2(extrasTotal),
     overheadPercent,
@@ -253,6 +290,14 @@ export function computeLine(
     lowMargin: marginPercent < options.minMarginPercent,
     clientLabel: input.name,
     marginMode,
+    ...(input.partnerId
+      ? {
+          partnerId: input.partnerId,
+          ...(input.partnerName ? { partnerName: input.partnerName } : {}),
+          partnerRate: partnerRate ?? 0,
+          ...(input.partnerUnit ? { partnerUnit: input.partnerUnit } : {}),
+        }
+      : {}),
     clientScope: clientFacingScope({
       kind: input.kind,
       quantity,

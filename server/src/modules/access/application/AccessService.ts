@@ -11,8 +11,8 @@ import { UserModel } from '../../identity/infrastructure/UserModel.js';
 import {
   assertKnownPermissionKeys,
   PERMISSION_REGISTRY,
-  SYSTEM_ROLE_DEFINITIONS,
 } from '../domain/permissionRegistry.js';
+import { reconcileSystemRoles } from '../domain/reconcileSystemRoles.js';
 import { PermissionResolver, type TenantContext } from './PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
@@ -610,19 +610,72 @@ export class AccessService {
     return { allowed: false, requiresApproval: true as const, reason: 'Exceeds approval limit' };
   }
 
-  /** Adds grants that system roles gained after the company was created. Does not remove grants. */
+  /** Rewrites system roles to the seed. Adds missing grants and removes extras. */
   async syncSystemGrants() {
-    for (const definition of SYSTEM_ROLE_DEFINITIONS) {
-      const roles = await RoleModel.find({ systemKey: definition.key, deletedAt: null });
-      for (const role of roles) {
-        const have = new Set(role.permissions.map((item) => item.permissionKey));
-        const missing = definition.permissions.filter((item) => !have.has(item.key));
-        if (!missing.length) continue;
-        role.permissions.push(
-          ...missing.map((item) => ({ permissionKey: item.key, scope: item.scope })),
-        );
-        await role.save();
-      }
+    await reconcileSystemRoles();
+  }
+
+  /**
+   * Names and roles for the project assign picker.
+   * Does not require the Users page. Office-scoped assigners only see their offices.
+   */
+  async listAssignees(actor: TenantContext) {
+    const canAssign = this.permissionResolver.hasPermission(actor, 'projects.assign');
+    const canViewUsers = this.permissionResolver.hasPermission(actor, 'users.view');
+    if (!canAssign && !canViewUsers) {
+      throw AppError.forbidden('Missing permission: projects.assign');
     }
+
+    const filter: Record<string, unknown> = {
+      organizationId: actor.organizationId,
+      status: 'active',
+    };
+    const grant = actor.permissions.get('projects.assign') ?? actor.permissions.get('users.view');
+    if (grant && grant.scope !== 'organization' && actor.locationIds.length > 0) {
+      filter.locationIds = {
+        $in: actor.locationIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
+    const rows = await MembershipModel.find(filter)
+      .populate('userId', 'firstName lastName status')
+      .populate('roleIds', 'name key systemKey')
+      .lean();
+
+    return rows.flatMap((row) => {
+      const user = row.userId as unknown as {
+        _id?: Types.ObjectId;
+        firstName?: string;
+        lastName?: string;
+        status?: string;
+      } | null;
+      if (!user?._id || user.status !== 'active') return [];
+      const roles = (row.roleIds ?? []) as unknown as Array<{
+        _id?: Types.ObjectId;
+        name?: string;
+        key?: string;
+        systemKey?: string;
+      }>;
+      return [
+        {
+          _id: String(row._id),
+          status: row.status,
+          isOwner: Boolean(row.isOwner),
+          userId: {
+            _id: String(user._id),
+            firstName: user.firstName ?? '',
+            lastName: user.lastName ?? '',
+            email: '',
+            status: user.status,
+          },
+          roleIds: roles.flatMap((role) =>
+            role?._id
+              ? [{ _id: String(role._id), name: role.name ?? '', key: role.key ?? '', systemKey: role.systemKey }]
+              : [],
+          ),
+          locationIds: [],
+        },
+      ];
+    });
   }
 }

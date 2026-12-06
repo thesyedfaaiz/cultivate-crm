@@ -30,6 +30,7 @@ import {
   Badge,
   Button,
   DataTable,
+  DecimalInput,
   DisabledHint,
   Field,
   IconButton,
@@ -54,7 +55,13 @@ import { LinePriceBar } from '../../components/quotes/LinePriceBar'
 import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
 import { newId } from '../../lib/id'
-import { quoteLineAmounts, roundMoney } from '../../lib/linePrice'
+import {
+  extendRate,
+  lineQtyFactor,
+  outdoorEditorAmounts,
+  quoteLineAmounts,
+  roundMoney,
+} from '../../lib/linePrice'
 import {
   DESIGN_SEND_REASON,
   QUOTE_NOT_READY_REASON,
@@ -64,13 +71,16 @@ import {
   WORK_CATALOG,
   allowedLineKinds,
   isLumpSumWork,
+  isLumpUnit,
   quoteLinePriceError,
   serviceFitsWork,
   workTypeDefinition,
   type ProjectSubtypeId,
   type WorkTypeId,
 } from '../../lib/workCatalog'
-import { isRateStale, vendorOffers, withVendorFreight } from '../../lib/vendorRates'
+import { partnerTradeLabel } from '../../lib/partnerTrades'
+import { decimalFieldText } from '../../lib/decimalField'
+import { isRateStale, offersForBranch, withVendorFreight } from '../../lib/vendorRates'
 import { collectPages } from '../../services/pagination'
 import {
   catalogService,
@@ -81,7 +91,12 @@ import {
 } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import { clientLocationIds, clientLocationRefs, type ClientRecord } from '../../types/client'
-import type { MaterialRecord, ServiceRecord, VendorRecord } from '../../types/catalog'
+import {
+  type MaterialRecord,
+  type PartnerRecord,
+  type ServiceRecord,
+  type VendorRecord,
+} from '../../types/catalog'
 import {
   emptyQuoteLine,
   marginOnSellPercent,
@@ -101,6 +116,44 @@ import {
 } from '../../types/quote'
 
 type BuilderLine = QuoteLine & { key: string }
+
+function partnerRateLabel(rate: number, unit: string | undefined) {
+  if (isLumpUnit(unit)) return `${money(rate)} lump`
+  return unit ? `${money(rate)} / ${unit}` : money(rate)
+}
+
+function rateFormula(rate: number, quantity: number) {
+  const shown = roundMoney(rate)
+  return `${money(shown)} × ${quantity} = ${money(extendRate(shown, quantity))}`
+}
+
+function partnerPriceHint(
+  line: Pick<BuilderLine, 'partnerId' | 'partnerName' | 'partnerRate' | 'unit' | 'partnerUnit'>,
+) {
+  if (!line.partnerId) return undefined
+  const who = line.partnerName || 'partner'
+  if (line.partnerRate == null) return `From ${who}`
+  const unit = line.unit || line.partnerUnit
+  if (isLumpUnit(unit)) return `From ${who} · ${money(line.partnerRate)} lump`
+  return unit ? `From ${who} · ${money(line.partnerRate)} / ${unit}` : `From ${who} · ${money(line.partnerRate)}`
+}
+
+/** An LS or JOB line is one job. A saved quantity above 1 is folded back to the per-unit sell. */
+function lockLumpLine(line: BuilderLine): BuilderLine {
+  if (!isLumpUnit(line.unit) || line.quantity === 1) return line
+  if (line.marginMode !== 'sell') return { ...line, quantity: 1 }
+  const perUnit =
+    line.quantity > 0
+      ? Number(((line.sellTotalInput ?? line.unitSell) / line.quantity).toFixed(2))
+      : line.unitSell
+  return {
+    ...line,
+    quantity: 1,
+    unitSell: perUnit,
+    sellTotalInput: perUnit,
+    sellBeforeDiscount: perUnit,
+  }
+}
 
 function roundTaxPercent(value: number) {
   if (!Number.isFinite(value)) return null
@@ -150,14 +203,7 @@ function clientBranch(client: ClientRecord) {
 
 /** Keep a typed quantity as text so a leading 0 does not stick in front of the number. */
 function quantityFieldText(raw: string) {
-  const cleaned = raw.replace(/[^\d.]/g, '')
-  if (!cleaned) return ''
-  const dot = cleaned.indexOf('.')
-  const whole = dot === -1 ? cleaned : cleaned.slice(0, dot)
-  const fraction = dot === -1 ? '' : cleaned.slice(dot + 1).replace(/\./g, '')
-  const digits = whole.replace(/^0+(?=\d)/, '')
-  if (dot === -1) return digits
-  return `${digits || '0'}.${fraction}`
+  return decimalFieldText(raw)
 }
 
 function quantityFromText(text: string) {
@@ -207,30 +253,31 @@ function toBuilderLine(line: QuoteLine, workType: WorkTypeId): BuilderLine {
         : line.unitSell,
     sellBeforeDiscount: sellBefore,
   }
-  return isLumpSumWork(workType) ? lumpLine(mapped) : mapped
+  return isLumpSumWork(workType) ? lumpLine(mapped) : lockLumpLine(mapped)
 }
 
 function lumpLine(line: BuilderLine): BuilderLine {
-  const quantity = 1
-  const sellTotal = sellTotalBeforeDiscount({ ...line, quantity })
-  const discount =
-    line.discountType === 'percent'
-      ? (sellTotal * (line.discountValue || 0)) / 100
-      : line.discountType === 'amount'
-        ? line.discountValue || 0
-        : 0
+  const amounts = quoteLineAmounts(line)
+  const sellTotal = amounts.sellBefore
+  const rolledCost = roundMoney(amounts.directCost + amounts.overheadAmount)
   return {
     ...line,
     kind: line.kind === 'custom' ? 'custom' : 'simple',
     unit: 'LS',
-    quantity,
+    quantity: 1,
     materials: [],
+    overheadPercent: 0,
+    unitCost: line.partnerId ? line.unitCost : rolledCost,
+    labourCost: amounts.labourTotal,
+    partnerRate: line.partnerId ? amounts.directCost : line.partnerRate,
     marginMode: 'sell',
+    marginPercentInput: undefined,
+    targetMarkupPercent: undefined,
     unitSell: sellTotal,
     sellTotalInput: sellTotal,
     sellBeforeDiscount: sellTotal,
-    lineCost: Number((line.unitCost * quantity).toFixed(2)),
-    lineSell: Number(Math.max(0, sellTotal - discount).toFixed(2)),
+    lineCost: amounts.lineCost,
+    lineSell: amounts.lineSell,
   }
 }
 
@@ -240,6 +287,7 @@ function applyServiceToLine(
   overheadPercent: number,
 ): BuilderLine {
   const kind: QuoteLineKind = service.pricingMode === 'material' ? 'material' : 'simple'
+  const quantity = isLumpUnit(service.unit) ? 1 : line.quantity
 
   return {
     ...line,
@@ -248,6 +296,7 @@ function applyServiceToLine(
     name: service.name,
     description: service.description ?? '',
     unit: service.unit,
+    quantity,
     unitCost: service.costPrice ?? 0,
     unitSell: service.sellPrice ?? 0,
     overheadPercent,
@@ -267,12 +316,16 @@ function applyServiceToLine(
             ...(line.materials ?? []).filter((item) => item.added),
           ]
         : [],
+    partnerId: undefined,
+    partnerName: undefined,
+    partnerRate: undefined,
+    partnerUnit: undefined,
     marginMode: kind === 'material' ? 'margin_percent' : 'sell',
     marginPercentInput: kind === 'material' ? 40 : undefined,
     sellTotalInput:
       kind === 'material'
         ? undefined
-        : Number(((service.sellPrice ?? 0) * (line.quantity || 1)).toFixed(2)),
+        : Number(((service.sellPrice ?? 0) * (quantity || 1)).toFixed(2)),
   }
 }
 
@@ -294,6 +347,7 @@ export function QuoteBuilderPage() {
   const [services, setServices] = useState<ServiceRecord[]>([])
   const [catalogMaterials, setCatalogMaterials] = useState<MaterialRecord[]>([])
   const [vendors, setVendors] = useState<VendorRecord[]>([])
+  const [partners, setPartners] = useState<PartnerRecord[]>([])
   const [settings, setSettings] = useState<QuoteSettings | null>(null)
   const [loading, setLoading] = useState(true)
   const [readyFor, setReadyFor] = useState<string | null>(null)
@@ -365,6 +419,13 @@ export function QuoteBuilderPage() {
           )
         } catch {
           setVendors([])
+        }
+        try {
+          setPartners(
+            await collectPages((paging) => catalogService.listPartners({ activeOnly: true, ...paging })),
+          )
+        } catch {
+          setPartners([])
         }
         try {
           setCatalogMaterials(
@@ -440,26 +501,42 @@ export function QuoteBuilderPage() {
   const lumpQuote = selectedWork?.price === 'lump'
   const subtypeOptions = selectedWork?.projectTypes ?? []
 
+  function lineFitsWork(line: BuilderLine, nextWork: WorkTypeId, nextTypes: string[]) {
+    if (!allowedLineKinds(nextWork).includes(line.kind)) return false
+    if (!line.serviceId) return true
+    const service = services.find((item) => item._id === line.serviceId)
+    return service ? serviceFitsWork(service, nextWork, nextTypes) : false
+  }
+
   function chooseWorkType(next: WorkTypeId) {
     const work = workTypeDefinition(next)
     const nextTypes = work && work.projectTypes.length ? [work.projectTypes[0]!.id] : []
-    const allowed = new Set(allowedLineKinds(next))
     setWorkType(next)
     setProjectTypes(nextTypes)
+    setPreview(null)
+    setPreviewFailed(false)
     setLines((current) =>
       current
-        .filter((line) => {
-          if (!allowed.has(line.kind)) return false
-          if (!line.serviceId) return true
-          const service = services.find((item) => item._id === line.serviceId)
-          return service ? serviceFitsWork(service, next, nextTypes) : false
-        })
+        .filter((line) => lineFitsWork(line, next, nextTypes))
         .map((line) => (isLumpSumWork(next) ? lumpLine(line) : line)),
     )
+    if (!expandedLineKey) return
+    if (!lineFitsWork(draftLine, next, nextTypes)) {
+      closeLineModal()
+      return
+    }
+    if (isLumpSumWork(next)) {
+      const rolled = lumpLine(draftLine)
+      setDraftLine(rolled)
+      setPendingLine(rolled)
+      setQuantityText('1')
+    }
   }
 
   function changeProjectTypes(next: ProjectSubtypeId[]) {
     setProjectTypes(next)
+    setPreview(null)
+    setPreviewFailed(false)
     setLines((current) =>
       current.filter((line) => {
         if (!line.serviceId) return true
@@ -467,6 +544,9 @@ export function QuoteBuilderPage() {
         return service ? serviceFitsWork(service, workType, next) : false
       }),
     )
+    if (!expandedLineKey || !draftLine.serviceId) return
+    const service = services.find((item) => item._id === draftLine.serviceId)
+    if (service && !serviceFitsWork(service, workType, next)) closeLineModal()
   }
 
   const quoteForm = useMemo(
@@ -511,9 +591,14 @@ export function QuoteBuilderPage() {
   }, [loading, readyFor, syncQuoteBaseline])
 
   const linesForPreview = useMemo(() => {
-    if (!pendingLine?.name.trim()) return lines
-    return [...lines, pendingLine]
-  }, [lines, pendingLine])
+    const saved = lines.map((line) => (line.key === expandedLineKey ? draftLine : line))
+    const openDraft =
+      expandedLineKey && draftLine.key === expandedLineKey && draftLine.name.trim() ? draftLine : null
+    if (openDraft && !saved.some((line) => line.key === openDraft.key)) return [...saved, openDraft]
+    if (openDraft) return saved
+    if (!pendingLine?.name.trim()) return saved
+    return [...saved, pendingLine]
+  }, [lines, pendingLine, expandedLineKey, draftLine])
 
   const payloadBase = useMemo(
     () => ({
@@ -564,7 +649,10 @@ export function QuoteBuilderPage() {
           if (!cancelled) setPreview(next)
         })
         .catch(() => {
-          if (!cancelled) setPreviewFailed(true)
+          if (!cancelled) {
+            setPreview(null)
+            setPreviewFailed(true)
+          }
         })
         .finally(() => {
           if (!cancelled) setPreviewing(false)
@@ -679,7 +767,7 @@ export function QuoteBuilderPage() {
           }
         : { sellTotalInput: undefined }),
     }
-    const opened = isLumpSumWork(workType) ? lumpLine(copy) : copy
+    const opened = isLumpSumWork(workType) ? lumpLine(copy) : lockLumpLine(copy)
     setDraftLine(opened)
     setQuantityText(opened.quantity ? String(opened.quantity) : '')
     setLineModalError('')
@@ -702,6 +790,22 @@ export function QuoteBuilderPage() {
     setExtraMaterialId('')
     setExtraMaterialQty('1')
   }
+
+  useEffect(() => {
+    if (!lines.some((line) => isLumpUnit(line.unit) && line.quantity !== 1)) return
+    setLines((current) => current.map((line) => lockLumpLine(line)))
+  }, [lines])
+
+  useEffect(() => {
+    if (!pendingLine || !isLumpUnit(pendingLine.unit) || pendingLine.quantity === 1) return
+    setPendingLine(lockLumpLine(pendingLine))
+  }, [pendingLine])
+
+  useEffect(() => {
+    if (!isLumpUnit(draftLine.unit) || draftLine.quantity === 1) return
+    setDraftLine(lockLumpLine(draftLine))
+    setQuantityText('1')
+  }, [draftLine])
 
   useEffect(() => {
     if (!expandedLineKey) return
@@ -733,22 +837,33 @@ export function QuoteBuilderPage() {
       const next = applyServiceToLine(current, service, settings?.overheadPercent ?? 10)
       return isLumpSumWork(workType) ? lumpLine(next) : next
     })
+    if (isLumpUnit(service.unit) || isLumpSumWork(workType)) setQuantityText('1')
   }
 
   function saveLineModal() {
-    const source = isLumpSumWork(workType) ? lumpLine(draftLine) : draftLine
+    const source = isLumpSumWork(workType) ? lumpLine(draftLine) : lockLumpLine(draftLine)
     const priceError = quoteLinePriceError(workType, source)
     if (priceError) {
       setLineModalError(priceError)
       return
     }
-    if (!source.name.trim()) {
+    const catalogServiceName = source.serviceId
+      ? services.find((item) => item._id === source.serviceId)?.name.trim()
+      : ''
+    const name = catalogServiceName || source.name.trim()
+    if ((source.kind === 'simple' || source.kind === 'material') && !source.serviceId) {
+      setLineModalError('Choose a service.')
+      setLineDrawerTab('details')
+      return
+    }
+    if (!name) {
       setLineModalError('Name is required.')
       setLineDrawerTab('details')
       return
     }
+    const named = { ...source, name }
 
-    const pricedDraft = withVendorFreight(source, vendors)
+    const pricedDraft = withVendorFreight(named, vendors)
     const amounts = quoteLineAmounts(pricedDraft)
     const profitDriver = amounts.marginMode === 'margin_percent'
     const preDiscountUnitSell =
@@ -876,6 +991,7 @@ export function QuoteBuilderPage() {
         setNeedsApproval(saved.needsApproval)
         const nextLines = mapSavedLines(saved.lines)
         setLines(nextLines)
+        closeLineModal()
         syncQuoteBaseline({
           ...quoteForm,
           lines: nextLines,
@@ -1045,6 +1161,31 @@ export function QuoteBuilderPage() {
 
   const tableLines = pendingLine ? [...lines, pendingLine] : lines
 
+  function shownLineFigures(line: BuilderLine) {
+    if (line.key === expandedLineKey) {
+      const amounts = quoteLineAmounts(withVendorFreight(draftLine, vendors))
+      return {
+        quantity: isLumpUnit(draftLine.unit) ? 1 : draftLine.quantity,
+        unit: draftLine.unit,
+        cost: amounts.lineCost,
+        sell: amounts.lineSell,
+        profit: profitOnCostPercent(amounts.lineCost, amounts.lineSell),
+        marginOnSell: marginOnSellPercent(amounts.lineCost, amounts.lineSell),
+      }
+    }
+    const preview = previewByKey.get(line.key)
+    const cost = preview?.lineCost ?? line.lineCost
+    const sell = preview?.lineSell ?? line.lineSell
+    return {
+      quantity: line.quantity,
+      unit: line.unit,
+      cost,
+      sell,
+      profit: preview?.marginPercent ?? profitOnCostPercent(cost, sell),
+      marginOnSell: preview?.marginOnSellPercent ?? marginOnSellPercent(cost, sell),
+    }
+  }
+
   const lineColumns: Array<DataTableColumn<BuilderLine>> = [
     {
       id: 'index',
@@ -1092,11 +1233,14 @@ export function QuoteBuilderPage() {
       id: 'qty',
       header: 'Qty',
       className: 'w-[9%]',
-      cell: (line) => (
-        <span className="whitespace-nowrap">
-          {line.quantity} {line.unit}
-        </span>
-      ),
+      cell: (line) => {
+        const shown = shownLineFigures(line)
+        return (
+          <span className="whitespace-nowrap">
+            {shown.quantity} {shown.unit}
+          </span>
+        )
+      },
     },
     {
       id: 'cost',
@@ -1104,7 +1248,7 @@ export function QuoteBuilderPage() {
       className: 'w-[12%]',
       cell: (line) => (
         <span className="whitespace-nowrap tabular-nums">
-          {money(previewByKey.get(line.key)?.lineCost ?? line.lineCost)}
+          {money(shownLineFigures(line).cost)}
         </span>
       ),
     },
@@ -1114,7 +1258,7 @@ export function QuoteBuilderPage() {
       className: 'w-[12%]',
       cell: (line) => (
         <span className="whitespace-nowrap tabular-nums">
-          {money(previewByKey.get(line.key)?.lineSell ?? line.lineSell)}
+          {money(shownLineFigures(line).sell)}
         </span>
       ),
     },
@@ -1123,12 +1267,9 @@ export function QuoteBuilderPage() {
       header: 'Profit%',
       className: 'w-[20%] whitespace-nowrap',
       cell: (line) => {
-        const preview = previewByKey.get(line.key)
-        const cost = preview?.lineCost ?? line.lineCost
-        const sell = preview?.lineSell ?? line.lineSell
-        const profit = preview?.marginPercent ?? profitOnCostPercent(cost, sell)
-        const onSell =
-          preview?.marginOnSellPercent ?? marginOnSellPercent(cost, sell)
+        const shown = shownLineFigures(line)
+        const profit = shown.profit
+        const onSell = shown.marginOnSell
         return (
           <span className="whitespace-nowrap tabular-nums">
             {(profit || 0).toFixed(1)}%
@@ -1179,10 +1320,22 @@ export function QuoteBuilderPage() {
     )
   }
 
+  const branchChoices = selectedClient
+    ? clientLocationRefs(selectedClient).map((ref) => {
+        const id = typeof ref === 'string' ? ref : ref._id
+        const known = locations.find((location) => location.id === id)
+        const name =
+          known?.name ||
+          (typeof ref === 'string' ? '' : ref.name) ||
+          (id === locationId ? savedLocationName : '') ||
+          'Branch'
+        return { id, name }
+      })
+    : locations.map((location) => ({ id: location.id, name: location.name }))
   const locationChoices =
-    !locationId || locations.some((location) => location.id === locationId)
-      ? locations
-      : [...locations, { id: locationId, name: savedLocationName || 'Current branch' }]
+    locationId && !branchChoices.some((location) => location.id === locationId)
+      ? [...branchChoices, { id: locationId, name: savedLocationName || 'Current branch' }]
+      : branchChoices
 
   const savedDefaultTax = settings?.taxPercent
   const activeTaxRounded = taxEditing ? parseTaxDraft(taxDraft) : roundTaxPercent(taxPercent)
@@ -1210,6 +1363,7 @@ export function QuoteBuilderPage() {
   }
 
   const summaryLoading = linesForPreview.length > 0 && !preview && !previewFailed
+  const summaryText = (value: number) => (previewFailed ? '—' : money(value))
   const totals = preview
   const subtotal = totals?.subtotal ?? 0
   const discount = totals?.totalDiscount ?? 0
@@ -1526,11 +1680,16 @@ export function QuoteBuilderPage() {
                 <h3 className="text-base font-bold">Quote summary</h3>
                 {previewing || summaryLoading ? <Spinner className="size-4" /> : null}
               </div>
+              {previewFailed ? (
+                <p className="mt-3 text-sm font-medium text-danger" role="alert">
+                  The quote total could not be calculated.
+                </p>
+              ) : null}
               <dl className="mt-3 space-y-2.5 text-sm">
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-muted">Subtotal</dt>
                   <dd className="font-semibold tabular-nums">
-                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(subtotal)}
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : summaryText(subtotal)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
@@ -1545,9 +1704,9 @@ export function QuoteBuilderPage() {
                     {summaryLoading ? (
                       <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" />
                     ) : discount > 0 ? (
-                      money(-discount)
+                      summaryText(-discount)
                     ) : (
-                      money(0)
+                      summaryText(0)
                     )}
                   </dd>
                 </div>
@@ -1561,13 +1720,13 @@ export function QuoteBuilderPage() {
                     ) : null}
                   </dt>
                   <dd className="font-semibold tabular-nums">
-                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(adjustedSubtotal)}
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : summaryText(adjustedSubtotal)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-muted">Estimated cost</dt>
                   <dd className="font-semibold tabular-nums">
-                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(estimatedCost)}
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : summaryText(estimatedCost)}
                   </dd>
                 </div>
                 <div className="rounded-xl bg-[#e7f6ea] px-3 py-2.5 dark:bg-forest-500/15">
@@ -1578,7 +1737,7 @@ export function QuoteBuilderPage() {
                       </span>
                       {summaryLoading ? (
                         <span className="mt-1 block h-3 w-28 animate-pulse rounded-md bg-forest-700/15" />
-                      ) : (
+                      ) : previewFailed ? null : (
                         <span className="mt-0.5 block text-[11px] text-forest-700/80 dark:text-forest-300/80">
                           On cost. Margin on sell {marginOnSell.toFixed(1)}%
                         </span>
@@ -1587,6 +1746,8 @@ export function QuoteBuilderPage() {
                     <dd className="text-lg font-bold text-[#128a22] tabular-nums dark:text-forest-300">
                       {summaryLoading ? (
                         <span className="inline-block h-6 w-14 animate-pulse rounded-md bg-forest-700/15" />
+                      ) : previewFailed ? (
+                        '—'
                       ) : (
                         `${profitPercent.toFixed(1)}%`
                       )}
@@ -1600,17 +1761,15 @@ export function QuoteBuilderPage() {
                         <span className="shrink-0">Tax</span>
                         <Input
                           id="tax-percent"
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           size="xs"
                           className="w-16"
                           aria-label="Tax percent"
                           disabled={fieldsDisabled}
                           value={taxDraft}
                           onChange={(event) => {
-                            setTaxDraft(event.target.value)
+                            setTaxDraft(decimalFieldText(event.target.value))
                             setDefaultTaxMessage('')
                             setDefaultTaxError('')
                           }}
@@ -1660,7 +1819,7 @@ export function QuoteBuilderPage() {
                     )}
                   </dt>
                   <dd className="font-semibold tabular-nums">
-                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : money(totals?.taxAmount ?? 0)}
+                    {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : summaryText(totals?.taxAmount ?? 0)}
                   </dd>
                 </div>
                 {taxEditing ? (
@@ -1721,7 +1880,7 @@ export function QuoteBuilderPage() {
                     {summaryLoading ? (
                       <span className="inline-block h-7 w-20 animate-pulse rounded-md bg-[#128a22]/15" />
                     ) : (
-                      money(totals?.grandTotal ?? 0)
+                      summaryText(totals?.grandTotal ?? 0)
                     )}
                   </dd>
                 </div>
@@ -1771,27 +1930,42 @@ export function QuoteBuilderPage() {
 
   function quoteLineEditor() {
     const outdoorPrice = workType === 'outdoor'
-    const priced = outdoorPrice ? quoteLineAmounts(withVendorFreight(draftLine, vendors)) : null
+    const priced = quoteLineAmounts(withVendorFreight(draftLine, vendors))
+    const editor = outdoorEditorAmounts(draftLine, priced)
     const discountActive =
       (draftLine.discountType === 'percent' || draftLine.discountType === 'amount') &&
       (draftLine.discountValue || 0) > 0
+    const costFormula = editor.showCostFormula
+      ? rateFormula(editor.cost, editor.costQuantity)
+      : undefined
+    const sellFormula = editor.showSellFormula
+      ? rateFormula(editor.sell, editor.sellQuantity)
+      : undefined
+    const profitHint = discountActive
+      ? `After discount ${profitOnCostPercent(priced.lineCost, priced.lineSell).toFixed(1)}%`
+      : undefined
+    const costHint = draftLine.partnerId
+      ? costFormula
+        ? `From ${draftLine.partnerName || 'partner'} · ${costFormula}`
+        : partnerPriceHint(draftLine)
+      : draftLine.kind === 'material'
+        ? 'Total of the materials on this line'
+        : costFormula
+    const sellHint =
+      [sellFormula, discountActive ? 'Before discount' : undefined].filter(Boolean).join(' · ') ||
+      undefined
 
     function setLineCost(value: number) {
-      if (draftLine.kind === 'material') return
-      const qtyFactor = draftLine.kind === 'simple' ? draftLine.quantity : Math.max(draftLine.quantity, 1)
-      if (qtyFactor > 0) {
-        patchDraft({ unitCost: value / qtyFactor })
-        return
-      }
-      patchDraft({ quantity: 1, unitCost: value })
+      if (draftLine.kind === 'material' || draftLine.partnerId) return
+      patchDraft({ unitCost: value })
     }
 
     function setLineSell(value: number) {
-      const qty = draftLine.quantity > 0 ? draftLine.quantity : 1
+      const qtyFactor = isLumpUnit(draftLine.unit) ? 1 : lineQtyFactor(draftLine.kind, draftLine.quantity || 0)
       patchDraft({
         marginMode: 'sell',
-        sellTotalInput: value,
-        unitSell: roundMoney(value / qty),
+        unitSell: value,
+        sellTotalInput: extendRate(value, qtyFactor),
         marginPercentInput: undefined,
         targetMarkupPercent: undefined,
       })
@@ -1804,6 +1978,35 @@ export function QuoteBuilderPage() {
         targetMarkupPercent: value,
         sellTotalInput: undefined,
       })
+    }
+
+    function onDraftUnit(unit: string) {
+      const nextLump = isLumpUnit(unit)
+      const wasLump = isLumpUnit(draftLine.unit)
+      if (nextLump && !wasLump) {
+        const amounts = quoteLineAmounts(withVendorFreight(draftLine, vendors))
+        const rolledCost = roundMoney(amounts.directCost + amounts.overheadAmount)
+        setQuantityText('1')
+        patchDraft({
+          unit,
+          quantity: 1,
+          kind: draftLine.kind === 'custom' ? 'custom' : 'simple',
+          materials: [],
+          overheadPercent: 0,
+          ...(draftLine.partnerId
+            ? { partnerRate: amounts.directCost }
+            : { unitCost: rolledCost }),
+          labourCost: amounts.labourTotal,
+          marginMode: 'sell',
+          sellTotalInput: amounts.sellBefore,
+          unitSell: amounts.sellBefore,
+          marginPercentInput: undefined,
+          targetMarkupPercent: undefined,
+        })
+        return
+      }
+      if (wasLump && !nextLump) setQuantityText(draftLine.quantity ? String(draftLine.quantity) : '1')
+      patchDraft({ unit })
     }
 
     const scopeWide =
@@ -1826,19 +2029,51 @@ export function QuoteBuilderPage() {
       </Field>
     )
 
+    const lineService = services.find((item) => item._id === draftLine.serviceId)
+    const partnerRole = lineService?.isDesign ? 'designer' : 'subcontractor'
+    const partnerChoices = lineService
+      ? partners
+          .filter(
+            (partner) =>
+              partner.isActive !== false &&
+              partner.roles.includes(partnerRole) &&
+              partner.services.some((item) => item.serviceId === lineService._id),
+          )
+          .map((partner) => {
+            const offer = partner.services.find((item) => item.serviceId === lineService._id)
+            const trade = partner.roles.includes('subcontractor') ? partnerTradeLabel(partner.trade) : ''
+            const price = offer ? partnerRateLabel(offer.rate, lineService.unit) : ''
+            return {
+              value: partner._id,
+              label: partner.name,
+              description: [trade, price].filter(Boolean).join(' · ') || undefined,
+            }
+          })
+      : []
+    if (
+      draftLine.partnerId &&
+      !partnerChoices.some((option) => option.value === draftLine.partnerId)
+    ) {
+      partnerChoices.unshift({
+        value: draftLine.partnerId,
+        label: draftLine.partnerName || 'Selected partner',
+        description:
+          draftLine.partnerRate != null
+            ? partnerRateLabel(draftLine.partnerRate, draftLine.unit || draftLine.partnerUnit)
+            : undefined,
+      })
+    }
+
     const discountField = (
       <Field size="sm" label="Discount %" htmlFor="draft-disc">
-        <Input
+        <DecimalInput
           leadingIcon={<Percent className="size-4" />}
           id="draft-disc"
-          type="number"
-          min="0"
-          step="0.1"
           value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
-          onChange={(event) =>
+          onValueChange={(discountValue) =>
             patchDraft({
               discountType: 'percent',
-              discountValue: Number(event.target.value || 0),
+              discountValue,
             })
           }
         />
@@ -1872,9 +2107,22 @@ export function QuoteBuilderPage() {
           <fieldset disabled={fieldsDisabled} className="min-w-0 space-y-3 border-0 p-0">
 
           {!showMaterialTabs || lineDrawerTab === 'details' ? (
+            <>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              <div
+                className={
+                  lineService
+                    ? 'grid grid-cols-1 gap-2.5 sm:col-span-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7.5rem_7.5rem] lg:col-span-4'
+                    : 'contents'
+                }
+              >
                 {(draftLine.kind === 'simple' || draftLine.kind === 'material') && (
-                  <Field size="sm" label="Service" htmlFor="draft-service">
+                  <Field
+                    size="sm"
+                    label="Service"
+                    htmlFor="draft-service"
+                    className={lineService ? undefined : 'lg:col-span-2'}
+                  >
                     <SearchableSelect
                       leadingIcon={<Layers3 className="size-4" />}
                       id="draft-service"
@@ -1887,104 +2135,169 @@ export function QuoteBuilderPage() {
                     />
                   </Field>
                 )}
-                <Field size="sm" label="Name" htmlFor="draft-name" requiredMark>
-                  <Input
-                    leadingIcon={<FileText className="size-4" />}
-                    id="draft-name"
-                    required
-                    value={draftLine.name}
-                    onChange={(event) => patchDraft({ name: event.target.value })}
-                  />
-                </Field>
+                {lineService ? (
+                  <Field
+                    size="sm"
+                    label={lineService.isDesign ? 'Designer' : 'Subcontractor'}
+                    htmlFor="draft-partner"
+                  >
+                    <SearchableSelect
+                      id="draft-partner"
+                      size="sm"
+                      value={draftLine.partnerId ?? ''}
+                      emptyLabel="None"
+                      placeholder={lineService.isDesign ? 'Select designer' : 'Select subcontractor'}
+                      searchPlaceholder="Search partners"
+                      emptyText="No partners perform this service"
+                      options={partnerChoices}
+                      onChange={(partnerId) => {
+                        if (!partnerId) {
+                          patchDraft({
+                            partnerId: undefined,
+                            partnerName: undefined,
+                            partnerRate: undefined,
+                            partnerUnit: undefined,
+                          })
+                          return
+                        }
+                        const partner = partners.find((item) => item._id === partnerId)
+                        const offer = partner?.services.find(
+                          (item) => item.serviceId === lineService._id,
+                        )
+                        patchDraft({
+                          partnerId,
+                          partnerName: partner?.name ?? draftLine.partnerName,
+                          partnerRate: offer?.rate ?? draftLine.partnerRate ?? 0,
+                          partnerUnit: lineService.unit,
+                        })
+                      }}
+                    />
+                  </Field>
+                ) : null}
+                {draftLine.kind === 'custom' ? (
+                  <Field size="sm" label="Name" htmlFor="draft-name" requiredMark className="lg:col-span-2">
+                    <Input
+                      leadingIcon={<FileText className="size-4" />}
+                      id="draft-name"
+                      required
+                      value={draftLine.name}
+                      onChange={(event) => patchDraft({ name: event.target.value })}
+                    />
+                  </Field>
+                ) : null}
                 {lumpQuote ? (
                   <p className="self-end pb-2 text-xs text-muted lg:col-span-2">
                     One cost and one sell price. The quantity stays at 1.
                   </p>
                 ) : (
                   <>
-                    <Field size="sm" label="Quantity" htmlFor="draft-qty">
-                      <Input
-                        leadingIcon={<Hash className="size-4" />}
-                        id="draft-qty"
-                        type="text"
-                        inputMode="decimal"
-                        value={quantityText}
-                        onChange={(event) => {
-                          const text = quantityFieldText(event.target.value)
-                          const quantity = quantityFromText(text)
-                          setQuantityText(text)
-                          const keepProfit = draftLine.marginMode === 'margin_percent'
-                          const qtyFactor =
-                            draftLine.kind === 'simple' ? quantity : Math.max(quantity, 1)
-                          patchDraft({
-                            quantity,
-                            ...(keepProfit
-                              ? { sellTotalInput: undefined }
-                              : {
-                                  marginMode: 'sell' as const,
-                                  sellTotalInput: Number((draftLine.unitSell * qtyFactor).toFixed(2)),
-                                }),
-                          })
-                        }}
-                      />
-                    </Field>
+                    {isLumpUnit(draftLine.unit) ? (
+                      <p className="self-end pb-2 text-xs text-muted">
+                        One cost and one sell price. The quantity stays at 1.
+                      </p>
+                    ) : (
+                      <Field size="sm" label="Quantity" htmlFor="draft-qty">
+                        <Input
+                          leadingIcon={<Hash className="size-4" />}
+                          id="draft-qty"
+                          type="text"
+                          inputMode="decimal"
+                          value={quantityText}
+                          onChange={(event) => {
+                            const text = quantityFieldText(event.target.value)
+                            const quantity = quantityFromText(text)
+                            setQuantityText(text)
+                            const keepProfit = draftLine.marginMode === 'margin_percent'
+                            const qtyFactor = lineQtyFactor(draftLine.kind, quantity)
+                            patchDraft({
+                              quantity,
+                              ...(keepProfit
+                                ? { sellTotalInput: undefined }
+                                : {
+                                    marginMode: 'sell' as const,
+                                    sellTotalInput: extendRate(draftLine.unitSell, qtyFactor),
+                                  }),
+                            })
+                          }}
+                        />
+                      </Field>
+                    )}
                     <Field size="sm" label="Unit" htmlFor="draft-unit">
                       <Input
                         leadingIcon={<Ruler className="size-4" />}
                         id="draft-unit"
                         value={draftLine.unit}
-                        onChange={(event) => patchDraft({ unit: event.target.value })}
+                        onChange={(event) => onDraftUnit(event.target.value)}
                       />
                     </Field>
                   </>
                 )}
+              </div>
 
               {draftLine.kind === 'custom' ? scopeField : null}
 
               {outdoorPrice && priced ? (
-                <LinePriceBar
-                  cost={priced.directCost}
-                  costReadOnly={draftLine.kind === 'material'}
-                  costHint={
-                    draftLine.kind === 'material'
-                      ? 'From the materials on this line'
-                      : draftLine.quantity !== 1
-                        ? `For ${draftLine.quantity || 0} ${draftLine.unit}`
+                <div className="grid grid-cols-2 gap-2.5 sm:col-span-2 md:grid-cols-3 lg:col-span-4 lg:grid-cols-6">
+                  <LinePriceBar
+                    cost={editor.cost}
+                    costReadOnly={draftLine.kind === 'material' || Boolean(draftLine.partnerId)}
+                    costTitle={
+                      draftLine.partnerId
+                        ? 'Partner rate for this service'
+                        : draftLine.kind === 'material'
+                          ? 'Materials on this line'
+                          : undefined
+                    }
+                    costHint={costHint}
+                    labour={priced.labourCost}
+                    labourHint={
+                      priced.labourCost > 0 && priced.labourQty !== 1
+                        ? rateFormula(priced.labourCost, priced.labourQty)
                         : undefined
-                  }
-                  labour={priced.labourCost}
-                  labourHint={
-                    (draftLine.kind === 'simple' ? draftLine.quantity : Math.max(draftLine.quantity, 1)) !== 1
-                      ? 'For the whole line'
-                      : undefined
-                  }
-                  sell={priced.sellBefore}
-                  profit={priced.profit}
-                  sellHint={discountActive ? 'Before discount' : undefined}
-                  onCost={setLineCost}
-                  onLabour={(value) => patchDraft({ labourCost: value })}
-                  onSell={setLineSell}
-                  onProfit={setLineProfit}
-                />
+                    }
+                    sell={editor.sell}
+                    profit={priced.profit}
+                    profitHint={profitHint}
+                    sellHint={sellHint}
+                    onCost={setLineCost}
+                    onLabour={(value) => patchDraft({ labourCost: value })}
+                    onSell={setLineSell}
+                    onProfit={setLineProfit}
+                  />
+                  {discountField}
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="text-xs text-muted">Total</span>
+                    <span className="flex h-8 items-center text-sm font-semibold tabular-nums text-[#128a22] dark:text-forest-300">
+                      {money(priced.lineCost)}
+                    </span>
+                    {priced.overheadAmount > 0.004 || priced.extrasTotal > 0.004 ? (
+                      <span className="text-xs text-muted">
+                        {`Cost + labour ${money(priced.directCost + priced.labourTotal)}`}
+                        {priced.overheadAmount > 0.004 ? ` · overhead ${money(priced.overheadAmount)}` : ''}
+                        {priced.extrasTotal > 0.004 ? ` · extras ${money(priced.extrasTotal)}` : ''}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
               ) : null}
 
               {!outdoorPrice && (draftLine.kind === 'simple' || draftLine.kind === 'custom') ? (
                 <>
                   <Field
                     size="sm"
-                    label={lumpQuote ? 'Cost' : 'Unit cost'}
+                    label={lumpQuote || draftLine.partnerId ? 'Cost' : 'Unit cost'}
                     htmlFor="draft-cost"
+                    hint={partnerPriceHint(draftLine)}
                   >
-                    <Input
+                    <DecimalInput
                       leadingIcon={<DollarSign className="size-4" />}
                       id="draft-cost"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={draftLine.unitCost}
-                      onChange={(event) =>
-                        patchDraft({ unitCost: Number(event.target.value || 0) })
-                      }
+                      readOnly={Boolean(draftLine.partnerId)}
+                      value={draftLine.partnerId ? priced.directCost : draftLine.unitCost}
+                      onValueChange={(unitCost) => {
+                        if (draftLine.partnerId) return
+                        patchDraft({ unitCost })
+                      }}
                     />
                   </Field>
                   <Field
@@ -1992,15 +2305,11 @@ export function QuoteBuilderPage() {
                     label={lumpQuote ? 'Sell' : 'Unit sell'}
                     htmlFor="draft-sell"
                   >
-                    <Input
+                    <DecimalInput
                       leadingIcon={<DollarSign className="size-4" />}
                       id="draft-sell"
-                      type="number"
-                      min="0"
-                      step="0.01"
                       value={draftLine.unitSell}
-                      onChange={(event) => {
-                        const unitSell = Number(event.target.value || 0)
+                      onValueChange={(unitSell) => {
                         patchDraft({
                           unitSell,
                           marginMode: 'sell',
@@ -2014,44 +2323,47 @@ export function QuoteBuilderPage() {
 
               {!outdoorPrice && showMaterialTabs ? (
                 <>
-                    <Field size="sm" label="Labour cost" htmlFor="draft-labour">
-                      <Input
+                    <Field
+                      size="sm"
+                      label="Labour"
+                      htmlFor="draft-labour"
+                      hint={
+                        priced.labourCost > 0 && priced.labourQty !== 1
+                          ? rateFormula(priced.labourCost, priced.labourQty)
+                          : undefined
+                      }
+                    >
+                      <DecimalInput
                         leadingIcon={<DollarSign className="size-4" />}
                         id="draft-labour"
-                        type="number"
-                        min="0"
-                        step="0.01"
                         value={draftLine.labourCost}
-                        onChange={(event) =>
-                          patchDraft({ labourCost: Number(event.target.value || 0) })
-                        }
+                        onValueChange={(labourCost) => patchDraft({ labourCost })}
                       />
                     </Field>
-                    <Field size="sm" label="Overhead %" htmlFor="draft-oh">
-                      <Input
+                    <Field
+                      size="sm"
+                      label="Overhead %"
+                      htmlFor="draft-oh"
+                      hint={draftLine.partnerId ? 'Not applied while a partner sets the cost' : undefined}
+                    >
+                      <DecimalInput
                         leadingIcon={<Percent className="size-4" />}
                         id="draft-oh"
-                        type="number"
-                        min="0"
-                        step="0.1"
+                        readOnly={Boolean(draftLine.partnerId)}
                         value={draftLine.overheadPercent}
-                        onChange={(event) =>
-                          patchDraft({ overheadPercent: Number(event.target.value || 0) })
-                        }
+                        onValueChange={(overheadPercent) => patchDraft({ overheadPercent })}
                       />
                     </Field>
                     <Field size="sm" label="Target profit %" htmlFor="draft-margin">
-                      <Input
+                      <DecimalInput
                         leadingIcon={<Percent className="size-4" />}
                         id="draft-margin"
-                        type="number"
-                        min="0"
-                        step="0.1"
+                        allowNegative
                         value={draftLine.marginPercentInput ?? 40}
-                        onChange={(event) =>
+                        onValueChange={(marginPercentInput) =>
                           patchDraft({
                             marginMode: 'margin_percent',
-                            marginPercentInput: Number(event.target.value || 0),
+                            marginPercentInput,
                           })
                         }
                       />
@@ -2063,50 +2375,35 @@ export function QuoteBuilderPage() {
               {draftLine.kind === 'custom' ? null : scopeField}
 
               {outdoorPrice && showMaterialTabs ? (
-                <Field size="sm" label="Overhead %" htmlFor="draft-oh">
-                  <Input
-                    leadingIcon={<Percent className="size-4" />}
-                    id="draft-oh"
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={draftLine.overheadPercent}
-                    onChange={(event) =>
-                      patchDraft({ overheadPercent: Number(event.target.value || 0) })
-                    }
-                  />
-                </Field>
-              ) : null}
-
-              {outdoorPrice || !showMaterialTabs ? discountField : null}
-
-              {outdoorPrice && priced ? (
                 <Field
                   size="sm"
-                  label="Total"
-                  htmlFor="draft-line-total"
-                  hint={
-                    priced.overheadAmount > 0.004 || priced.extrasTotal > 0.004
-                      ? `Cost + labour ${money(priced.directCost + priced.labourCost)}${
-                          priced.overheadAmount > 0.004 ? ` · overhead ${money(priced.overheadAmount)}` : ''
-                        }${priced.extrasTotal > 0.004 ? ` · extras ${money(priced.extrasTotal)}` : ''}`
-                      : undefined
-                  }
+                  label="Overhead %"
+                  htmlFor="draft-oh-outdoor"
+                  hint={draftLine.partnerId ? 'Not applied while a partner sets the cost' : undefined}
                 >
-                  <Input
-                    id="draft-line-total"
-                    readOnly
-                    tabIndex={-1}
-                    value={money(priced.lineCost)}
-                    className="font-semibold text-[#128a22] dark:text-forest-300"
+                  <DecimalInput
+                    leadingIcon={<Percent className="size-4" />}
+                    id="draft-oh-outdoor"
+                    readOnly={Boolean(draftLine.partnerId)}
+                    value={draftLine.overheadPercent}
+                    onValueChange={(overheadPercent) => patchDraft({ overheadPercent })}
                   />
                 </Field>
               ) : null}
+
+              {!outdoorPrice && !showMaterialTabs ? discountField : null}
             </div>
+            </>
           ) : null}
 
           {showMaterialTabs && lineDrawerTab === 'materials' ? (
             <div className="space-y-3">
+              {draftLine.partnerId ? (
+                <p className="text-sm text-muted">
+                  {draftLine.partnerName || 'The partner'} sets this line&apos;s cost. These
+                  materials stay on the line and are not added on top.
+                </p>
+              ) : null}
               {draftLine.materials.length === 0 ? (
                 <p className="text-sm text-muted">
                   Pick a service on Details to load the recipe materials.
@@ -2127,7 +2424,7 @@ export function QuoteBuilderPage() {
                       </thead>
                       <tbody>
                         {draftLine.materials.map((material, materialIndex) => {
-                          const offers = vendorOffers(vendors, material)
+                          const offers = offersForBranch(vendors, material, locationId)
                           const staleDays = settings?.rateStaleDays ?? 30
                           const stale =
                             material.rateSource === 'vendor' &&
@@ -2157,19 +2454,16 @@ export function QuoteBuilderPage() {
                               </td>
                               <td className="px-3 py-2 align-middle">
                                 {material.added ? (
-                                    <Input
+                                    <DecimalInput
                                     size="xs"
                                     id={`added-qty-${materialIndex}`}
                                     aria-label={`Quantity for ${material.materialName}`}
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
                                     value={material.qtyPerUnit}
-                                    onChange={(event) => {
+                                    onValueChange={(qtyPerUnit) => {
                                       const next = [...draftLine.materials]
                                       next[materialIndex] = {
                                         ...material,
-                                        qtyPerUnit: Number(event.target.value || 0),
+                                        qtyPerUnit,
                                       }
                                       patchDraft({ materials: next })
                                     }}
@@ -2248,19 +2542,16 @@ export function QuoteBuilderPage() {
                                     </div>
                                   </div>
                                 ) : (
-                                  <Input
+                                  <DecimalInput
                                     size="xs"
                                     id={`material-rate-${materialIndex}`}
                                     aria-label={`Manual cost for ${material.materialName}`}
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
                                     value={material.rate}
-                                    onChange={(event) => {
+                                    onValueChange={(rate) => {
                                       const next = [...draftLine.materials]
                                       next[materialIndex] = {
                                         ...material,
-                                        rate: Number(event.target.value || 0),
+                                        rate,
                                         rateSource: 'manual',
                                       }
                                       patchDraft({ materials: next })
@@ -2338,11 +2629,10 @@ export function QuoteBuilderPage() {
                     <Field size="sm" label="Qty (job total)" htmlFor="extra-material-qty">
                       <Input
                         id="extra-material-qty"
-                        type="number"
-                        min="0"
-                        step="0.01"
+                        type="text"
+                        inputMode="decimal"
                         value={extraMaterialQty}
-                        onChange={(event) => setExtraMaterialQty(event.target.value)}
+                        onChange={(event) => setExtraMaterialQty(decimalFieldText(event.target.value))}
                       />
                     </Field>
                     <Button type="button" variant="outline" size="sm" onClick={addExtraMaterial}>
@@ -2425,21 +2715,18 @@ export function QuoteBuilderPage() {
                           patchDraft({ extras: manual })
                         }}
                       />
-                      <Input
+                      <DecimalInput
                         size="sm"
                         leadingIcon={<DollarSign className="size-4" />}
                         aria-label="Extra cost amount"
-                        type="number"
-                        min="0"
-                        step="0.01"
                         value={extra.amount}
-                        onChange={(event) => {
+                        onValueChange={(amount) => {
                           const manual = draftLine.extras.filter(
                             (item) => item.source !== 'freight',
                           )
                           manual[extraIndex] = {
                             ...extra,
-                            amount: Number(event.target.value || 0),
+                            amount,
                           }
                           patchDraft({ extras: manual })
                         }}

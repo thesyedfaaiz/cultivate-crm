@@ -1,0 +1,163 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Handshake, Plus, ToggleLeft, Wrench } from 'lucide-react'
+import {
+  Alert,
+  Badge,
+  Button,
+  DataTable,
+  PageHeader,
+  PageKpis,
+  SearchInput,
+  Stack,
+  TableName,
+  crumb,
+  type DataTableColumn,
+} from '../../components/ui'
+import { usePagedList } from '../../hooks/usePagedList'
+import { createdAtColumn } from '../../lib/createdAtColumn'
+import { partnerTradeLabel, partnerTypeFromRoles } from '../../lib/partnerTrades'
+import { catalogService } from '../../services'
+import { useAuthStore } from '../../store/authStore'
+import type { PartnerRecord } from '../../types/catalog'
+
+function roleLabel(partner: PartnerRecord) {
+  const type = partnerTypeFromRoles(partner.roles)
+  if (type === 'both') return 'Subcontractor · Designer'
+  if (type === 'designer') return 'Designer'
+  return 'Subcontractor'
+}
+
+export function PartnersPage() {
+  const navigate = useNavigate()
+  const hasPermission = useAuthStore((state) => state.hasPermission)
+  const canManage = hasPermission('partners.manage')
+  const canView = hasPermission('partners.view')
+  const [query, setQuery] = useState('')
+  const partners = usePagedList<PartnerRecord>({
+    enabled: canView,
+    filters: query,
+    load: (paging) => catalogService.listPartners({ activeOnly: false, q: query, ...paging }),
+  })
+
+  const kpis = useMemo(
+    () => [
+      {
+        id: 'total',
+        label: 'Partners',
+        value: partners.total,
+        icon: <Handshake className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'active',
+        label: 'Active',
+        value: partners.counts.active ?? 0,
+        icon: <ToggleLeft className="size-5" />,
+        tone: 'gold' as const,
+      },
+      {
+        id: 'services',
+        label: 'With services',
+        value: partners.counts.withServices ?? 0,
+        icon: <Wrench className="size-5" />,
+        tone: 'blue' as const,
+      },
+    ],
+    [partners.counts.active, partners.counts.withServices, partners.total],
+  )
+
+  const columns: Array<DataTableColumn<PartnerRecord>> = [
+    {
+      id: 'name',
+      header: 'Partner',
+      className: 'w-[36%]',
+      cell: (partner) => (
+        <TableName name={partner.name} description={partner.contactName || partner.phone || '—'} />
+      ),
+    },
+    {
+      id: 'roles',
+      header: 'Type',
+      className: 'w-[18%]',
+      cell: (partner) => <Badge variant="muted">{roleLabel(partner)}</Badge>,
+    },
+    {
+      id: 'trade',
+      header: 'Trade',
+      className: 'w-[16%]',
+      cell: (partner) =>
+        partner.roles.includes('subcontractor') ? partnerTradeLabel(partner.trade) || '—' : '—',
+    },
+    {
+      id: 'services',
+      header: 'Services',
+      className: 'w-24',
+      cell: (partner) => partner.services.length,
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      className: 'w-28',
+      cell: (partner) => (
+        <Badge variant={partner.isActive ? 'forest' : 'cream'}>
+          {partner.isActive ? 'Active' : 'Archived'}
+        </Badge>
+      ),
+    },
+    {
+      ...createdAtColumn<PartnerRecord>(),
+      className: 'w-[7.5rem] whitespace-nowrap',
+    },
+  ]
+
+  if (!canView) {
+    return (
+      <PageHeader
+        title="Partners"
+        description="You do not have permission to view partners."
+      />
+    )
+  }
+
+  return (
+    <Stack className="gap-5">
+      <PageHeader
+        breadcrumbs={[crumb.crm, crumb.here('Partners')]}
+        icon={<Handshake className="size-5" />}
+        title="Partners"
+        description="Subcontractors and designers, the services they offer, and the rate for each one."
+        onRefresh={() => partners.reload()}
+        refreshing={partners.loading}
+        actions={
+          canManage ? (
+            <Button onClick={() => navigate('/app/partners/new')}>
+              <Plus className="size-4" />
+              Add partner
+            </Button>
+          ) : null
+        }
+      />
+      <PageKpis loading={partners.initialLoading} items={kpis} />
+      <div className="cultivate-filters">
+        <SearchInput
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search partners"
+          className="min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1"
+        />
+      </div>
+      {partners.error ? <Alert variant="error">{partners.error}</Alert> : null}
+      <DataTable
+        columns={columns}
+        data={partners.items}
+        getRowId={(partner) => partner._id}
+        loading={partners.loading}
+        pagination={partners.pagination}
+        emptyIcon={<Handshake className="size-5" />}
+        emptyMessage="No partners yet. Add a subcontractor or designer and the services they perform."
+        onRowClick={canManage ? (partner) => navigate(`/app/partners/${partner._id}`) : undefined}
+      />
+    </Stack>
+  )
+}

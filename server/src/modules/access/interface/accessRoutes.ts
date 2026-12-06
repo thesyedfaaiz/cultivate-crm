@@ -71,6 +71,14 @@ export function createAccessRoutes(container: AppContainer) {
     }),
   );
 
+  router.get(
+    '/assignees',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const members = await container.accessService.listAssignees(req.tenant!);
+      return ok(res, members);
+    }),
+  );
+
   router.patch(
     '/members/:membershipId',
     asyncHandler(async (req: AuthenticatedRequest, res) => {

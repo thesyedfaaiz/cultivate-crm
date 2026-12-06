@@ -6,6 +6,7 @@ import type { TenantContext } from '../../access/application/PermissionResolver.
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { clientLocationIdList } from '../../clients/domain/clientLocations.js';
 import { LocationModel } from '../../organization/infrastructure/LocationModel.js';
 import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
 import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
@@ -75,6 +76,10 @@ const lineSchema = z.object({
   marginPercent: z.number().optional(),
   marginAmount: z.number().min(0).optional(),
   sellTotal: z.number().min(0).optional(),
+  partnerId: z.string().optional(),
+  partnerName: z.string().max(160).optional(),
+  partnerRate: z.number().min(0).optional(),
+  partnerUnit: z.string().max(16).optional(),
 });
 
 export const upsertQuoteSchema = z.object({
@@ -225,8 +230,46 @@ export class QuoteService {
     ]);
     if (!client) throw AppError.badRequest('Client not found');
     if (!location) throw AppError.badRequest('Location not found');
+    if (!clientLocationIdList(client).includes(locationId)) {
+      throw AppError.badRequest('This client is not assigned to that branch');
+    }
     this.permissionResolver.assertResourceAccess(actor, permissionKey, { locationId });
     return { client, location };
+  }
+
+  /** A vendor already on the quote can stay. A newly picked vendor must supply this branch. */
+  private async assertVendorsForBranch(
+    organizationId: string,
+    locationId: string,
+    lines: QuoteLineInput[],
+    alreadyUsed: Set<string>,
+  ) {
+    const incoming = new Set<string>();
+    for (const line of lines) {
+      for (const material of line.materials ?? []) {
+        if (material.vendorId && material.rateSource !== 'manual') incoming.add(material.vendorId);
+      }
+      for (const extra of line.extras ?? []) {
+        if (extra.vendorId) incoming.add(extra.vendorId);
+      }
+    }
+    const fresh = [...incoming].filter((id) => !alreadyUsed.has(id));
+    if (!fresh.length) return;
+    const vendors = await VendorModel.find({
+      organizationId,
+      deletedAt: null,
+      _id: { $in: fresh.map((id) => toObjectId(id, 'vendorId')) },
+    })
+      .select('name locationIds')
+      .lean();
+    for (const id of fresh) {
+      const vendor = vendors.find((item) => String(item._id) === id);
+      if (!vendor) throw AppError.badRequest('One of the vendors is unknown');
+      const branches = (vendor.locationIds ?? []).map((item) => String(item));
+      if (!branches.includes(locationId)) {
+        throw AppError.badRequest(`${vendor.name} does not supply this branch`);
+      }
+    }
   }
 
   private assertWorkLines(input: z.infer<typeof upsertQuoteSchema>) {
@@ -269,7 +312,7 @@ export class QuoteService {
       if (line.kind === 'simple' && service) {
         return {
           ...line,
-          name: line.name || service.name,
+          name: service.name,
           unit: line.unit || service.unit,
           unitCost: line.unitCost ?? service.costPrice ?? 0,
           unitSell: line.unitSell ?? service.sellPrice ?? 0,
@@ -291,7 +334,7 @@ export class QuoteService {
               }));
         return {
           ...line,
-          name: line.name || service.name,
+          name: service.name,
           unit: line.unit || service.unit,
           description: line.description ?? service.description ?? undefined,
           overheadPercent: line.overheadPercent ?? defaultOverhead,
@@ -330,6 +373,12 @@ export class QuoteService {
     const byId = new Map(vendors.map((vendor) => [String(vendor._id), vendor]));
 
     return lines.map((line) => {
+      if (line.partnerId) {
+        return {
+          ...line,
+          extras: (line.extras ?? []).filter((item) => item.source !== 'freight'),
+        };
+      }
       if (line.kind !== 'material') return line;
       const materials = (line.materials ?? []).map((item) => {
         if (!item.vendorId || !byId.has(item.vendorId)) {
@@ -453,6 +502,14 @@ export class QuoteService {
           ? { targetMarkupPercent: line.targetMarkupPercent }
           : {}),
         marginMode: line.marginMode,
+        ...(line.partnerId
+          ? {
+              partnerId: line.partnerId,
+              partnerName: line.partnerName,
+              partnerRate: line.partnerRate,
+              partnerUnit: line.partnerUnit,
+            }
+          : {}),
         lowMargin: line.lowMargin,
         clientLabel: line.clientLabel,
         clientScope: line.clientScope,
@@ -545,6 +602,7 @@ export class QuoteService {
         settings.overheadPercent,
       ),
     );
+    await this.assertVendorsForBranch(actor.organizationId, input.locationId, hydrated, new Set());
     const taxPercent = input.taxPercent ?? settings.taxPercent;
     const computed = await this.withDiscountApproval(
       actor,
@@ -623,6 +681,16 @@ export class QuoteService {
         settings.overheadPercent,
       ),
     );
+    const alreadyUsed = new Set<string>();
+    for (const line of existing.lines ?? []) {
+      for (const material of line.materials ?? []) {
+        if (material.vendorId && material.rateSource !== 'manual') alreadyUsed.add(String(material.vendorId));
+      }
+      for (const extra of line.extras ?? []) {
+        if (extra.vendorId) alreadyUsed.add(String(extra.vendorId));
+      }
+    }
+    await this.assertVendorsForBranch(actor.organizationId, input.locationId, hydrated, alreadyUsed);
     const computed = await this.withDiscountApproval(
       actor,
       computeQuoteTotals(hydrated, {
