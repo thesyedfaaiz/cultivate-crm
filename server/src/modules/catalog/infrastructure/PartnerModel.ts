@@ -22,9 +22,13 @@ const partnerSchema = new Schema(
     roles: { type: [{ type: String, enum: PARTNER_ROLES }], required: true },
     /** Set for subcontractors, including a partner who is also a designer. */
     trade: { type: String, enum: PARTNER_TRADE_IDS },
+    /** The client's own label. Trade stays the system grouping. */
+    specialty: { type: String, trim: true, maxlength: 120 },
     contactName: { type: String, trim: true },
     phone: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
+    locationIds: [{ type: Schema.Types.ObjectId, ref: 'Location' }],
+    status: { type: String, enum: ['active', 'prospect', 'inactive'], default: 'active' },
     notes: { type: String, trim: true, maxlength: 2000 },
     services: { type: [partnerServiceSchema], default: [] },
     isActive: { type: Boolean, default: true },

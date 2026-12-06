@@ -22,6 +22,7 @@ import {
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { createdAtColumn } from '../../lib/createdAtColumn'
+import { MATERIAL_CATEGORIES } from '../../lib/catalogLabels'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import { MATERIAL_UNIT_OPTIONS, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
@@ -29,6 +30,7 @@ import { money } from '../../types/quote'
 
 interface MaterialForm {
   name: string
+  category: string
   defaultUnit: MaterialUnit
   manualCost: string
   isActive: boolean
@@ -36,6 +38,7 @@ interface MaterialForm {
 
 const emptyForm = (): MaterialForm => ({
   name: '',
+  category: '',
   defaultUnit: 'EA',
   manualCost: '',
   isActive: true,
@@ -46,11 +49,18 @@ export function MaterialsPage() {
   const canManage = hasPermission('catalog.manage')
   const canView = hasPermission('catalog.view')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
   const [saving, setSaving] = useState(false)
   const materials = usePagedList<MaterialRecord>({
     enabled: canView,
-    filters: query,
-    load: (paging) => catalogService.listMaterials({ activeOnly: false, q: query, ...paging }),
+    filters: `${query}|${category}`,
+    load: (paging) =>
+      catalogService.listMaterials({
+        activeOnly: false,
+        q: query,
+        category: category || undefined,
+        ...paging,
+      }),
   })
   const [modalError, setModalError] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
@@ -88,6 +98,7 @@ export function MaterialsPage() {
     setEditing(material)
     setForm({
       name: material.name,
+      category: material.category ?? '',
       defaultUnit: material.defaultUnit,
       manualCost: String(material.manualCost ?? ''),
       isActive: material.isActive,
@@ -100,9 +111,15 @@ export function MaterialsPage() {
     event.preventDefault()
     setSaving(true)
     setModalError('')
+    if (!form.category) {
+      setModalError('Choose a category.')
+      setSaving(false)
+      return
+    }
     try {
       const payload = {
         name: form.name.trim(),
+        category: form.category,
         defaultUnit: form.defaultUnit,
         manualCost: Number(form.manualCost || 0),
         isActive: form.isActive,
@@ -124,6 +141,12 @@ export function MaterialsPage() {
       header: 'Material',
       className: 'w-[45%]',
       cell: (material) => <TableName name={material.name} />,
+    },
+    {
+      id: 'category',
+      header: 'Category',
+      className: 'w-[22%]',
+      cell: (material) => material.category || '—',
     },
     {
       id: 'unit',
@@ -182,6 +205,18 @@ export function MaterialsPage() {
           placeholder="Search materials"
           className="min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1"
         />
+        <Select
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          className="min-w-[12rem]"
+        >
+          <option value="">All categories</option>
+          {MATERIAL_CATEGORIES.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </Select>
       </div>
       {materials.error ? <Alert variant="error">{materials.error}</Alert> : null}
       <DataTable
@@ -221,6 +256,21 @@ export function MaterialsPage() {
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
             />
+          </Field>
+          <Field label="Category" htmlFor="material-category" requiredMark>
+            <Select
+              id="material-category"
+              required
+              value={form.category}
+              onChange={(event) => setForm({ ...form, category: event.target.value })}
+            >
+              <option value="">Select category</option>
+              {MATERIAL_CATEGORIES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </Select>
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Default unit" htmlFor="material-unit">

@@ -9,8 +9,8 @@
     "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('src/assets/brand','dist/assets/brand',{recursive:true})\"",
     "start": "node dist/server.js",
     "seed": "tsx src/scripts/seedPermissions.ts",
-    "seed:client": "tsx src/scripts/seedClientCatalog.ts",
-    "seed:world": "tsx src/scripts/seedCultivateWorld.ts",
+    "db:wipe": "tsx src/scripts/dbWipe.ts",
+    "seed:company": "tsx src/scripts/seedCompany.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "engines": {

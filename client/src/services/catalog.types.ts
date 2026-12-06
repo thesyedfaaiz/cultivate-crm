@@ -12,11 +12,11 @@ export interface CatalogListParams {
 }
 
 export interface CatalogService {
-  listServices(options?: { activeOnly?: boolean; q?: string; workType?: string } & PageParams): Promise<Page<ServiceRecord>>
+  listServices(options?: { activeOnly?: boolean; q?: string; workType?: string; category?: string } & PageParams): Promise<Page<ServiceRecord>>
   getService(serviceId: string): Promise<ServiceRecord>
   createService(payload: ServicePayload): Promise<ServiceRecord>
   updateService(serviceId: string, payload: ServicePayload): Promise<ServiceRecord>
-  listMaterials(options?: CatalogListParams & PageParams): Promise<Page<MaterialRecord>>
+  listMaterials(options?: CatalogListParams & PageParams & { category?: string }): Promise<Page<MaterialRecord>>
   createMaterial(payload: MaterialPayload): Promise<MaterialRecord>
   updateMaterial(materialId: string, payload: MaterialPayload): Promise<MaterialRecord>
   listVendors(options?: CatalogListParams & PageParams & { locationId?: string }): Promise<Page<VendorRecord>>

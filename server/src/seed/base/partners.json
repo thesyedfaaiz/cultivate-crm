@@ -1,0 +1,5403 @@
+[
+  {
+    "name": "AAHA Studio",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.aaha.studio | Trades: Architecture firm",
+    "services": [],
+    "isActive": true,
+    "phone": "213-373-4581",
+    "email": "hello@aaha.studio",
+    "specialty": "Architect / design",
+    "status": "active"
+  },
+  {
+    "name": "Aaron Neubert Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.a-n-x.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "323-953-4700",
+    "email": "mail@a-n-x.com",
+    "specialty": "Architect / design",
+    "status": "active"
+  },
+  {
+    "name": "Al Khor Landscape Design & Environmental Consultants",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alkhorlandscape.com | Trades: Landscape architect",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 52 623 1091",
+    "email": "inquiry@alkhorlandscape.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Mujassam Architects and Engineers",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: almujassam.ae | Trades: Luxury home architect; Architecture firm",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 52 445 4743",
+    "email": "info@almujassam.ae",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "ALEA+",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alea.plus | Trades: Luxury home architect; Architecture (modern villas)",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 50 125 0326",
+    "email": "office@alea.plus",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Algedra (Algedra Design)",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: algedra.ae | Trades: Luxury home architect; Architecture firm",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 52 811 1106",
+    "email": "hello@algedra.ae",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Anacapa Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: anacapaarchitecture.com | Trades: Architecture firm",
+    "services": [],
+    "isActive": true,
+    "phone": "805-770-7110",
+    "email": "hello@anacapaarchitecture.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "ANARCHITECT",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: anarchitect.com | Trades: Luxury home architect; Architecture and interior architecture",
+    "services": [],
+    "isActive": true,
+    "contactName": "Jonathan Ashmore",
+    "phone": "+971 4 239 1993",
+    "email": "info@anarchitect.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Andrew Morrall Architect",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: andrewmorrallarchitect.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "415-341-5980",
+    "email": "andy@morrallarch.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Antonovich Design (Luxury Antonovich Design)",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: antonovich-design.ae | Trades: Landscape architect; Landscape architect / design-build",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 54 299 5555",
+    "email": "info@antonovich-group.ae",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Architects Magnus",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: architectsmagnus.com | Trades: Architecture firm",
+    "services": [],
+    "isActive": true,
+    "phone": "619-293-7240",
+    "email": "mail@architectsmagnus.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "ASPECT Studios (Dubai)",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: aspect-studios.com | Trades: Landscape architect",
+    "services": [],
+    "isActive": true,
+    "email": "international@aspect-studios.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Ataman Studio Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.atamanstudio.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-439-4018",
+    "email": "info@atamanstudio.com",
+    "specialty": "Architect / design",
+    "status": "active"
+  },
+  {
+    "name": "Ballentine Architects Studio",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.ballentinearchitects.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "424-835-4338",
+    "email": "hello@ballentinearchitects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "CK Architecture Interiors",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: ckarchitecture.com | Alternative phone: +971 56 996 6996 | Trades: Luxury home architect; Design-and-build boutique (luxury villas)",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 4 220 9117",
+    "email": "hello@ckarchitecture.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "David Hertz Architects / Studio of Environmental Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.studioea.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-383-7013",
+    "email": "inquiries@studioea.com",
+    "specialty": "Architect / design",
+    "status": "active"
+  },
+  {
+    "name": "desert INK",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: desert-ink.com | Trades: Landscape architect",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 4 551 7447",
+    "email": "hello@desert-ink.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Designer East",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: designereast.com | Alternative phone: +971 52 698 4231 | Trades: Luxury home architect; Architecture and engineering consultancy",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 4 352 2253",
+    "email": "hello@designereast.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Dewan Architects + Engineers",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: dewan-architects.com | Alternative phone: +971 4 240 2010 | Trades: Luxury home architect; Architecture, master planning and landscape design",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 4 447 5444",
+    "email": "dubai@dewan-architects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Feld and Associates",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.feldandassociates.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "contactName": "Dovid Feld",
+    "phone": "510-326-7696",
+    "email": "admin@feldandassociates.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "GlynnDesignBuild",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.glynndesignbuild.com | Trades: Architecture firm / design-build (possible competitor)",
+    "services": [],
+    "isActive": true,
+    "phone": "310-384-3392",
+    "email": "info@glynndesignbuild.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Gravity Engineering Consultancy LLC",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: gravity.ae | Trades: Luxury home architect; Architecture and engineering consultancy",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 52 244 8485",
+    "email": "hello@gravity.ae",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "GroundedDesign",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: grounded.design | Trades: Luxury home architect; Architecture (bespoke villas)",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 4 529 4960",
+    "email": "info@grounded.design",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Horst Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: horst-architects.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "949-494-9569",
+    "email": "horst@horst-architects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Hsu McCullough",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.hm.la | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-663-3320",
+    "email": "info@hm.la",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Impluvium Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: www.impluviumarch.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "925-451-8256",
+    "email": "impluvium@gmail.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Island Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: www.islandarch.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "858-459-9291",
+    "email": "ia@islandarch.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Joseph Spierer Architects, Inc.",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.calarchitect.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-876-8761",
+    "email": "info@calarchitect.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "June Scott Design",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.junescott.net | Trades: Landscape architect",
+    "services": [],
+    "isActive": true,
+    "phone": "626-765-7074",
+    "email": "js@junescottdesign.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Kami Rezai (Hi Tech Design)",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: kamirezai.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "818-782-1383",
+    "email": "info@kamirezai.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Kelly Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.kelly-architects.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "213-380-8498",
+    "email": "hello@kelly-architects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Klopf Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: www.klopfarchitecture.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "415-691-7227",
+    "email": "info@klopfarchitecture.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Koffka Phakos Design",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.koffkaphakos.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "323-461-0050",
+    "email": "info@koffkaphakos.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Krueger Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.kruegerarchitects.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-979-9945",
+    "email": "info@kruegerarchitects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Make Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.makearch.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "323-669-0278",
+    "email": "admin@makearch.com",
+    "specialty": "Architect / design",
+    "status": "active"
+  },
+  {
+    "name": "Matthew Guerrero Design + Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.mgda.la | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "213-262-9742",
+    "email": "info@mgda.la",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "MEMAR Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: memararch.com | Alternative phone: +971 4 874 8031 | Trades: Architecture firm (luxury villas)",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 52 620 7940",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Millan Architect / Studio",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.millanarchitect.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "424-443-8654",
+    "email": "team@millanarchitect.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Montalba Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.montalbaarchitects.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-828-1100",
+    "email": "info@montalbaarchitects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "MW Architecture Inc",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: mwarchitectureinc.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "818-414-7101",
+    "email": "wade@mwarchitectureinc.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "NIU Studio",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: theniustudio.com | Trades: Luxury home architect; Architecture and interiors",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 4 294 6447",
+    "email": "hello@theniustudio.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Optimal Engineering Consultants",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: optimal.ae | Alternative phone: +971 54 459 0758 | Trades: Luxury home architect; Engineering consultancy with architecture and villa design",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 50 702 8240",
+    "email": "projects@optimal.ae",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Pamela Burton & Company",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.pamelaburtonco.com | Trades: Landscape architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-828-6373",
+    "email": "office@pamelaburtonco.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "R Hanna Architects, Inc.",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.rhannaarchitects.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "818-671-7477",
+    "email": "rhanna@rhannaarchitects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "RLB Architecture (Richard Blumenberg, AIA)",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.rlbarchitecture.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "310-459-0244",
+    "email": "richard@rlbarchitecture.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Sato Architects, Inc.",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.satoarchitects.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "contactName": "Audrey Sato",
+    "phone": "424-500-2902",
+    "email": "audrey@satoarchitects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Settle Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: settlecreate.com | Alternative phone: +971 4 430 5322 | Trades: Luxury home architect; Architecture and design firm",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 55 450 7869",
+    "email": "info@settlecreate.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Shawa Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: shawa-architecture.com | Alternative phone: +971 50 897 4414 | Trades: Luxury home architect; Architecture, engineering and interior design",
+    "services": [],
+    "isActive": true,
+    "contactName": "Amer Shawa",
+    "phone": "+971 4 526 4988",
+    "email": "contact@shawa-architecture.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Sheida Moradi Architects Inc.",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.sheidamoradi.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "805-280-9177",
+    "email": "sheida@sheidamoradi.com",
+    "specialty": "Architect / design",
+    "status": "active"
+  },
+  {
+    "name": "Sherry & Associates, Architects Inc.",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: dawnsherry.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "805-963-0986",
+    "email": "info@dawnsherry.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Studio Prime Architecture (SP-ARC)",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: www.studioprimearc.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "805-776-3130",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Teale Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: www.tealearchitecture.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "949-975-0123",
+    "email": "mteale@tealearchitecture.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Urban & Elite Engineering Consultancy",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: ueaconsultancy.com | Trades: Luxury home architect; Architecture and engineering consultancy",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 56 199 8031",
+    "email": "info@ueaconsultancy.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Venn Studio",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.vennstudiola.com | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "323-795-0190",
+    "email": "info@vennstudiola.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Vertebrae Art and Architecture",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: www.vertebrae.la | Trades: Architect",
+    "services": [],
+    "isActive": true,
+    "phone": "424-273-4426",
+    "email": "studio@vertebrae.la",
+    "specialty": "Architect / design",
+    "status": "active"
+  },
+  {
+    "name": "Vicinity Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: vicinityarchitects.com | Trades: Architecture firm",
+    "services": [],
+    "isActive": true,
+    "phone": "415-416-5673",
+    "email": "info@vicinityarchitects.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "waiwai (Wael Al Awar)",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: waiwaidesign.com | Trades: Luxury home architect; Architect (luxury residences)",
+    "services": [],
+    "isActive": true,
+    "phone": "+971 4 298 5663",
+    "email": "info.dxb@waiwaidesign.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "Whipple Russell Architects",
+    "roles": [
+      "designer"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: whipplerussell.com | Trades: Architecture firm",
+    "services": [],
+    "isActive": true,
+    "phone": "323-962-5800",
+    "email": "yw@whipplerussell.com",
+    "specialty": "Architect / design",
+    "status": "prospect"
+  },
+  {
+    "name": "1st Demo, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: 1stdemo.com | Trades: Demolition & hauling",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "phone": "805-604-7526",
+    "email": "1stdemoinc@gmail.com",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "AAA Glass & Mirror Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Alternative phone: 310-314-5277 | Trades: Glass & mirrors (shower doors)",
+    "services": [],
+    "isActive": true,
+    "trade": "windows",
+    "contactName": "Sherif Mikhail",
+    "phone": "310-390-5200",
+    "email": "aaaglass@earthlink.net",
+    "specialty": "Glass & mirrors",
+    "status": "active"
+  },
+  {
+    "name": "Abdullah Subaih Drainage Services & Water Distribution",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: abdullahsubaih.com | Trades: Drainage",
+    "services": [],
+    "isActive": true,
+    "trade": "drainage",
+    "phone": "+971 4 333 3105",
+    "email": "abdullasubaih@hotmail.com",
+    "specialty": "Drainage",
+    "status": "prospect"
+  },
+  {
+    "name": "Abu Ali Group (Abu Ali Contracting LLC)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: abualigroup.ae | Alternative phone: +971 50 451 4266 | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 338 0044",
+    "email": "info@abualigroup.ae",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Accurate Grading & Demolition",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://accurategradingdemolition.com | Trades: Grading & excavation",
+    "services": [],
+    "isActive": true,
+    "trade": "excavation",
+    "phone": "619-444-4401",
+    "email": "accurategradingdemo@gmail.com",
+    "specialty": "Grading & excavation",
+    "status": "prospect"
+  },
+  {
+    "name": "Advanced Sprinkler & Drainage Repair",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://advancedsprinklerrepair.com/ | Trades: Irrigation & low-voltage lighting",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "phone": "858-585-9140",
+    "email": "mail@advancedsprinklerrepair.com",
+    "specialty": "Irrigation & lighting",
+    "status": "prospect"
+  },
+  {
+    "name": "Advantage Hardscapes Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://advantagehardscapesinc.com | Trades: Concrete | Rates: Broom finish concrete, INSTALLED: $11.00/SF; Smooth concrete, INSTALLED: $12.00/SF; Stamped concrete, INSTALLED: $18.00/SF; Colored concrete, INSTALLED: $14.50/SF; Steppers, INSTALLED: $17.50/SF; Driveway concrete, INSTALLED: $12.50/SF",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "phone": "661-483-0989",
+    "email": "a.hardscapesinfo@gmail.com",
+    "specialty": "Concrete",
+    "status": "active"
+  },
+  {
+    "name": "AHTE Flooring LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: https://www.ahteflooring.com | Trades: Concrete and decorative flooring",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "phone": "+971 52 923 4069",
+    "email": "info@ahteflooring.com",
+    "specialty": "Concrete, Flooring & tile",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Areesh Wrecking & Demolition Works LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alareeshdemolition.ae | Trades: Demolition",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "phone": "+971 4 264 4041",
+    "email": "info@alareeshdemolition.ae",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Jaber LEGT Engineering & Contracting (ALEC)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alec.ae | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 429 0599",
+    "email": "info@alec.ae",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Jawadri Contracting LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: aljawadri.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 54 373 2345",
+    "email": "infoaljawadri@gmail.com",
+    "specialty": "General contractor",
+    "status": "active"
+  },
+  {
+    "name": "Al Kharafi Swimming Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alkharafipools.ae | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 267 6830",
+    "email": "contact@alkharafipools.ae",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Mada Aluminum and Glass Contracting",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: almada-me.com | Trades: Structures (pergolas)",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "+971 50 482 8203",
+    "email": "info@almada-me.com",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Naboodah Construction Group",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alnaboodahconstruction.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 294 8777",
+    "email": "construction@alnaboodah.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Nasr Demolition LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alnasrdemolitionllc.com | Trades: Demolition",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "phone": "+971 4 228 4212",
+    "email": "info@alnasrcd.com",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Sahel Contracting Company (ASCC) LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alsahelcon.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 285 7324",
+    "email": "info@alsahelcon.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Shirawi Contracting Company",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: alshirawicontracting.com | Trades: Drainage",
+    "services": [],
+    "isActive": true,
+    "trade": "drainage",
+    "phone": "+971 4 340 9595",
+    "email": "info@alshirawicontracting.com",
+    "specialty": "Drainage",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Zelzal Demolition Works LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: zelzaldemolition.com | Alternative phone: +971 4 224 3099 | Trades: Demolition",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "phone": "+971 56 780 0464",
+    "email": "info@zelzaldemolition.com",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "Alderete Pools Inc (Alderete Construction, Pools & Solar)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: alderetesolar.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "949-492-7289",
+    "email": "ess@alderetesolar.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "All Pro Landscape Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.allprolandscapeservices.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Brian",
+    "phone": "408-781-6693",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "American Plumbing Professionals",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://www.americanplumbingprofessionals.com/ | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "657-408-8090",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "American Riviera Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: americanrivierapools.com | Trades: Maintenance - California",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Carlos Majano",
+    "phone": "805-865-6116",
+    "email": "carlos@americanrivierapools.com",
+    "specialty": "Maintenance",
+    "status": "prospect"
+  },
+  {
+    "name": "Aqar Landscape LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: https://aqarlandscape.com | Trades: Landscaping (developer / parks scale)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 42963955",
+    "email": "info@aqarlandscape.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Arabian Construction Company (ACC)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: accgroup.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 345 5534",
+    "email": "enquiry@accgroup.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "ARIA 4 Electrical & Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://www.ariaelectricinc.com | Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "contactName": "Derek",
+    "phone": "949-748-0123",
+    "email": "contact@ariaelectricinc.com",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "ASGC Construction LLC (Al Shafar General Contracting)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: asgcgroup.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 425 8000",
+    "email": "info@asgcgroup.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Awning and Canopy Shades",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: awningandcanopy.com | Trades: Structures (pergolas)",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "+971 50 716 1269",
+    "email": "info@awningandcanopy.com",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "Ayba Construction Contracting & Maintenance LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: aybacm.com | Trades: Retaining walls and masonry",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "phone": "+971 4 2520 656",
+    "email": "info@aybacm.com",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "Barcci Builders",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: barccibuilders.com | Alternative phone: 650-200-3149 | Trades: GC - high-end custom homes; GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "650-294-8096",
+    "email": "info@barccibuilders.com",
+    "specialty": "General contractor, ADU",
+    "status": "prospect"
+  },
+  {
+    "name": "Belhasa Projects LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: belhasaprojects.com | Trades: Drainage",
+    "services": [],
+    "isActive": true,
+    "trade": "drainage",
+    "phone": "+971 4 333 1445",
+    "email": "bhp@bhp.ae",
+    "specialty": "Drainage",
+    "status": "prospect"
+  },
+  {
+    "name": "Best Gates & Fence",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://bestgatesandfencing.com | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "contactName": "Miguel",
+    "phone": "619-779-2113",
+    "specialty": "Fencing & gates",
+    "status": "prospect"
+  },
+  {
+    "name": "Better Gardens Contracting LLC (BG Pools + Landscape)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: bettergardens.ae | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 800 310",
+    "email": "info@bg.ae",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Blue Knight Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://blueknightconstruction.com | Trades: BBQs & pergolas",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "Joe Ronstadt",
+    "phone": "949-540-9608",
+    "email": "joe@patiocoversoc.com",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "Brad Stoner Painting",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: bradstonerpainting.com | Alternative phone: 858-586-7751 | Trades: Painters",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "phone": "858-251-8079",
+    "email": "info@bradstonerpainting.com",
+    "specialty": "Painting",
+    "status": "prospect"
+  },
+  {
+    "name": "BrightView Landscapes",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu",
+      "Newport Beach",
+      "San Diego",
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.brightview.com | Trades: Maintenance - California",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "844-235-7778",
+    "specialty": "Maintenance",
+    "status": "prospect"
+  },
+  {
+    "name": "Built To Perfection Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: builttoperfection.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "888-955-0535",
+    "email": "info@builttoperfection.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "C Side Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://csideconstruction.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Cameron",
+    "phone": "805-835-3118",
+    "email": "csidecontracting@gmail.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Cal Pro Artificial Turf",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://calproartificialturf.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Kevin",
+    "phone": "408-518-0012",
+    "email": "kevincox2009@gmail.com",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "California Construction Bay Area Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: caconstructionbayarea.com | Alternative phone: 888-660-8574 / 847-549-8800 | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "650-668-2247",
+    "email": "cccbayarea@yahoo.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "California Pools of Los Angeles (North)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: californiapools.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Vanz & Myles Steimle",
+    "phone": "818-867-4352",
+    "email": "malibu.ca@californiapools.com",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "California Turf and Putting Greens",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://californiaturfputtinggreens.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Joel",
+    "phone": "714-576-7877",
+    "email": "californiaturfjoel@gmail.com",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "Captain Decks",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://captaindecks.com | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "Arel Levinson",
+    "phone": "858-943-6440",
+    "email": "captaindecks.sd@gmail.com",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "Caruso's Construction Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://www.carusosconstruction.com | Trades: GC - high-end custom homes; GC - ADUs | Rates: Custom homes $450-700+/SF; ADUs $350-500+/SF (above the $180-220 ADU target). Standard ADU build 5-8 months. Firm bid 1-2 weeks after complete architectural, structural and T24 plans; no charge for plan review and initial estimate (extensive preconstruction or early value engineering billed case by case)",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Mike, Ricky",
+    "phone": "818-321-1208",
+    "email": "office@carusos.construction",
+    "specialty": "General contractor, ADU",
+    "status": "active"
+  },
+  {
+    "name": "Century Bay Builders Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: centurybaybuilders.com | Alternative phone: 847-549-8800 | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "650-668-2247",
+    "email": "nick@centurybaybuilders.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Chajon Plumbing",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://www.chajonplumbing.com/ | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "818-406-4370",
+    "email": "chajonplumbing@gmail.com",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Charco Design & Build Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: instagram.com/charcodb | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Armando Flores",
+    "phone": "888-600-4339",
+    "email": "flores@charcodb.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Chesler Construction, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: cheslerconstructioninc.com | Alternative phone: 650-298-8668 / 650-362-8429 | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "650-298-8666",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Christiano Homes (Christiano Construction Inc)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: christianohomes.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "949-294-5387",
+    "email": "info@christianohomes.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Clearview Landscaping",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://clearviewlandscaping.com | Trades: Landscaper (landscape + hardscape); Grading & excavation",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Chris Hume",
+    "phone": "805-964-8635",
+    "email": "chris@clearviewlandscaping.com",
+    "specialty": "Landscaping, Grading & excavation",
+    "status": "prospect"
+  },
+  {
+    "name": "Clever Concrete Construction Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://cleverconcreteconstruction.com | Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "contactName": "Juan",
+    "phone": "949-616-0689",
+    "email": "juan.lopez@cleverconcreteconstruction.com",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "Coastal Concrete & Remodeling",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "contactName": "Diego Carrillo",
+    "phone": "805-252-4403",
+    "email": "carrillo32716@gmail.com",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "Collins Pacific Plumbing, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://www.collinspacific.com | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "858-361-4140",
+    "email": "contact@collinspacific.com",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Construction Plumbing",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: http://construction-plumbing.com | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "contactName": "Nick",
+    "phone": "805-965-7377",
+    "email": "constructionplumbing@yahoo.com",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Corbin Reeves Construction (MA3 Corporation)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: corbinreeves.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "714-540-3700",
+    "email": "info@corbinreeves.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Cornerstone Landscapes, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.cornerstonesantabarbara.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Gregory Hyman",
+    "phone": "805-214-8857",
+    "email": "info@cornerstonesantabarbara.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Coronado Turf",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://coronadoturf.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "David",
+    "phone": "619-500-8873",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "D & I Landscape",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://dandilandscapeinc.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "408-944-5113",
+    "email": "info@dandilandscapeinc.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Desert Group (DG Landscape Maintenance)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: desertgroup.ae | Alternative phone: 800 33 73 78 | Trades: Maintenance - Dubai",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "+971 4 590 4000",
+    "email": "group@desertgroup.ae",
+    "specialty": "Maintenance",
+    "status": "prospect"
+  },
+  {
+    "name": "DiBara Masonry",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: dibaramasonry.com | Alternative phone: 323-784-3573 | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "phone": "213-616-9690",
+    "email": "office@dibaramasonry.com",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "Distinguished Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: distinguishedpools.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "858-748-3939",
+    "email": "info@distinguishedpools.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Dr. Demo Demolition Services",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://drdemo.com | Trades: Demolition & hauling",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "contactName": "Ricky",
+    "phone": "619-209-8731",
+    "email": "rent@drdemo.com",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "DryGuard.ae",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: dryguard.ae | Trades: Drainage",
+    "services": [],
+    "isActive": true,
+    "trade": "drainage",
+    "phone": "+971 52 246 2601",
+    "email": "info@dryguard.ae",
+    "specialty": "Drainage",
+    "status": "prospect"
+  },
+  {
+    "name": "Dubai Contracting Company (DCC)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: dcc-group.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 333 7100",
+    "email": "dcc@dcc-group.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Dutco Balfour Beatty (DBB) Contracting LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: dutcoconstruction.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 880 1010",
+    "email": "mail@dbb.ae",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "DWD Builders Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: dwdbuilders.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Estimating dept",
+    "phone": "213-413-1100",
+    "email": "estimating@dwdbuilders.com",
+    "specialty": "General contractor",
+    "status": "active"
+  },
+  {
+    "name": "DYM Builders Group",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: dym-builders.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "800-396-6773",
+    "email": "info@dymbuilders.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Dymacut Technical Services LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: dymacut.com | Trades: Demolition",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "phone": "+971 54 518 0183",
+    "email": "info@dymacut.com",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "Earth Movers International Prime Contracting LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: https://earthmoversint.com | Trades: Grading and earthworks",
+    "services": [],
+    "isActive": true,
+    "trade": "excavation",
+    "phone": "+971 55 172 7024",
+    "email": "earthmoversinfo@gmail.com",
+    "specialty": "Grading & excavation",
+    "status": "prospect"
+  },
+  {
+    "name": "Easi Landscapes & Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: easilandscapes.ae | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 401 8531",
+    "email": "info@easilandscapes.ae",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Eduardo Vicente Painting",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://eduardovicentepainting.com | Trades: Painters",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "phone": "805-886-3938",
+    "email": "ev@eduardovicentepainting.com",
+    "specialty": "Painting",
+    "status": "prospect"
+  },
+  {
+    "name": "Elkin Landscape (Elkin Corp)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: elkinlandscape.ae | Alternative phone: +971 50 282 8704 | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 330 6755",
+    "email": "info@elkincorp.ae",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Eminent Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Alternative phone: 323-842-9464 | Trades: Pavers",
+    "services": [],
+    "isActive": false,
+    "trade": "hardscape",
+    "contactName": "Eminent Pavers",
+    "phone": "888-330-8818",
+    "email": "eminentconstruction1@gmail.com",
+    "specialty": "Masonry & pavers",
+    "status": "inactive"
+  },
+  {
+    "name": "Encore Builders, Inc. (Outdoor Living)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: encorebuildersla.com | Alternative phone: 310-739-5167 | Trades: Pool builder | Rates: No sqft price published. HomeAdvisor review job costs for pool builds: $50K and $160K",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Shanni Sagron Levanon; Brandon, Oz, Gil",
+    "phone": "818-849-2902",
+    "email": "info@encorebuildersla.com",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "Exterior Space Landscape Works",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: exteriorspacedubai.com | Alternative phone: +971 4 256 4151 | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 50 660 2296",
+    "email": "hello@exteriorspacedubai.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Farnsworth Custom Home Builders (Wes Farnsworth; Erin Farnsworth, VP)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: farnsworthbuilders.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "310-733-7645",
+    "email": "contact@farnsworthbuilders.com",
+    "specialty": "General contractor",
+    "status": "active"
+  },
+  {
+    "name": "Flagg Coastal Homes",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: flagg.com | Alternative phone: 619-435-1500 / 619-866-2098 | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "619-678-0115",
+    "email": "bgilhooly@flagg.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Fletcher Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: fletcherpools.com | Alternative phone: 818-345-4337 | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Jeremy Fletcher (owner)",
+    "phone": "818-427-9239",
+    "email": "jeremy@fletcherpools.com",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "Flowers Yard Landscaping Technical Services LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: floweryduae.com | Trades: Irrigation",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "phone": "+971 55 678 6066",
+    "email": "info@floweryduae.com",
+    "specialty": "Irrigation & lighting",
+    "status": "prospect"
+  },
+  {
+    "name": "Fluidity Pool Designs",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Ryan Clow",
+    "email": "designs@fluiditypools.com",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "Four Seasons Swimming Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: poolsgardensuae.com | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 55 188 9002",
+    "email": "info@poolsgardensuae.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Future Grass",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: thefuturegrass.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "747-252-3475",
+    "email": "contact@thefuturegrass.com",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "G & L Design Building and Landscape, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: gandllandscaping.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "866-939-9036",
+    "email": "sharon@gandllandscaping.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "G M Grading & Engineering, Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Trades: Grading & excavation",
+    "services": [],
+    "isActive": true,
+    "trade": "excavation",
+    "contactName": "Garrett",
+    "phone": "949-387-2358",
+    "specialty": "Grading & excavation",
+    "status": "prospect"
+  },
+  {
+    "name": "Gaia Construction Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: gaiaconstructioninc.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "424-535-3009",
+    "email": "vendors@gaiaconstructioninc.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Gallion Grass",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://galliongrass.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Jay",
+    "phone": "805-625-2432",
+    "email": "galliongrass@gmail.com",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "Gandia Custom Homes",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: gandiainc.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Carmelo Gandia",
+    "phone": "800-313-5580",
+    "email": "info@gandiainc.com",
+    "specialty": "General contractor",
+    "status": "active"
+  },
+  {
+    "name": "GDC Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: gdcconstruction.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Pancho Dewhurst",
+    "phone": "858-551-5222",
+    "email": "info@gdcconstruction.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Gehrels Custom Homes",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: gehrelscustomhomes.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "415-816-1437",
+    "email": "jason@gehrelscustomhomes.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Giffin & Crane General Contractors",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: giffinandcrane.com | Alternative phone: 805-965-8722 | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "805-966-6401",
+    "email": "build@giffinandcrane.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Go ADU Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: goadu.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Gil Vaisman (owner)",
+    "phone": "818-797-7572",
+    "email": "info@goadu.com",
+    "specialty": "ADU, General contractor",
+    "status": "active"
+  },
+  {
+    "name": "Goldenwest Landscaping | Design & Build",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://goldenwestlandscaping.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Kyle",
+    "phone": "949-573-2352",
+    "email": "info@goldenwestlandscaping.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Gonterman Custom Homes (Gonterman Construction Corp)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: gontermanconstruction.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "949-697-0746",
+    "email": "jason@gontermanconstruction.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Good Hand Stones and Concrete Flooring LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: https://www.goodhandpro.com | Alternative phone: +971 56 1998402 | Trades: Concrete and decorative flooring",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "phone": "+971 4 262 2888",
+    "email": "sanjai@goodhandpro.com",
+    "specialty": "Concrete, Flooring & tile",
+    "status": "prospect"
+  },
+  {
+    "name": "Green Glades Landscaping",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: greenglades.ae | Trades: Irrigation",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "phone": "+971 50 175 1519",
+    "email": "enquiry@greenglades.ae",
+    "specialty": "Irrigation & lighting",
+    "status": "prospect"
+  },
+  {
+    "name": "Green Plus Remodeling, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://greenplusremodeling.com/ | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "888-977-4857",
+    "email": "greenplusremodeling@gmail.com",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "Green Scene Landscaping & Swimming Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Alternative phone: 800-675-5296 | Trades: Pool builder",
+    "services": [],
+    "isActive": false,
+    "trade": "general",
+    "phone": "818-280-0420",
+    "email": "marie@greenscenelandscape.com",
+    "specialty": "Pool builder",
+    "status": "inactive"
+  },
+  {
+    "name": "Green Vista Pools & Landscaping",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: pools-landscaping.ae | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 392 1299",
+    "email": "info@greenvistauae.com",
+    "specialty": "Landscaping",
+    "status": "active"
+  },
+  {
+    "name": "Greenly",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: greenly.ae | Alternative phone: +971 4 554 0793 | Trades: Maintenance - Dubai | Rates: Garden Care monthly package from about AED 316 incl. VAT (1 gardener, 1 hour, once a week). Individual bookings from AED 99/hour. Larger villas: tailored quote after an assessment (depends on garden size, plants, irrigation, pool, frequency)",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Jasmin Igat (customer care)",
+    "phone": "+971 4 554 0783",
+    "email": "care@greenly.ae",
+    "specialty": "Maintenance",
+    "status": "active"
+  },
+  {
+    "name": "GreenView Direct",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: greenviewdirect.com | Alternative phone: 818-588-2706 | Trades: Artificial turf | Rates: Artificial turf, INSTALLED (materials + labor): $8.00/SF; Artificial turf, INSTALLED, 1,000 SF project: $7.50/SF",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "844-890-5157",
+    "email": "office@greenviewdirect.com",
+    "specialty": "Artificial turf",
+    "status": "active"
+  },
+  {
+    "name": "H2O Irrigation and Landscaping LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: h2oirrigation.ae | Trades: Irrigation",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "phone": "+971 4 277 6167",
+    "email": "info@h2oirrigation.ae",
+    "specialty": "Irrigation & lighting",
+    "status": "prospect"
+  },
+  {
+    "name": "Heavenly Greens",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://heavenlygreens.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "855-900-8310",
+    "email": "info@heavenlygreens.com",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "Henrik Keresztes Decorative Plaster Finishes",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: venetianplasterslosangeles.com | Trades: Decorative plaster / Venetian plaster",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "phone": "323-899-1477",
+    "email": "hkeresztes@gmail.com",
+    "specialty": "Painting & finishes",
+    "status": "active"
+  },
+  {
+    "name": "Hernandez Concrete",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Alternative phone: 408-928-4360 | Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "contactName": "Andres",
+    "phone": "408-648-3720",
+    "email": "hernandezconcrete86@gmail.com",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "Hydrotech Engineering Co.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: hydrotechuae.com | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 323 1555",
+    "email": "sales@hydrotechuae.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "iDeck Construction, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://www.ideckconstruction.com/ | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "805-908-8898",
+    "email": "ideckca@gmail.com",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "Illuminated Concepts Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://oclights.com/ | Trades: Irrigation & low-voltage lighting",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "contactName": "Chuck",
+    "phone": "949-455-9914",
+    "email": "info@oclights.com",
+    "specialty": "Irrigation & lighting",
+    "status": "prospect"
+  },
+  {
+    "name": "IM Painting Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: impainting.com | Alternative phone: 949-492-7388 | Trades: Painters",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "phone": "949-899-2916",
+    "email": "sales@impainting.com",
+    "specialty": "Painting",
+    "status": "prospect"
+  },
+  {
+    "name": "Index Emirates Waterproofing",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: indexemirates.com | Trades: Drainage",
+    "services": [],
+    "isActive": true,
+    "trade": "drainage",
+    "phone": "+971 50 883 0041",
+    "email": "sales@indexemirates.com",
+    "specialty": "Drainage",
+    "status": "prospect"
+  },
+  {
+    "name": "Infinite Leisure Swimming Pool Installation LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: ilpools.ae | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 429 0044",
+    "email": "info@ilpools.ae",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Isaac Nathaniel Excavating and Paving",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Trades: Demolition & hauling",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "phone": "925-325-7834",
+    "email": "inathaniel64@gmail.com",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "J & J Fence",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://jjfencelosangeles.com | Alternative phone: 323-475-1821 | Trades: Fencing & gates | Rates: Vinyl fence 72 in white privacy, INSTALLED: $71.50/LF; Wood cap & trim fence 60 in tall, INSTALLED: $110.00/LF; Ornamental iron fence 6 ft or less, INSTALLED: $110.00/LF; Trex Seclusions composite fence 72 in vertical, INSTALLED: $137.50/LF",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "contactName": "Jesse Gonzalez (ask for Kyke)",
+    "phone": "310-762-6544",
+    "email": "jjfence@gmail.com",
+    "specialty": "Fencing & gates",
+    "status": "active"
+  },
+  {
+    "name": "J. Gamas Painting",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: jgamaspainting.com | Trades: Painters",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "phone": "424-488-0394",
+    "email": "info@jgamaspainting.com",
+    "specialty": "Painting",
+    "status": "prospect"
+  },
+  {
+    "name": "James Johnson Construction Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: jjcsb.net | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "805-450-2049",
+    "email": "james@jjcsb.net",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "JBR Demolition Works LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: jbrdemolition.com | Trades: Demolition",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "phone": "+971 56 644 9110",
+    "email": "info@jbrdemolition.com",
+    "specialty": "Demolition",
+    "status": "active"
+  },
+  {
+    "name": "JCOR Plumbing & General Contractor",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://jcorplumbingandgc.com | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "714-276-8432",
+    "email": "jcor@jcorbuilding.com",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "KCJ Landscaping LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: kcjlandscaping.ae | Trades: Maintenance - Dubai | Rates: Market guide: ~AED 800-3,500/month",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "+971 4 852 6889",
+    "email": "info@kcjlandscaping.ae",
+    "specialty": "Maintenance",
+    "status": "prospect"
+  },
+  {
+    "name": "KDOC Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://kdocconstruction.com | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "James Kennedy",
+    "phone": "714-746-4501",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "Khansaheb Civil Engineering LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: khansahebcivilengineering.com | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 605 7200",
+    "email": "info.kce@khansaheb.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Knight Electric",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: knightelectricsb.com | Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "contactName": "Ryan Knight",
+    "phone": "805-452-0282",
+    "email": "ryan@knightelectricsb.com",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "Konig Construction Outdoor Living Specialists",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.konigconstruction.net | Trades: BBQs & pergolas",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "800-807-7749",
+    "email": "marcos@konigconstruction.net",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "KP Earthwork & Paving",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://www.asphaltsealcoatingdirect.com/directory/california/kp-earthwork-and-paving?srsltid=AYCX9vJsMxMj82Wlov89TXAT9184LIa_6YRgfSdjCbYt7wS_G0-dudiM | Trades: Grading & excavation",
+    "services": [],
+    "isActive": true,
+    "trade": "excavation",
+    "phone": "818-399-3611",
+    "email": "sunrise30@rocketmail.com",
+    "specialty": "Grading & excavation",
+    "status": "prospect"
+  },
+  {
+    "name": "LAADS Contracting LLC (LAADS Group)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: laads.ae | Trades: General contractors",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 347 5730",
+    "email": "info@laads.ae",
+    "specialty": "General contractor",
+    "status": "active"
+  },
+  {
+    "name": "Lakeyard Contracting LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: lakeyards.ae | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 370 2003",
+    "email": "info@lakeyards.ae",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Learsi Remodeling HVAC & Plumbing",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: learsiremodeling.com | Alternative phone: 888-753-2774 | Trades: HVAC / ducting (kitchen hood duct and exterior exit)",
+    "services": [],
+    "isActive": true,
+    "trade": "hvac",
+    "phone": "818-618-2605",
+    "email": "info@learsiremodeling.com",
+    "specialty": "HVAC",
+    "status": "active"
+  },
+  {
+    "name": "Lewis Plumbing",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.lewisplumbingsantabarbara.com | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "805-516-5590",
+    "email": "info@lewisplumbingsantabarbara.com",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Lopez Plumbing Systems",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.lopez-plumbing.com | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "contactName": "Dionel",
+    "phone": "805-708-0027",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Los Angeles Pool Builders, Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: lapoolbuilders.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "310-295-9959",
+    "email": "info@lapoolbuilders.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Luxury Home Builders, Inc. (Pacific Palisades)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: luxuryhomebuildersinc.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "424-395-3043",
+    "email": "info@luxuryhomebuildersinc.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "M&M Concrete Contractor",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://mmconcretesb.com | Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "contactName": "Carlos",
+    "phone": "805-699-8874",
+    "email": "carlosmmconcrete@gmail.com",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "Malibu Canyon Landscape & Maintenance, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: malibulandscape.com | Trades: Maintenance - California | Rates: Houzz typical job $3K-$300K",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "David & Brooke Bateman",
+    "phone": "805-432-9514",
+    "email": "brooke@malibulandscape.com",
+    "specialty": "Maintenance",
+    "status": "prospect"
+  },
+  {
+    "name": "Markmiller Construction Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: markmillerconstruction.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "805-825-8465",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "MASTER Concrete Contractors San Diego",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://www.concretecontractorssandiego.site | Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "contactName": "Jack",
+    "phone": "619-598-0912",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "Master Demolition",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://masterdemolitionca.com | Alternative phone: 714-280-2515 | Trades: Demolition & hauling",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "contactName": "Felipe",
+    "phone": "760-313-3492",
+    "email": "masterdemolitionca@gmail.com",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "MASTER Masonry Contractors San Diego",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://www.masonrycontractorssandiego.site | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "contactName": "Jack",
+    "phone": "619-332-1699",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "Mayan General Construction & Landscaping",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.mayanscaping.com | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "contactName": "Bryan, Dennis",
+    "phone": "805-448-0419",
+    "email": "bryan.rosales@mayanscaping.com",
+    "specialty": "Fencing & gates",
+    "status": "prospect"
+  },
+  {
+    "name": "McDonnell Bobcat Services",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://www.sdexcavating.com | Trades: Grading & excavation",
+    "services": [],
+    "isActive": true,
+    "trade": "excavation",
+    "contactName": "Martin",
+    "phone": "619-708-4928",
+    "specialty": "Grading & excavation",
+    "status": "prospect"
+  },
+  {
+    "name": "MG Construction & Decks",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: mgcdecks.com | Alternative phone: 213-431-4953 | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "Michael Maor Gabso",
+    "phone": "323-849-3944",
+    "email": "office@mgcdecks.com",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "Milestone Garden & Interiors",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: milestonedubai.com | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 52 219 4947",
+    "email": "enquiry@milestonedubai.com",
+    "specialty": "Landscaping",
+    "status": "active"
+  },
+  {
+    "name": "Moda Outdoor Living",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: modaoutdoorliving.com | Trades: Irrigation & low-voltage lighting; BBQs & pergolas | Rates: LABOR: irrigation job (whole): $10,000.00/LS; LABOR: lighting job (whole): $5,000.00/LS",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "phone": "747-463-3326",
+    "email": "office@modaoutdoorliving.com",
+    "specialty": "Irrigation & lighting, Outdoor structures",
+    "status": "active"
+  },
+  {
+    "name": "Mola Builders Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: molabuilders.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "714-924-3137",
+    "email": "vince@molabuilders.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Moriset Electrical",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://electricalsandiego.net | Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "contactName": "James",
+    "phone": "619-944-5439",
+    "email": "electricalsandiego@gmail.com",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "Mulholland Brand",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: mulhollandbrand.com | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "phone": "800-562-5770",
+    "email": "jennifer@mulhollandbrand.com",
+    "specialty": "Fencing & gates",
+    "status": "active"
+  },
+  {
+    "name": "NEO Builders Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Joseph",
+    "phone": "818-300-2666",
+    "email": "neobuildersinc@gmail.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "OC Deck and Patio",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://ocdeckpatio.com | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "Cameron Knight",
+    "phone": "949-245-8049",
+    "email": "info@ocdeckpatio.com",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "OC West Landscape",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://ocwest.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Alex",
+    "phone": "949-939-6639",
+    "email": "info@ocwest.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Olivieri Painting",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Painters",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "contactName": "Steven Olivieri (owner)",
+    "phone": "323-605-4667",
+    "specialty": "Painting",
+    "status": "prospect"
+  },
+  {
+    "name": "Olson Superior Plumbing",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://olsonsuperior.com/ | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "949-868-7642",
+    "email": "247@olsonsuperior.com",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Olvera Masonry Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://olveramasonry.com | Alternative phone: 805-680-1981 | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "phone": "805-566-9612",
+    "email": "isidro@olveramasonryinc.com",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "Opal Landscaping LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: opallandscaping.com | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 370 6747",
+    "email": "info@opallandscaping.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Opulands Landscape Design & Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.opulandscape.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Steven",
+    "phone": "408-715-3996",
+    "email": "info@opulandscape.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Orient Irrigation Services (OIS)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: orientirrigation.com | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 26 91 985",
+    "email": "info@orientirrigation.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Oro Coast Builders",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: orocoastbuilders.com | Alternative phone: 310-341-2114 | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "818-835-8821",
+    "email": "info@orocoastbuilders.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "OTM Designs & Remodeling Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: otm1designs.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "888-981-1415",
+    "email": "service@otm1designs.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Outdoor Pros (Backyard Remodel & Pool Builder)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: outdoorprosca.com | Alternative phone: 323-402-5308 | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "David & Gil",
+    "phone": "323-417-2260",
+    "email": "info@outdoorprosca.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Pacific Masonry Walls Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://www.pacificmasonry.com | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "phone": "714-282-0222",
+    "email": "info@pacificmasonry.com",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "Pacific Outdoor Living",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: pacificoutdoorliving.com | Alternative phone: 818-423-5864 | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "818-275-8271",
+    "email": "hello@pacificoutdoorliving.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Paramount Pavers & Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://www.paramounthq.com/ | Trades: Pavers",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "phone": "855-705-4800",
+    "email": "paramountnow@gmail.com",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "Patterson Custom Homes (Patterson Construction Corp)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: pattersoncustomhomes.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "949-723-1800",
+    "email": "info@pattersoncustomhomes.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Perfect Pools Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.perfectpoolsinc.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Greg",
+    "phone": "805-896-6886",
+    "email": "perfectpoolsinc@hotmail.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Perfect Technical Works and Landscaping",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: perfectdxb.ae | Trades: Landscape lighting",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 262 9888",
+    "email": "inquiry@perfectdxb.ae",
+    "specialty": "Landscaping, Irrigation & lighting",
+    "status": "prospect"
+  },
+  {
+    "name": "Perry Plumbing & Pipelining",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://perryplumbing.com | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "619-472-2112",
+    "email": "info@perryplumbingco.com",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Pools.ae (Innovative Composites Engineering FZE)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: pools.ae | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 50 487 4426",
+    "email": "info@pools.ae",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "Premier Fence",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.premierfencesb.com | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "phone": "805-966-4820",
+    "email": "premierfencesb@hotmail.com",
+    "specialty": "Fencing & gates",
+    "status": "prospect"
+  },
+  {
+    "name": "Primework Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: primeworkconstructionca.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "669-345-7070",
+    "email": "office@primeworkca.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Professionals Tents and Shades LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: professionals-tents.com | Trades: Structures (pergolas)",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "+971 4 236 5912",
+    "email": "sales@professionals-tents.com",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "Promax Contracting LLC (Promax Waterproofing)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: promaxdxb.com | Alternative phone: +971 52 516 2797 | Trades: Drainage",
+    "services": [],
+    "isActive": true,
+    "trade": "drainage",
+    "phone": "+971 56 727 4205",
+    "email": "sales@promaxdxb.com",
+    "specialty": "Drainage",
+    "status": "prospect"
+  },
+  {
+    "name": "Proscape LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: proscapeuae.com | Trades: Landscaping and softscape",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 4 277 0244",
+    "email": "info@proscapeuae.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Rainbow Custom Painting of Santa Barbara & Montecito",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.rainbowcustompainting.com | Trades: Painters",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "contactName": "Richard",
+    "phone": "805-453-1802",
+    "email": "richard@rainbowcustompainting.com",
+    "specialty": "Painting",
+    "status": "prospect"
+  },
+  {
+    "name": "Ramos Concrete Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://ramosconcreteinc.com | Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "contactName": "Roberto",
+    "phone": "408-318-7936",
+    "email": "info@ramosconcreteinc.com",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "Redhill Painting Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: redhillpainting.com | Trades: Painters",
+    "services": [],
+    "isActive": true,
+    "trade": "painting",
+    "phone": "415-860-2943",
+    "email": "info@redhillpainting.com",
+    "specialty": "Painting",
+    "status": "active"
+  },
+  {
+    "name": "RFS Electric, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "phone": "213-278-2812",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "RG Pools Spas & General Construction, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Rigo",
+    "phone": "818-652-9463",
+    "email": "rigo.garcia29@gmail.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Ridgeline Outdoor Living",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Irrigation & low-voltage lighting; Landscaper (landscape + hardscape) | Rates: LABOR: full irrigation zone: $1,142.86/ZONE; LABOR: lighting fixture installed (uplight, path or step): $100.00/EA; LABOR: plant Ficus nitida: $114.29/EA; LABOR: plant Japanese boxwood: $17.50/EA; LABOR: plant Queen palm: $375.00/EA; LABOR: plant Queen palm 25 ft+: $1,500.00/EA; LABOR: plant Pygmy date palm: $200.00/EA; LABOR: install ground cover (Myoporum): $15.69/EA; LABOR: planter preparation (grading, weed barrier, planting of plants supplied by Cultivate): $7.69/SF",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "contactName": "Yoav Ilyov",
+    "phone": "626-469-5822",
+    "specialty": "Irrigation & lighting, Landscaping",
+    "status": "active"
+  },
+  {
+    "name": "Rose Concrete and Development",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://sandiegoconcrete.ai | Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "contactName": "Ronnie",
+    "phone": "619-537-9408",
+    "email": "ronnie@sandiegoconcrete.ai",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "San Diego Custom Gates",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://www.sandiegocustomgates.com | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "contactName": "Johnatan, Alfonso",
+    "phone": "619-763-8577",
+    "email": "johnatan991@hotmail.com",
+    "specialty": "Fencing & gates",
+    "status": "prospect"
+  },
+  {
+    "name": "San Diego Landscape Solutions",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://www.sandiegolandscapesolutions.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Brett",
+    "phone": "619-734-7364",
+    "email": "sandiegolandscapesolutions@gmail.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "San Jose Electricians",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://san-jose-electricians.com | Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "phone": "650-727-9600",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "Santa Barbara ADU Solutions",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://santabarbaraadusolutions.com/ | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "805-622-2365",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Santa Barbara Decking",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.santabarbaradecking.com/ | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "805-770-8385",
+    "email": "office@santabarbaradecking.com",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "Santa Barbara Pools Design Build",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.santabarbarapoolsca.com/ | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "805-837-4019",
+    "email": "structuralswimsystems@gmail.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Santa Barbara Quality Masonry Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.sbqmasonry.com | Alternative phone: 805-324-4234 | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "contactName": "Juan, Miguel",
+    "phone": "805-218-7683",
+    "email": "administration@sbqmasonry.com",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "SB Evolution Landscape",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.sbevolutionlandscape.com | Trades: Irrigation & low-voltage lighting",
+    "services": [],
+    "isActive": true,
+    "trade": "irrigation",
+    "contactName": "Jorge Cortez",
+    "phone": "805-453-9551",
+    "email": "jlcortez125@gmail.com",
+    "specialty": "Irrigation & lighting",
+    "status": "prospect"
+  },
+  {
+    "name": "SB Turf & Landscape",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://sbturf.net | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Sean",
+    "phone": "805-448-2167",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "Scanlon Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: scanlonconstruction.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "818-709-4341",
+    "email": "office@scanlonconstruction.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Secret Gardens LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: secretgardens.ae | Alternative phone: +971 50 927 8089 | Trades: Landscaping (luxury villa gardens and pools)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "+971 56 553 2053",
+    "email": "contact@secretgardens.ae",
+    "specialty": "Landscaping, Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Shading Oasis",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: shadingoasis.com | Trades: Structures (pergolas)",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "+971 4 220 7347",
+    "email": "shade@shadingoasis.com",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "Sherman Oaks Landscaping",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Alternative phone: 818-319-4950 | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "818-822-2291",
+    "email": "soaksland77@yahoo.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "Sierra Construction & Design Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: https://sierraconstructiondesign.com/ | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "310-424-6800",
+    "email": "sierra.construction89@gmail.com",
+    "specialty": "General contractor",
+    "status": "active"
+  },
+  {
+    "name": "Silver Fox Contracting LLC (Silver Fox Pools & Landscaping)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: silverfox.net | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 347 6671",
+    "email": "info@silverfox.net",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Silver Leaf Landscapes",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://silverleafsb.com/ | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "contactName": "Lindsey Zero",
+    "phone": "805-695-2133",
+    "email": "lindsey@silverleafsb.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "SK Landscape Design",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: sklandscape.com | Trades: Maintenance - California | Rates: Houzz typical job $5K-$250K",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Steven Kinzler",
+    "phone": "818-772-1352",
+    "email": "contact@sklandscape.com",
+    "specialty": "Maintenance",
+    "status": "prospect"
+  },
+  {
+    "name": "SL Home Designs",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Alternative phone: 818-445-9104 | Trades: Concrete",
+    "services": [],
+    "isActive": true,
+    "trade": "concrete",
+    "phone": "818-445-1362",
+    "email": "slhomedesigns@gmail.com",
+    "specialty": "Concrete",
+    "status": "prospect"
+  },
+  {
+    "name": "Smart Roof Shade Systems",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: smartroofshades.com | Trades: Structures (pergolas)",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "+971 50 436 5004",
+    "email": "info@smartroofshades.com",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "Smart Swim Pool Construction Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: smartswimpc.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Nate Mizrahi (owner); Chanel (office)",
+    "phone": "818-747-0087",
+    "email": "office@smartswimpc.com",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "SNAP ADU",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: snapadu.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "760-259-2614",
+    "email": "info@snapadu.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "SoCal Custom Shower Doors",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Glass & mirrors (shower doors)",
+    "services": [],
+    "isActive": true,
+    "trade": "windows",
+    "phone": "310-755-9860",
+    "email": "socalcustomshowerdoors@gmail.com",
+    "specialty": "Glass & mirrors",
+    "status": "active"
+  },
+  {
+    "name": "SoCal Outdoor Kitchens",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://socaloutdoorkitchens.com | Trades: BBQs & pergolas",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "Alex",
+    "phone": "619-333-7341",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "South Coast Demolition",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://southcoastdemo.com | Trades: Demolition & hauling",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "contactName": "Cory",
+    "phone": "714-386-8859",
+    "specialty": "Demolition",
+    "status": "prospect"
+  },
+  {
+    "name": "Spieler Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: spielerconstruction.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Peter Spieler",
+    "phone": "805-687-4116",
+    "email": "info@spielerconstruction.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "SRF Electric Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "phone": "818-378-6810",
+    "email": "srfelectric@yahoo.com",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "Steve Cavenee Electric",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://www.stevecavenee.com | Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "phone": "714-974-7063",
+    "email": "manager@stevecavenee.com",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "Stones Landscaping Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://stoneslandscapinginc.com | Trades: Landscaper (landscape + hardscape)",
+    "services": [],
+    "isActive": true,
+    "trade": "landscaping",
+    "phone": "408-204-8418",
+    "email": "stoneslandscapinginc1201@gmail.com",
+    "specialty": "Landscaping",
+    "status": "prospect"
+  },
+  {
+    "name": "STP Masonry",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://stpmasonry.com | Alternative phone: 619-222-2561 | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "contactName": "Scott",
+    "phone": "619-303-9890",
+    "email": "andolinamaterialsinc@gmail.com",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "Sunset Designers & Builders Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: gosunset.net | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "562-881-6000",
+    "email": "john@gosunset.net",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Super Builders Inc",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://super-builders.com | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "Miguel",
+    "phone": "408-224-1114",
+    "email": "info@super-builders.com",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "Superior Fence & Rail of San Jose",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.superiorfenceandrail.com/san-jose/ | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "phone": "408-222-8355",
+    "email": "sanjose@superiorfenceandrail.com",
+    "specialty": "Fencing & gates",
+    "status": "prospect"
+  },
+  {
+    "name": "Superior Landscaping and Property Maintenance",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://www.superiorlandscapingsb.com | Trades: Maintenance - California",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Cody",
+    "phone": "805-729-8088",
+    "email": "superiorlandscapingsb@gmail.com",
+    "specialty": "Maintenance",
+    "status": "prospect"
+  },
+  {
+    "name": "Superior Plumbing",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://superiorplumbing.net | Alternative phone: 408-446-1760 | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "408-944-5275",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Swan Pools (Lake Forest office)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: swanpools.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "949-859-8466",
+    "email": "tschwee@swanpoolsbayarea.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Swan Pools Bay Area (Venco Management Inc dba Swan Pools)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: swanpools.com | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "408-224-7926",
+    "email": "apfahnl@swanpoolsbayarea.com",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "Taylor Made Iron",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: taylormadeiron.com | Alternative phone: 657-549-3103 | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "phone": "714-309-0821",
+    "email": "tommy@taylormadeiron.com",
+    "specialty": "Fencing & gates",
+    "status": "active"
+  },
+  {
+    "name": "The Crew Concrete & Masonry",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.thecrewservices.com/The-Crew-Concrete-Masonry-San-Francisco.html | Alternative phone: 888-708-5560 | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "phone": "669-315-4188",
+    "specialty": "Masonry & pavers",
+    "status": "prospect"
+  },
+  {
+    "name": "The Turf Guy OC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://www.instagram.com/theturfguyoc/ | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Edgar",
+    "phone": "714-235-7544",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "Thomas Pools",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: thomaspools.us | Alternative phone: 661-495-9030 | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Tom, Aaron, Mark",
+    "phone": "818-308-5944",
+    "email": "tom@thomaspools.us",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "Tile & Marble Creations Co (Alberto Cano-Aguilar, CEO)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: tileandmarblecreationsco.com | Trades: Tile setter (kitchen backsplash, showers)",
+    "services": [],
+    "isActive": true,
+    "trade": "flooring",
+    "phone": "424-285-5170",
+    "email": "alberto@tileandmarblecreationsco.com",
+    "specialty": "Flooring & tile",
+    "status": "active"
+  },
+  {
+    "name": "Tom Hohman Masonry",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "notes": "Website: https://www.tomhohmanmasonry.com | Trades: Masonry & retaining walls",
+    "services": [],
+    "isActive": true,
+    "trade": "hardscape",
+    "contactName": "Tom",
+    "phone": "714-785-5711",
+    "email": "info@tomhohmanmasonry.com",
+    "specialty": "Masonry & pavers",
+    "status": "active"
+  },
+  {
+    "name": "Top Home Builders Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: tophomebuildersinc.com | Trades: GC - ADUs",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "669-282-0906",
+    "email": "info@tophomebuildersinc.com",
+    "specialty": "ADU, General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Transcend Demolition",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Demolition & hauling | Rates: Concrete, INSTALLED (materials + labor), basic finish assumed: $9.00/SF; House demolition, with machines: $21,500.00/LS; House demolition, by hand: $37,500.00/LS; Pool demolition, accessible (with machines): $20,000.00/LS; Pool demolition, not accessible: $42,500.00/LS",
+    "services": [],
+    "isActive": true,
+    "trade": "demolition",
+    "contactName": "John",
+    "phone": "323-594-0461",
+    "email": "transcenddemolition@gmail.com",
+    "specialty": "Demolition",
+    "status": "active"
+  },
+  {
+    "name": "Trout Electric (Willow Glen Electric)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.troutelectricusa.com | Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "phone": "408-900-2576",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "Turf & Sons San Diego",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://turfandsons.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "contactName": "Sam",
+    "phone": "619-878-7911",
+    "email": "info@turfandsons.com",
+    "specialty": "Artificial turf",
+    "status": "prospect"
+  },
+  {
+    "name": "Turf Bros",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: theturfbros.com | Trades: Artificial turf",
+    "services": [],
+    "isActive": true,
+    "trade": "lawn",
+    "phone": "818-835-2416",
+    "email": "contact@theturfbros.com",
+    "specialty": "Artificial turf",
+    "status": "active"
+  },
+  {
+    "name": "Ultimate Water Creations Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: ultimatewatercreations.com | Alternative phone: 310-486-4114 | Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Don Goldstone (founder)",
+    "phone": "424-322-7345",
+    "email": "info@ultimatewatercreations.com",
+    "specialty": "Pool builder",
+    "status": "active"
+  },
+  {
+    "name": "Unlimited Outdoor Kitchen and Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://www.unlimitedoutdoorkitchen.com | Trades: BBQs & pergolas",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "phone": "650-279-6506",
+    "email": "michael@unlimitedoutdoorkitchen.com",
+    "specialty": "Outdoor structures",
+    "status": "prospect"
+  },
+  {
+    "name": "Venture Plumbing, Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "notes": "Website: https://ventureplumbinginc.net | Trades: Plumbing",
+    "services": [],
+    "isActive": true,
+    "trade": "plumbing",
+    "phone": "408-560-2832",
+    "email": "info@ventureplumbinginc.net",
+    "specialty": "Plumbing",
+    "status": "prospect"
+  },
+  {
+    "name": "Waconah Construction",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Website: waconahconstruction.com | Trades: GC - high-end custom homes",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "424-337-0229",
+    "email": "chris@waconahconstruction.com",
+    "specialty": "General contractor",
+    "status": "prospect"
+  },
+  {
+    "name": "Waterscapes LLC",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: waterscapes-uae.com | Trades: Pools and spas",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 258 0999",
+    "email": "info@waterscapes-uae.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Way To Go Builders",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "notes": "Trades: Pool builder",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "contactName": "Eran (foreman); Gadi (PM)",
+    "phone": "800-505-5770",
+    "email": "waytogobuilders@gmail.com",
+    "specialty": "Pool builder",
+    "status": "prospect"
+  },
+  {
+    "name": "Wehrly Electric",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://wehrlyelectric.com | Trades: Electrical",
+    "services": [],
+    "isActive": true,
+    "trade": "electrical",
+    "contactName": "John",
+    "phone": "619-870-7376",
+    "email": "john@wehrlyelectric.com",
+    "specialty": "Electrical",
+    "status": "prospect"
+  },
+  {
+    "name": "West Coast Deck",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "San Diego"
+    ],
+    "notes": "Website: https://www.westcoastdeck.com | Trades: Decking",
+    "services": [],
+    "isActive": true,
+    "trade": "carpentry",
+    "contactName": "Jameson",
+    "phone": "760-707-8732",
+    "email": "hello@westcoastdeck.com",
+    "specialty": "Decking",
+    "status": "prospect"
+  },
+  {
+    "name": "West Coast Gates Inc.",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "notes": "Website: https://westcoastgatesinc.com/ | Trades: Fencing & gates",
+    "services": [],
+    "isActive": true,
+    "trade": "fencing",
+    "contactName": "Andy",
+    "phone": "805-729-2709",
+    "email": "andy@westcoastgatesinc.com",
+    "specialty": "Fencing & gates",
+    "status": "prospect"
+  },
+  {
+    "name": "Al Barari (Al Barari Real Estate)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: albarari.ae | Alternative phone: +971 58 297 5486 | Trades: Developer / master community",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 388 6040",
+    "email": "customerservice@albarari.community",
+    "specialty": "Developer",
+    "status": "prospect"
+  },
+  {
+    "name": "Arada",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: arada.com | Trades: Developer / master community",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 825 2888",
+    "email": "care@arada.com",
+    "specialty": "Developer",
+    "status": "prospect"
+  },
+  {
+    "name": "ARB Owner Association Management",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: arboam.com | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 576 2691",
+    "email": "info@arboam.com",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Asteco Property Management",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: asteco.com | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 600 54 773",
+    "email": "services@asteco.com",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "DAMAC Properties",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: damacproperties.com | Trades: Developer / master community",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "connect@damacgroup.com",
+    "specialty": "Developer",
+    "status": "prospect"
+  },
+  {
+    "name": "Deyaar Facilities Management",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: deyaar.ae | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 384 0950",
+    "email": "contactus@deyaar.ae",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Dubai Properties / Dubai Community Management (Dubai Holding)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: dp.ae | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "community@dubaicm.ae",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Ellington Properties",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: ellingtonproperties.ae | Trades: Developer / master community",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 278 0888",
+    "email": "info@ellingtongroup.com",
+    "specialty": "Developer",
+    "status": "prospect"
+  },
+  {
+    "name": "Emrill Services",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: emrill.com | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "info@emrill.com",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Farnek Services",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: farnek.com | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 382 4400",
+    "email": "info@farnek.com",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Hitches & Glitches (Farnek Group)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: hitchesglitches.com | Alternative phone: +971 56 388 2233 | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 382 4510",
+    "email": "hg@farnek.com",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Imdaad Group",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: imdaad.ae | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "info@imdaad.ae",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Kaizen Asset Management Services",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: kaizenams.com | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "info@kaizenams.com",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Khidmah (Aldar)",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: khidmah.com | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "info@khidmah.com",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Nakheel Properties",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: nakheel.com | Trades: Developer / master community",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 390 3333",
+    "email": "help@nakheelcommunities.com",
+    "specialty": "Developer",
+    "status": "prospect"
+  },
+  {
+    "name": "Select Group",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: select-group.ae | Trades: Developer / master community",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "phone": "+971 4 368 3355",
+    "email": "info@select-group.ae",
+    "specialty": "Developer",
+    "status": "prospect"
+  },
+  {
+    "name": "ServeU",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: serveu.ae | Trades: Maintenance client: community / property management",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "helpdesk@serveu.ae",
+    "specialty": "Property management",
+    "status": "prospect"
+  },
+  {
+    "name": "Sobha Realty",
+    "roles": [
+      "subcontractor"
+    ],
+    "locationNames": [
+      "Dubai"
+    ],
+    "notes": "Website: sobharealty.com | Trades: Developer / master community",
+    "services": [],
+    "isActive": true,
+    "trade": "general",
+    "email": "hello@sobharealty.com",
+    "specialty": "Developer",
+    "status": "prospect"
+  }
+]

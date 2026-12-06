@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Porter Ranch HQ",
+    "code": "PR",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "Los Angeles",
+    "code": "LA",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "Newport Beach",
+    "code": "NB",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "Malibu",
+    "code": "MAL",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "Beverly Hills",
+    "code": "BH",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "San Francisco",
+    "code": "SFO",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "San Jose",
+    "code": "SJ",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "Santa Barbara",
+    "code": "SB",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "San Diego",
+    "code": "SD",
+    "timezone": "America/Los_Angeles",
+    "isActive": true
+  },
+  {
+    "name": "Dubai",
+    "code": "DXB",
+    "timezone": "Asia/Dubai",
+    "isActive": true
+  }
+]

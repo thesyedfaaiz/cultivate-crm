@@ -1,0 +1,5049 @@
+[
+  {
+    "name": "Standard pavers – Joint sand",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Holland",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "EdgePro by Dimex – (Flexible & Rigid)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Heavy Duty Stake",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.00167,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 1 gal",
+        "qtyPerUnit": 0.007,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Bedding sand",
+        "qtyPerUnit": 0.0031,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Joint Sand",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Variant of: Standard pavers",
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Standard pavers – Polymeric sand",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Holland",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "EdgePro by Dimex – (Flexible & Rigid)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Heavy Duty Stake",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.00167,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 1 gal",
+        "qtyPerUnit": 0.007,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Bedding sand",
+        "qtyPerUnit": 0.0031,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal HP Nextgel polymeric sand 50 lb",
+        "qtyPerUnit": 0.0125,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Variant of: Standard pavers",
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Premium pavers – Joint sand",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Dimensions 12 3-Piece",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "EdgePro by Dimex – (Flexible & Rigid)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Heavy Duty Stake",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.00167,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 1 gal",
+        "qtyPerUnit": 0.007,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Bedding sand",
+        "qtyPerUnit": 0.0031,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Joint Sand",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Variant of: Premium pavers",
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Premium pavers – Polymeric sand",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Dimensions 12 3-Piece",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "EdgePro by Dimex – (Flexible & Rigid)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Heavy Duty Stake",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.00167,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 1 gal",
+        "qtyPerUnit": 0.007,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Bedding sand",
+        "qtyPerUnit": 0.0031,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal HP Nextgel polymeric sand 50 lb",
+        "qtyPerUnit": 0.0125,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Variant of: Premium pavers",
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Porcelain Genoa 23.46x23.46",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal porcelain spacers & supports",
+        "qtyPerUnit": 0.02,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Techniseal RG+ paver adhesive 28 oz",
+        "qtyPerUnit": 0.05,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Travertine",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Travertine (most common)",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.04,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 1 gal",
+        "qtyPerUnit": 0.007,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Limestone",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Limestone & travertine pavers 3 cm (4-piece pattern, 16x24, 24x24)",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.04,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 1 gal",
+        "qtyPerUnit": 0.007,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Flagstone",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & bedding",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Paving / installation",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Joints, sealing & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Flagstone (Arizona, Sweetwater, Utah Sunrise, Bluestone, Colonial Cream, Quartzite, etc.)",
+        "qtyPerUnit": 0.012,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.04,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Joint Sand",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Broom finish",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base, forms & reinforcement",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Pour & finish",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Curing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wire mesh or rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Forms and expansion joint",
+        "qtyPerUnit": 0.2,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Concrete curing compound",
+        "qtyPerUnit": 0.005,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Rebar chairs (bag of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Concrete"
+  },
+  {
+    "name": "Smooth",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base, forms & reinforcement",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Pour & finish",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Curing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wire mesh or rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Forms and expansion joint",
+        "qtyPerUnit": 0.2,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Concrete curing compound",
+        "qtyPerUnit": 0.005,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Rebar chairs (bag of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Concrete"
+  },
+  {
+    "name": "Driveway",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base, forms & reinforcement",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Pour & finish",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Curing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.0154,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wire mesh or rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Forms and expansion joint",
+        "qtyPerUnit": 0.2,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+        "qtyPerUnit": 0.0154,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Concrete curing compound",
+        "qtyPerUnit": 0.005,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Rebar chairs (bag of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Concrete"
+  },
+  {
+    "name": "Steppers",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base, forms & reinforcement",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Pour & finish",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Curing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wire mesh or rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Forms and expansion joint",
+        "qtyPerUnit": 0.5,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Concrete curing compound",
+        "qtyPerUnit": 0.005,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Rebar chairs (bag of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Concrete"
+  },
+  {
+    "name": "Stamped",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base, forms & reinforcement",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Pour & finish",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Curing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wire mesh or rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Forms and expansion joint",
+        "qtyPerUnit": 0.2,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: Top Cast 03 surface retarder, 5 gal bucket (SR03)",
+        "qtyPerUnit": 0.0007,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Release agent and sealer",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Concrete curing compound",
+        "qtyPerUnit": 0.005,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Rebar chairs (bag of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Concrete"
+  },
+  {
+    "name": "Colored",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & excavation",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base, forms & reinforcement",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Pour & finish",
+        "weight": 45,
+        "sortOrder": 2
+      },
+      {
+        "name": "Curing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wire mesh or rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Forms and expansion joint",
+        "qtyPerUnit": 0.2,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Add-on: 1# color like Omaha Tan (6 sack mix)",
+        "qtyPerUnit": 0.01235,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Concrete curing compound",
+        "qtyPerUnit": 0.005,
+        "materialUnit": "GAL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Rebar chairs (bag of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Concrete"
+  },
+  {
+    "name": "CMU wall",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Footing & base",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Wall build",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Backfill, drainage & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "CMU 8x8x16 standard grey, normal weight",
+        "qtyPerUnit": 1.1236,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "CMU cap 8x2x16 grey, normal weight",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.034,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.0247,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.0022,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+        "qtyPerUnit": 0.333,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Unit changed from client LF to SF (wall face)",
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Concrete wall",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Footing & base",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Wall build",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Backfill, drainage & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.0247,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Rebar",
+        "qtyPerUnit": 1.5,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Forms and form ties",
+        "qtyPerUnit": 2,
+        "materialUnit": "SF",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Waterproofing / drainage board",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 0.02,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Segmental block wall",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Footing & base",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Wall build",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Backfill, drainage & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Belair Wall 2.0 Retaining",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Belair Wall 2.0 Cap Trapezoid Double-Sided",
+        "qtyPerUnit": 0.333,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "U-Start Base Block",
+        "qtyPerUnit": 0.333,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wall adhesive",
+        "qtyPerUnit": 0.11,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Geogrid (taller walls)",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.0022,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+        "qtyPerUnit": 0.333,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Unit changed from client LF to SF (wall face)",
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Landscape wall",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Footing & base",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Wall build",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Backfill, drainage & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Highland Stone 6\" & 12\" Retaining Wall",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Highland Stone Cap",
+        "qtyPerUnit": 0.333,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wall adhesive",
+        "qtyPerUnit": 0.11,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.0022,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+        "qtyPerUnit": 0.333,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.0173,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Unit changed from client LF to SF (wall face)",
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Veneer wall",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Footing & base",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Wall build",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Backfill, drainage & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Stone veneer panels, flats",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Stone veneer panels, corners",
+        "qtyPerUnit": 0.083,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "CMU 8x8x16 standard grey, normal weight",
+        "qtyPerUnit": 1.1236,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar, lath and scratch coat",
+        "qtyPerUnit": 0.1,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.0167,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Rebar",
+        "qtyPerUnit": 0.833,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Unit changed from client LF to SF (wall face)",
+    "category": "Retaining walls"
+  },
+  {
+    "name": "General wall, installed (incl. demolition of old wall)",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Footing & base",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Wall build",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Backfill, drainage & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Demolition and haul-away of old wall",
+        "qtyPerUnit": 0.333,
+        "materialUnit": "LF",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "CMU 8x8x16 standard grey, normal weight",
+        "qtyPerUnit": 1.1236,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "CMU cap 8x2x16 grey, normal weight",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.0247,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Rebar",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.034,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Unit changed from client LF to SF (wall face)",
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Plants 1 gal",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Planting soil / amendment",
+        "qtyPerUnit": 0.012,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 0.02,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Planting fertilizer tablets",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Plants 5 gal",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Planting soil / amendment",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 0.04,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Planting fertilizer tablets",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Plants 15 gal",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Planting soil / amendment",
+        "qtyPerUnit": 0.08,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 0.08,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Planting fertilizer tablets",
+        "qtyPerUnit": 3,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Trees 24-in box",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Planting soil / amendment",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 0.15,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Tree stakes and ties",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[ADDED] Planting fertilizer tablets",
+        "qtyPerUnit": 6,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Trees 36-in box",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Planting soil / amendment",
+        "qtyPerUnit": 0.5,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Tree stakes and ties",
+        "qtyPerUnit": 3,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Crane / delivery",
+        "qtyPerUnit": 1,
+        "materialUnit": "JOB",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[ADDED] Planting fertilizer tablets",
+        "qtyPerUnit": 8,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Trees 48-in box",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Planting soil / amendment",
+        "qtyPerUnit": 1,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 0.4,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Tree stakes and ties",
+        "qtyPerUnit": 3,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Crane / delivery",
+        "qtyPerUnit": 1,
+        "materialUnit": "JOB",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[ADDED] Planting fertilizer tablets",
+        "qtyPerUnit": 10,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Specialty plants",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Planting soil / amendment",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 0.04,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Planting fertilizer tablets",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Standard turf, installed",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & grading",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & weed barrier",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Install",
+        "weight": 35,
+        "sortOrder": 2
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Artificial turf, material only",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Infill (sand)",
+        "qtyPerUnit": 1.5,
+        "materialUnit": "LB",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Seaming tape and adhesive",
+        "qtyPerUnit": 0.002,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Turf nails / landscape spikes",
+        "qtyPerUnit": 0.002,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Edging (installed)",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Weed barrier",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Premium turf",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & grading",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & weed barrier",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Install",
+        "weight": 35,
+        "sortOrder": 2
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Premium artificial turf",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Infill (sand)",
+        "qtyPerUnit": 1.5,
+        "materialUnit": "LB",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Seaming tape and adhesive",
+        "qtyPerUnit": 0.002,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Turf nails / landscape spikes",
+        "qtyPerUnit": 0.002,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Edging (installed)",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Weed barrier",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Pet turf",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & grading",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & weed barrier",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Install",
+        "weight": 35,
+        "sortOrder": 2
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Artificial turf, material only",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Artificial turf, antimicrobial infill for pet areas (add-on, installed)",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Infill (sand)",
+        "qtyPerUnit": 1,
+        "materialUnit": "LB",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Seaming tape and adhesive",
+        "qtyPerUnit": 0.002,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Turf nails / landscape spikes",
+        "qtyPerUnit": 0.002,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Edging (installed)",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Weed barrier",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Fescue sod",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & grading",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & weed barrier",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Install",
+        "weight": 35,
+        "sortOrder": 2
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Elite Fescue",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Topsoil",
+        "qtyPerUnit": 0.0031,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Starter fertilizer",
+        "qtyPerUnit": 0.0002,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Bermuda sod",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & grading",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & weed barrier",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Install",
+        "weight": 35,
+        "sortOrder": 2
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Bermuda",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Topsoil",
+        "qtyPerUnit": 0.0031,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Starter fertilizer",
+        "qtyPerUnit": 0.0002,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Sprinkler heads",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & trenching",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & valves",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Heads, wiring & controller",
+        "weight": 25,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Rain Bird 1804-PRS 4\" pop-up body with 30 PSI regulator",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Rain Bird 12-VAN variable arc nozzle 12', 0-360 deg (21-12VAN)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "PVC pipe 3/4\" Schedule 40",
+        "qtyPerUnit": 10,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "PVC 3/4\" 90",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "PVC 3/4\" tee",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Irrigation"
+  },
+  {
+    "name": "Drip",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & trenching",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & valves",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Heads, wiring & controller",
+        "weight": 25,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Hunter HDL0912250CV dripline, .9 gph, 12\" spacing (250 ft roll)",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "A/F 17mm blank tubing (100 ft roll, brown)",
+        "qtyPerUnit": 0.002,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Agrifim DAFS360 emitter with stake",
+        "qtyPerUnit": 0.1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Drip fittings and stakes",
+        "qtyPerUnit": 0.2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[ADDED] Drip filter and pressure regulator (per zone)",
+        "qtyPerUnit": 0.005,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC pipe",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & trenching",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & valves",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Heads, wiring & controller",
+        "weight": 25,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "PVC pipe 3/4\" Schedule 40",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "PVC 3/4\" coupling (nested)",
+        "qtyPerUnit": 0.1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "PVC 3/4\" 90",
+        "qtyPerUnit": 0.1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "PVC 3/4\" tee",
+        "qtyPerUnit": 0.05,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] PVC primer and cement",
+        "qtyPerUnit": 0.0067,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Irrigation"
+  },
+  {
+    "name": "Valves",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & trenching",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & valves",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Heads, wiring & controller",
+        "weight": 25,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Rain Bird 100PEB 1\" plastic electric valve",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Dura 10\" round valve box",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "1807 UF 7-strand valve wire (250 ft)",
+        "qtyPerUnit": 50,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "King silicone-filled wire connector (bag of 20)",
+        "qtyPerUnit": 3,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Irrigation"
+  },
+  {
+    "name": "Controller",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & trenching",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & valves",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Heads, wiring & controller",
+        "weight": 25,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Rain Bird ESP-TM2 controller, 8 stations (120V)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "1807 UF 7-strand valve wire (250 ft)",
+        "qtyPerUnit": 50,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Irrigation"
+  },
+  {
+    "name": "Full irrigation zone",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & trenching",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & valves",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Heads, wiring & controller",
+        "weight": 25,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Rain Bird 100PEB 1\" plastic electric valve",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Dura 10\" round valve box",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "1807 UF 7-strand valve wire (250 ft)",
+        "qtyPerUnit": 50,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "PVC pipe 1\" Schedule 40",
+        "qtyPerUnit": 60,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Rain Bird 1804-PRS 4\" pop-up body with 30 PSI regulator",
+        "qtyPerUnit": 6,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Rain Bird 12-VAN variable arc nozzle 12', 0-360 deg (21-12VAN)",
+        "qtyPerUnit": 6,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "King silicone-filled wire connector (bag of 20)",
+        "qtyPerUnit": 3,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] PVC primer and cement",
+        "qtyPerUnit": 0.4,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Irrigation"
+  },
+  {
+    "name": "French drain",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & fittings",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Backfill",
+        "weight": 20,
+        "sortOrder": 2
+      },
+      {
+        "name": "Cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "4\" filter sock for perforated drain pipe, 100' roll (96-040-FS)",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 0.078,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.0067,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Drainage"
+  },
+  {
+    "name": "Solid drain pipe",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & fittings",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Backfill",
+        "weight": 20,
+        "sortOrder": 2
+      },
+      {
+        "name": "Cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] 4\" solid PVC drain pipe",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Fittings and couplings",
+        "qtyPerUnit": 0.1,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 0.026,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Drain cleanout / riser",
+        "qtyPerUnit": 0.02,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Drainage"
+  },
+  {
+    "name": "Catch basin",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & fittings",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Backfill",
+        "weight": 20,
+        "sortOrder": 2
+      },
+      {
+        "name": "Cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "12\" square 2-outlet plastic catch basin, NDS 1200 (64-120-CB2)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "12\" square Atrium green plastic drain grate, NDS 1280 (64-120-AGG)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "3\"/4\" offset universal outlet for catch basin, NDS 1245 (64-030-CBOO)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+        "qtyPerUnit": 20,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Pop-up drain emitter",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Drainage"
+  },
+  {
+    "name": "Channel drain",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & fittings",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Backfill",
+        "weight": 20,
+        "sortOrder": 2
+      },
+      {
+        "name": "Cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Channel drain with grate",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] End caps and outlets",
+        "qtyPerUnit": 0.1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.02,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Drainage"
+  },
+  {
+    "name": "Dry well",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Pipe & fittings",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Backfill",
+        "weight": 20,
+        "sortOrder": 2
+      },
+      {
+        "name": "Cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Dry well unit or precast ring",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Drain rock / gravel (3/4 in)",
+        "qtyPerUnit": 1.5,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Inlet pipe and cover",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Drainage"
+  },
+  {
+    "name": "Decomposed granite – Regular",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "CY",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Delivery & install",
+        "weight": 55,
+        "sortOrder": 1
+      },
+      {
+        "name": "Cleanup",
+        "weight": 15,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.18,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "EdgePro by Dimex – (Flexible & Rigid)",
+        "qtyPerUnit": 5,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Decomposed granite (most popular color)",
+        "qtyPerUnit": 1,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Landscape fabric staples (box of 100)",
+        "qtyPerUnit": 0.12,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      }
+    ],
+    "description": "Variant of: Decomposed granite",
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Decomposed granite – Stabilized",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "CY",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Delivery & install",
+        "weight": 55,
+        "sortOrder": 1
+      },
+      {
+        "name": "Cleanup",
+        "weight": 15,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.18,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "EdgePro by Dimex – (Flexible & Rigid)",
+        "qtyPerUnit": 5,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Stabilized decomposed granite",
+        "qtyPerUnit": 1,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Landscape fabric staples (box of 100)",
+        "qtyPerUnit": 0.12,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      }
+    ],
+    "description": "Variant of: Decomposed granite",
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "River rock",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Delivery & install",
+        "weight": 55,
+        "sortOrder": 1
+      },
+      {
+        "name": "Cleanup",
+        "weight": 15,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "River rock (most common)",
+        "qtyPerUnit": 1,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.0045,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Landscape fabric staples (box of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      }
+    ],
+    "description": "Workbook unit was BAG; stored as EA because a service unit is SF, LF, EA, CY, HR, LS, or JOB.",
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Decorative gravel",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Delivery & install",
+        "weight": 55,
+        "sortOrder": 1
+      },
+      {
+        "name": "Cleanup",
+        "weight": 15,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Mexican beach pebble (black, mixed, buff)",
+        "qtyPerUnit": 1,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "qtyPerUnit": 0.0045,
+        "materialUnit": "ROLL",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Landscape fabric staples (box of 100)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      }
+    ],
+    "description": "Workbook unit was BAG; stored as EA because a service unit is SF, LF, EA, CY, HR, LS, or JOB.",
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Mulch",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "CY",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Delivery & install",
+        "weight": 55,
+        "sortOrder": 1
+      },
+      {
+        "name": "Cleanup",
+        "weight": 15,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Mulch",
+        "qtyPerUnit": 1,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Topsoil",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "CY",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Delivery & install",
+        "weight": 55,
+        "sortOrder": 1
+      },
+      {
+        "name": "Cleanup",
+        "weight": 15,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Topsoil",
+        "qtyPerUnit": 1,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Soil amendment",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "CY",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep",
+        "weight": 30,
+        "sortOrder": 0
+      },
+      {
+        "name": "Delivery & install",
+        "weight": 55,
+        "sortOrder": 1
+      },
+      {
+        "name": "Cleanup",
+        "weight": 15,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Soil amendment / compost",
+        "qtyPerUnit": 1,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Uplights",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Wiring",
+        "weight": 35,
+        "sortOrder": 1
+      },
+      {
+        "name": "Fixtures",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & aiming",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Dauer Mighty Might uplight, black brass (fixture only, no lamp)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "MR16 LED lamp 4W 2700K 40 deg (Dauer 486745)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "12/2 low-voltage landscape wire",
+        "qtyPerUnit": 25,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "King silicone-filled wire connector (bag of 20)",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Path lights",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Wiring",
+        "weight": 35,
+        "sortOrder": 1
+      },
+      {
+        "name": "Fixtures",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & aiming",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Path light fixture",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "MR16 LED lamp 4W 2700K 40 deg (Dauer 486745)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "12/2 low-voltage landscape wire",
+        "qtyPerUnit": 15,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "King silicone-filled wire connector (bag of 20)",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Step lights",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Wiring",
+        "weight": 35,
+        "sortOrder": 1
+      },
+      {
+        "name": "Fixtures",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & aiming",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Kerr Lighting Holland",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "12/2 low-voltage landscape wire",
+        "qtyPerUnit": 10,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "King silicone-filled wire connector (bag of 20)",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Lighting transformer",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Wiring",
+        "weight": 35,
+        "sortOrder": 1
+      },
+      {
+        "name": "Fixtures",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & aiming",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Dauer 300W Pro Series transformer (490552)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Intermatic TN311C 24-hr plug-in timer",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Low-voltage wiring",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout",
+        "weight": 15,
+        "sortOrder": 0
+      },
+      {
+        "name": "Wiring",
+        "weight": 35,
+        "sortOrder": 1
+      },
+      {
+        "name": "Fixtures",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Testing & aiming",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "12/2 low-voltage landscape wire",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "King silicone-filled wire connector (bag of 20)",
+        "qtyPerUnit": 0.1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Fence, installed",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & footings",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Framing / installation",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Posts (4x4)",
+        "qtyPerUnit": 0.125,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Rails",
+        "qtyPerUnit": 2,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Fence panels or pickets",
+        "qtyPerUnit": 6,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Hardware and fasteners (box)",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.008,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[ADDED] Fence post caps",
+        "qtyPerUnit": 0.125,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Structures"
+  },
+  {
+    "name": "Gate",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & footings",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Framing / installation",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Gate",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Hinges and latch",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Posts (4x4)",
+        "qtyPerUnit": 2,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.15,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Structures"
+  },
+  {
+    "name": "Deck",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & footings",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Framing / installation",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Decking boards",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Joists and beams",
+        "qtyPerUnit": 0.9,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Posts (4x4)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Hardware and fasteners (box)",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.0025,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Structures"
+  },
+  {
+    "name": "Pergola",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & footings",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Framing / installation",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Posts (4x4)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Beams",
+        "qtyPerUnit": 0.25,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Rafters",
+        "qtyPerUnit": 0.75,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Hardware and fasteners (box)",
+        "qtyPerUnit": 0.02,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.003,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Structures"
+  },
+  {
+    "name": "Privacy screen",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & footings",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Framing / installation",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Screen panels",
+        "qtyPerUnit": 6,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Posts (4x4)",
+        "qtyPerUnit": 0.125,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Hardware and fasteners (box)",
+        "qtyPerUnit": 0.01,
+        "materialUnit": "BOX",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.012,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Structures"
+  },
+  {
+    "name": "BBQ island",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "CMU 8x8x16 standard grey, normal weight",
+        "qtyPerUnit": 60,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.5,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Stone veneer panels, flats",
+        "qtyPerUnit": 54,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Stone veneer panels, corners",
+        "qtyPerUnit": 20,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Countertop",
+        "qtyPerUnit": 18,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] BBQ grill unit",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Gas line and electrical",
+        "qtyPerUnit": 1,
+        "materialUnit": "LS",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Outdoor kitchen",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "CMU 8x8x16 standard grey, normal weight",
+        "qtyPerUnit": 120,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 1,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Stone veneer panels, flats",
+        "qtyPerUnit": 110,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Countertop",
+        "qtyPerUnit": 40,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Appliances (grill, fridge, sink)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Gas, plumbing and electrical",
+        "qtyPerUnit": 1,
+        "materialUnit": "LS",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Fire pit – Kit",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Gas burner and line (if gas)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Weston Stone 4' Fire Pit Kit",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[ADDED] Lava rock / fire glass (bag)",
+        "qtyPerUnit": 1,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "description": "Variant of: Fire pit",
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Fire pit – Fire ring",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Gas burner and line (if gas)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Rustic Wall Fire Ring",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[ADDED] Lava rock / fire glass (bag)",
+        "qtyPerUnit": 1,
+        "materialUnit": "BAG",
+        "wastagePercent": 0
+      }
+    ],
+    "description": "Variant of: Fire pit",
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Fireplace",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "CMU 8x8x16 standard grey, normal weight",
+        "qtyPerUnit": 150,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 1.5,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Stone veneer panels, flats",
+        "qtyPerUnit": 120,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Firebox and flue",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Gas line",
+        "qtyPerUnit": 1,
+        "materialUnit": "LS",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Fountain",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Fountain unit",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Pump (fountain)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Plumbing and electrical",
+        "qtyPerUnit": 1,
+        "materialUnit": "LS",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.5,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Seating wall",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "Highland Stone 18\" Freestanding Wall",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Highland Stone Cap",
+        "qtyPerUnit": 0.667,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "qtyPerUnit": 0.0133,
+        "materialUnit": "CY",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Wall adhesive",
+        "qtyPerUnit": 0.22,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Aggregate base (Class 2)",
+        "qtyPerUnit": 0.02,
+        "materialUnit": "TON",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Unit changed from client LF to SF (wall face)",
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Base pool (20x40 + spa), complete",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "JOB",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Complete pool package, turnkey by pool builder (cost about $95,000)",
+        "qtyPerUnit": 1,
+        "materialUnit": "JOB",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Attached spa",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Spa shell and equipment",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Pool coping – Limestone/travertine",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Limestone / travertine pool coping, 24 in piece",
+        "qtyPerUnit": 0.5,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Variant of: Pool coping",
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Pool coping – Precast",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.03,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "Precast pool coping (Stepstone Inc.), 24 in piece",
+        "qtyPerUnit": 0.5,
+        "materialUnit": "EA",
+        "wastagePercent": 10
+      }
+    ],
+    "description": "Variant of: Pool coping",
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Pool tile",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Waterline tile",
+        "qtyPerUnit": 1,
+        "materialUnit": "LF",
+        "wastagePercent": 10
+      },
+      {
+        "materialName": "[TBD] Mortar / thinset / grout (bag)",
+        "qtyPerUnit": 0.04,
+        "materialUnit": "BAG",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Pool finish",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Pool plaster or pebble finish",
+        "qtyPerUnit": 1,
+        "materialUnit": "SF",
+        "wastagePercent": 10
+      }
+    ],
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Pool equipment",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "JOB",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Pump (pool)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Filter",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Heater",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      },
+      {
+        "materialName": "[TBD] Automation and plumbing",
+        "qtyPerUnit": 1,
+        "materialUnit": "LS",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Pool features",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "material",
+    "costPrice": 0,
+    "sellPrice": 0,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [
+      {
+        "materialName": "[TBD] Water feature, lighting or other (to define)",
+        "qtyPerUnit": 1,
+        "materialUnit": "EA",
+        "wastagePercent": 0
+      }
+    ],
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Pool and spa, 20x40 ft, complete (turnkey)",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "JOB",
+    "pricingMode": "simple",
+    "costPrice": 95000,
+    "sellPrice": 164995,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Shell & plumbing",
+        "weight": 40,
+        "sortOrder": 1
+      },
+      {
+        "name": "Equipment & finish",
+        "weight": 30,
+        "sortOrder": 2
+      },
+      {
+        "name": "Startup & handover",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [],
+    "description": "Cost: Mohammad ($95K contract). Sell: Koskovich contract 10/27/2026. Overlaps the Base pool recipe: use one.",
+    "category": "Pools & spas"
+  },
+  {
+    "name": "BBQ station with island (gas, water, electrical runs included)",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "simple",
+    "costPrice": 12497.5,
+    "sellPrice": 24995,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Koskovich contract. Cost estimated at half the sell price. Cost is an estimate.",
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Steps to back gate",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "EA",
+    "pricingMode": "simple",
+    "costPrice": 2497.5,
+    "sellPrice": 4995,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Koskovich contract. Cost estimated at half. Cost is an estimate.",
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Pickleball court with acrylic surface (1,800 SF)",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "simple",
+    "costPrice": 10.67,
+    "sellPrice": 21.33,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Foundation",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Build",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Utilities & finish",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Koskovich contract $38,400 / 1,800 SF. Cost estimated at half. Cost is an estimate.",
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Decorative retaining wall, 2 ft tall, with built-in lighting",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "LF",
+    "pricingMode": "simple",
+    "costPrice": 100.95,
+    "sellPrice": 201.9,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & excavation",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Footing & base",
+        "weight": 25,
+        "sortOrder": 1
+      },
+      {
+        "name": "Wall build",
+        "weight": 40,
+        "sortOrder": 2
+      },
+      {
+        "name": "Backfill, drainage & cleanup",
+        "weight": 15,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Koskovich contract $31,295 / 155 LF. Cost estimated at half. Cost is an estimate.",
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Lawn removal (sod cut and haul-away)",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "simple",
+    "costPrice": 0.7,
+    "sellPrice": 1.41,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & grading",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & weed barrier",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Install",
+        "weight": 35,
+        "sortOrder": 2
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Zhao contract $4,995 / 3,549 SF. Cost estimated at half. Cost is an estimate.",
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Fescue sod, installed",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "SF",
+    "pricingMode": "simple",
+    "costPrice": 2.49,
+    "sellPrice": 4.99,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Site prep & grading",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Base & weed barrier",
+        "weight": 30,
+        "sortOrder": 1
+      },
+      {
+        "name": "Install",
+        "weight": 35,
+        "sortOrder": 2
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 10,
+        "sortOrder": 3
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Zhao contract $17,694 / 3,549 SF. Cost estimated at half. Cost is an estimate. Overlaps the Fescue sod recipe: use one.",
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Palm removal and 24-gal Bird of Paradise replacement",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "JOB",
+    "pricingMode": "simple",
+    "costPrice": 2197.5,
+    "sellPrice": 4395,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Procurement & delivery",
+        "weight": 20,
+        "sortOrder": 0
+      },
+      {
+        "name": "Planting",
+        "weight": 60,
+        "sortOrder": 1
+      },
+      {
+        "name": "Mulch & cleanup",
+        "weight": 20,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Zhao contract. Number of palms not stated. Cost estimated at half. Cost is an estimate.",
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Backyard gym 20x15 ft with cabana demolition",
+    "workType": "outdoor",
+    "projectTypes": [
+      "landscaping"
+    ],
+    "unit": "JOB",
+    "pricingMode": "simple",
+    "costPrice": 64997.5,
+    "sellPrice": 129995,
+    "isDesign": false,
+    "stages": [
+      {
+        "name": "Layout & footings",
+        "weight": 25,
+        "sortOrder": 0
+      },
+      {
+        "name": "Framing / installation",
+        "weight": 50,
+        "sortOrder": 1
+      },
+      {
+        "name": "Finish & cleanup",
+        "weight": 25,
+        "sortOrder": 2
+      }
+    ],
+    "recipe": [],
+    "description": "Sell: Zhao contract 11/1/2026. Cost estimated at half. Cost is an estimate.",
+    "category": "Structures"
+  }
+]

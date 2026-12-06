@@ -1,31 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Check, Handshake, Mail, Phone, Plus, Trash2, User } from 'lucide-react'
+import { Check, Handshake, Mail, MapPin, Phone, Plus, Trash2, User } from 'lucide-react'
 import {
   Alert,
   Button,
   Field,
   Input,
+  MultiSelect,
   PageHeader,
   RecordSkeleton,
   SearchableSelect,
   Select,
   Stack,
-  Toggle,
   crumb,
 } from '../../components/ui'
 import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
+import { CATALOG_STATUSES, PARTNER_SPECIALTIES } from '../../lib/catalogLabels'
 import { newId } from '../../lib/id'
 import {
   PARTNER_TRADES,
   partnerTypeFromRoles,
   type PartnerType,
 } from '../../lib/partnerTrades'
-import { catalogService } from '../../services'
+import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
-import { type ServiceRecord, type ServiceUnit } from '../../types/catalog'
+import { useAuthStore } from '../../store/authStore'
+import { type CatalogStatus, type ServiceRecord, type ServiceUnit } from '../../types/catalog'
+import type { LocationRecord } from '../../types/auth'
 
 type ServiceRow = {
   key: string
@@ -39,11 +42,13 @@ type PartnerForm = {
   name: string
   type: PartnerType
   trade: string
+  specialty: string
   contactName: string
   phone: string
   email: string
+  locationIds: string[]
+  status: CatalogStatus
   notes: string
-  isActive: boolean
   services: ServiceRow[]
 }
 
@@ -51,19 +56,23 @@ const emptyForm: PartnerForm = {
   name: '',
   type: 'subcontractor',
   trade: '',
+  specialty: '',
   contactName: '',
   phone: '',
   email: '',
+  locationIds: [],
+  status: 'active',
   notes: '',
-  isActive: true,
   services: [],
 }
 
 export function PartnerFormPage() {
   const { partnerId } = useParams()
   const navigate = useNavigate()
+  const sessionLocations = useAuthStore((state) => state.locations)
   const [form, setForm] = useState<PartnerForm>(emptyForm)
   const [services, setServices] = useState<ServiceRecord[]>([])
+  const [offices, setOffices] = useState<LocationRecord[]>([])
   const [ready, setReady] = useState(!partnerId)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -78,10 +87,27 @@ export function PartnerFormPage() {
       .catch(() => {
         if (!cancelled) setServices([])
       })
+    organizationService
+      .listLocations()
+      .then((locationList) => {
+        if (!cancelled) setOffices(locationList)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setOffices(
+            sessionLocations.map((location) => ({
+              _id: location.id,
+              name: location.name,
+              isActive: true,
+              address: location.city ? { city: location.city, state: location.state } : undefined,
+            })),
+          )
+        }
+      })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [sessionLocations])
 
   useEffect(() => {
     let cancelled = false
@@ -101,11 +127,13 @@ export function PartnerFormPage() {
           name: partner.name ?? '',
           type: partnerTypeFromRoles(partner.roles),
           trade: partner.trade ?? '',
+          specialty: partner.specialty ?? '',
           contactName: partner.contactName ?? '',
           phone: partner.phone ?? '',
           email: partner.email ?? '',
+          locationIds: partner.locationIds ?? [],
+          status: partner.status ?? (partner.isActive ? 'active' : 'inactive'),
           notes: partner.notes ?? '',
-          isActive: partner.isActive !== false,
           services: (partner.services ?? []).map((item) => ({
             key: newId(),
             serviceId: item.serviceId,
@@ -136,6 +164,14 @@ export function PartnerFormPage() {
       setError('Choose a trade for this subcontractor.')
       return
     }
+    if (!form.specialty.trim()) {
+      setError('Choose a specialty.')
+      return
+    }
+    if (form.locationIds.length === 0) {
+      setError('Choose at least one branch.')
+      return
+    }
     setSaving(true)
     setError('')
     try {
@@ -143,11 +179,13 @@ export function PartnerFormPage() {
         name: form.name.trim(),
         type: form.type,
         ...(needsTrade ? { trade: form.trade } : {}),
+        specialty: form.specialty.trim(),
         contactName: form.contactName.trim() || undefined,
         phone: form.phone.trim() || undefined,
         email: form.email.trim(),
+        locationIds: form.locationIds,
+        status: form.status,
         notes: form.notes.trim() || undefined,
-        isActive: form.isActive,
         services: form.services
           .filter((row) => row.serviceId)
           .map((row) => ({
@@ -167,6 +205,20 @@ export function PartnerFormPage() {
   }
 
   const title = partnerId ? 'Edit partner' : 'Add partner'
+  const branchOptions = useMemo(() => {
+    const active = offices.filter((office) => office.isActive !== false)
+    const missing = form.locationIds.filter((id) => !active.some((office) => office._id === id))
+    return [
+      ...active.map((office) => ({ value: office._id, label: office.name })),
+      ...missing.map((id) => ({ value: id, label: 'Current branch' })),
+    ]
+  }, [offices, form.locationIds])
+  const specialtyOptions = useMemo(() => {
+    const extra = form.specialty && !PARTNER_SPECIALTIES.includes(form.specialty as (typeof PARTNER_SPECIALTIES)[number])
+      ? [form.specialty]
+      : []
+    return [...PARTNER_SPECIALTIES, ...extra].map((specialty) => ({ value: specialty, label: specialty }))
+  }, [form.specialty])
   const serviceOptions = [
     ...services.map((service) => ({
       value: service._id,
@@ -272,23 +324,42 @@ export function PartnerFormPage() {
               />
             </Field>
           ) : (
-            <div className="flex items-end">
-              <Toggle
-                checked={form.isActive}
-                onChange={(isActive) => setForm({ ...form, isActive })}
-                label="Active"
-              />
-            </div>
+            <div />
           )}
-          {needsTrade ? (
-            <div className="flex items-end">
-              <Toggle
-                checked={form.isActive}
-                onChange={(isActive) => setForm({ ...form, isActive })}
-                label="Active"
-              />
-            </div>
-          ) : null}
+          <Field label="Specialty" htmlFor="partner-specialty" requiredMark>
+            <SearchableSelect
+              id="partner-specialty"
+              value={form.specialty}
+              placeholder="Select specialty"
+              searchPlaceholder="Search specialties"
+              options={specialtyOptions}
+              onChange={(specialty) => setForm({ ...form, specialty })}
+            />
+          </Field>
+          <Field label="Status" htmlFor="partner-status">
+            <Select
+              id="partner-status"
+              value={form.status}
+              onChange={(event) => setForm({ ...form, status: event.target.value as CatalogStatus })}
+            >
+              {CATALOG_STATUSES.map((status) => (
+                <option key={status.value} value={status.value}>
+                  {status.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Branches" htmlFor="partner-branches" requiredMark className="sm:col-span-2">
+            <MultiSelect
+              leadingIcon={<MapPin className="size-4" />}
+              id="partner-branches"
+              minSelected={1}
+              placeholder="Select branches"
+              value={form.locationIds}
+              onChange={(locationIds) => setForm({ ...form, locationIds })}
+              options={branchOptions}
+            />
+          </Field>
           <Field label="Notes" htmlFor="partner-notes" className="sm:col-span-2 lg:col-span-4">
             <Input
               id="partner-notes"

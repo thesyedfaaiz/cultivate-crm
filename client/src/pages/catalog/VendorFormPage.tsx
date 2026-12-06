@@ -33,7 +33,6 @@ import {
   Select,
   Stack,
   Textarea,
-  Toggle,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
@@ -45,7 +44,8 @@ import { isRateStale } from '../../lib/vendorRates'
 import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
-import { MATERIAL_UNIT_OPTIONS, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
+import { MATERIAL_UNIT_OPTIONS, type CatalogStatus, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
+import { CATALOG_STATUSES, VENDOR_CATEGORIES } from '../../lib/catalogLabels'
 import type { LocationRecord } from '../../types/auth'
 import { money } from '../../types/quote'
 
@@ -64,9 +64,10 @@ interface VendorForm {
   phone: string
   email: string
   locationIds: string[]
+  categories: string[]
+  status: CatalogStatus
   freightAmount: string
   notes: string
-  isActive: boolean
   rates: RateRow[]
 }
 
@@ -76,9 +77,10 @@ const emptyForm = (): VendorForm => ({
   phone: '',
   email: '',
   locationIds: [],
+  categories: [],
+  status: 'active',
   freightAmount: '',
   notes: '',
-  isActive: true,
   rates: [],
 })
 
@@ -148,9 +150,10 @@ export function VendorFormPage() {
             phone: vendor.phone ?? '',
             email: vendor.email ?? '',
             locationIds: vendor.locationIds ?? [],
+            categories: vendor.categories ?? [],
+            status: vendor.status ?? (vendor.isActive ? 'active' : 'inactive'),
             freightAmount: vendor.freightAmount ? String(vendor.freightAmount) : '',
             notes: vendor.notes ?? '',
-            isActive: vendor.isActive,
             rates: vendor.materials.map((item) => ({
               key: item._id ?? item.materialId,
               materialId: item.materialId,
@@ -197,6 +200,11 @@ export function VendorFormPage() {
       })),
     ]
   }, [offices, form.locationIds])
+
+  const categoryOptions = useMemo(() => {
+    const extra = form.categories.filter((category) => !VENDOR_CATEGORIES.includes(category as (typeof VENDOR_CATEGORIES)[number]))
+    return [...VENDOR_CATEGORIES, ...extra].map((category) => ({ value: category, label: category }))
+  }, [form.categories])
 
   const columns: Array<DataTableColumn<RateRow>> = useMemo(
     () => [
@@ -317,6 +325,10 @@ export function VendorFormPage() {
       setFormError('Choose at least one branch.')
       return
     }
+    if (form.categories.length === 0) {
+      setFormError('Choose at least one category.')
+      return
+    }
     if (form.rates.some((row) => !row.materialId)) {
       setFormError('Each rate needs a material.')
       return
@@ -329,9 +341,11 @@ export function VendorFormPage() {
         phone: form.phone.trim() || undefined,
         email: form.email.trim(),
         locationIds: form.locationIds,
+        categories: form.categories,
+        status: form.status,
         freightAmount: Number(form.freightAmount || 0),
         notes: form.notes.trim() || undefined,
-        isActive: form.isActive,
+        isActive: form.status !== 'inactive',
         materials: form.rates.map((row) => ({
           materialId: row.materialId,
           rate: Number(row.rate || 0),
@@ -452,7 +466,7 @@ export function VendorFormPage() {
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
               />
             </Field>
-            <Field label="Branches" htmlFor="vendor-branches" requiredMark className="sm:col-span-2">
+            <Field label="Branches" htmlFor="vendor-branches" requiredMark>
               <MultiSelect
                 leadingIcon={<MapPin className="size-4" />}
                 id="vendor-branches"
@@ -462,6 +476,29 @@ export function VendorFormPage() {
                 onChange={(locationIds) => setForm({ ...form, locationIds })}
                 options={branchOptions}
               />
+            </Field>
+            <Field label="Category" htmlFor="vendor-categories" requiredMark>
+              <MultiSelect
+                id="vendor-categories"
+                minSelected={1}
+                placeholder="Select categories"
+                value={form.categories}
+                onChange={(categories) => setForm({ ...form, categories })}
+                options={categoryOptions}
+              />
+            </Field>
+            <Field label="Status" htmlFor="vendor-status">
+              <Select
+                id="vendor-status"
+                value={form.status}
+                onChange={(event) => setForm({ ...form, status: event.target.value as CatalogStatus })}
+              >
+                {CATALOG_STATUSES.map((status) => (
+                  <option key={status.value} value={status.value}>
+                    {status.label}
+                  </option>
+                ))}
+              </Select>
             </Field>
             <Field
               label="Delivery charge"
@@ -502,12 +539,6 @@ export function VendorFormPage() {
               </Button>
             </div>
           </div>
-          <Toggle
-            className="mt-4"
-            checked={form.isActive}
-            onChange={(isActive) => setForm({ ...form, isActive })}
-            label="Active"
-          />
       </form>
 
       <Modal

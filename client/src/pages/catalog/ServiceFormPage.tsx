@@ -44,6 +44,7 @@ import { getErrorMessage } from '../../lib/api'
 import { newId } from '../../lib/id'
 import { stageTemplateError } from '../../lib/serviceProgress'
 import { serviceWorkTypes, isLumpSumWork, servicePriceError, type ProjectSubtypeId, type WorkTypeId } from '../../lib/workCatalog'
+import { MATERIAL_CATEGORIES, SERVICE_CATEGORIES } from '../../lib/catalogLabels'
 import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
@@ -76,6 +77,7 @@ interface StageRow {
 
 interface ServiceForm {
   name: string
+  category: string
   workType: WorkTypeId
   projectTypes: ProjectSubtypeId[]
   unit: ServiceUnit
@@ -92,6 +94,7 @@ interface ServiceForm {
 function emptyForm(): ServiceForm {
   return {
     name: '',
+    category: '',
     workType: 'outdoor',
     projectTypes: ['landscaping'],
     unit: 'SF',
@@ -153,7 +156,12 @@ export function ServiceFormPage() {
   const [lineError, setLineError] = useState('')
   const [creatingMaterial, setCreatingMaterial] = useState(false)
   const [materialBusy, setMaterialBusy] = useState(false)
-  const [materialDraft, setMaterialDraft] = useState({ name: '', unit: 'EA' as MaterialUnit, cost: '' })
+  const [materialDraft, setMaterialDraft] = useState({
+    name: '',
+    category: '',
+    unit: 'EA' as MaterialUnit,
+    cost: '',
+  })
   const [stageOpen, setStageOpen] = useState(false)
   const [stageDraft, setStageDraft] = useState<StageRow>({ key: '', name: '', weight: '' })
   const [stageError, setStageError] = useState('')
@@ -178,6 +186,7 @@ export function ServiceFormPage() {
           const lump = isLumpSumWork(service.workType)
           setForm({
             name: service.name,
+            category: service.category ?? '',
             workType: service.workType,
             projectTypes: lump ? [] : (service.projectTypes ?? []),
             unit: lump ? 'LS' : service.unit,
@@ -232,7 +241,7 @@ export function ServiceFormPage() {
     setLine(row ?? blankRecipe(defaultWastage))
     setLineError('')
     setCreatingMaterial(false)
-    setMaterialDraft({ name: '', unit: 'EA', cost: '' })
+    setMaterialDraft({ name: '', category: '', unit: 'EA', cost: '' })
     setLineOpen(true)
   }
 
@@ -317,11 +326,16 @@ export function ServiceFormPage() {
       setLineError('Material name is required.')
       return
     }
+    if (!materialDraft.category) {
+      setLineError('Choose a material category.')
+      return
+    }
     setMaterialBusy(true)
     setLineError('')
     try {
       const created = await catalogService.createMaterial({
         name: materialDraft.name.trim(),
+        category: materialDraft.category,
         defaultUnit: materialDraft.unit,
         manualCost: Number(materialDraft.cost || 0),
         isActive: true,
@@ -337,7 +351,7 @@ export function ServiceFormPage() {
         manualCost: String(created.manualCost ?? 0),
       }))
       setCreatingMaterial(false)
-      setMaterialDraft({ name: '', unit: 'EA', cost: '' })
+      setMaterialDraft({ name: '', category: '', unit: 'EA', cost: '' })
     } catch (err) {
       setLineError(getErrorMessage(err))
     } finally {
@@ -349,6 +363,10 @@ export function ServiceFormPage() {
     event.preventDefault()
     if (!serviceDirty) return
     setFormError('')
+    if (!form.category) {
+      setFormError('Choose a category.')
+      return
+    }
     const lump = isLumpSumWork(form.workType)
     const pricingMode = lump ? 'simple' : form.pricingMode
     const unit = lump ? 'LS' : form.unit
@@ -387,6 +405,7 @@ export function ServiceFormPage() {
     try {
       const payload = {
         name: form.name.trim(),
+        category: form.category,
         workType: form.workType,
         projectTypes: lump ? [] : form.projectTypes,
         unit,
@@ -597,6 +616,21 @@ export function ServiceFormPage() {
                 placeholder="Enter service name"
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
               />
+            </Field>
+            <Field label="Category" htmlFor="service-category" requiredMark>
+              <Select
+                id="service-category"
+                required
+                value={form.category}
+                onChange={(event) => setForm({ ...form, category: event.target.value })}
+              >
+                <option value="">Select category</option>
+                {SERVICE_CATEGORIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </Select>
             </Field>
             <Field label="Work type" htmlFor="service-work-type">
               <Select
@@ -818,7 +852,7 @@ export function ServiceFormPage() {
                   variant="ghost"
                   onClick={() => {
                     setCreatingMaterial(true)
-                    setMaterialDraft({ name: '', unit: 'EA', cost: '' })
+                    setMaterialDraft({ name: '', category: '', unit: 'EA', cost: '' })
                     setLine((current) => ({
                       ...current,
                       materialId: '',
@@ -842,7 +876,7 @@ export function ServiceFormPage() {
                     size="sm"
                     onClick={() => {
                       setCreatingMaterial(false)
-                      setMaterialDraft({ name: '', unit: 'EA', cost: '' })
+                      setMaterialDraft({ name: '', category: '', unit: 'EA', cost: '' })
                     }}
                   >
                     Use existing
@@ -856,6 +890,20 @@ export function ServiceFormPage() {
                     placeholder="Base Gravel"
                     onChange={(event) => setMaterialDraft({ ...materialDraft, name: event.target.value })}
                   />
+                </Field>
+                <Field label="Category" htmlFor="new-material-category" requiredMark>
+                  <Select
+                    id="new-material-category"
+                    value={materialDraft.category}
+                    onChange={(event) => setMaterialDraft({ ...materialDraft, category: event.target.value })}
+                  >
+                    <option value="">Select category</option>
+                    {MATERIAL_CATEGORIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </Select>
                 </Field>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field label="Unit" htmlFor="new-material-unit" hint="Catalog unit for this material.">

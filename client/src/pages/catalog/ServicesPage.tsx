@@ -9,6 +9,7 @@ import {
   PageHeader,
   PageKpis,
   SearchInput,
+  Select,
   Stack,
   TableName,
   TrimmedDescription,
@@ -16,6 +17,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { SERVICE_CATEGORIES } from '../../lib/catalogLabels'
 import { formatWorkLabel, isLumpSumWork } from '../../lib/workCatalog'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
@@ -28,10 +30,17 @@ export function ServicesPage() {
   const canManage = hasPermission('catalog.manage')
   const canView = hasPermission('catalog.view')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
   const services = usePagedList<ServiceRecord>({
     enabled: canView,
-    filters: query,
-    load: (paging) => catalogService.listServices({ activeOnly: false, q: query, ...paging }),
+    filters: `${query}|${category}`,
+    load: (paging) =>
+      catalogService.listServices({
+        activeOnly: false,
+        q: query,
+        category: category || undefined,
+        ...paging,
+      }),
   })
 
   const kpis = useMemo(() => {
@@ -90,6 +99,12 @@ export function ServicesPage() {
           addon={service.isDesign ? <Badge variant="gold">Design</Badge> : null}
         />
       ),
+    },
+    {
+      id: 'category',
+      header: 'Category',
+      className: 'w-[14%]',
+      cell: (service) => service.category || '—',
     },
     {
       id: 'projectTypes',
@@ -186,6 +201,14 @@ export function ServicesPage() {
           placeholder="Search services"
           className="min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1"
         />
+        <Select value={category} onChange={(event) => setCategory(event.target.value)} className="min-w-[12rem]">
+          <option value="">All categories</option>
+          {SERVICE_CATEGORIES.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </Select>
       </div>
       <DataTable
         columns={columns}

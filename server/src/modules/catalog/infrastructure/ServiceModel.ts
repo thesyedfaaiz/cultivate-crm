@@ -30,6 +30,7 @@ const serviceSchema = new Schema(
   {
     organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     name: { type: String, required: true, trim: true },
+    category: { type: String, trim: true, maxlength: 80 },
     workType: { type: String, enum: WORK_TYPE_IDS, required: true },
     projectTypes: { type: [{ type: String, enum: PROJECT_SUBTYPE_IDS }], default: [] },
     unit: { type: String, enum: SERVICE_UNITS, default: 'SF', required: true },

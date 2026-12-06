@@ -16,6 +16,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { catalogStatusLabel } from '../../lib/catalogLabels'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
@@ -86,6 +87,12 @@ export function VendorsPage() {
       ),
     },
     {
+      id: 'category',
+      header: 'Category',
+      className: 'w-[18%]',
+      cell: (vendor) => (vendor.categories ?? []).join(', ') || '—',
+    },
+    {
       id: 'rates',
       header: 'Rates',
       className: 'w-20',
@@ -101,16 +108,14 @@ export function VendorsPage() {
       id: 'status',
       header: 'Status',
       className: 'w-28',
-      cell: (vendor) => (
-        <Badge
-          variant={vendor.isActive ? 'forest' : 'cream'}
-          icon={
-            vendor.isActive ? <ToggleLeft className="size-3" /> : <Store className="size-3" />
-          }
-        >
-          {vendor.isActive ? 'Active' : 'Archived'}
-        </Badge>
-      ),
+      cell: (vendor) => {
+        const status = vendor.status ?? (vendor.isActive ? 'active' : 'inactive')
+        return (
+          <Badge variant={status === 'active' ? 'forest' : status === 'prospect' ? 'warning' : 'cream'}>
+            {catalogStatusLabel(status)}
+          </Badge>
+        )
+      },
     },
     {
       ...createdAtColumn<VendorRecord>(),

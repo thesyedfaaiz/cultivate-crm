@@ -15,6 +15,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
+import { catalogStatusLabel } from '../../lib/catalogLabels'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { partnerTradeLabel, partnerTypeFromRoles } from '../../lib/partnerTrades'
 import { catalogService } from '../../services'
@@ -73,7 +74,15 @@ export function PartnersPage() {
       header: 'Partner',
       className: 'w-[36%]',
       cell: (partner) => (
-        <TableName name={partner.name} description={partner.contactName || partner.phone || '—'} />
+        <TableName
+          name={partner.name}
+          description={
+            (partner.locations ?? []).map((office) => office.name).filter(Boolean).join(', ') ||
+            partner.contactName ||
+            partner.phone ||
+            '—'
+          }
+        />
       ),
     },
     {
@@ -83,11 +92,10 @@ export function PartnersPage() {
       cell: (partner) => <Badge variant="muted">{roleLabel(partner)}</Badge>,
     },
     {
-      id: 'trade',
-      header: 'Trade',
-      className: 'w-[16%]',
-      cell: (partner) =>
-        partner.roles.includes('subcontractor') ? partnerTradeLabel(partner.trade) || '—' : '—',
+      id: 'specialty',
+      header: 'Specialty',
+      className: 'w-[18%]',
+      cell: (partner) => partner.specialty || partnerTradeLabel(partner.trade) || '—',
     },
     {
       id: 'services',
@@ -99,11 +107,14 @@ export function PartnersPage() {
       id: 'status',
       header: 'Status',
       className: 'w-28',
-      cell: (partner) => (
-        <Badge variant={partner.isActive ? 'forest' : 'cream'}>
-          {partner.isActive ? 'Active' : 'Archived'}
-        </Badge>
-      ),
+      cell: (partner) => {
+        const status = partner.status ?? (partner.isActive ? 'active' : 'inactive')
+        return (
+          <Badge variant={status === 'active' ? 'forest' : status === 'prospect' ? 'warning' : 'cream'}>
+            {catalogStatusLabel(status)}
+          </Badge>
+        )
+      },
     },
     {
       ...createdAtColumn<PartnerRecord>(),

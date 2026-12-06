@@ -1,0 +1,3595 @@
+[
+  {
+    "name": "A&G Stonecraft LLC (AG Marble & Granite)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: agstonecraft.com | Trades: Pavers, stone and hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 321 4136",
+    "email": "ismailmohamed@agstonecraft.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "AAAI - Al Ain Automatic Irrigation Co LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: aaai.co | Trades: Irrigation",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 267 3424",
+    "email": "aaaidxb@aaai.co",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Acacia Plants And Trees",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://acaciagardencenter.com | Trades: Plants and nurseries",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 52 359 1713",
+    "email": "marketing@acaciagardencenter.com",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Admax Gabion & Metal Industries LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: admaxsecuritysolution.com/dubai | Trades: Retaining walls and masonry",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 570 6538",
+    "email": "info@admaxsecuritysolution.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "AG Sod Farms",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu",
+      "Santa Barbara",
+      "Newport Beach",
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: agsod.com | Trades: Grass / sod",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Bermuda",
+        "rate": 0.71,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Elite Fescue",
+        "rate": 0.69,
+        "unit": "SF"
+      }
+    ],
+    "phone": "661-274-9192",
+    "email": "sales@agsod.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Agri-Turf Supplies",
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://agriturfsupplies.com | Trades: Landscape supplies (gravel, soil, mulch)",
+    "isActive": true,
+    "materials": [],
+    "phone": "805-569-2257",
+    "email": "info@agriturfsupplies.com",
+    "categories": [
+      "Landscape materials"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "AILED Lighting Trading LLC (AI LED Lighting)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: ai-ledlighting.com | Alternative phone: +971 56 767 8762 | Trades: Landscape lighting",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 298 3283",
+    "email": "info@ai-ledlighting.com",
+    "categories": [
+      "Lighting (outdoor)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Al Asal Marbles",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: alasalmarbles.com | Trades: Pavers, stone and hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 6 53 45581",
+    "email": "info@alasalmarbles.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Al Ghurair Construction Readymix LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: al-ghurair.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 338 1731",
+    "email": "readymix@al-ghurair.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Al Guffal Trading Est.",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: alguffal.com | Alternative phone: +971 50 676 0506 | Trades: Irrigation",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 269 0005",
+    "email": "sales@alguffal.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "American Building Supply",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: abs-abs.com | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "800-531-1450",
+    "email": "accountrequest@abs-abs.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Angelus Block / Angelus Paving Stones",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: angelusblock.com | Trades: Manufacturer: pavers & stone",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Kerr Lighting Antique Cobble 1",
+        "rate": 28,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Kerr Lighting Holland",
+        "rate": 21,
+        "unit": "EA"
+      },
+      {
+        "materialName": "24\" Rustic Wall Steel Insert",
+        "rate": 249.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "31\" Stonewall II Steel Insert",
+        "rate": 249.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rustic Wall Fire Ring",
+        "rate": 350,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Stonewall II Fire Ring",
+        "rate": 425,
+        "unit": "EA"
+      },
+      {
+        "materialName": "10x16 Cap and Coping",
+        "rate": 4.76,
+        "unit": "EA"
+      },
+      {
+        "materialName": "12x24",
+        "rate": 3.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "4x12",
+        "rate": 2.89,
+        "unit": "SF"
+      },
+      {
+        "materialName": "6x14 Bullnose",
+        "rate": 2.38,
+        "unit": "EA"
+      },
+      {
+        "materialName": "6x6",
+        "rate": 2.7,
+        "unit": "SF"
+      },
+      {
+        "materialName": "8x8",
+        "rate": 2.7,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Antique Cobble (I, II & Circle)",
+        "rate": 2.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Aqualina",
+        "rate": 3.89,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Bishops Hat",
+        "rate": 2.7,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Courtyard (Combo, 6x9 & Circle)",
+        "rate": 2.7,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Courtyard 15x15",
+        "rate": 2.99,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Courtyard 15x15",
+        "rate": 2.99,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Distressed Castle Cobble (I & II)",
+        "rate": 4.21,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Heartland Paver",
+        "rate": 3.89,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Holland",
+        "rate": 2.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Paseo (I & II)",
+        "rate": 3.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Pavilion (I & II)",
+        "rate": 4.2,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Permeable Aqualina",
+        "rate": 3.89,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Permeable Courtyard",
+        "rate": 3.24,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Permeable Holland",
+        "rate": 2.89,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Permeable Slate",
+        "rate": 3.58,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcellana (9\" Combo & 6x9)",
+        "rate": 3.24,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcellana 18\" Combo",
+        "rate": 3.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Slate Stone (Combo & 6x9)",
+        "rate": 3.24,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Symetry",
+        "rate": 2.7,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Timberline",
+        "rate": 4.8,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Torino",
+        "rate": 3.84,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Tumbled 6x14 Bullnose Coping",
+        "rate": 4.55,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Tumbled Antique Cobble I, II & Circle",
+        "rate": 3.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Tumbled Castle Cobble (I & II)",
+        "rate": 4.76,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Tumbled Courtyard (Combo, 6x9 & Circle)",
+        "rate": 5.2,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Tumbled Estate Cobble (I & II)",
+        "rate": 5.59,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Tumbled Holland",
+        "rate": 3.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Turfstone",
+        "rate": 3.24,
+        "unit": "SF"
+      },
+      {
+        "materialName": "BP Pro Efflorescence Cleaner",
+        "rate": 44.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "BP Pro Enhanced (5 gal pail)",
+        "rate": 244.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "BP Pro Enhanced (55 gal drum)",
+        "rate": 2010,
+        "unit": "EA"
+      },
+      {
+        "materialName": "BP Pro Natural (5 gal pail)",
+        "rate": 209.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "BP Pro Natural (55 gal drum)",
+        "rate": 1805,
+        "unit": "EA"
+      },
+      {
+        "materialName": "BP Pro Wet Look",
+        "rate": 255.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "EdgePro by Dimex – (Flexible & Rigid)",
+        "rate": 13.25,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Heavy Duty Stake",
+        "rate": 0.89,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Joint Sand",
+        "rate": 6.15,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Logic Max (Gray & Tan)",
+        "rate": 25.95,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Logic Pro (Gray & Tan)",
+        "rate": 19.75,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Mirafi 500x – 12.5' x 432'",
+        "rate": 795,
+        "unit": "ROLL"
+      },
+      {
+        "materialName": "Mirafi 500x – 6' x 100'",
+        "rate": 125,
+        "unit": "ROLL"
+      },
+      {
+        "materialName": "SEK/Surebond 1300",
+        "rate": 259.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "SEK/Surebond 7700",
+        "rate": 269.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "SEK/Surebond 8700",
+        "rate": 249.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Surebond Paver Bond 10.2 oz",
+        "rate": 5.99,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Surebond Paver Bond 28 oz",
+        "rate": 10.25,
+        "unit": "EA"
+      },
+      {
+        "materialName": "12\" Bastione Wall Stone",
+        "rate": 3.25,
+        "unit": "EA"
+      },
+      {
+        "materialName": "12\" Planter Wall",
+        "rate": 1.99,
+        "unit": "EA"
+      },
+      {
+        "materialName": "16\" Planter Wall",
+        "rate": 3.99,
+        "unit": "EA"
+      },
+      {
+        "materialName": "24\" Bastione Wall Stone",
+        "rate": 9.75,
+        "unit": "SF"
+      },
+      {
+        "materialName": "3 Pc. Ashlar Bastione Wall Stone",
+        "rate": 9.75,
+        "unit": "SF"
+      },
+      {
+        "materialName": "3-Way Alignment Plugs",
+        "rate": 0.29,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Bastione Cap/Coping",
+        "rate": 4.76,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU 12x8x16 split face 1 side, grey, normal weight",
+        "rate": 9.13,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU 12x8x16 standard grey, normal weight",
+        "rate": 6.09,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU 6x8x16 standard grey, normal weight",
+        "rate": 2.1,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU 8x8x16 split face 1 side, grey, normal weight",
+        "rate": 6.67,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU 8x8x16 standard grey, medium weight",
+        "rate": 4.1,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU 8x8x16 standard grey, normal weight",
+        "rate": 2.56,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU cap 8x2x16 grey, normal weight",
+        "rate": 2.67,
+        "unit": "EA"
+      },
+      {
+        "materialName": "CMU solid cap 8x4x16 grey, normal weight",
+        "rate": 4.53,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rustic Wall Stone",
+        "rate": 3.89,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Stonewall II Block Units",
+        "rate": 13.99,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Stonewall II Cap Units",
+        "rate": 7.99,
+        "unit": "LF"
+      }
+    ],
+    "contactName": "Dennis Rodgers",
+    "phone": "818-669-2747",
+    "email": "drodgers@angelusblock.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Aqua-Flo Supply",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: aquaflo.com | Alternative phone: 818-858-0128 | Trades: Irrigation & water; Lighting (outdoor)",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "12\" square 2-outlet plastic catch basin, NDS 1200 (64-120-CB2)",
+        "rate": 48.63,
+        "unit": "EA"
+      },
+      {
+        "materialName": "12\" square Atrium green plastic drain grate, NDS 1280 (64-120-AGG)",
+        "rate": 71.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "12\" square green plastic drain grate, NDS 1212 (64-120-SGG)",
+        "rate": 48.74,
+        "unit": "EA"
+      },
+      {
+        "materialName": "3\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-030-SDR35P)",
+        "rate": 1.97,
+        "unit": "LF"
+      },
+      {
+        "materialName": "3\"/4\" offset universal outlet for catch basin, NDS 1245 (64-030-CBOO)",
+        "rate": 8.65,
+        "unit": "EA"
+      },
+      {
+        "materialName": "4\" filter sock for perforated drain pipe, 100' roll (96-040-FS)",
+        "rate": 49.6,
+        "unit": "EA"
+      },
+      {
+        "materialName": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+        "rate": 2.37,
+        "unit": "LF"
+      },
+      {
+        "materialName": "9\" square 2-outlet plastic catch basin, NDS 900 (64-090-CB2)",
+        "rate": 28.46,
+        "unit": "EA"
+      },
+      {
+        "materialName": "9\" square Atrium green plastic drain grate, NDS 991 (64-090-AGG)",
+        "rate": 50.01,
+        "unit": "EA"
+      },
+      {
+        "materialName": "9\" square green plastic drain grate, NDS 990 (64-090-SGG)",
+        "rate": 36.76,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Plastic catch basin plug, NDS 1206 (64-PLUG)",
+        "rate": 5.95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Febco 825Y RP 1\" backflow preventer",
+        "rate": 601.96,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Febco 825Y RP 1-1/2\" backflow preventer",
+        "rate": 1131.02,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Hunter HDL0912250CV dripline, .9 gph, 12\" spacing (250 ft roll)",
+        "rate": 0.3,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Irritrol 533 adjustable flood bubbler",
+        "rate": 1.86,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC pipe 1\" Schedule 40",
+        "rate": 0.66,
+        "unit": "LF"
+      },
+      {
+        "materialName": "PVC pipe 1-1/2\" Schedule 40",
+        "rate": 1.17,
+        "unit": "LF"
+      },
+      {
+        "materialName": "PVC pipe 3/4\" Schedule 40 (12-007-40)",
+        "rate": 0.45,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Rain Bird 075-ASVF 3/4\" plastic anti-siphon valve (21-007-075ASVF)",
+        "rate": 22.24,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 12-VAN variable arc nozzle 12', 0-360 deg (21-12VAN)",
+        "rate": 1.11,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 1804-PRS 4\" pop-up body with 30 psi regulator (21-1804PRS)",
+        "rate": 5.8,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird ESP4ME3 4-station modular outdoor controller (21-ESP4ME3)",
+        "rate": 143.66,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird ESPSM3 3-station expansion module for ESP (21-ESPSM3)",
+        "rate": 43.3,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird ESPSM6 6-station expansion module",
+        "rate": 78.02,
+        "unit": "EA"
+      },
+      {
+        "materialName": "12-ga 2-conductor low-voltage wire, 250 ft roll",
+        "rate": 0.59,
+        "unit": "LF"
+      },
+      {
+        "materialName": "14-ga 2-conductor low-voltage wire, 250 ft roll",
+        "rate": 0.41,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Dauer 300W Pro Series transformer (490552)",
+        "rate": 234.56,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Dauer Mighty Might uplight, black brass (fixture only, no lamp)",
+        "rate": 39.5,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Intermatic TN311C 24-hr plug-in timer",
+        "rate": 24.5,
+        "unit": "EA"
+      },
+      {
+        "materialName": "King silicone-filled wire connector (bag of 20)",
+        "rate": 1.34,
+        "unit": "EA"
+      },
+      {
+        "materialName": "MR16 LED lamp 4W 2700K 40 deg (Dauer 486745)",
+        "rate": 11.74,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Luis Saravia (territory sales)",
+    "phone": "747-288-5256",
+    "email": "lsaravia@aquaflo.com",
+    "categories": [
+      "Irrigation & water",
+      "Lighting (outdoor)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Arcadia Metal Industries LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: arcadiametal.com | Trades: Gates, fences, railings and metalwork",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 8848140",
+    "email": "info@arcadiametal.com",
+    "categories": [
+      "Fencing & gates"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "B & D Concrete Mix",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "contactName": "Carlos",
+    "phone": "619-384-5214",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Bender Ready Mix Concrete Inc",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.benderreadymix.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "714-560-0744",
+    "email": "benderreadymixoffice@gmail.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Bourget Bros. Building Materials",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: bourgetbros.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "310-450-6556",
+    "email": "esoto@bourgetbros.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Broadmoor Landscape Supply",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: broadmoorlandscape.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "650-761-1515",
+    "email": "info@broadmoorlandscape.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Bruce Bauer Lumber & Supply",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.brucebauer.com | Trades: Framing lumber & building supply",
+    "isActive": true,
+    "materials": [],
+    "phone": "650-948-1089",
+    "email": "info@brucebauer.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Builders FirstSource (BFS)",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: bldr.com | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "contactName": "Marcin Jasinski (sales)",
+    "phone": "818-970-0954",
+    "email": "marcin.jasinski@bldr.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Builders Ready Mix (Malbros Ready Mix Concrete LLC)",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "818-855-6901",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "CEMEX Santa Clara Concrete Plant",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.cemexusa.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "925-291-0947",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Central Home Supply",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: centralhomesupply.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "831-318-7156",
+    "email": "salesteam@centralhomesupply.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Central Valley Builders Supply - CVBS",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: cvbs.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Beach pebble Black Mexican, 50 lb bag (Van Nuys)",
+        "rate": 12.5,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Beach pebble Black Mexican, 75 lb bag (Reseda)",
+        "rate": 14.94,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Mexican beach pebble (black, mixed, buff)",
+        "rate": 16.25,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Flagstone (Arizona, Sweetwater, Utah Sunrise, Bluestone, Colonial Cream, Quartzite, etc.)",
+        "rate": 1160,
+        "unit": "TON"
+      },
+      {
+        "materialName": "Flagstone Arizona Select Stand Up 1-3/4\" Buckskin",
+        "rate": 580,
+        "unit": "TON"
+      },
+      {
+        "materialName": "Limestone & travertine pavers 3 cm (4-piece pattern, 16x24, 24x24)",
+        "rate": 12.75,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Slate flagstone",
+        "rate": 1600,
+        "unit": "TON"
+      },
+      {
+        "materialName": "Stone veneer individual pieces, corners",
+        "rate": 42,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Stone veneer individual pieces, flats",
+        "rate": 30,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Stone veneer panels, corners",
+        "rate": 26.25,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Stone veneer panels, flats",
+        "rate": 14,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Limestone / travertine pool coping, 24 in piece",
+        "rate": 72.5,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Precast pool coping (Stepstone Inc.), 24 in piece",
+        "rate": 95,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Precast wall caps (Stepstone Inc.)",
+        "rate": 99,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Wall cap travertine/limestone bullnose 1 long side 12x24x5 cm",
+        "rate": 65,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Wall cap travertine/limestone bullnose 1 long side 16x24x5 cm",
+        "rate": 75,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Martha Portugal",
+    "phone": "818-343-4614",
+    "email": "marthap@cvbs.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Concrete Ready Mix Inc.",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.concretecrm.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-224-2452",
+    "email": "shane@concretecrm.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Conmix Limited",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: conmix.com | Alternative phone: +971 4 224 7125 | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 347 2225",
+    "email": "conmix@conmix.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Consent LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: consentconcrete.com | Alternative phone: +971 4 347 2957 | Trades: Pavers, stone and hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 347 2011",
+    "email": "info@consent.ae",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Cowboys Ready Mix",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: cowboysreadymix.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "818-940-4030",
+    "email": "sales@cowboysreadymix.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Devil Mountain Wholesale Nursery",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: devilmountainnursery.com | Trades: Plants & trees",
+    "isActive": true,
+    "materials": [],
+    "phone": "877-752-6875",
+    "email": "webstore@devilmountainnursery.com",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "DMIX (Dubai Ready Mix Concrete LLC)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: dmix.ae | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 880 1141",
+    "email": "info@dmix.ae",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Dubai Precast LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: dubaiprecast.ae | Trades: Retaining walls and masonry",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 880 2671",
+    "email": "info@dubaiprecast.ae",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Ducon Outdoor Living (Ducon Industries)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: duconodl.com | Alternative phone: +971 56 329 8901 | Trades: Pavers, stone and hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 823 5829",
+    "email": "sales@duconodl.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Easigrass (UAE)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: easigrass.ae | Trades: Artificial turf and sod",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 884 8209",
+    "email": "info@easigrass.ae",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Economy Lumber Company",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.economylumberco.com | Trades: Framing lumber & building supply",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-378-5231",
+    "email": "bettlin@economylumberco.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "EMCON",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: emcongcc.com | Alternative phone: +971 4 347 3402 | Trades: Pavers, stone and hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 347 3400",
+    "email": "infouae@emcongcc.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Emirates Beton Ready Mix",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: emiratesbeton.com | Alternative phone: +971 4 320 9322 | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 885 6365",
+    "email": "info@ebrm.ae",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Ewing Outdoor Supply (Anaheim)",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: ewingos.com | Trades: Irrigation & water",
+    "isActive": true,
+    "materials": [],
+    "email": "branch11@ewingos.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Ewing Outdoor Supply (Carlsbad)",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: ewingos.com | Trades: Irrigation & water",
+    "isActive": true,
+    "materials": [],
+    "email": "branch11@ewingos.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Ewing Outdoor Supply (Chatsworth)",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: ewingos.com | Trades: Irrigation & water",
+    "isActive": true,
+    "materials": [],
+    "contactName": "Cristian Miramontes",
+    "phone": "818-882-9530",
+    "email": "branch11@ewingos.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Facade Light by Eurosec",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: facadelight.ae | Trades: Landscape lighting",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 452 2236",
+    "email": "info@facadelight.ae",
+    "categories": [
+      "Lighting (outdoor)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Ganahl Lumber (Anaheim branch)",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: ganahllumber.com | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "714-772-5444",
+    "email": "contact@ganahl.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Graniterock: San Jose Concrete",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.graniterock.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-487-3138",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Grass Dubai",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: grassdubai.ae | Trades: Artificial turf and sod",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 50 716 8667",
+    "email": "info@grassdubai.ae",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Grass Farm",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.grassfarm.com | Alternative phone: 800-529-6763 | Trades: Sod / natural grass",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-463-0500",
+    "email": "info@grassfarminc.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Green Lawn Artificial Grass Trading FZE",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: artificialgrasspitch.ae | Alternative phone: +971 58 284 7451 | Trades: Artificial turf and sod",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 427 3765",
+    "email": "info@artificialgrasspitch.ae",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Greenworks (Al Barari)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: greenworks-uae.com | Alternative phone: +971 4 388 6040 | Trades: Plants and landscape maintenance",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 56 174 2873",
+    "email": "sales@albarari.ae",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Hard Precast Building Systems (HPBS, ASGC)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: hardprecast.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 885 0058",
+    "email": "mail@hpbs.ae",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Hayward Lumber",
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://haywardlumber.com | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "805-963-1881",
+    "email": "info@haywardlumber.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Horizon Distributors (Anaheim)",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: horizononline.com | Trades: Irrigation & water",
+    "isActive": true,
+    "materials": [],
+    "phone": "714-279-8060",
+    "email": "mgrhoz710@horizononline.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Horizon Distributors (San Diego branch)",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: horizononline.com | Trades: Irrigation & water; Lighting (outdoor)",
+    "isActive": true,
+    "materials": [],
+    "phone": "858-278-5151",
+    "email": "mgrhoz714@horizononline.com",
+    "categories": [
+      "Irrigation & water",
+      "Lighting (outdoor)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Horizon Distributors (San Jose branch)",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: horizononline.com | Trades: Irrigation & water",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-287-7882",
+    "email": "mgrhoz070@horizononline.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Huda Lighting",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: hudalighting.com | Trades: Landscape lighting",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 341 1301",
+    "email": "info@hudalighting.com",
+    "categories": [
+      "Lighting (outdoor)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Inland Empire Truss",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "951-300-1758",
+    "email": "ietruss.info@gmail.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Irrigation Express",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: irrigationexpress.com | Trades: Irrigation & water",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "1807 UF 7-strand valve wire (250 ft)",
+        "rate": 0.47,
+        "unit": "LF"
+      },
+      {
+        "materialName": "975XL RP 1\" backflow preventer (special order)",
+        "rate": 630.71,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Dura 10\" round valve box",
+        "rate": 11.37,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Irritrol 533 adjustable bubbler",
+        "rate": 1.84,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Netafim TLCV9-12025 dripline, .9 gph, 12\" spacing (250 ft roll)",
+        "rate": 0.4,
+        "unit": "LF"
+      },
+      {
+        "materialName": "PVC pipe 1\" Schedule 40",
+        "rate": 0.45,
+        "unit": "LF"
+      },
+      {
+        "materialName": "PVC pipe 3/4\" Schedule 40",
+        "rate": 0.29,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Quote total, 12 lines (irrigation only)",
+        "rate": 2320.82,
+        "unit": "LS"
+      },
+      {
+        "materialName": "Rain Bird 075-ASVF 3/4\" anti-siphon valve",
+        "rate": 20.78,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 12VAN variable arc nozzle",
+        "rate": 1.02,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 1804P45 4\" pop-up, PRS-45",
+        "rate": 5.91,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird ESP4ME3 4-station controller",
+        "rate": 140.48,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird ESPSM3 3-station expansion module",
+        "rate": 45.85,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Carlos",
+    "phone": "818-896-6633",
+    "email": "carlos@irrigationexpress.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "JAIN MENA DMCC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: jains.com | Trades: Irrigation",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 50 578 0378",
+    "email": "customercare@jains.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Jimenez Nursery Inc (Jimenez Nursery & Landscapes)",
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: jimeneznursery.com | Trades: Plants & trees",
+    "isActive": true,
+    "materials": [],
+    "phone": "805-684-7955",
+    "email": "info@jimeneznursery.com",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Juma Al Majid Concrete Products Plants LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: al-majid.com | Trades: Retaining walls and masonry",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 347 7555",
+    "email": "jame.csgroup@al-majid.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "LA Carpet Warehouse (Razmin Monghate, Director of Sales)",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: lacarpetwarehouse.com | Trades: Carpet / flooring (carpet supplier and installer)",
+    "isActive": true,
+    "materials": [],
+    "phone": "310-827-3636",
+    "email": "razmin@lacarpetwarehouse.com",
+    "categories": [
+      "Other"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "La Mesa Lumber",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: lamesalumber.com | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "619-466-0511",
+    "email": "contact@lamesalumber.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Lane Irrigation Equipment Co",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.laneirrigation.com | Trades: Irrigation supply",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-377-5600",
+    "email": "dawson@laneirrigation.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Lyngso Garden Materials Inc.",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: lyngsogarden.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "650-364-1730",
+    "email": "info@lyngsogarden.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Maccaferri Middle East LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: maccaferri.com/ae | Trades: Retaining walls and masonry",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 360 8958",
+    "email": "info.ae@maccaferri.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Mazegrass UAE",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: mazegrass.com | Trades: Artificial turf and sod",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 288 8651",
+    "email": "sales@mazegrass.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Meoded Paint & Plaster",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: meodedpaint.com | Trades: Decorative plaster / Venetian plaster",
+    "isActive": true,
+    "materials": [],
+    "contactName": "Manfred D., Operations Manager",
+    "phone": "323-308-2600",
+    "email": "info@meodedpaint.com",
+    "categories": [
+      "Other"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Mission Ready Mix Concrete Inc",
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: missionreadymix.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "805-967-2673",
+    "email": "info@missionreadymix.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Moon Valley Nurseries",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.moonvalleynurseries.com | Alternative phone: 818-284-6903 | Trades: Plants & trees",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "15 gallon",
+        "rate": 250,
+        "unit": "EA"
+      },
+      {
+        "materialName": "5 gallon",
+        "rate": 35,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Citrus tree 15 gal",
+        "rate": 350,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Delivery to Granada Hills",
+        "rate": 350,
+        "unit": "LS"
+      },
+      {
+        "materialName": "Ficus nitida 24 spec",
+        "rate": 200,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Japanese boxwood 5 gal",
+        "rate": 30,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Lavender 5 gal (same $30 for white flowering shrubs and 5 gal flowering shrubs)",
+        "rate": 30,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Low border plants (lantana, Myoporum or Ceanothus Yankee Point)",
+        "rate": 30,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Pygmy date palm 15 gal",
+        "rate": 150,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Queen palm 22 ft",
+        "rate": 650,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Queen palm 24 spec",
+        "rate": 250,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Queen palm 25 ft+",
+        "rate": 2000,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Specialty 15 gallon",
+        "rate": 500,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Specialty 5 gallon",
+        "rate": 70,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Standard tree 24 spec",
+        "rate": 300,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Standard tree 36 spec",
+        "rate": 1000,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Standard tree 48 spec",
+        "rate": 3250,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Grace Colburn",
+    "phone": "949-445-4729",
+    "email": "grace.colburn@mvncorp.com",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Moon Valley Nurseries (Escondido)",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.moonvalleynurseries.com | Alternative phone: 818-284-6903 | Trades: Plants & trees",
+    "isActive": true,
+    "materials": [],
+    "phone": "949-445-4729",
+    "email": "grace.colburn@mvncorp.com",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "National Ready Mix Concrete (Lootah Group)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: lootahgroup.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 2858 223",
+    "email": "optr.dxb@lootahgroup.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "National Ready Mixed Concrete Co.",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://nrmcc.com/ | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "909-657-4000",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Neiman Reed Lumber",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://neimanreed.com/ | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "818-781-3466",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "New Era Electric Supply",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: eraesupply.com | Trades: Lighting (outdoor)",
+    "isActive": true,
+    "materials": [],
+    "phone": "818-338-2288",
+    "email": "sales@eraesupply.com",
+    "categories": [
+      "Lighting (outdoor)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Pacifica Stone",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: pacificastone.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "contactName": "Lucas",
+    "email": "anaheiminquiries@pacificastone.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "PBM - Prime Building Materials",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Decomposed granite (most popular color)",
+        "rate": 120,
+        "unit": "CY"
+      },
+      {
+        "materialName": "River rock (most common)",
+        "rate": 26,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Stabilized decomposed granite",
+        "rate": 195,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Anchor Slides",
+        "rate": 97.65,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Artforms 18x36 Panels",
+        "rate": 59.83,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Artforms 6x36 Panels",
+        "rate": 27.04,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Inner Corners",
+        "rate": 133.8,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Joining Plate",
+        "rate": 82.05,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Outer Corners",
+        "rate": 88.05,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Stretcher Bars",
+        "rate": 184.5,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Weston Stone 4' Fire Pit Kit",
+        "rate": 329.33,
+        "unit": "EA"
+      },
+      {
+        "materialName": "28\" Column Cap",
+        "rate": 237.61,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Anglia Edger",
+        "rate": 8.16,
+        "unit": "LF"
+      },
+      {
+        "materialName": "AquaDublin 3-Piece",
+        "rate": 4.68,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Aqualine 4.5x9",
+        "rate": 3.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Avalon Slate 3-Piece",
+        "rate": 4.75,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Belgian Cobble",
+        "rate": 4.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Brooklyn Durafusion",
+        "rate": 5.5,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Cambridge Cobble 6x6",
+        "rate": 3.36,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Cambridge Cobble 6x9",
+        "rate": 3.36,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Catalina Grana 3-Piece",
+        "rate": 3.4,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Catalina Grana Durafusion 3-Piece Large",
+        "rate": 5.13,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Charlestone 3-Piece",
+        "rate": 5.5,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Delmaro 6x12 Coping",
+        "rate": 3.67,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Dimensions 12 3-Piece",
+        "rate": 3.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 12 Durafusion 3-Piece 60mm",
+        "rate": 5.28,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 12 Durafusion 3-Piece 80mm",
+        "rate": 5.88,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 12x24",
+        "rate": 5.02,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 18 3-Piece",
+        "rate": 5.02,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 18 Durafusion 3-Piece",
+        "rate": 6.52,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 24x24",
+        "rate": 5.02,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 6 3-Piece",
+        "rate": 3.4,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions 6x9",
+        "rate": 3.4,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Diamond 12\"",
+        "rate": 5.98,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 12x12 Truncated Domes (tactile)",
+        "rate": 14.23,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 12x24",
+        "rate": 6.52,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 15x30",
+        "rate": 6.52,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 24x24",
+        "rate": 6.52,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 24x36",
+        "rate": 7.33,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 6x12 60mm",
+        "rate": 5.28,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 6x12 80mm",
+        "rate": 5.88,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 6x9",
+        "rate": 5.13,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion 9x18",
+        "rate": 6.52,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Durafusion Hexagon",
+        "rate": 6.13,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Hexagon 6\"",
+        "rate": 5.98,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Plank 3 x 12 80mm",
+        "rate": 4.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Plank Durafusion 3 x 12 60mm",
+        "rate": 5.58,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Plank Durafusion 3 x 12 80mm",
+        "rate": 6.18,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dimensions Plank Durafusion 3 x 9 80mm",
+        "rate": 6.1,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Dublin Cobble 3pc",
+        "rate": 6.27,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Eldorado Stone veneer (best seller)",
+        "rate": 10,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Eldorado Stone veneer corners",
+        "rate": 15,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Empire Durafusion",
+        "rate": 15,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Grava Durafusion 15x36 Coping",
+        "rate": 38.77,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Holland 4x8 60mm",
+        "rate": 3.36,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Holland 4x8 80mm",
+        "rate": 3.96,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Landings Step",
+        "rate": 279.57,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Marina 6x12 Bullnose Coping",
+        "rate": 3.52,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Mega-Arbel Patio Stone",
+        "rate": 6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Melville Curb",
+        "rate": 6.93,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Melville Plank 3-Piece Large",
+        "rate": 4.39,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Melville Plank 3-Piece Slim",
+        "rate": 4.39,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Modena Durafusion 15x36 Bullnose Coping",
+        "rate": 38.77,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Origins 12 3-Piece",
+        "rate": 4.78,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins 12 Durafusion 3-Piece 60mm",
+        "rate": 6.28,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins 12 Durafusion 3-Piece 80mm",
+        "rate": 6.88,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins 18 3-Piece",
+        "rate": 5.68,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins 18 Durafusion 3-Piece",
+        "rate": 7.18,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins 6 3-Piece",
+        "rate": 4.71,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins 6 Heritage 3-Piece",
+        "rate": 6.42,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins 6x9",
+        "rate": 4.71,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Origins Durafusion 6x9",
+        "rate": 6.28,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Papyrus 18 Durafusion 3-Piece",
+        "rate": 7.42,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Foundation 23.46x23.46",
+        "rate": 5.98,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Genoa 11.65x23.46",
+        "rate": 5.98,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Genoa 23.46x23.46",
+        "rate": 5.98,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Glocal 23.54x23.54",
+        "rate": 8.33,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Glocal 23.54x47.17",
+        "rate": 9.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Jurupa 11.73x47.17",
+        "rate": 11.12,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Lagoon 23.54x47.17",
+        "rate": 9.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Noon 11.73x47.17",
+        "rate": 9.18,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Norr 31.42x31.42",
+        "rate": 9.27,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain November 23.54x23.54",
+        "rate": 5.12,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Quarziti 2.0 11.73x23.54",
+        "rate": 10.38,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Quarziti 2.0 23.54x23.54",
+        "rate": 6.95,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Quarziti 2.0 23.54x47.17",
+        "rate": 9.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Silverlake 23.54x47.17",
+        "rate": 9.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Travertini 23.54x47.17",
+        "rate": 9.63,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Travertini 31.5x31.5",
+        "rate": 9.27,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Porcelain Unico 2.0 piece 11.62x23.54 (Glocal, Noon, Quarziti)",
+        "rate": 52.9,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Techniseal porcelain spacers & supports",
+        "rate": 48,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Travertine (most common)",
+        "rate": 9.5,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Turfstone",
+        "rate": 4.92,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Fine #9 permeable joint rock 50 lb",
+        "rate": 19.48,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Techniseal HP Nextgel polymeric sand 50 lb",
+        "rate": 23.14,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 1 gal",
+        "rate": 32.83,
+        "unit": "GAL"
+      },
+      {
+        "materialName": "Techniseal paver protector (sealer) 5 gal",
+        "rate": 140.55,
+        "unit": "GAL"
+      },
+      {
+        "materialName": "Techniseal RG+ paver adhesive 28 oz",
+        "rate": 10.18,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Techniseal Smartsand jointing sand 50 lb",
+        "rate": 18.09,
+        "unit": "BAG"
+      },
+      {
+        "materialName": "Belair Wall 2.0 Cap End Unit",
+        "rate": 9.11,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Belair Wall 2.0 Cap Trapezoid Double-Sided",
+        "rate": 4.2,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Belair Wall 2.0 Column/Corner",
+        "rate": 12.47,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Belair Wall 2.0 End Unit",
+        "rate": 9.11,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Belair Wall 2.0 Freestanding",
+        "rate": 14.86,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Belair Wall 2.0 Retaining",
+        "rate": 10.66,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Diamond Pro Air Quarried",
+        "rate": 6.66,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Quarried 4\" Cap",
+        "rate": 5.49,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Quarried 8\" Corner",
+        "rate": 11.05,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Smooth",
+        "rate": 6.66,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Smooth 4\" Cap",
+        "rate": 5.49,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Smooth 8\" Corner",
+        "rate": 11.05,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Straight",
+        "rate": 6.66,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Straight 4\" Cap",
+        "rate": 5.49,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Diamond Pro Air Straight 8\" Corner",
+        "rate": 11.05,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Highland Stone 18\" Freestanding Wall",
+        "rate": 10.88,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Highland Stone 18\" Retaining Wall",
+        "rate": 10.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Highland Stone 6\" & 12\" Freestanding Wall",
+        "rate": 10.88,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Highland Stone 6\" & 12\" Retaining Wall",
+        "rate": 10.6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Highland Stone Cap",
+        "rate": 6.2,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Highland Stone Column/Corner",
+        "rate": 10.88,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Melville Cap",
+        "rate": 5.61,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Melville Wall Block",
+        "rate": 13.68,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Melville Wall Wedge",
+        "rate": 2.5,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Shelton Wall Cap",
+        "rate": 4.91,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Shelton Wall Multi-Piece",
+        "rate": 11.06,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Steeple Crest Cap",
+        "rate": 4.64,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Steeple Crest Multi-Piece",
+        "rate": 10.29,
+        "unit": "SF"
+      },
+      {
+        "materialName": "U-Start Base Block",
+        "rate": 3.97,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Weston Stone Universal",
+        "rate": 10.28,
+        "unit": "SF"
+      }
+    ],
+    "contactName": "Edgar Ceballos",
+    "phone": "818-669-9264",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Peninsula Building Materials (PBM)",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: pbm1923.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "650-968-6505",
+    "email": "info@pbm1923.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Peterman Lumber",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: petermanlumber.com | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "909-357-7730",
+    "email": "info@petermanlumber.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Plantenders Nursery",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: theplnthouse.com | Alternative phone: 714-649-2300 | Trades: Plants & trees",
+    "isActive": true,
+    "materials": [],
+    "phone": "949-589-3000",
+    "email": "hello@theplnthouse.com",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Progren Flooring - WPC Decking & Landscaping",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://progrenflooring.com | Alternative phone: +971 58 830 3252 | Trades: Decking",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 6 557 4297",
+    "email": "sales@progrenflooring.com",
+    "categories": [
+      "Decking"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Purchase Green / Turf Gods",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: purchasegreen.com | Trades: Artificial turf",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Artificial turf AZ Pro, INSTALLED (materials + labor)",
+        "rate": 6,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Artificial turf, INSTALLED (materials + labor)",
+        "rate": 8.75,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Artificial turf, material only",
+        "rate": 3,
+        "unit": "SF"
+      }
+    ],
+    "contactName": "Patricia Lopez; Marcio Fallah; Albert (Turf Gods)",
+    "phone": "818-961-3844",
+    "email": "patricia.lopez@purchasegreen.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Quarry Resources",
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: quarryresources.org | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "805-962-6131",
+    "email": "quarryr@aol.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Ready Mix Beton",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: readymixbeton.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 347 2227",
+    "email": "info@readymixbeton.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Santa Barbara Stone",
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: santabarbarastone.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "805-963-5891",
+    "email": "garrett@santabarbarastone.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Saticoy Nursery",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: saticoynursery.com | Alternative phone: 818-324-1594 | Trades: Plants & trees",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Ficus nitida 24 gal",
+        "rate": 120,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Ground cover Myoporum",
+        "rate": 16,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Japanese boxwood 15 gal",
+        "rate": 45,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Japanese boxwood 5 gal",
+        "rate": 17,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Lavender",
+        "rate": 18,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Pygmy date palm 15 gal",
+        "rate": 65,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Queen palm 24 gal",
+        "rate": 200,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Queen palm 25 ft (36 or 48 in box)",
+        "rate": 2000,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Armando (speaks Spanish)",
+    "phone": "818-759-5356",
+    "email": "info@saticoynursery.com",
+    "categories": [
+      "Plants & trees"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Sepulveda Building Materials (Laguna Niguel)",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: sepulveda.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "949-347-2100",
+    "email": "information@sepulveda.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Sepulveda Building Materials (San Bernardino)",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: sepulveda.com | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "909-915-1800",
+    "email": "information@sepulveda.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "SinaGrass",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: sinagrass.com | Trades: Artificial turf and sod",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 52 309 6771",
+    "email": "sina@sinagrass.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "SiteOne Landscape Supply (Canoga Park)",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: siteone.com | Trades: Irrigation & water",
+    "isActive": true,
+    "materials": [],
+    "phone": "818-704-1772",
+    "email": "info@siteone.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "SiteOne Landscape Supply (Orange #106)",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: siteone.com | Trades: Irrigation & water; Lighting (outdoor)",
+    "isActive": true,
+    "materials": [],
+    "phone": "714-639-1850",
+    "email": "customersupport@ec.siteone.com",
+    "categories": [
+      "Irrigation & water",
+      "Lighting (outdoor)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "SiteOne Landscape Supply (San Diego #102)",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: siteone.com | Trades: Irrigation & water; Lighting (outdoor)",
+    "isActive": true,
+    "materials": [],
+    "phone": "858-560-6611",
+    "email": "customersupport@ec.siteone.com",
+    "categories": [
+      "Irrigation & water",
+      "Lighting (outdoor)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "SiteOne Landscape Supply (San Jose #307)",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: siteone.com | Trades: Irrigation & water; Lighting (outdoor)",
+    "isActive": true,
+    "materials": [],
+    "email": "customersupport@ec.siteone.com",
+    "categories": [
+      "Irrigation & water",
+      "Lighting (outdoor)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "SiteOne Landscape Supply (Santa Barbara #405)",
+    "locationNames": [
+      "Santa Barbara"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: siteone.com | Trades: Irrigation & water; Lighting (outdoor)",
+    "isActive": true,
+    "materials": [],
+    "phone": "805-681-3403",
+    "email": "customersupport@ec.siteone.com",
+    "categories": [
+      "Irrigation & water",
+      "Lighting (outdoor)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Smith Pipe & Supply (Van Nuys)",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: smithpipesupply.com | Trades: Irrigation & water; Lighting (outdoor)",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "A/F 17mm blank tubing (100 ft roll, brown)",
+        "rate": 26.03,
+        "unit": "ROLL"
+      },
+      {
+        "materialName": "A/F 17mm dripline .9 gph, 12\" spacing (100 ft roll, brown)",
+        "rate": 52.64,
+        "unit": "ROLL"
+      },
+      {
+        "materialName": "Agrifim DAFS360 emitter with stake",
+        "rate": 0.9,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Febco 825Y 1\" backflow preventer with ball valves and strainer",
+        "rate": 564.38,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Febco 825Y 1-1/2\" backflow preventer with ball valves",
+        "rate": 1048.68,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Hunter MP1000 90-210 MP Rotator",
+        "rate": 6.49,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1\" 90",
+        "rate": 1.75,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1\" coupling (nested)",
+        "rate": 1.37,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1\" male adapter",
+        "rate": 1.56,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1\" tee",
+        "rate": 2.32,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1-1/2\" 90",
+        "rate": 3.3,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1-1/2\" coupling",
+        "rate": 2.03,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1-1/2\" male adapter",
+        "rate": 2.55,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 1-1/2\" tee",
+        "rate": 4.39,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 3/4\" 90",
+        "rate": 0.98,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 3/4\" coupling (nested)",
+        "rate": 0.79,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 3/4\" male adapter",
+        "rate": 0.87,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC 3/4\" tee",
+        "rate": 1.24,
+        "unit": "EA"
+      },
+      {
+        "materialName": "PVC pipe 1\" Schedule 40",
+        "rate": 0.53,
+        "unit": "LF"
+      },
+      {
+        "materialName": "PVC pipe 1-1/2\" Schedule 40",
+        "rate": 0.85,
+        "unit": "LF"
+      },
+      {
+        "materialName": "PVC pipe 3/4\" Schedule 40",
+        "rate": 0.35,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Rain Bird 100PEB 1\" plastic electric valve",
+        "rate": 85.26,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 150PEB 1-1/2\" plastic electric valve",
+        "rate": 113.87,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 1804-PRS 4\" pop-up body with 30 PSI regulator",
+        "rate": 5.59,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 1806-PRS 6\" pop-up body with 30 PSI regulator",
+        "rate": 13.43,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird 2.0 GPH pressure-compensating emitter (Xeri-Bug)",
+        "rate": 0.4,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird ESP-TM2 controller, 12 stations (120V)",
+        "rate": 247.71,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Rain Bird ESP-TM2 controller, 8 stations (120V)",
+        "rate": 132.23,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Valve box 1320 jumbo",
+        "rate": 94.43,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Valve box 1419 (complete)",
+        "rate": 45.5,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Valve box 910",
+        "rate": 28.84,
+        "unit": "EA"
+      },
+      {
+        "materialName": "12/2 low-voltage landscape wire",
+        "rate": 0.7,
+        "unit": "LF"
+      },
+      {
+        "materialName": "King irrigation connector, black/gray (61241)",
+        "rate": 1.12,
+        "unit": "EA"
+      },
+      {
+        "materialName": "King irrigation connector, black/white (61146)",
+        "rate": 0.88,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Vista 300VA stainless multi-tap transformer with timer (MT300T)",
+        "rate": 325,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Vista AL 4.5W 36 deg MR-16 LED uplight, black (GR5006B45W)",
+        "rate": 79.41,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Vista ES 150W transformer with analog timer (ES150T)",
+        "rate": 244.67,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Greg Clear; Dominick (branch manager)",
+    "phone": "805-498-6744",
+    "email": "gregclear@smithpipesupply.com",
+    "categories": [
+      "Irrigation & water",
+      "Lighting (outdoor)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "So Cal Concrete Delivery",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://socalconcretedelivery.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "contactName": "Sal",
+    "phone": "562-400-6725",
+    "email": "calcrete1@gmail.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "South Bay Materials (Allan Block dealer)",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-977-1855",
+    "email": "info@southbaymaterials.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Southwest Boulder & Stone",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: southwestboulder.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "619-331-3120",
+    "email": "sales@southwestboulder.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Spragues' Ready Mix",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: srmconcrete.com | Alternative phone: 626-445-2125 | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Add-on: 1# color like Omaha Tan (6 sack mix)",
+        "rate": 30,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Add-on: 1.5# color like San Diego Buff (6 sack mix)",
+        "rate": 40,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Add-on: 2# color like Mesa Buff (6 sack mix)",
+        "rate": 43,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+        "rate": 10,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Add-on: Top Cast 03 surface retarder, 5 gal bucket (SR03)",
+        "rate": 220,
+        "unit": "EA"
+      },
+      {
+        "materialName": "After-hours delivery fee",
+        "rate": 20,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Concrete pump, extra hose beyond 200 ft",
+        "rate": 2.25,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Concrete pump, per yard pumped",
+        "rate": 10.5,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Concrete pump, set up (arranged by Spragues, they have no own pumps)",
+        "rate": 350,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Environmental + energy/fuel surcharges",
+        "rate": 100,
+        "unit": "LS"
+      },
+      {
+        "materialName": "Ready mix 520-C-2500 City Mix (S5202500)",
+        "rate": 173,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+        "rate": 175.5,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Ready mix 6.5 sack 3000 PSI 3/8\" pump mix (S6114)",
+        "rate": 178,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Saturday fee (SIMISAT)",
+        "rate": 5,
+        "unit": "CY"
+      },
+      {
+        "materialName": "Short load fee (truck under 9 yards)",
+        "rate": 130,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Zone charge, non-local projects (SZONE2)",
+        "rate": 200,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Jonathan Gomez (sales manager)",
+    "phone": "805-750-1790",
+    "email": "jgomez@srmconcrete.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Squires Lumber Co",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: squireslumber.com | Alternative phone: 866-219-5200 | Trades: Framing / lumber",
+    "isActive": true,
+    "materials": [],
+    "phone": "909-825-1883",
+    "email": "info@squireslumber.com",
+    "categories": [
+      "Framing / lumber"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Standard Turf LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: standardturf.com | Trades: Artificial turf and sod",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 554 7137",
+    "email": "info@standardturf.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Superior Ready Mix",
+    "locationNames": [
+      "San Diego"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.superiorrm.com | Alternative phone: 760-690-5700 | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "760-745-0556",
+    "email": "info@superiorrm.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Synthetic Grass Warehouse (Anaheim HQ)",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: sgwcorp.com | Trades: Artificial turf",
+    "isActive": true,
+    "materials": [],
+    "phone": "714-683-2050",
+    "email": "info@sgwcorp.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Synthetic Grass Warehouse (SGW)",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: sgwcorp.com | Trades: Artificial turf",
+    "isActive": true,
+    "materials": [],
+    "phone": "800-730-2675",
+    "email": "info@sgwcorp.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Thompson Building Materials (Orange showroom)",
+    "locationNames": [
+      "Newport Beach"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: thompsonbldg.com | Trades: Stone & hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "714-998-9337",
+    "email": "tberkaw@thompsonbldg.com",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Titan Turf Supply",
+    "locationNames": [
+      "Los Angeles",
+      "Beverly Hills",
+      "Malibu"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: titanturfsupply.com | Trades: Artificial turf",
+    "isActive": true,
+    "materials": [
+      {
+        "materialName": "Artificial turf strips 4 in to 1 ft wide between concrete (installed)",
+        "rate": 12,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Artificial turf, antimicrobial infill for pet areas (add-on, installed)",
+        "rate": 0.9,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Artificial turf, custom cut around stepping stone 1-3 SF (add-on, installed)",
+        "rate": 38,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Artificial turf, full installation (INSTALLED price, materials + labor)",
+        "rate": 7.58,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Edging (installed)",
+        "rate": 7.5,
+        "unit": "LF"
+      },
+      {
+        "materialName": "Putting green (INSTALLED price)",
+        "rate": 15.5,
+        "unit": "SF"
+      },
+      {
+        "materialName": "Putting green cup with 3 ft flag (installed)",
+        "rate": 195,
+        "unit": "EA"
+      },
+      {
+        "materialName": "Putting green lighted cup (installation)",
+        "rate": 450,
+        "unit": "EA"
+      }
+    ],
+    "contactName": "Steve Rice",
+    "phone": "661-310-7962",
+    "email": "admin@titanturfsupply.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "TransGulf Cement Products (TGCP)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: transgulf.ae | Trades: Pavers, stone and hardscape",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 880 1020",
+    "email": "info@tgcp.ae",
+    "categories": [
+      "Pavers & stone"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Unimix (Universal Concrete Products)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: unimix-uae.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 338 7816",
+    "email": "info@unimix-uae.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "active"
+  },
+  {
+    "name": "Ventana LLC (Tanseeq Investment Group)",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: ventanallc.com | Trades: Irrigation",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 323 1603",
+    "email": "info@ventanallc.com",
+    "categories": [
+      "Irrigation & water"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Wade Adams Ready Mix Concrete Manufacturing LLC",
+    "locationNames": [
+      "Dubai"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: wadeadams.com | Trades: Concrete (ready mix)",
+    "isActive": true,
+    "materials": [],
+    "phone": "+971 4 880 1056",
+    "email": "wa.readymix@wadeadams.com",
+    "categories": [
+      "Concrete (ready mix)"
+    ],
+    "status": "prospect"
+  },
+  {
+    "name": "Watersavers Turf",
+    "locationNames": [
+      "San Jose",
+      "San Francisco"
+    ],
+    "freightAmount": 0,
+    "notes": "Website: https://www.watersaversturf.com/ | Trades: Sod / natural grass",
+    "isActive": true,
+    "materials": [],
+    "phone": "408-291-0044",
+    "email": "info@watersaversturf.com",
+    "categories": [
+      "Turf & sod"
+    ],
+    "status": "prospect"
+  }
+]

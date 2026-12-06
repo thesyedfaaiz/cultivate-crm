@@ -41,8 +41,12 @@ const recipeItemSchema = z.object({
   manualCost: z.number().min(0).optional(),
 });
 
+const catalogStatusSchema = z.enum(['active', 'prospect', 'inactive']);
+const catalogLabelSchema = z.string().trim().min(1).max(80);
+
 const materialSchema = z.object({
   name: z.string().min(1).max(120),
+  category: catalogLabelSchema,
   defaultUnit: z.enum(MATERIAL_UNITS).optional(),
   manualCost: z.number().min(0).optional(),
   isActive: z.boolean().optional(),
@@ -62,6 +66,9 @@ const partnerSchema = z.object({
   contactName: z.string().max(120).optional(),
   phone: z.string().max(40).optional(),
   email: z.string().email().optional().or(z.literal('')),
+  specialty: z.string().trim().min(1).max(120),
+  locationIds: z.array(z.string().min(1)).min(1),
+  status: catalogStatusSchema.optional(),
   notes: z.string().max(2000).optional(),
   isActive: z.boolean().optional(),
   services: z.array(partnerServiceSchema).optional(),
@@ -86,6 +93,8 @@ const vendorSchema = z.object({
   phone: z.string().max(40).optional(),
   email: z.string().email().optional().or(z.literal('')),
   locationIds: z.array(z.string().min(1)).min(1),
+  categories: z.array(catalogLabelSchema).min(1).max(6),
+  status: catalogStatusSchema.optional(),
   freightAmount: z.number().min(0).optional(),
   notes: z.string().max(2000).optional(),
   isActive: z.boolean().optional(),
@@ -96,6 +105,7 @@ const SERVICE_WORK_TYPES = serviceWorkTypes().map((work) => work.id) as [WorkTyp
 
 export const createServiceSchema = z.object({
   name: z.string().min(1).max(160),
+  category: catalogLabelSchema,
   workType: z.enum(SERVICE_WORK_TYPES),
   projectTypes: z.array(z.enum(PROJECT_SUBTYPE_IDS)).max(8).optional(),
   unit: z.enum(SERVICE_UNITS).optional(),
@@ -110,6 +120,14 @@ export const createServiceSchema = z.object({
 });
 
 export const updateServiceSchema = createServiceSchema.partial();
+
+function recordStatus(
+  status: 'active' | 'prospect' | 'inactive' | undefined,
+  isActive: boolean | undefined,
+) {
+  const resolved = status ?? (isActive === false ? 'inactive' : 'active');
+  return { status: resolved, isActive: resolved !== 'inactive' };
+}
 
 function toObjectId(id: string, label: string) {
   if (!Types.ObjectId.isValid(id)) throw AppError.badRequest(`Invalid ${label}`);
@@ -145,7 +163,7 @@ export class CatalogService {
 
   async listServices(
     actor: TenantContext,
-    query: { q?: string; workType?: string; activeOnly?: boolean } & PageQuery,
+    query: { q?: string; workType?: string; category?: string; activeOnly?: boolean } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'catalog.view');
     const filter: Record<string, unknown> = {
@@ -154,6 +172,7 @@ export class CatalogService {
     };
     if (query.activeOnly !== false) filter.isActive = true;
     if (query.workType) filter.workType = query.workType;
+    if (query.category) filter.category = query.category;
     if (query.q?.trim()) {
       filter.name = { $regex: query.q.trim(), $options: 'i' };
     }
@@ -204,6 +223,7 @@ export class CatalogService {
     const service = await ServiceModel.create({
       organizationId: actor.organizationId,
       name: input.name,
+      category: input.category,
       workType: input.workType,
       projectTypes: lump ? [] : (input.projectTypes ?? []),
       unit,
@@ -247,6 +267,7 @@ export class CatalogService {
     if (!service) throw AppError.notFound('Service not found');
 
     if (input.name !== undefined) service.name = input.name;
+    if (input.category !== undefined) service.category = input.category;
     if (input.workType !== undefined) service.workType = input.workType;
     if (input.projectTypes !== undefined) service.projectTypes = input.projectTypes;
     if (input.unit !== undefined) service.unit = input.unit;
@@ -411,6 +432,9 @@ export class CatalogService {
     contactName?: string | null;
     phone?: string | null;
     email?: string | null;
+    specialty?: string | null;
+    locationIds?: Array<Types.ObjectId | { _id?: Types.ObjectId; name?: string } | null> | null;
+    status?: 'active' | 'prospect' | 'inactive' | null;
     notes?: string | null;
     isActive?: boolean | null;
     services?: Array<{
@@ -421,16 +445,28 @@ export class CatalogService {
     }> | null;
     createdAt?: Date | null;
   }) {
+    const flags = recordStatus(partner.status ?? undefined, partner.isActive !== false);
+    const locations = (partner.locationIds ?? []).flatMap((item) => {
+      if (!item) return [];
+      if (item instanceof Types.ObjectId) return [{ _id: String(item), name: '' }];
+      const id = item._id ? String(item._id) : '';
+      if (!id) return [];
+      return [{ _id: id, name: item.name ?? '' }];
+    });
     return {
       _id: String(partner._id),
       name: partner.name,
       roles: partner.roles ?? [],
       trade: (partner.roles ?? []).includes('subcontractor') ? partner.trade ?? undefined : undefined,
+      specialty: partner.specialty || undefined,
       contactName: partner.contactName,
       phone: partner.phone,
       email: partner.email,
+      locationIds: locations.map((item) => item._id),
+      locations,
+      status: flags.status,
       notes: partner.notes,
-      isActive: partner.isActive !== false,
+      isActive: flags.isActive,
       services: (partner.services ?? []).map((item) => ({
         serviceId: String(item.serviceId),
         serviceName: item.serviceName,
@@ -443,7 +479,7 @@ export class CatalogService {
 
   async listMaterials(
     actor: TenantContext,
-    query: { q?: string; activeOnly?: boolean } & PageQuery,
+    query: { q?: string; category?: string; activeOnly?: boolean } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'catalog.view');
     const filter: Record<string, unknown> = {
@@ -451,6 +487,7 @@ export class CatalogService {
       deletedAt: null,
     };
     if (query.activeOnly !== false) filter.isActive = true;
+    if (query.category) filter.category = query.category;
     if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
     const [page, active] = await Promise.all([
       paginate(MaterialModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
@@ -466,6 +503,7 @@ export class CatalogService {
     const material = await MaterialModel.create({
       organizationId: actor.organizationId,
       name: input.name.trim(),
+      category: input.category,
       defaultUnit: input.defaultUnit ?? 'EA',
       manualCost: input.manualCost ?? 0,
       isActive: input.isActive ?? true,
@@ -494,6 +532,7 @@ export class CatalogService {
       await this.assertUniqueName('material', actor.organizationId, input.name, materialId);
       material.name = input.name.trim();
     }
+    if (input.category !== undefined) material.category = input.category;
     if (input.defaultUnit !== undefined) material.defaultUnit = input.defaultUnit;
     if (input.manualCost !== undefined) material.manualCost = input.manualCost;
     if (input.isActive !== undefined) material.isActive = input.isActive;
@@ -542,6 +581,8 @@ export class CatalogService {
     phone?: string | null;
     email?: string | null;
     locationIds?: Array<Types.ObjectId | { _id?: Types.ObjectId; name?: string } | null> | null;
+    categories?: string[] | null;
+    status?: 'active' | 'prospect' | 'inactive' | null;
     freightAmount?: number | null;
     notes?: string | null;
     isActive?: boolean | null;
@@ -566,6 +607,7 @@ export class CatalogService {
       if (!id) return [];
       return [{ _id: id, name: item.name ?? '' }];
     });
+    const flags = recordStatus(vendor.status ?? undefined, vendor.isActive !== false);
     return {
       _id: vendor._id,
       name: vendor.name,
@@ -574,9 +616,11 @@ export class CatalogService {
       email: vendor.email,
       locationIds: locations.map((item) => item._id),
       locations,
+      categories: vendor.categories ?? [],
+      status: flags.status,
       freightAmount: vendor.freightAmount ?? 0,
       notes: vendor.notes,
-      isActive: vendor.isActive !== false,
+      isActive: flags.isActive,
       materials: (vendor.materials ?? []).map((item) => ({
         _id: item._id,
         materialId: String(item.materialId),
@@ -640,7 +684,7 @@ export class CatalogService {
         filter,
         query,
       ),
-      VendorModel.countDocuments({ ...filter, isActive: { $ne: false } }),
+      VendorModel.countDocuments({ ...filter, status: 'active' }),
       VendorModel.countDocuments({ ...filter, 'materials.0': { $exists: true } }),
     ]);
     const items = await Promise.all(page.items.map((vendor) => this.presentVendor(vendor)));
@@ -666,6 +710,7 @@ export class CatalogService {
     await this.assertUniqueName('vendor', actor.organizationId, input.name);
     const materials = await this.resolveVendorRates(actor.organizationId, input.materials ?? [], []);
     const locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
+    const flags = recordStatus(input.status, input.isActive);
     const vendor = await VendorModel.create({
       organizationId: actor.organizationId,
       name: input.name.trim(),
@@ -673,10 +718,12 @@ export class CatalogService {
       phone: input.phone,
       email: input.email || undefined,
       locationIds,
+      categories: input.categories,
+      status: flags.status,
       freightAmount: input.freightAmount ?? 0,
       notes: input.notes,
       materials,
-      isActive: input.isActive ?? true,
+      isActive: flags.isActive,
     });
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -708,9 +755,18 @@ export class CatalogService {
     if (input.locationIds !== undefined) {
       vendor.locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
     }
+    if (input.categories !== undefined) vendor.categories = input.categories;
+    if (input.status !== undefined) {
+      const flags = recordStatus(input.status, undefined);
+      vendor.status = flags.status;
+      vendor.isActive = flags.isActive;
+    } else if (input.isActive !== undefined) {
+      const flags = recordStatus(undefined, input.isActive);
+      vendor.status = flags.status;
+      vendor.isActive = flags.isActive;
+    }
     if (input.freightAmount !== undefined) vendor.freightAmount = input.freightAmount;
     if (input.notes !== undefined) vendor.notes = input.notes;
-    if (input.isActive !== undefined) vendor.isActive = input.isActive;
     if (input.materials !== undefined) {
       vendor.materials = (await this.resolveVendorRates(
         actor.organizationId,
@@ -739,6 +795,7 @@ export class CatalogService {
     });
     if (!vendor) throw AppError.notFound('Vendor not found');
     vendor.deletedAt = new Date();
+    vendor.status = 'inactive';
     vendor.isActive = false;
     await vendor.save();
     return { id: String(vendor._id), deleted: true };
@@ -758,8 +815,12 @@ export class CatalogService {
     if (query.serviceId) filter['services.serviceId'] = toObjectId(query.serviceId, 'serviceId');
     if (query.role === 'subcontractor' || query.role === 'designer') filter.roles = query.role;
     const [page, active, withServices] = await Promise.all([
-      paginate(PartnerModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
-      PartnerModel.countDocuments({ ...filter, isActive: { $ne: false } }),
+      paginate(
+        PartnerModel.find(filter).populate('locationIds', 'name').sort({ createdAt: -1 }).lean(),
+        filter,
+        query,
+      ),
+      PartnerModel.countDocuments({ ...filter, status: 'active' }),
       PartnerModel.countDocuments({ ...filter, 'services.0': { $exists: true } }),
     ]);
     return {
@@ -775,7 +836,9 @@ export class CatalogService {
       _id: toObjectId(partnerId, 'partnerId'),
       organizationId: actor.organizationId,
       deletedAt: null,
-    }).lean();
+    })
+      .populate('locationIds', 'name')
+      .lean();
     if (!partner) throw AppError.notFound('Partner not found');
     return this.presentPartner(partner);
   }
@@ -786,17 +849,22 @@ export class CatalogService {
     const identity = this.partnerIdentity(input);
     await this.assertUniqueName('partner', actor.organizationId, input.name);
     const services = await this.resolvePartnerServices(actor.organizationId, input.services ?? []);
+    const locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
+    const flags = recordStatus(input.status, input.isActive);
     const partner = await PartnerModel.create({
       organizationId: actor.organizationId,
       name: input.name.trim(),
       roles: identity.roles,
       trade: identity.trade,
+      specialty: input.specialty,
       contactName: input.contactName,
       phone: input.phone,
       email: input.email || undefined,
+      locationIds,
+      status: flags.status,
       notes: input.notes,
       services,
-      isActive: input.isActive ?? true,
+      isActive: flags.isActive,
     });
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -826,8 +894,12 @@ export class CatalogService {
     partner.contactName = input.contactName;
     partner.phone = input.phone;
     partner.email = input.email || undefined;
+    partner.specialty = input.specialty;
+    partner.locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
+    const flags = recordStatus(input.status, input.isActive);
+    partner.status = flags.status;
+    partner.isActive = flags.isActive;
     partner.notes = input.notes;
-    if (input.isActive !== undefined) partner.isActive = input.isActive;
     if (input.services !== undefined) {
       partner.services = (await this.resolvePartnerServices(
         actor.organizationId,
@@ -855,6 +927,7 @@ export class CatalogService {
     });
     if (!partner) throw AppError.notFound('Partner not found');
     partner.deletedAt = new Date();
+    partner.status = 'inactive';
     partner.isActive = false;
     await partner.save();
     return { id: String(partner._id), deleted: true };

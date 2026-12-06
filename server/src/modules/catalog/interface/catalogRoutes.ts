@@ -22,6 +22,7 @@ export function createCatalogRoutes(container: AppContainer) {
       const services = await container.catalogService.listServices(req.tenant!, {
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
         workType: typeof req.query.workType === 'string' ? req.query.workType : undefined,
+        category: typeof req.query.category === 'string' ? req.query.category : undefined,
         activeOnly: req.query.activeOnly !== 'false',
         ...readPageQuery(req.query),
       });
@@ -76,6 +77,7 @@ export function createCatalogRoutes(container: AppContainer) {
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const materials = await container.catalogService.listMaterials(req.tenant!, {
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
+        category: typeof req.query.category === 'string' ? req.query.category : undefined,
         activeOnly: req.query.activeOnly !== 'false',
         ...readPageQuery(req.query),
       });

@@ -1,0 +1,38 @@
+{
+  "source": "Cultivate_CRM_Import_Workbook_refined.xlsx",
+  "importOrder": [
+    "locations",
+    "materials",
+    "vendors",
+    "services",
+    "partners"
+  ],
+  "counts": {
+    "locations": 10,
+    "materials": 423,
+    "vendors": 107,
+    "vendorRates": 356,
+    "services": 84,
+    "recipes": 346,
+    "partners": 306
+  },
+    "files": {
+    "locations.json": "Office name, code, and timezone. The seed script creates these before vendors and partners.",
+    "materials.json": "name, category, defaultUnit, manualCost, isActive.",
+    "vendors.json": "locationNames are office names. categories and status are stored on the vendor. materials are material name, rate, and unit.",
+    "services.json": "category, workType, projectTypes, unit, pricingMode, prices, stages, and recipe. Recipe qty is the raw quantity; wastage is separate.",
+    "partners.json": "roles are subcontractor or designer. trade is the system grouping and specialty is the client label. status and locationNames are stored on the partner. services is empty because the workbook has no partner rates yet."
+  },
+  "adjustments": [
+    "River rock and Decorative gravel use workbook unit BAG. A service cannot use BAG, so both are stored as EA.",
+    "Prospect vendors and partners stay active. Inactive partners are not active. Status is written at the start of notes when it is not Active.",
+    "Vendor category and status, material category, service category, and partner specialty, status, and offices are stored on the records.",
+    "Simple-rate services keep the workbook cost and sell. Material-based services have no sell price in the workbook, so cost and sell are 0 and the recipe carries the materials.",
+    "Organization, owner, roles, and message templates are not in this workbook."
+  ],
+  "serviceUnitChanges": [
+    "River rock",
+    "Decorative gravel"
+  ],
+  "issues": []
+}

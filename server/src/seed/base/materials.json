@@ -1,0 +1,2963 @@
+[
+  {
+    "name": "Add-on: 1# color like Omaha Tan (6 sack mix)",
+    "defaultUnit": "CY",
+    "manualCost": 30,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Add-on: 1.5# color like San Diego Buff (6 sack mix)",
+    "defaultUnit": "CY",
+    "manualCost": 40,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Add-on: 2# color like Mesa Buff (6 sack mix)",
+    "defaultUnit": "CY",
+    "manualCost": 43,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Add-on: Buck Eye Ultra Fiber 500 (SFIBER)",
+    "defaultUnit": "CY",
+    "manualCost": 10,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Add-on: Top Cast 03 surface retarder, 5 gal bucket (SR03)",
+    "defaultUnit": "EA",
+    "manualCost": 220,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "After-hours delivery fee",
+    "defaultUnit": "CY",
+    "manualCost": 20,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Concrete pump, extra hose beyond 200 ft",
+    "defaultUnit": "LF",
+    "manualCost": 2.25,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Concrete pump, per yard pumped",
+    "defaultUnit": "CY",
+    "manualCost": 10.5,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Concrete pump, set up (arranged by Spragues, they have no own pumps)",
+    "defaultUnit": "EA",
+    "manualCost": 350,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Environmental + energy/fuel surcharges",
+    "defaultUnit": "LS",
+    "manualCost": 100,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Ready mix 520-C-2500 City Mix (S5202500)",
+    "defaultUnit": "CY",
+    "manualCost": 173,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Ready mix 6 sack 2500 PSI 3/8\" pump mix (S604)",
+    "defaultUnit": "CY",
+    "manualCost": 175.5,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Ready mix 6.5 sack 3000 PSI 3/8\" pump mix (S6114)",
+    "defaultUnit": "CY",
+    "manualCost": 178,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Saturday fee (SIMISAT)",
+    "defaultUnit": "CY",
+    "manualCost": 5,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Short load fee (truck under 9 yards)",
+    "defaultUnit": "EA",
+    "manualCost": 130,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "Zone charge, non-local projects (SZONE2)",
+    "defaultUnit": "EA",
+    "manualCost": 200,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "12\" square 2-outlet plastic catch basin, NDS 1200 (64-120-CB2)",
+    "defaultUnit": "EA",
+    "manualCost": 48.63,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "12\" square Atrium green plastic drain grate, NDS 1280 (64-120-AGG)",
+    "defaultUnit": "EA",
+    "manualCost": 71.95,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "12\" square green plastic drain grate, NDS 1212 (64-120-SGG)",
+    "defaultUnit": "EA",
+    "manualCost": 48.74,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "3\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-030-SDR35P)",
+    "defaultUnit": "LF",
+    "manualCost": 1.97,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "3\"/4\" offset universal outlet for catch basin, NDS 1245 (64-030-CBOO)",
+    "defaultUnit": "EA",
+    "manualCost": 8.65,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "4\" filter sock for perforated drain pipe, 100' roll (96-040-FS)",
+    "defaultUnit": "EA",
+    "manualCost": 49.6,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "4\" perforated solvent weld SDR-35 PVC sewer pipe, 10' lengths (60-040-SDR35P)",
+    "defaultUnit": "LF",
+    "manualCost": 2.37,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "9\" square 2-outlet plastic catch basin, NDS 900 (64-090-CB2)",
+    "defaultUnit": "EA",
+    "manualCost": 28.46,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "9\" square Atrium green plastic drain grate, NDS 991 (64-090-AGG)",
+    "defaultUnit": "EA",
+    "manualCost": 50.01,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "9\" square green plastic drain grate, NDS 990 (64-090-SGG)",
+    "defaultUnit": "EA",
+    "manualCost": 36.76,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "Plastic catch basin plug, NDS 1206 (64-PLUG)",
+    "defaultUnit": "EA",
+    "manualCost": 5.95,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "Beach pebble Black Mexican, 50 lb bag (Van Nuys)",
+    "defaultUnit": "BAG",
+    "manualCost": 12.5,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Beach pebble Black Mexican, 75 lb bag (Reseda)",
+    "defaultUnit": "BAG",
+    "manualCost": 14.94,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Decomposed granite (most popular color)",
+    "defaultUnit": "CY",
+    "manualCost": 120,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Mexican beach pebble (black, mixed, buff)",
+    "defaultUnit": "BAG",
+    "manualCost": 16.25,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "River rock (most common)",
+    "defaultUnit": "BAG",
+    "manualCost": 26,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "Stabilized decomposed granite",
+    "defaultUnit": "CY",
+    "manualCost": 195,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "1807 UF 7-strand valve wire (250 ft)",
+    "defaultUnit": "LF",
+    "manualCost": 0.47,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "975XL RP 1\" backflow preventer (special order)",
+    "defaultUnit": "EA",
+    "manualCost": 630.71,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "A/F 17mm blank tubing (100 ft roll, brown)",
+    "defaultUnit": "ROLL",
+    "manualCost": 26.03,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "A/F 17mm dripline .9 gph, 12\" spacing (100 ft roll, brown)",
+    "defaultUnit": "ROLL",
+    "manualCost": 52.64,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Agrifim DAFS360 emitter with stake",
+    "defaultUnit": "EA",
+    "manualCost": 0.9,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Dura 10\" round valve box",
+    "defaultUnit": "EA",
+    "manualCost": 11.37,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Febco 825Y 1\" backflow preventer with ball valves and strainer",
+    "defaultUnit": "EA",
+    "manualCost": 564.38,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Febco 825Y 1-1/2\" backflow preventer with ball valves",
+    "defaultUnit": "EA",
+    "manualCost": 1048.68,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Febco 825Y RP 1\" backflow preventer",
+    "defaultUnit": "EA",
+    "manualCost": 601.96,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Febco 825Y RP 1-1/2\" backflow preventer",
+    "defaultUnit": "EA",
+    "manualCost": 1131.02,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Hunter HDL0912250CV dripline, .9 gph, 12\" spacing (250 ft roll)",
+    "defaultUnit": "LF",
+    "manualCost": 0.3,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Hunter MP1000 90-210 MP Rotator",
+    "defaultUnit": "EA",
+    "manualCost": 6.49,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Irritrol 533 adjustable bubbler",
+    "defaultUnit": "EA",
+    "manualCost": 1.84,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Irritrol 533 adjustable flood bubbler",
+    "defaultUnit": "EA",
+    "manualCost": 1.86,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Netafim TLCV9-12025 dripline, .9 gph, 12\" spacing (250 ft roll)",
+    "defaultUnit": "LF",
+    "manualCost": 0.4,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1\" 90",
+    "defaultUnit": "EA",
+    "manualCost": 1.75,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1\" coupling (nested)",
+    "defaultUnit": "EA",
+    "manualCost": 1.37,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1\" male adapter",
+    "defaultUnit": "EA",
+    "manualCost": 1.56,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1\" tee",
+    "defaultUnit": "EA",
+    "manualCost": 2.32,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1-1/2\" 90",
+    "defaultUnit": "EA",
+    "manualCost": 3.3,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1-1/2\" coupling",
+    "defaultUnit": "EA",
+    "manualCost": 2.03,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1-1/2\" male adapter",
+    "defaultUnit": "EA",
+    "manualCost": 2.55,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 1-1/2\" tee",
+    "defaultUnit": "EA",
+    "manualCost": 4.39,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 3/4\" 90",
+    "defaultUnit": "EA",
+    "manualCost": 0.98,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 3/4\" coupling (nested)",
+    "defaultUnit": "EA",
+    "manualCost": 0.79,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 3/4\" male adapter",
+    "defaultUnit": "EA",
+    "manualCost": 0.87,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC 3/4\" tee",
+    "defaultUnit": "EA",
+    "manualCost": 1.24,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC pipe 1\" Schedule 40",
+    "defaultUnit": "LF",
+    "manualCost": 0.55,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC pipe 1-1/2\" Schedule 40",
+    "defaultUnit": "LF",
+    "manualCost": 1.01,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC pipe 3/4\" Schedule 40",
+    "defaultUnit": "LF",
+    "manualCost": 0.32,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "PVC pipe 3/4\" Schedule 40 (12-007-40)",
+    "defaultUnit": "LF",
+    "manualCost": 0.45,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Quote total, 12 lines (irrigation only)",
+    "defaultUnit": "LS",
+    "manualCost": 2320.82,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 075-ASVF 3/4\" anti-siphon valve",
+    "defaultUnit": "EA",
+    "manualCost": 20.78,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 075-ASVF 3/4\" plastic anti-siphon valve (21-007-075ASVF)",
+    "defaultUnit": "EA",
+    "manualCost": 22.24,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 100PEB 1\" plastic electric valve",
+    "defaultUnit": "EA",
+    "manualCost": 85.26,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 12-VAN variable arc nozzle 12', 0-360 deg (21-12VAN)",
+    "defaultUnit": "EA",
+    "manualCost": 1.11,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 12VAN variable arc nozzle",
+    "defaultUnit": "EA",
+    "manualCost": 1.02,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 150PEB 1-1/2\" plastic electric valve",
+    "defaultUnit": "EA",
+    "manualCost": 113.87,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 1804-PRS 4\" pop-up body with 30 PSI regulator",
+    "defaultUnit": "EA",
+    "manualCost": 5.59,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 1804-PRS 4\" pop-up body with 30 psi regulator (21-1804PRS)",
+    "defaultUnit": "EA",
+    "manualCost": 5.8,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 1804P45 4\" pop-up, PRS-45",
+    "defaultUnit": "EA",
+    "manualCost": 5.91,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 1806-PRS 6\" pop-up body with 30 PSI regulator",
+    "defaultUnit": "EA",
+    "manualCost": 13.43,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird 2.0 GPH pressure-compensating emitter (Xeri-Bug)",
+    "defaultUnit": "EA",
+    "manualCost": 0.4,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird ESP-TM2 controller, 12 stations (120V)",
+    "defaultUnit": "EA",
+    "manualCost": 247.71,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird ESP-TM2 controller, 8 stations (120V)",
+    "defaultUnit": "EA",
+    "manualCost": 132.23,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird ESP4ME3 4-station controller",
+    "defaultUnit": "EA",
+    "manualCost": 140.48,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird ESP4ME3 4-station modular outdoor controller (21-ESP4ME3)",
+    "defaultUnit": "EA",
+    "manualCost": 143.66,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird ESPSM3 3-station expansion module",
+    "defaultUnit": "EA",
+    "manualCost": 45.85,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird ESPSM3 3-station expansion module for ESP (21-ESPSM3)",
+    "defaultUnit": "EA",
+    "manualCost": 43.3,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Rain Bird ESPSM6 6-station expansion module",
+    "defaultUnit": "EA",
+    "manualCost": 78.02,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Valve box 1320 jumbo",
+    "defaultUnit": "EA",
+    "manualCost": 94.43,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Valve box 1419 (complete)",
+    "defaultUnit": "EA",
+    "manualCost": 45.5,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "Valve box 910",
+    "defaultUnit": "EA",
+    "manualCost": 28.84,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "12-ga 2-conductor low-voltage wire, 250 ft roll",
+    "defaultUnit": "LF",
+    "manualCost": 0.59,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "12/2 low-voltage landscape wire",
+    "defaultUnit": "LF",
+    "manualCost": 0.7,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "14-ga 2-conductor low-voltage wire, 250 ft roll",
+    "defaultUnit": "LF",
+    "manualCost": 0.41,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Dauer 300W Pro Series transformer (490552)",
+    "defaultUnit": "EA",
+    "manualCost": 234.56,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Dauer Mighty Might uplight, black brass (fixture only, no lamp)",
+    "defaultUnit": "EA",
+    "manualCost": 39.5,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Intermatic TN311C 24-hr plug-in timer",
+    "defaultUnit": "EA",
+    "manualCost": 24.5,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Kerr Lighting Antique Cobble 1",
+    "defaultUnit": "EA",
+    "manualCost": 28,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Kerr Lighting Holland",
+    "defaultUnit": "EA",
+    "manualCost": 21,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "King irrigation connector, black/gray (61241)",
+    "defaultUnit": "EA",
+    "manualCost": 1.12,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "King irrigation connector, black/white (61146)",
+    "defaultUnit": "EA",
+    "manualCost": 0.88,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "King silicone-filled wire connector (bag of 20)",
+    "defaultUnit": "EA",
+    "manualCost": 1.34,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "MR16 LED lamp 4W 2700K 40 deg (Dauer 486745)",
+    "defaultUnit": "EA",
+    "manualCost": 11.74,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Vista 300VA stainless multi-tap transformer with timer (MT300T)",
+    "defaultUnit": "EA",
+    "manualCost": 325,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Vista AL 4.5W 36 deg MR-16 LED uplight, black (GR5006B45W)",
+    "defaultUnit": "EA",
+    "manualCost": 79.41,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "Vista ES 150W transformer with analog timer (ES150T)",
+    "defaultUnit": "EA",
+    "manualCost": 244.67,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "24\" Rustic Wall Steel Insert",
+    "defaultUnit": "EA",
+    "manualCost": 249.95,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "31\" Stonewall II Steel Insert",
+    "defaultUnit": "EA",
+    "manualCost": 249.95,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Anchor Slides",
+    "defaultUnit": "EA",
+    "manualCost": 97.65,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Artforms 18x36 Panels",
+    "defaultUnit": "EA",
+    "manualCost": 59.83,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Artforms 6x36 Panels",
+    "defaultUnit": "EA",
+    "manualCost": 27.04,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Inner Corners",
+    "defaultUnit": "EA",
+    "manualCost": 133.8,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Joining Plate",
+    "defaultUnit": "EA",
+    "manualCost": 82.05,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Outer Corners",
+    "defaultUnit": "EA",
+    "manualCost": 88.05,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Rustic Wall Fire Ring",
+    "defaultUnit": "EA",
+    "manualCost": 350,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Stonewall II Fire Ring",
+    "defaultUnit": "EA",
+    "manualCost": 425,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Stretcher Bars",
+    "defaultUnit": "EA",
+    "manualCost": 184.5,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "Weston Stone 4' Fire Pit Kit",
+    "defaultUnit": "EA",
+    "manualCost": 329.33,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "10x16 Cap and Coping",
+    "defaultUnit": "EA",
+    "manualCost": 4.76,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "12x24",
+    "defaultUnit": "SF",
+    "manualCost": 3.6,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "28\" Column Cap",
+    "defaultUnit": "EA",
+    "manualCost": 237.61,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "4x12",
+    "defaultUnit": "SF",
+    "manualCost": 2.89,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "6x14 Bullnose",
+    "defaultUnit": "EA",
+    "manualCost": 2.38,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "6x6",
+    "defaultUnit": "SF",
+    "manualCost": 2.7,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "8x8",
+    "defaultUnit": "SF",
+    "manualCost": 2.7,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Anglia Edger",
+    "defaultUnit": "LF",
+    "manualCost": 8.16,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Antique Cobble (I, II & Circle)",
+    "defaultUnit": "SF",
+    "manualCost": 2.6,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "AquaDublin 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 4.68,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Aqualina",
+    "defaultUnit": "SF",
+    "manualCost": 3.89,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Aqualine 4.5x9",
+    "defaultUnit": "SF",
+    "manualCost": 3.6,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Avalon Slate 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 4.75,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Belgian Cobble",
+    "defaultUnit": "SF",
+    "manualCost": 4.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Bishops Hat",
+    "defaultUnit": "SF",
+    "manualCost": 2.7,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Brooklyn Durafusion",
+    "defaultUnit": "SF",
+    "manualCost": 5.5,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Cambridge Cobble 6x6",
+    "defaultUnit": "SF",
+    "manualCost": 3.36,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Cambridge Cobble 6x9",
+    "defaultUnit": "SF",
+    "manualCost": 3.36,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Catalina Grana 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 3.4,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Catalina Grana Durafusion 3-Piece Large",
+    "defaultUnit": "SF",
+    "manualCost": 5.13,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Charlestone 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 5.5,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Courtyard (Combo, 6x9 & Circle)",
+    "defaultUnit": "SF",
+    "manualCost": 2.7,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Courtyard 15x15",
+    "defaultUnit": "SF",
+    "manualCost": 2.99,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Delmaro 6x12 Coping",
+    "defaultUnit": "EA",
+    "manualCost": 3.67,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 12 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 3.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 12 Durafusion 3-Piece 60mm",
+    "defaultUnit": "SF",
+    "manualCost": 5.28,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 12 Durafusion 3-Piece 80mm",
+    "defaultUnit": "SF",
+    "manualCost": 5.88,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 12x24",
+    "defaultUnit": "SF",
+    "manualCost": 5.02,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 18 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 5.02,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 18 Durafusion 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 6.52,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 24x24",
+    "defaultUnit": "SF",
+    "manualCost": 5.02,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 6 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 3.4,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions 6x9",
+    "defaultUnit": "SF",
+    "manualCost": 3.4,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Diamond 12\"",
+    "defaultUnit": "SF",
+    "manualCost": 5.98,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 12x12 Truncated Domes (tactile)",
+    "defaultUnit": "SF",
+    "manualCost": 14.23,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 12x24",
+    "defaultUnit": "SF",
+    "manualCost": 6.52,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 15x30",
+    "defaultUnit": "SF",
+    "manualCost": 6.52,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 24x24",
+    "defaultUnit": "SF",
+    "manualCost": 6.52,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 24x36",
+    "defaultUnit": "SF",
+    "manualCost": 7.33,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 6x12 60mm",
+    "defaultUnit": "SF",
+    "manualCost": 5.28,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 6x12 80mm",
+    "defaultUnit": "SF",
+    "manualCost": 5.88,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 6x9",
+    "defaultUnit": "SF",
+    "manualCost": 5.13,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion 9x18",
+    "defaultUnit": "SF",
+    "manualCost": 6.52,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Durafusion Hexagon",
+    "defaultUnit": "SF",
+    "manualCost": 6.13,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Hexagon 6\"",
+    "defaultUnit": "SF",
+    "manualCost": 5.98,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Plank 3 x 12 80mm",
+    "defaultUnit": "SF",
+    "manualCost": 4.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Plank Durafusion 3 x 12 60mm",
+    "defaultUnit": "SF",
+    "manualCost": 5.58,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Plank Durafusion 3 x 12 80mm",
+    "defaultUnit": "SF",
+    "manualCost": 6.18,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dimensions Plank Durafusion 3 x 9 80mm",
+    "defaultUnit": "SF",
+    "manualCost": 6.1,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Distressed Castle Cobble (I & II)",
+    "defaultUnit": "SF",
+    "manualCost": 4.21,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Dublin Cobble 3pc",
+    "defaultUnit": "SF",
+    "manualCost": 6.27,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Eldorado Stone veneer (best seller)",
+    "defaultUnit": "SF",
+    "manualCost": 10,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Eldorado Stone veneer corners",
+    "defaultUnit": "LF",
+    "manualCost": 15,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Empire Durafusion",
+    "defaultUnit": "SF",
+    "manualCost": 15,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Flagstone (Arizona, Sweetwater, Utah Sunrise, Bluestone, Colonial Cream, Quartzite, etc.)",
+    "defaultUnit": "TON",
+    "manualCost": 1160,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Flagstone Arizona Select Stand Up 1-3/4\" Buckskin",
+    "defaultUnit": "TON",
+    "manualCost": 580,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Grava Durafusion 15x36 Coping",
+    "defaultUnit": "EA",
+    "manualCost": 38.77,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Heartland Paver",
+    "defaultUnit": "SF",
+    "manualCost": 3.89,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Holland",
+    "defaultUnit": "SF",
+    "manualCost": 2.6,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Holland 4x8 60mm",
+    "defaultUnit": "SF",
+    "manualCost": 3.36,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Holland 4x8 80mm",
+    "defaultUnit": "SF",
+    "manualCost": 3.96,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Landings Step",
+    "defaultUnit": "EA",
+    "manualCost": 279.57,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Limestone & travertine pavers 3 cm (4-piece pattern, 16x24, 24x24)",
+    "defaultUnit": "SF",
+    "manualCost": 12.75,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Marina 6x12 Bullnose Coping",
+    "defaultUnit": "EA",
+    "manualCost": 3.52,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Mega-Arbel Patio Stone",
+    "defaultUnit": "SF",
+    "manualCost": 6,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Melville Curb",
+    "defaultUnit": "LF",
+    "manualCost": 6.93,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Melville Plank 3-Piece Large",
+    "defaultUnit": "SF",
+    "manualCost": 4.39,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Melville Plank 3-Piece Slim",
+    "defaultUnit": "SF",
+    "manualCost": 4.39,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Modena Durafusion 15x36 Bullnose Coping",
+    "defaultUnit": "EA",
+    "manualCost": 38.77,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 12 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 4.78,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 12 Durafusion 3-Piece 60mm",
+    "defaultUnit": "SF",
+    "manualCost": 6.28,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 12 Durafusion 3-Piece 80mm",
+    "defaultUnit": "SF",
+    "manualCost": 6.88,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 18 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 5.68,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 18 Durafusion 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 7.18,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 6 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 4.71,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 6 Heritage 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 6.42,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins 6x9",
+    "defaultUnit": "SF",
+    "manualCost": 4.71,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Origins Durafusion 6x9",
+    "defaultUnit": "SF",
+    "manualCost": 6.28,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Papyrus 18 Durafusion 3-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 7.42,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Paseo (I & II)",
+    "defaultUnit": "SF",
+    "manualCost": 3.6,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Pavilion (I & II)",
+    "defaultUnit": "SF",
+    "manualCost": 4.2,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Permeable Aqualina",
+    "defaultUnit": "SF",
+    "manualCost": 3.89,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Permeable Courtyard",
+    "defaultUnit": "SF",
+    "manualCost": 3.24,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Permeable Holland",
+    "defaultUnit": "SF",
+    "manualCost": 2.89,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Permeable Slate",
+    "defaultUnit": "SF",
+    "manualCost": 3.58,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Foundation 23.46x23.46",
+    "defaultUnit": "SF",
+    "manualCost": 5.98,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Genoa 11.65x23.46",
+    "defaultUnit": "SF",
+    "manualCost": 5.98,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Genoa 23.46x23.46",
+    "defaultUnit": "SF",
+    "manualCost": 5.98,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Glocal 23.54x23.54",
+    "defaultUnit": "SF",
+    "manualCost": 8.33,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Glocal 23.54x47.17",
+    "defaultUnit": "SF",
+    "manualCost": 9.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Jurupa 11.73x47.17",
+    "defaultUnit": "SF",
+    "manualCost": 11.12,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Lagoon 23.54x47.17",
+    "defaultUnit": "SF",
+    "manualCost": 9.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Noon 11.73x47.17",
+    "defaultUnit": "SF",
+    "manualCost": 9.18,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Norr 31.42x31.42",
+    "defaultUnit": "SF",
+    "manualCost": 9.27,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain November 23.54x23.54",
+    "defaultUnit": "SF",
+    "manualCost": 5.12,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Quarziti 2.0 11.73x23.54",
+    "defaultUnit": "SF",
+    "manualCost": 10.38,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Quarziti 2.0 23.54x23.54",
+    "defaultUnit": "SF",
+    "manualCost": 6.95,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Quarziti 2.0 23.54x47.17",
+    "defaultUnit": "SF",
+    "manualCost": 9.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Silverlake 23.54x47.17",
+    "defaultUnit": "SF",
+    "manualCost": 9.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Travertini 23.54x47.17",
+    "defaultUnit": "SF",
+    "manualCost": 9.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Travertini 31.5x31.5",
+    "defaultUnit": "SF",
+    "manualCost": 9.27,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcelain Unico 2.0 piece 11.62x23.54 (Glocal, Noon, Quarziti)",
+    "defaultUnit": "EA",
+    "manualCost": 52.9,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcellana (9\" Combo & 6x9)",
+    "defaultUnit": "SF",
+    "manualCost": 3.24,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Porcellana 18\" Combo",
+    "defaultUnit": "SF",
+    "manualCost": 3.6,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Slate flagstone",
+    "defaultUnit": "TON",
+    "manualCost": 1600,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Slate Stone (Combo & 6x9)",
+    "defaultUnit": "SF",
+    "manualCost": 3.24,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Stone veneer individual pieces, corners",
+    "defaultUnit": "LF",
+    "manualCost": 42,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Stone veneer individual pieces, flats",
+    "defaultUnit": "SF",
+    "manualCost": 30,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Stone veneer panels, corners",
+    "defaultUnit": "EA",
+    "manualCost": 26.25,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Stone veneer panels, flats",
+    "defaultUnit": "SF",
+    "manualCost": 14,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Symetry",
+    "defaultUnit": "SF",
+    "manualCost": 2.7,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Techniseal porcelain spacers & supports",
+    "defaultUnit": "EA",
+    "manualCost": 48,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Timberline",
+    "defaultUnit": "SF",
+    "manualCost": 4.8,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Torino",
+    "defaultUnit": "SF",
+    "manualCost": 3.84,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Travertine (most common)",
+    "defaultUnit": "SF",
+    "manualCost": 9.5,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Tumbled 6x14 Bullnose Coping",
+    "defaultUnit": "EA",
+    "manualCost": 4.55,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Tumbled Antique Cobble I, II & Circle",
+    "defaultUnit": "SF",
+    "manualCost": 3.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Tumbled Castle Cobble (I & II)",
+    "defaultUnit": "SF",
+    "manualCost": 4.76,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Tumbled Courtyard (Combo, 6x9 & Circle)",
+    "defaultUnit": "SF",
+    "manualCost": 5.2,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Tumbled Estate Cobble (I & II)",
+    "defaultUnit": "SF",
+    "manualCost": 5.59,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Tumbled Holland",
+    "defaultUnit": "SF",
+    "manualCost": 3.63,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "Turfstone",
+    "defaultUnit": "SF",
+    "manualCost": 4.08,
+    "isActive": true,
+    "category": "Pavers & stone"
+  },
+  {
+    "name": "BP Pro Efflorescence Cleaner",
+    "defaultUnit": "EA",
+    "manualCost": 44.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "BP Pro Enhanced (5 gal pail)",
+    "defaultUnit": "EA",
+    "manualCost": 244.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "BP Pro Enhanced (55 gal drum)",
+    "defaultUnit": "EA",
+    "manualCost": 2010,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "BP Pro Natural (5 gal pail)",
+    "defaultUnit": "EA",
+    "manualCost": 209.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "BP Pro Natural (55 gal drum)",
+    "defaultUnit": "EA",
+    "manualCost": 1805,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "BP Pro Wet Look",
+    "defaultUnit": "EA",
+    "manualCost": 255.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "EdgePro by Dimex – (Flexible & Rigid)",
+    "defaultUnit": "EA",
+    "manualCost": 13.25,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Fine #9 permeable joint rock 50 lb",
+    "defaultUnit": "BAG",
+    "manualCost": 19.48,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Heavy Duty Stake",
+    "defaultUnit": "EA",
+    "manualCost": 0.89,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Joint Sand",
+    "defaultUnit": "BAG",
+    "manualCost": 6.15,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Logic Max (Gray & Tan)",
+    "defaultUnit": "BAG",
+    "manualCost": 25.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Logic Pro (Gray & Tan)",
+    "defaultUnit": "BAG",
+    "manualCost": 19.75,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Mirafi 500x – 12.5' x 432'",
+    "defaultUnit": "ROLL",
+    "manualCost": 795,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Mirafi 500x – 6' x 100'",
+    "defaultUnit": "ROLL",
+    "manualCost": 125,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "SEK/Surebond 1300",
+    "defaultUnit": "EA",
+    "manualCost": 259.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "SEK/Surebond 7700",
+    "defaultUnit": "EA",
+    "manualCost": 269.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "SEK/Surebond 8700",
+    "defaultUnit": "EA",
+    "manualCost": 249.95,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Surebond Paver Bond 10.2 oz",
+    "defaultUnit": "EA",
+    "manualCost": 5.99,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Surebond Paver Bond 28 oz",
+    "defaultUnit": "EA",
+    "manualCost": 10.25,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Techniseal HP Nextgel polymeric sand 50 lb",
+    "defaultUnit": "BAG",
+    "manualCost": 23.14,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Techniseal paver protector (sealer) 1 gal",
+    "defaultUnit": "GAL",
+    "manualCost": 32.83,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Techniseal paver protector (sealer) 5 gal",
+    "defaultUnit": "GAL",
+    "manualCost": 140.55,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Techniseal RG+ paver adhesive 28 oz",
+    "defaultUnit": "EA",
+    "manualCost": 10.18,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "Techniseal Smartsand jointing sand 50 lb",
+    "defaultUnit": "BAG",
+    "manualCost": 18.09,
+    "isActive": true,
+    "category": "Pavers & stone (install materials)"
+  },
+  {
+    "name": "15 gallon",
+    "defaultUnit": "EA",
+    "manualCost": 250,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "5 gallon",
+    "defaultUnit": "EA",
+    "manualCost": 35,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Citrus tree 15 gal",
+    "defaultUnit": "EA",
+    "manualCost": 350,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Delivery to Granada Hills",
+    "defaultUnit": "LS",
+    "manualCost": 350,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Ficus nitida 24 gal",
+    "defaultUnit": "EA",
+    "manualCost": 120,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Ficus nitida 24 spec",
+    "defaultUnit": "EA",
+    "manualCost": 200,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Ground cover Myoporum",
+    "defaultUnit": "EA",
+    "manualCost": 16,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Japanese boxwood 15 gal",
+    "defaultUnit": "EA",
+    "manualCost": 45,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Japanese boxwood 5 gal",
+    "defaultUnit": "EA",
+    "manualCost": 23.5,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Lavender",
+    "defaultUnit": "EA",
+    "manualCost": 18,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Lavender 5 gal (same $30 for white flowering shrubs and 5 gal flowering shrubs)",
+    "defaultUnit": "EA",
+    "manualCost": 30,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Low border plants (lantana, Myoporum or Ceanothus Yankee Point)",
+    "defaultUnit": "EA",
+    "manualCost": 30,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Pygmy date palm 15 gal",
+    "defaultUnit": "EA",
+    "manualCost": 107.5,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Queen palm 22 ft",
+    "defaultUnit": "EA",
+    "manualCost": 650,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Queen palm 24 gal",
+    "defaultUnit": "EA",
+    "manualCost": 200,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Queen palm 24 spec",
+    "defaultUnit": "EA",
+    "manualCost": 250,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Queen palm 25 ft (36 or 48 in box)",
+    "defaultUnit": "EA",
+    "manualCost": 2000,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Queen palm 25 ft+",
+    "defaultUnit": "EA",
+    "manualCost": 2000,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Specialty 15 gallon",
+    "defaultUnit": "EA",
+    "manualCost": 500,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Specialty 5 gallon",
+    "defaultUnit": "EA",
+    "manualCost": 70,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Standard tree 24 spec",
+    "defaultUnit": "EA",
+    "manualCost": 300,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Standard tree 36 spec",
+    "defaultUnit": "EA",
+    "manualCost": 1000,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Standard tree 48 spec",
+    "defaultUnit": "EA",
+    "manualCost": 3250,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "Limestone / travertine pool coping, 24 in piece",
+    "defaultUnit": "EA",
+    "manualCost": 72.5,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "Precast pool coping (Stepstone Inc.), 24 in piece",
+    "defaultUnit": "EA",
+    "manualCost": 95,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "12\" Bastione Wall Stone",
+    "defaultUnit": "EA",
+    "manualCost": 3.25,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "12\" Planter Wall",
+    "defaultUnit": "EA",
+    "manualCost": 1.99,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "16\" Planter Wall",
+    "defaultUnit": "EA",
+    "manualCost": 3.99,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "24\" Bastione Wall Stone",
+    "defaultUnit": "SF",
+    "manualCost": 9.75,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "3 Pc. Ashlar Bastione Wall Stone",
+    "defaultUnit": "SF",
+    "manualCost": 9.75,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "3-Way Alignment Plugs",
+    "defaultUnit": "EA",
+    "manualCost": 0.29,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Bastione Cap/Coping",
+    "defaultUnit": "EA",
+    "manualCost": 4.76,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Belair Wall 2.0 Cap End Unit",
+    "defaultUnit": "EA",
+    "manualCost": 9.11,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Belair Wall 2.0 Cap Trapezoid Double-Sided",
+    "defaultUnit": "EA",
+    "manualCost": 4.2,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Belair Wall 2.0 Column/Corner",
+    "defaultUnit": "SF",
+    "manualCost": 12.47,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Belair Wall 2.0 End Unit",
+    "defaultUnit": "EA",
+    "manualCost": 9.11,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Belair Wall 2.0 Freestanding",
+    "defaultUnit": "SF",
+    "manualCost": 14.86,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Belair Wall 2.0 Retaining",
+    "defaultUnit": "SF",
+    "manualCost": 10.66,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU 12x8x16 split face 1 side, grey, normal weight",
+    "defaultUnit": "EA",
+    "manualCost": 9.13,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU 12x8x16 standard grey, normal weight",
+    "defaultUnit": "EA",
+    "manualCost": 6.09,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU 6x8x16 standard grey, normal weight",
+    "defaultUnit": "EA",
+    "manualCost": 2.1,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU 8x8x16 split face 1 side, grey, normal weight",
+    "defaultUnit": "EA",
+    "manualCost": 6.67,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU 8x8x16 standard grey, medium weight",
+    "defaultUnit": "EA",
+    "manualCost": 4.1,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU 8x8x16 standard grey, normal weight",
+    "defaultUnit": "EA",
+    "manualCost": 2.56,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU cap 8x2x16 grey, normal weight",
+    "defaultUnit": "EA",
+    "manualCost": 2.67,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "CMU solid cap 8x4x16 grey, normal weight",
+    "defaultUnit": "EA",
+    "manualCost": 4.53,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Quarried",
+    "defaultUnit": "EA",
+    "manualCost": 6.66,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Quarried 4\" Cap",
+    "defaultUnit": "EA",
+    "manualCost": 5.49,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Quarried 8\" Corner",
+    "defaultUnit": "EA",
+    "manualCost": 11.05,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Smooth",
+    "defaultUnit": "EA",
+    "manualCost": 6.66,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Smooth 4\" Cap",
+    "defaultUnit": "EA",
+    "manualCost": 5.49,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Smooth 8\" Corner",
+    "defaultUnit": "EA",
+    "manualCost": 11.05,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Straight",
+    "defaultUnit": "EA",
+    "manualCost": 6.66,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Straight 4\" Cap",
+    "defaultUnit": "EA",
+    "manualCost": 5.49,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Diamond Pro Air Straight 8\" Corner",
+    "defaultUnit": "EA",
+    "manualCost": 11.05,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Highland Stone 18\" Freestanding Wall",
+    "defaultUnit": "SF",
+    "manualCost": 10.88,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Highland Stone 18\" Retaining Wall",
+    "defaultUnit": "SF",
+    "manualCost": 10.6,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Highland Stone 6\" & 12\" Freestanding Wall",
+    "defaultUnit": "SF",
+    "manualCost": 10.88,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Highland Stone 6\" & 12\" Retaining Wall",
+    "defaultUnit": "SF",
+    "manualCost": 10.6,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Highland Stone Cap",
+    "defaultUnit": "EA",
+    "manualCost": 6.2,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Highland Stone Column/Corner",
+    "defaultUnit": "SF",
+    "manualCost": 10.88,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Melville Cap",
+    "defaultUnit": "EA",
+    "manualCost": 5.61,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Melville Wall Block",
+    "defaultUnit": "SF",
+    "manualCost": 13.68,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Melville Wall Wedge",
+    "defaultUnit": "EA",
+    "manualCost": 2.5,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Precast wall caps (Stepstone Inc.)",
+    "defaultUnit": "EA",
+    "manualCost": 99,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Rustic Wall Stone",
+    "defaultUnit": "EA",
+    "manualCost": 3.89,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Shelton Wall Cap",
+    "defaultUnit": "EA",
+    "manualCost": 4.91,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Shelton Wall Multi-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 11.06,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Steeple Crest Cap",
+    "defaultUnit": "EA",
+    "manualCost": 4.64,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Steeple Crest Multi-Piece",
+    "defaultUnit": "SF",
+    "manualCost": 10.29,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Stonewall II Block Units",
+    "defaultUnit": "SF",
+    "manualCost": 13.99,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Stonewall II Cap Units",
+    "defaultUnit": "LF",
+    "manualCost": 7.99,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "U-Start Base Block",
+    "defaultUnit": "EA",
+    "manualCost": 3.97,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Wall cap travertine/limestone bullnose 1 long side 12x24x5 cm",
+    "defaultUnit": "EA",
+    "manualCost": 65,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Wall cap travertine/limestone bullnose 1 long side 16x24x5 cm",
+    "defaultUnit": "EA",
+    "manualCost": 75,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Weston Stone Universal",
+    "defaultUnit": "SF",
+    "manualCost": 10.28,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "Artificial turf AZ Pro, INSTALLED (materials + labor)",
+    "defaultUnit": "SF",
+    "manualCost": 6,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Artificial turf strips 4 in to 1 ft wide between concrete (installed)",
+    "defaultUnit": "LF",
+    "manualCost": 12,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Artificial turf, antimicrobial infill for pet areas (add-on, installed)",
+    "defaultUnit": "SF",
+    "manualCost": 0.9,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Artificial turf, custom cut around stepping stone 1-3 SF (add-on, installed)",
+    "defaultUnit": "EA",
+    "manualCost": 38,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Artificial turf, full installation (INSTALLED price, materials + labor)",
+    "defaultUnit": "SF",
+    "manualCost": 7.58,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Artificial turf, INSTALLED (materials + labor)",
+    "defaultUnit": "SF",
+    "manualCost": 8.75,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Artificial turf, material only",
+    "defaultUnit": "SF",
+    "manualCost": 3,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Bermuda",
+    "defaultUnit": "SF",
+    "manualCost": 0.71,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Edging (installed)",
+    "defaultUnit": "LF",
+    "manualCost": 7.5,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Elite Fescue",
+    "defaultUnit": "SF",
+    "manualCost": 0.69,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Putting green (INSTALLED price)",
+    "defaultUnit": "SF",
+    "manualCost": 15.5,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Putting green cup with 3 ft flag (installed)",
+    "defaultUnit": "EA",
+    "manualCost": 195,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "Putting green lighted cup (installation)",
+    "defaultUnit": "EA",
+    "manualCost": 450,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "[TBD] Aggregate base (Class 2)",
+    "defaultUnit": "TON",
+    "manualCost": 48,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[TBD] Bedding sand",
+    "defaultUnit": "CY",
+    "manualCost": 55,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[TBD] Mortar / thinset / grout (bag)",
+    "defaultUnit": "BAG",
+    "manualCost": 15,
+    "isActive": true,
+    "category": "Masonry & setting materials"
+  },
+  {
+    "name": "[TBD] Mortar, lath and scratch coat",
+    "defaultUnit": "BAG",
+    "manualCost": 16,
+    "isActive": true,
+    "category": "Masonry & setting materials"
+  },
+  {
+    "name": "[TBD] Wall adhesive",
+    "defaultUnit": "EA",
+    "manualCost": 9,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "[TBD] Geogrid (taller walls)",
+    "defaultUnit": "SF",
+    "manualCost": 0.65,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "[TBD] Waterproofing / drainage board",
+    "defaultUnit": "SF",
+    "manualCost": 2.5,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "[TBD] Demolition and haul-away of old wall",
+    "defaultUnit": "LF",
+    "manualCost": 18,
+    "isActive": true,
+    "category": "Retaining walls"
+  },
+  {
+    "name": "[TBD] Wire mesh or rebar",
+    "defaultUnit": "SF",
+    "manualCost": 0.55,
+    "isActive": true,
+    "category": "Reinforcement & forms"
+  },
+  {
+    "name": "[TBD] Rebar",
+    "defaultUnit": "LF",
+    "manualCost": 0.7,
+    "isActive": true,
+    "category": "Reinforcement & forms"
+  },
+  {
+    "name": "[TBD] Forms and expansion joint",
+    "defaultUnit": "LF",
+    "manualCost": 1.2,
+    "isActive": true,
+    "category": "Reinforcement & forms"
+  },
+  {
+    "name": "[TBD] Forms and form ties",
+    "defaultUnit": "SF",
+    "manualCost": 0.5,
+    "isActive": true,
+    "category": "Reinforcement & forms"
+  },
+  {
+    "name": "[TBD] Release agent and sealer",
+    "defaultUnit": "GAL",
+    "manualCost": 38,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "[TBD] Drain rock / gravel (3/4 in)",
+    "defaultUnit": "TON",
+    "manualCost": 50,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[TBD] Planting soil / amendment",
+    "defaultUnit": "CY",
+    "manualCost": 65,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[TBD] Topsoil",
+    "defaultUnit": "CY",
+    "manualCost": 50,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[TBD] Soil amendment / compost",
+    "defaultUnit": "CY",
+    "manualCost": 55,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[TBD] Mulch",
+    "defaultUnit": "CY",
+    "manualCost": 45,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[TBD] Tree stakes and ties",
+    "defaultUnit": "EA",
+    "manualCost": 12,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "[TBD] Crane / delivery",
+    "defaultUnit": "JOB",
+    "manualCost": 500,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "[TBD] Infill (sand)",
+    "defaultUnit": "LB",
+    "manualCost": 0.2,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "[TBD] Seaming tape and adhesive",
+    "defaultUnit": "ROLL",
+    "manualCost": 65,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "[TBD] Turf nails / landscape spikes",
+    "defaultUnit": "BOX",
+    "manualCost": 35,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "[TBD] Weed barrier",
+    "defaultUnit": "SF",
+    "manualCost": 0.2,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "[TBD] Premium artificial turf",
+    "defaultUnit": "SF",
+    "manualCost": 4.5,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "[TBD] Starter fertilizer",
+    "defaultUnit": "BAG",
+    "manualCost": 38,
+    "isActive": true,
+    "category": "Turf & sod"
+  },
+  {
+    "name": "[TBD] Drip fittings and stakes",
+    "defaultUnit": "EA",
+    "manualCost": 0.6,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "[TBD] PVC primer and cement",
+    "defaultUnit": "EA",
+    "manualCost": 14,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "[TBD] 4\" solid PVC drain pipe",
+    "defaultUnit": "LF",
+    "manualCost": 2.3,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "[TBD] Fittings and couplings",
+    "defaultUnit": "EA",
+    "manualCost": 4.5,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "[TBD] Channel drain with grate",
+    "defaultUnit": "LF",
+    "manualCost": 22,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "[TBD] End caps and outlets",
+    "defaultUnit": "EA",
+    "manualCost": 9,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "[TBD] Dry well unit or precast ring",
+    "defaultUnit": "EA",
+    "manualCost": 185,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "[TBD] Inlet pipe and cover",
+    "defaultUnit": "EA",
+    "manualCost": 45,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "[TBD] Path light fixture",
+    "defaultUnit": "EA",
+    "manualCost": 45,
+    "isActive": true,
+    "category": "Landscape lighting"
+  },
+  {
+    "name": "[TBD] Posts (4x4)",
+    "defaultUnit": "EA",
+    "manualCost": 25,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Rails",
+    "defaultUnit": "LF",
+    "manualCost": 1.6,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Fence panels or pickets",
+    "defaultUnit": "SF",
+    "manualCost": 4.5,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Hardware and fasteners (box)",
+    "defaultUnit": "BOX",
+    "manualCost": 40,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Gate",
+    "defaultUnit": "EA",
+    "manualCost": 380,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Hinges and latch",
+    "defaultUnit": "EA",
+    "manualCost": 45,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Decking boards",
+    "defaultUnit": "SF",
+    "manualCost": 9,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Joists and beams",
+    "defaultUnit": "LF",
+    "manualCost": 3,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Beams",
+    "defaultUnit": "LF",
+    "manualCost": 6,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Rafters",
+    "defaultUnit": "LF",
+    "manualCost": 3.5,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Screen panels",
+    "defaultUnit": "SF",
+    "manualCost": 9,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[TBD] Countertop",
+    "defaultUnit": "SF",
+    "manualCost": 65,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] BBQ grill unit",
+    "defaultUnit": "EA",
+    "manualCost": 2800,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] Gas line and electrical",
+    "defaultUnit": "LS",
+    "manualCost": 1500,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] Appliances (grill, fridge, sink)",
+    "defaultUnit": "EA",
+    "manualCost": 6500,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] Gas, plumbing and electrical",
+    "defaultUnit": "LS",
+    "manualCost": 4000,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] Gas burner and line (if gas)",
+    "defaultUnit": "EA",
+    "manualCost": 650,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] Firebox and flue",
+    "defaultUnit": "EA",
+    "manualCost": 2200,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] Gas line",
+    "defaultUnit": "LS",
+    "manualCost": 900,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[TBD] Fountain unit",
+    "defaultUnit": "EA",
+    "manualCost": 1800,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "[TBD] Pump (fountain)",
+    "defaultUnit": "EA",
+    "manualCost": 350,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "[TBD] Plumbing and electrical",
+    "defaultUnit": "LS",
+    "manualCost": 800,
+    "isActive": true,
+    "category": "Outdoor features"
+  },
+  {
+    "name": "[TBD] Complete pool package, turnkey by pool builder (cost about $95,000)",
+    "defaultUnit": "JOB",
+    "manualCost": 95000,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Spa shell and equipment",
+    "defaultUnit": "EA",
+    "manualCost": 18000,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Waterline tile",
+    "defaultUnit": "LF",
+    "manualCost": 12,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Pool plaster or pebble finish",
+    "defaultUnit": "SF",
+    "manualCost": 7,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Pump (pool)",
+    "defaultUnit": "EA",
+    "manualCost": 1100,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Filter",
+    "defaultUnit": "EA",
+    "manualCost": 1400,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Heater",
+    "defaultUnit": "EA",
+    "manualCost": 2800,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Automation and plumbing",
+    "defaultUnit": "LS",
+    "manualCost": 3500,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[TBD] Water feature, lighting or other (to define)",
+    "defaultUnit": "EA",
+    "manualCost": 2500,
+    "isActive": true,
+    "category": "Pools & spas"
+  },
+  {
+    "name": "[ADDED] Concrete curing compound",
+    "defaultUnit": "GAL",
+    "manualCost": 28,
+    "isActive": true,
+    "category": "Concrete"
+  },
+  {
+    "name": "[ADDED] Rebar chairs (bag of 100)",
+    "defaultUnit": "BAG",
+    "manualCost": 22,
+    "isActive": true,
+    "category": "Reinforcement & forms"
+  },
+  {
+    "name": "[ADDED] Landscape fabric staples (box of 100)",
+    "defaultUnit": "BOX",
+    "manualCost": 18,
+    "isActive": true,
+    "category": "Gravel, mulch & soil"
+  },
+  {
+    "name": "[ADDED] Drip filter and pressure regulator (per zone)",
+    "defaultUnit": "EA",
+    "manualCost": 38,
+    "isActive": true,
+    "category": "Irrigation"
+  },
+  {
+    "name": "[ADDED] Planting fertilizer tablets",
+    "defaultUnit": "EA",
+    "manualCost": 0.45,
+    "isActive": true,
+    "category": "Plants & trees"
+  },
+  {
+    "name": "[ADDED] Lava rock / fire glass (bag)",
+    "defaultUnit": "BAG",
+    "manualCost": 45,
+    "isActive": true,
+    "category": "Outdoor kitchen & fire"
+  },
+  {
+    "name": "[ADDED] Fence post caps",
+    "defaultUnit": "EA",
+    "manualCost": 6,
+    "isActive": true,
+    "category": "Fence, deck & framing"
+  },
+  {
+    "name": "[ADDED] Drain cleanout / riser",
+    "defaultUnit": "EA",
+    "manualCost": 14,
+    "isActive": true,
+    "category": "Drainage"
+  },
+  {
+    "name": "[ADDED] Pop-up drain emitter",
+    "defaultUnit": "EA",
+    "manualCost": 12,
+    "isActive": true,
+    "category": "Drainage"
+  }
+]

@@ -25,6 +25,7 @@ export interface ServiceRecipeItem {
 export interface MaterialRecord {
   _id: string
   name: string
+  category?: string
   defaultUnit: MaterialUnit
   manualCost: number
   isActive: boolean
@@ -50,14 +51,20 @@ export interface PartnerServiceRate {
   unit?: ServiceUnit
 }
 
+export type CatalogStatus = 'active' | 'prospect' | 'inactive'
+
 export interface PartnerRecord {
   _id: string
   name: string
   roles: PartnerRole[]
   trade?: string
+  specialty?: string
   contactName?: string
   phone?: string
   email?: string
+  locationIds?: string[]
+  locations?: Array<{ _id: string; name: string }>
+  status?: CatalogStatus
   notes?: string
   isActive: boolean
   services: PartnerServiceRate[]
@@ -73,6 +80,8 @@ export interface VendorRecord {
   /** Offices this vendor supplies. */
   locationIds: string[]
   locations?: Array<{ _id: string; name: string }>
+  categories?: string[]
+  status?: CatalogStatus
   freightAmount: number
   notes?: string
   isActive: boolean
@@ -90,6 +99,7 @@ export interface ServiceStageTemplate {
 export interface ServiceRecord {
   _id: string
   name: string
+  category?: string
   workType: WorkTypeId
   projectTypes: ProjectSubtypeId[]
   unit: ServiceUnit

@@ -5,6 +5,7 @@ const materialSchema = new Schema(
   {
     organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     name: { type: String, required: true, trim: true },
+    category: { type: String, trim: true, maxlength: 80 },
     defaultUnit: { type: String, enum: MATERIAL_UNITS, default: 'EA', required: true },
     manualCost: { type: Number, min: 0, default: 0 },
     isActive: { type: Boolean, default: true },

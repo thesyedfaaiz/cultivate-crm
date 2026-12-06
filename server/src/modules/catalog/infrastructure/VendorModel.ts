@@ -20,6 +20,9 @@ const vendorSchema = new Schema(
     email: { type: String, trim: true, lowercase: true },
     /** Offices this vendor supplies. A quote offers the vendor only for its assigned branch. */
     locationIds: [{ type: Schema.Types.ObjectId, ref: 'Location' }],
+    categories: { type: [String], default: [] },
+    /** Prospect stays available on quotes. Inactive does not. */
+    status: { type: String, enum: ['active', 'prospect', 'inactive'], default: 'active' },
     freightAmount: { type: Number, min: 0, default: 0 },
     notes: { type: String, trim: true, maxlength: 2000 },
     materials: { type: [vendorRateSchema], default: [] },
