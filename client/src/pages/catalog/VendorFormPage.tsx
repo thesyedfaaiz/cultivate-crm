@@ -45,13 +45,14 @@ import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
 import { MATERIAL_UNIT_OPTIONS, type CatalogStatus, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
-import { CATALOG_STATUSES, VENDOR_CATEGORIES } from '../../lib/catalogLabels'
+import { CATALOG_STATUSES, VENDOR_CATEGORIES, materialPickerOption } from '../../lib/catalogLabels'
 import type { LocationRecord } from '../../types/auth'
 import { money } from '../../types/quote'
 
 interface RateRow {
   key: string
   materialId: string
+  materialName: string
   rate: string
   stock: string
   unit: string
@@ -88,6 +89,7 @@ function blankRate(): RateRow {
   return {
     key: newId(),
     materialId: '',
+    materialName: '',
     rate: '',
     stock: '0',
     unit: 'EA',
@@ -97,6 +99,20 @@ function blankRate(): RateRow {
 
 function formatUpdated(value?: string) {
   return formatDate(value)
+}
+
+function rateMaterialOptions(catalog: MaterialRecord[], draft: RateRow) {
+  const options = catalog
+    .filter((item) => item.isActive || item._id === draft.materialId)
+    .map((item) => materialPickerOption(item))
+  if (draft.materialId && !options.some((item) => item.value === draft.materialId)) {
+    options.unshift({
+      value: draft.materialId,
+      label: draft.materialName || 'Unknown material',
+      description: '',
+    })
+  }
+  return options
 }
 
 export function VendorFormPage() {
@@ -157,6 +173,7 @@ export function VendorFormPage() {
             rates: vendor.materials.map((item) => ({
               key: item._id ?? item.materialId,
               materialId: item.materialId,
+              materialName: item.materialName,
               rate: String(item.rate),
               stock: String(item.stock ?? 0),
               unit: item.unit || 'EA',
@@ -183,8 +200,8 @@ export function VendorFormPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, vendorId, syncVendorBaseline])
 
-  const materialName = (materialId: string) =>
-    catalog.find((item) => item._id === materialId)?.name ?? 'Unknown material'
+  const materialName = (row: RateRow) =>
+    catalog.find((item) => item._id === row.materialId)?.name || row.materialName || 'Unknown material'
 
   const branchOptions = useMemo(() => {
     const active = offices.filter((office) => office.isActive !== false)
@@ -211,7 +228,7 @@ export function VendorFormPage() {
       {
         id: 'material',
         header: 'Material',
-        cell: (row) => materialName(row.materialId),
+        cell: (row) => materialName(row),
       },
       {
         id: 'rate',
@@ -249,11 +266,11 @@ export function VendorFormPage() {
         className: 'w-24',
         cell: (row) => (
           <div className="flex justify-end gap-1">
-            <IconButton aria-label={`Edit ${materialName(row.materialId)} rate`} onClick={() => openRate(row)}>
+            <IconButton aria-label={`Edit ${materialName(row)} rate`} onClick={() => openRate(row)}>
               <Pencil className="size-3.5" />
             </IconButton>
             <IconButton
-              aria-label={`Remove ${materialName(row.materialId)} rate`}
+              aria-label={`Remove ${materialName(row)} rate`}
               tone="danger"
               onClick={() =>
                 setForm((current) => ({
@@ -288,6 +305,7 @@ export function VendorFormPage() {
     setRateDraft((current) => ({
       ...current,
       materialId,
+      materialName: material?.name ?? current.materialName,
       unit: material?.defaultUnit ?? current.unit,
       rate: current.rate || (material ? String(material.manualCost) : ''),
     }))
@@ -535,7 +553,7 @@ export function VendorFormPage() {
               />
               <Button type="button" variant="ghost" onClick={() => openRate()}>
                 <Plus className="size-4" />
-                Add rate
+                Add material
               </Button>
             </div>
           </div>
@@ -545,7 +563,7 @@ export function VendorFormPage() {
         open={rateOpen}
         onClose={() => setRateOpen(false)}
         icon={<DollarSign className="size-5" />}
-        title={editingRate ? 'Edit rate' : 'Add rate'}
+        title={editingRate ? 'Edit rate' : 'Add material'}
         description="One rate per material. The quote keeps the rate you pick, even if this number changes later."
         footer={
           <>
@@ -553,7 +571,7 @@ export function VendorFormPage() {
               Cancel
             </Button>
             <Button type="button" onClick={saveRate} icon={<Check className="size-4" />}>
-              {editingRate ? 'Save rate' : 'Add rate'}
+              {editingRate ? 'Save rate' : 'Add material'}
             </Button>
           </>
         }
@@ -575,13 +593,7 @@ export function VendorFormPage() {
               searchPlaceholder="Search materials"
               emptyLabel="Select material"
               emptyText="No materials match"
-              options={catalog
-                .filter((item) => item.isActive || item._id === rateDraft.materialId)
-                .map((item) => ({
-                  value: item._id,
-                  label: item.name,
-                  description: item.defaultUnit,
-                }))}
+              options={rateMaterialOptions(catalog, rateDraft)}
             />
           </Field>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

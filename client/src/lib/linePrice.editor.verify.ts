@@ -2,7 +2,7 @@
  * Outdoor cost and sell boxes show a rate on measured lines.
  * Run: npx tsx src/lib/linePrice.editor.verify.ts
  */
-import { outdoorEditorAmounts, quoteLineAmounts, type PriceLine } from './linePrice.ts'
+import { outdoorEditorAmounts, quoteLineAmounts, summarizeQuoteLines, type PriceLine } from './linePrice.ts'
 
 let passed = 0
 let failed = 0
@@ -157,6 +157,50 @@ console.log('\n=== outdoor editor rates ===')
     sellTotalInput: 0,
   })
   assert('zero labour has no amount to multiply', amounts.labourCost === 0 && amounts.labourTotal === 0)
+}
+
+{
+  const base = {
+    labourCost: 0,
+    overheadPercent: 0,
+    materials: [],
+    extras: [],
+  }
+  const summary = summarizeQuoteLines(
+    [
+      {
+        ...base,
+        kind: 'simple',
+        unit: 'EA',
+        quantity: 1,
+        unitCost: 100,
+        unitSell: 200,
+        discountType: 'none',
+        discountValue: 0,
+        marginMode: 'sell',
+        sellTotalInput: 200,
+      },
+      {
+        ...base,
+        kind: 'simple',
+        unit: 'EA',
+        quantity: 1,
+        unitCost: 50,
+        unitSell: 100,
+        discountType: 'percent',
+        discountValue: 10,
+        marginMode: 'sell',
+        sellTotalInput: 100,
+      },
+    ],
+    8,
+  )
+  assert('subtotal is the sell before discount', nearly(summary.subtotal, 300))
+  assert('discount is taken off the sell', nearly(summary.totalDiscount, 10))
+  assert('tax is on the discounted sell', nearly(summary.taxAmount, 23.2))
+  assert('grand total adds tax', nearly(summary.grandTotal, 313.2))
+  assert('profit percent is on cost', nearly(summary.averageMarginPercent, 93.33))
+  assert('an empty quote total is zero', summarizeQuoteLines([], 8).grandTotal === 0)
 }
 
 console.log(`\n${passed} passed, ${failed} failed`)

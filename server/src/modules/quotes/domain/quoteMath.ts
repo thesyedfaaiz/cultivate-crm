@@ -48,6 +48,8 @@ export interface QuoteLineInput {
   partnerRate?: number;
   /** LS and JOB stay one charge. Any other unit multiplies the rate by quantity. */
   partnerUnit?: string;
+  /** Included work for a subcontractor line. Text only. Not priced. */
+  inclusions?: string[];
 }
 
 export interface ComputedQuoteLine {
@@ -103,6 +105,8 @@ export interface ComputedQuoteLine {
   partnerName?: string;
   partnerRate?: number;
   partnerUnit?: string;
+  /** Kept even when the subcontractor is cleared, so choosing one again restores the list. */
+  inclusions: string[];
 }
 
 export interface ComputedQuoteTotals {
@@ -304,6 +308,10 @@ export function computeLine(
       unit,
       description: input.description,
     }),
+    inclusions: (input.inclusions ?? [])
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .slice(0, 40),
   };
 }
 

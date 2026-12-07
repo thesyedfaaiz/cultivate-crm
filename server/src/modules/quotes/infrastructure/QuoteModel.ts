@@ -79,6 +79,8 @@ const lineSchema = new Schema(
     partnerRate: { type: Number, min: 0 },
     /** LS and JOB are one charge. Any other unit multiplies the rate by quantity. */
     partnerUnit: { type: String, trim: true },
+    /** Included work printed under the line when a subcontractor prices it. No quantity. */
+    inclusions: { type: [String], default: [] },
     lowMargin: { type: Boolean, default: false },
     clientLabel: { type: String },
     clientScope: { type: String },

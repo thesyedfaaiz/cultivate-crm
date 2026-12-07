@@ -246,7 +246,7 @@ export function AppLayout() {
               <Avatar name={fullName} size="sm" />
               <div className={cn('min-w-0 flex-1', collapsed && 'lg:hidden')}>
                 <div className="truncate text-sm font-semibold text-ink">{fullName}</div>
-                <div className="truncate text-[11px] text-muted">
+                <div className="truncate text-xs text-muted">
                   {organization?.name ?? 'Workspace'}
                 </div>
               </div>

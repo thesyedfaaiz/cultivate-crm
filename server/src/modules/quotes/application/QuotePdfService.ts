@@ -30,6 +30,8 @@ export interface ClientQuotePdfLine {
   name: string;
   scope: string;
   amount: number;
+  /** Included work under the line name. Printed only when a subcontractor prices the line. */
+  inclusions?: string[];
 }
 
 export interface ClientQuotePdfInput {
@@ -273,10 +275,16 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
   drawTableHeader();
 
   input.lines.forEach((line, index) => {
+    const inclusions = (line.inclusions ?? []).map((item) => item.trim()).filter(Boolean);
     doc.font('Helvetica').fontSize(9.5);
     const nameH = doc.heightOfString(line.name || '-', { width: 128 });
     const scopeH = doc.heightOfString(line.scope || '-', { width: 210 });
-    const rowH = Math.max(18, nameH, scopeH) + 8;
+    doc.font('Helvetica').fontSize(8.5);
+    const bulletsH = inclusions.reduce(
+      (sum, item) => sum + doc.heightOfString(`•  ${item}`, { width: 346 }) + 2,
+      inclusions.length ? 4 : 0,
+    );
+    const rowH = Math.max(18, nameH, scopeH) + bulletsH + 8;
     if (y + rowH > BOTTOM) {
       nextPage();
       drawTableHeader();
@@ -294,6 +302,14 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       align: 'right',
       lineBreak: false,
     });
+    if (inclusions.length) {
+      let bulletY = textY + Math.max(nameH, scopeH) + 3;
+      doc.font('Helvetica').fontSize(8.5).fillColor(brand.muted);
+      for (const item of inclusions) {
+        doc.text(`•  ${item}`, LEFT + 40, bulletY, { width: 346 });
+        bulletY = doc.y + 2;
+      }
+    }
     y += rowH;
     doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(brand.hair).lineWidth(0.5).stroke();
   });
@@ -389,6 +405,9 @@ export class QuotePdfService {
       name: line.clientLabel || line.name,
       scope: clientFacingScope(line),
       amount: Number(line.lineSell || 0),
+      inclusions: line.partnerId
+        ? (line.inclusions ?? []).map((item) => item.trim()).filter(Boolean)
+        : [],
     }));
     const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
     const discountAmount = Number(quote.totalDiscount || 0);

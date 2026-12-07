@@ -1495,7 +1495,7 @@ export function ProjectDetailPage() {
                         <span className="text-muted">Balance due</span>
                         <span className="font-semibold">{money(balance)}</span>
                       </div>
-                      <p className="pt-1 text-[11px] text-muted">
+                      <p className="pt-1 text-xs text-muted">
                         Contract amount the client owes — separate from job cost below.
                       </p>
                     </div>

@@ -145,3 +145,34 @@ export function outdoorEditorAmounts(line: PriceLine, amounts: ReturnType<typeof
     showSellFormula: sellQuantity > 0 && sellQuantity !== 1,
   }
 }
+
+/** Same quote rollup as the server preview: sell before discount, then tax on the discounted sell. */
+export function summarizeQuoteLines(lines: PriceLine[], taxPercent: number) {
+  let subtotal = 0
+  let totalDiscount = 0
+  let totalCost = 0
+  let sellAfterDiscount = 0
+  for (const line of lines) {
+    const amounts = quoteLineAmounts(line)
+    subtotal += amounts.sellBefore
+    totalDiscount += amounts.discount
+    totalCost += amounts.lineCost
+    sellAfterDiscount += amounts.lineSell
+  }
+  subtotal = roundMoney(subtotal)
+  totalDiscount = roundMoney(totalDiscount)
+  totalCost = roundMoney(totalCost)
+  sellAfterDiscount = roundMoney(sellAfterDiscount)
+  const taxAmount = roundMoney(sellAfterDiscount * (Math.max(0, taxPercent) / 100))
+  const totalMargin = roundMoney(sellAfterDiscount - totalCost)
+  return {
+    subtotal,
+    totalDiscount,
+    totalCost,
+    totalMargin,
+    taxAmount,
+    grandTotal: roundMoney(sellAfterDiscount + taxAmount),
+    averageMarginPercent: totalCost > 0 ? roundMoney((totalMargin / totalCost) * 100) : 0,
+    needsApproval: false,
+  }
+}

@@ -15,7 +15,7 @@ export function IconButton({
   return (
     <button
       className={cn(
-        'inline-flex size-8 cursor-pointer items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-55',
+        'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-55',
         tone === 'muted' &&
           'border-line bg-white text-muted backdrop-blur-md hover:border-ink/25 hover:bg-cream-100 hover:text-ink dark:border-white/15 dark:bg-white/5 dark:hover:border-white/30 dark:hover:bg-white/10',
         tone === 'danger' &&

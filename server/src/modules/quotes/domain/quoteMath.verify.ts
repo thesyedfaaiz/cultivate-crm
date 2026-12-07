@@ -2,6 +2,7 @@
  * Manual verification suite for quote calculations.
  * Run: npx tsx src/modules/quotes/domain/quoteMath.verify.ts
  */
+import { quoteLineUnitChoices, quoteLineUnitError } from '../../../shared/workCatalog.js';
 import { computeLine, computeQuoteTotals, type QuoteLineInput } from './quoteMath.js';
 
 const opts = { defaultOverheadPercent: 10, minMarginPercent: 20 };
@@ -724,6 +725,27 @@ section('15. Outdoor price bar: cost + labour is the profit base, and sell and p
   assert('partner profit is on that cost', nearly(partnerLine.sellBeforeDiscount, 2808), `got ${partnerLine.sellBeforeDiscount}`);
   assert('service unit cost is kept', nearly(partnerLine.unitCost, 80));
 
+  const scoped = computeLine(
+    {
+      kind: 'simple',
+      name: 'Pool',
+      unit: 'JOB',
+      quantity: 1,
+      unitCost: 1000,
+      partnerId: 'partner-1',
+      partnerRate: 8000,
+      marginMode: 'sell',
+      sellTotal: 9000,
+      inclusions: ['  Pool shell  ', '', 'Equipment'],
+    },
+    opts,
+  );
+  assert(
+    'included items are kept and blank rows drop',
+    scoped.inclusions.join('|') === 'Pool shell|Equipment',
+  );
+  assert('included items do not change the subcontractor price', nearly(scoped.lineCost, 8000));
+
   const partnerMaterial = computeLine(
     {
       kind: 'material',
@@ -853,6 +875,87 @@ section('9. Rounded pieces add up, and a half quantity still scales');
   assert('half a unit scales the material cost', nearly(half.lineCost, 0.44), `got ${half.lineCost}`);
   assert('half a unit scales the sell', nearly(half.sellBeforeDiscount, 0.62), `got ${half.sellBeforeDiscount}`);
   assert('half a unit sell divides back to the rate', nearly(half.unitSell, 1.24), `got ${half.unitSell}`);
+}
+
+section('10. Quote line units and a partner rate typed on the quote');
+{
+  const everyUnit = ['SF', 'LF', 'EA', 'CY', 'HR', 'LS', 'JOB'];
+  assert(
+    'a recipe line keeps its unit and can become a lump',
+    JSON.stringify(quoteLineUnitChoices({ workType: 'outdoor', kind: 'material', serviceUnit: 'SF' })) ===
+      JSON.stringify(['SF', 'LS', 'JOB']),
+  );
+  assert(
+    'a job recipe keeps JOB and can become LS',
+    JSON.stringify(quoteLineUnitChoices({ workType: 'outdoor', kind: 'material', serviceUnit: 'JOB' })) ===
+      JSON.stringify(['JOB', 'LS']),
+  );
+  assert(
+    'a catalog price with no recipe can use every unit',
+    JSON.stringify(quoteLineUnitChoices({ workType: 'outdoor', kind: 'simple', serviceUnit: 'SF' })) ===
+      JSON.stringify(everyUnit),
+  );
+  assert(
+    'a lump catalog price can move back to a measured unit',
+    JSON.stringify(quoteLineUnitChoices({ workType: 'outdoor', kind: 'simple', serviceUnit: 'JOB' })) ===
+      JSON.stringify(everyUnit),
+  );
+  assert(
+    'a custom line can use every unit',
+    JSON.stringify(quoteLineUnitChoices({ workType: 'outdoor', kind: 'custom' })) === JSON.stringify(everyUnit),
+  );
+  assert(
+    'construction has no unit choice',
+    quoteLineUnitChoices({ workType: 'construction', kind: 'custom' }) === null,
+  );
+  assert(
+    'inspection has no unit choice',
+    quoteLineUnitChoices({ workType: 'inspection', kind: 'simple', serviceUnit: 'LS' }) === null,
+  );
+  assert(
+    'a paver line cannot switch from SF to LF',
+    quoteLineUnitError('outdoor', { kind: 'material', unit: 'LF', quantity: 10 }, 'SF') !== null,
+  );
+  assert(
+    'LS drops a measured recipe',
+    quoteLineUnitError('outdoor', { kind: 'material', unit: 'LS', quantity: 1 }, 'SF') !== null,
+  );
+  assert(
+    'a job recipe stays on JOB',
+    quoteLineUnitError('outdoor', { kind: 'material', unit: 'JOB', quantity: 1 }, 'JOB') === null,
+  );
+  assert(
+    'LS is not a job recipe',
+    quoteLineUnitError('outdoor', { kind: 'material', unit: 'LS', quantity: 1 }, 'JOB') !== null,
+  );
+  assert(
+    'a price with no recipe can leave SF for LF',
+    quoteLineUnitError('outdoor', { kind: 'simple', unit: 'LF', quantity: 10 }, 'SF') === null,
+  );
+  assert(
+    'a lump price can become SF once the recipe is gone',
+    quoteLineUnitError('outdoor', { kind: 'simple', unit: 'SF', quantity: 1 }, 'JOB') === null,
+  );
+  assert(
+    'LS is allowed once the recipe is gone',
+    quoteLineUnitError('outdoor', { kind: 'simple', unit: 'LS', quantity: 1 }, 'SF') === null,
+  );
+  const edited = computeLine(
+    {
+      kind: 'simple',
+      name: 'Pavers',
+      unit: 'SF',
+      quantity: 2,
+      unitCost: 80,
+      partnerId: 'partner-1',
+      partnerRate: 12.5,
+      marginMode: 'margin_percent',
+      marginPercent: 0,
+    },
+    opts,
+  );
+  assert('the quote uses the typed partner rate', nearly(edited.lineCost, 25), `got ${edited.lineCost}`);
+  assert('the typed rate does not replace the service cost', nearly(edited.unitCost, 80));
 }
 
 // Summary

@@ -156,7 +156,7 @@ export class ClientService {
       ClientModel.find(filter)
         .populate('locationId', 'name code address')
         .populate('locationIds', 'name code address')
-        .sort({ createdAt: -1 })
+        .sort({ createdAt: -1, _id: -1 })
         .lean(),
       filter,
       paging,

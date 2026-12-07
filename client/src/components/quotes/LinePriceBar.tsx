@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react'
 import { DecimalInput, Field } from '../ui'
 
 const dollar = (
-  <span className="text-[13px] font-semibold text-forest-800 dark:text-forest-200">$</span>
+  <span className="text-sm font-semibold text-forest-800 dark:text-forest-200">$</span>
 )
 
 /** Outdoor line price: cost and labour build the total, and sell and profit drive each other. */
@@ -20,6 +21,7 @@ export function LinePriceBar({
   onLabour,
   onSell,
   onProfit,
+  afterLabour,
 }: {
   cost: number
   costReadOnly: boolean
@@ -35,6 +37,7 @@ export function LinePriceBar({
   onLabour: (value: number) => void
   onSell: (value: number) => void
   onProfit: (value: number) => void
+  afterLabour?: ReactNode
 }) {
   return (
     <>
@@ -61,6 +64,7 @@ export function LinePriceBar({
             onValueChange={onLabour}
           />
         </Field>
+        {afterLabour}
         <Field size="sm" label="Sell" htmlFor="draft-sell" hint={sellHint}>
           <DecimalInput
             leadingIcon={dollar}

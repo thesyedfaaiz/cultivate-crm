@@ -44,7 +44,7 @@ import { getErrorMessage } from '../../lib/api'
 import { newId } from '../../lib/id'
 import { stageTemplateError } from '../../lib/serviceProgress'
 import { serviceWorkTypes, isLumpSumWork, servicePriceError, type ProjectSubtypeId, type WorkTypeId } from '../../lib/workCatalog'
-import { MATERIAL_CATEGORIES, SERVICE_CATEGORIES } from '../../lib/catalogLabels'
+import { MATERIAL_CATEGORIES, SERVICE_CATEGORIES, materialPickerOption } from '../../lib/catalogLabels'
 import { catalogService, organizationService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
@@ -844,7 +844,7 @@ export function ServiceFormPage() {
                     searchPlaceholder="Search materials"
                     options={materials
                       .filter((item) => item.isActive || item._id === line.materialId)
-                      .map((item) => ({ value: item._id, label: item.name }))}
+                      .map((item) => materialPickerOption(item))}
                   />
                 </Field>
                 <Button

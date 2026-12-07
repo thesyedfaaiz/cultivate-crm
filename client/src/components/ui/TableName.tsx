@@ -91,10 +91,10 @@ export function TableName({
         {nameText !== null ? (
           <TrimmedDescription
             text={nameText}
-            className={cn('mt-0 flex-1 font-semibold text-ink', dense ? 'text-[13px]' : 'text-sm')}
+            className="mt-0 flex-1 text-sm font-semibold text-ink"
           />
         ) : (
-          <strong className={cn('min-w-0 truncate text-ink', dense ? 'text-[13px]' : 'text-sm')}>{name}</strong>
+          <strong className="min-w-0 truncate text-sm font-semibold text-ink">{name}</strong>
         )}
         {addon}
       </div>

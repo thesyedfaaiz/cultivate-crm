@@ -114,9 +114,9 @@ export function DataTable<T>({
             bodyScroll && 'min-h-0 flex-1 overflow-y-auto',
           )}
         >
-          <table className={compact ? 'text-[13px]' : 'text-sm'}>
+          <table className="text-sm">
             <thead>
-              <tr className="cultivate-table-head text-left text-white">
+              <tr className="cultivate-table-head text-left text-xs text-white">
                 {selectable ? (
                   <th className={cn('w-12', cellPad, fit && edgeStart)}>
                     <Toggle

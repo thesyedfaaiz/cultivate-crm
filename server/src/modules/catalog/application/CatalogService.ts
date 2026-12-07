@@ -184,7 +184,7 @@ export class CatalogService {
       .filter((item) => item.price === 'rate')
       .map((item) => item.id);
     const [page, active, simple, lump, recipe] = await Promise.all([
-      paginate(ServiceModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
+      paginate(ServiceModel.find(filter).sort({ createdAt: -1, _id: -1 }).lean(), filter, query),
       ServiceModel.countDocuments({ ...filter, isActive: { $ne: false } }),
       ServiceModel.countDocuments({ ...filter, pricingMode: 'simple', workType: { $in: rateTypes } }),
       ServiceModel.countDocuments({ ...filter, workType: { $in: lumpTypes } }),
@@ -490,7 +490,7 @@ export class CatalogService {
     if (query.category) filter.category = query.category;
     if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
     const [page, active] = await Promise.all([
-      paginate(MaterialModel.find(filter).sort({ createdAt: -1 }).lean(), filter, query),
+      paginate(MaterialModel.find(filter).sort({ createdAt: -1, _id: -1 }).lean(), filter, query),
       MaterialModel.countDocuments({ ...filter, isActive: { $ne: false } }),
     ]);
     return { ...page, counts: { active } };
@@ -680,7 +680,7 @@ export class CatalogService {
     if (query.locationId) filter.locationIds = toObjectId(query.locationId, 'locationId');
     const [page, active, withRates] = await Promise.all([
       paginate(
-        VendorModel.find(filter).populate('locationIds', 'name').sort({ createdAt: -1 }).lean(),
+        VendorModel.find(filter).populate('locationIds', 'name').sort({ createdAt: -1, _id: -1 }).lean(),
         filter,
         query,
       ),
@@ -816,7 +816,7 @@ export class CatalogService {
     if (query.role === 'subcontractor' || query.role === 'designer') filter.roles = query.role;
     const [page, active, withServices] = await Promise.all([
       paginate(
-        PartnerModel.find(filter).populate('locationIds', 'name').sort({ createdAt: -1 }).lean(),
+        PartnerModel.find(filter).populate('locationIds', 'name').sort({ createdAt: -1, _id: -1 }).lean(),
         filter,
         query,
       ),

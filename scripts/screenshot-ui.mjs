@@ -209,7 +209,7 @@ async function capture(theme) {
   await safe('vendor-rate-modal', async () => {
     await page.goto(base + '/app/vendors/ven-stone', { waitUntil: 'domcontentloaded' })
     await settle(page)
-    await openButton(page, 'Add rate')
+    await openButton(page, 'Add material')
     await shot(page, dir, 'vendor-add-rate-modal', false)
     await closeOverlay(page)
   })

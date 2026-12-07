@@ -421,7 +421,7 @@ export function PartnerFormPage() {
                   }
                 />
                 <Input
-                  leadingIcon={<span className="text-[13px] font-semibold">$</span>}
+                  leadingIcon={<span className="text-sm font-semibold">$</span>}
                   type="number"
                   min="0"
                   step="0.01"

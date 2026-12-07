@@ -41,7 +41,7 @@ export function Tabs({
             {item.icon}
             {item.label}
             {typeof item.count === 'number' ? (
-              <span className="rounded-full bg-white/45 px-1.5 py-0.5 text-[11px] backdrop-blur-sm dark:bg-white/10">
+              <span className="rounded-full bg-white/45 px-1.5 py-0.5 text-xs backdrop-blur-sm dark:bg-white/10">
                 {item.count}
               </span>
             ) : null}

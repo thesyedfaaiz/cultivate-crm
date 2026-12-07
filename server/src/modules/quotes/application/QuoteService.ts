@@ -9,6 +9,7 @@ import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { clientLocationIdList } from '../../clients/domain/clientLocations.js';
 import { LocationModel } from '../../organization/infrastructure/LocationModel.js';
 import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
+import { PartnerModel } from '../../catalog/infrastructure/PartnerModel.js';
 import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
 import { VendorModel } from '../../catalog/infrastructure/VendorModel.js';
 import {
@@ -26,7 +27,7 @@ import {
   WORK_TYPE_IDS,
   lineKindError,
   quoteLinePriceError,
-  serviceFitsWork,
+  quoteLineUnitError,
   servicePriceError,
   workSelectionError,
   type WorkTypeId,
@@ -80,6 +81,7 @@ const lineSchema = z.object({
   partnerName: z.string().max(160).optional(),
   partnerRate: z.number().min(0).optional(),
   partnerUnit: z.string().max(16).optional(),
+  inclusions: z.array(z.string().max(300)).max(40).optional(),
 });
 
 export const upsertQuoteSchema = z.object({
@@ -302,18 +304,40 @@ export class QuoteService {
         }).lean()
       : [];
     const byId = new Map(services.map((service) => [String(service._id), service]));
+    const partnerIds = [
+      ...new Set(lines.map((line) => line.partnerId).filter((id): id is string => Boolean(id))),
+    ];
+    const partners = partnerIds.length
+      ? await PartnerModel.find({
+          organizationId,
+          deletedAt: null,
+          _id: { $in: partnerIds.map((id) => toObjectId(id, 'partnerId')) },
+        })
+          .select('name roles isActive status')
+          .lean()
+      : [];
+    const partnersById = new Map(partners.map((partner) => [String(partner._id), partner]));
 
     return lines.map((line): QuoteLineInput => {
       const service = line.serviceId ? byId.get(line.serviceId) : undefined;
+      if ((line.kind === 'simple' || line.kind === 'material') && !line.serviceId) {
+        throw AppError.badRequest('Choose a service.');
+      }
       if (service) {
         const price = servicePriceError(service.workType, service.pricingMode, service.unit);
         if (price) throw AppError.badRequest(price);
       }
+      const unit = (line.unit || service?.unit || (line.kind === 'custom' ? 'LS' : '')).trim().toUpperCase();
+      const unitError = quoteLineUnitError(workType, { ...line, unit }, service?.unit);
+      if (unitError) throw AppError.badRequest(unitError);
+
+      const priced = this.withQuotePartner({ ...line, unit }, service, partnersById);
+
       if (line.kind === 'simple' && service) {
         return {
-          ...line,
+          ...priced,
           name: service.name,
-          unit: line.unit || service.unit,
+          unit,
           unitCost: line.unitCost ?? service.costPrice ?? 0,
           unitSell: line.unitSell ?? service.sellPrice ?? 0,
           description: line.description ?? service.description ?? undefined,
@@ -333,9 +357,9 @@ export class QuoteService {
                 rateSource: 'manual' as const,
               }));
         return {
-          ...line,
+          ...priced,
           name: service.name,
-          unit: line.unit || service.unit,
+          unit,
           description: line.description ?? service.description ?? undefined,
           overheadPercent: line.overheadPercent ?? defaultOverhead,
           labourCost: line.labourCost ?? service.costPrice ?? 0,
@@ -343,8 +367,48 @@ export class QuoteService {
           materials,
         };
       }
-      return line;
+      return { ...priced, unit };
     });
+  }
+
+  /**
+   * The quote keeps the rate the estimator typed. It does not write that rate
+   * back to the partner, and it does not replace it with the partner's saved rate.
+   */
+  private withQuotePartner(
+    line: z.infer<typeof lineSchema>,
+    service: { isDesign?: boolean | null } | undefined,
+    partnersById: Map<string, { name: string; roles?: string[] | null; isActive?: boolean | null; status?: string | null }>,
+  ): QuoteLineInput {
+    if (!line.partnerId) {
+      return {
+        ...line,
+        partnerId: undefined,
+        partnerName: undefined,
+        partnerRate: undefined,
+        partnerUnit: undefined,
+      };
+    }
+    const partner = partnersById.get(line.partnerId);
+    if (!partner || partner.isActive === false || partner.status === 'inactive') {
+      throw AppError.badRequest('That partner is not available on a quote.');
+    }
+    const needsDesigner = line.kind !== 'custom' && Boolean(service?.isDesign);
+    const allowed = service || line.kind === 'custom'
+      ? [needsDesigner ? 'designer' : 'subcontractor']
+      : ['designer', 'subcontractor'];
+    if (!(partner.roles ?? []).some((role) => allowed.includes(role))) {
+      throw AppError.badRequest(
+        needsDesigner ? 'Choose a designer for this service.' : 'Choose a subcontractor for this line.',
+      );
+    }
+    return {
+      ...line,
+      partnerId: line.partnerId,
+      partnerName: partner.name,
+      partnerRate: line.partnerRate ?? 0,
+      partnerUnit: line.unit,
+    };
   }
 
   /** One flat delivery charge per vendor, once on the line, whenever a material uses that vendor. */
@@ -513,6 +577,7 @@ export class QuoteService {
         lowMargin: line.lowMargin,
         clientLabel: line.clientLabel,
         clientScope: line.clientScope,
+        inclusions: line.inclusions,
       })),
       ...(extras.quoteNumber ? { quoteNumber: extras.quoteNumber } : {}),
     };

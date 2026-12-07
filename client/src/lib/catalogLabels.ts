@@ -92,3 +92,18 @@ export const PARTNER_SPECIALTIES = [
 export function catalogStatusLabel(status: string | undefined) {
   return CATALOG_STATUSES.find((item) => item.value === status)?.label ?? 'Active'
 }
+
+/** Name stays the choice. Category and catalog unit sit on the line under it and are searchable. */
+export function materialPickerOption(material: {
+  _id: string
+  name: string
+  category?: string | null
+  defaultUnit?: string | null
+}) {
+  const detail = [material.category?.trim(), material.defaultUnit?.trim()].filter(Boolean).join(' · ')
+  return {
+    value: material._id,
+    label: material.name,
+    description: detail,
+  }
+}

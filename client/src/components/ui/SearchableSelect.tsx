@@ -59,6 +59,7 @@ export function SearchableSelect({
   const listId = useId()
   const anchorRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -72,8 +73,7 @@ export function SearchableSelect({
       if (!needle) return true
       return (
         option.label.toLowerCase().includes(needle) ||
-        option.description?.toLowerCase().includes(needle) ||
-        option.value.toLowerCase().includes(needle)
+        option.description?.toLowerCase().includes(needle)
       )
     })
     if (!emptyLabel) return rows
@@ -141,9 +141,20 @@ export function SearchableSelect({
   }, [open])
 
   useEffect(() => {
+    if (!open || !listRef.current) return
+    listRef.current.scrollTop = 0
+  }, [open, query])
+
+  useEffect(() => {
     if (!open) return
-    const node = menuRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)
-    node?.scrollIntoView({ block: 'nearest' })
+    const list = listRef.current
+    if (!list) return
+    const node = list.querySelector<HTMLElement>(`[data-index="${active}"]`)
+    if (!node) return
+    const top = node.offsetTop
+    const bottom = top + node.offsetHeight
+    if (top < list.scrollTop) list.scrollTop = top
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
   }, [active, open])
 
   function choose(next: string) {
@@ -208,7 +219,12 @@ export function SearchableSelect({
             {variant === 'field' ? null : (
             <div className="border-b border-line p-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+                <Search
+                  className={cn(
+                    'pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 text-muted',
+                    metrics.iconLeft,
+                  )}
+                />
                 <input
                   ref={searchRef}
                   value={query}
@@ -220,12 +236,12 @@ export function SearchableSelect({
                   aria-label={searchPlaceholder}
                   aria-controls={listId}
                   aria-activedescendant={visible[active] ? `${listId}-${active}` : undefined}
-                  className="cultivate-field h-9 w-full rounded-[12px] pr-3 pl-9 text-sm"
+                  className={cn('cultivate-field w-full', metrics.frame, metrics.padLeft)}
                 />
               </div>
             </div>
             )}
-            <div className="max-h-60 overflow-auto py-1">
+            <div ref={listRef} className="max-h-60 overflow-auto py-1">
               {visible.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-muted">{emptyText}</p>
               ) : (

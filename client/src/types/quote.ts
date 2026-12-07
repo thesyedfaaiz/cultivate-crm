@@ -78,6 +78,8 @@ export interface QuoteLine {
   partnerName?: string
   partnerRate?: number
   partnerUnit?: string
+  /** Included work for a subcontractor line. Text only. Kept when the subcontractor is cleared. */
+  inclusions?: string[]
 }
 
 /** Profit % on cost (markup). Prefer live cost/sell so old quotes recover the real markup. */
@@ -305,6 +307,7 @@ export function emptyQuoteLine(kind: QuoteLineKind = 'simple'): QuoteLine {
     marginMode: usesExplicitSell ? 'sell' : 'margin_percent',
     marginPercentInput: usesExplicitSell ? undefined : 40,
     sellTotalInput: usesExplicitSell ? 0 : undefined,
+    inclusions: [],
   }
 }
 
@@ -358,6 +361,7 @@ export function toQuotePayload(quote: {
         serviceId: line.serviceId,
         name: line.name,
         description: line.description,
+        inclusions: (line.inclusions ?? []).map((item) => item.trim()).filter(Boolean),
         unit: line.unit,
         quantity: line.quantity,
         unitCost: line.unitCost,

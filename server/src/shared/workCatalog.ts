@@ -73,6 +73,54 @@ export function isLumpUnit(unit: string | undefined | null) {
   return value === 'LS' || value === 'JOB'
 }
 
+/** Units a quote line can use. Construction and inspection stay LS and do not offer this list. */
+export const QUOTE_LINE_UNITS = ['SF', 'LF', 'EA', 'CY', 'HR', 'LS', 'JOB'] as const
+
+/**
+ * Outdoor custom lines, and catalog lines that are only a price, can use any quote unit.
+ * A catalog line that still has a recipe keeps that service's unit. LS and JOB are the
+ * only other choices, because the recipe is written for one of the service's own unit.
+ * Lump-sum work types have no unit choice.
+ */
+export function quoteLineUnitChoices(input: {
+  workType: string | undefined
+  kind: string | undefined
+  serviceUnit?: string | null
+}): string[] | null {
+  if (isLumpSumWork(input.workType)) return null
+  if (input.kind !== 'material') return [...QUOTE_LINE_UNITS]
+  const own = input.serviceUnit?.trim().toUpperCase() ?? ''
+  if (!own) return ['LS', 'JOB']
+  const choices = [own]
+  if (own !== 'LS') choices.push('LS')
+  if (own !== 'JOB') choices.push('JOB')
+  return choices
+}
+
+/** Null when the line unit matches the work type and, outdoors, the service or custom rules. */
+export function quoteLineUnitError(
+  workType: string | undefined,
+  line: { kind?: string; unit?: string; quantity?: number },
+  serviceUnit?: string | null,
+) {
+  const lumpWork = quoteLinePriceError(workType, line)
+  if (lumpWork) return lumpWork
+  if (isLumpSumWork(workType)) return null
+  const choices = quoteLineUnitChoices({ workType, kind: line.kind, serviceUnit })
+  if (!choices) return null
+  const unit = line.unit?.trim().toUpperCase() ?? ''
+  if (!choices.includes(unit)) {
+    return line.kind === 'material'
+      ? 'This service keeps its own unit. LS and JOB are the only other choices.'
+      : 'Choose SF, LF, EA, CY, HR, LS, or JOB for this line.'
+  }
+  const own = serviceUnit?.trim().toUpperCase() ?? ''
+  if (line.kind === 'material' && isLumpUnit(unit) && unit !== own) {
+    return 'A lump sum line does not keep a material recipe.'
+  }
+  return null
+}
+
 export function allowedLineKinds(workType: WorkTypeId): string[] {
   if (!WORK_BY_ID.has(workType)) return []
   return isLumpSumWork(workType) ? ['simple', 'custom'] : ['simple', 'material', 'custom']

@@ -90,9 +90,9 @@ export function RecordSkeleton({
       ) : (
         <>
           <div className="flex flex-wrap gap-2" aria-hidden>
-            <Skeleton className="h-9 w-24 rounded-full" />
-            <Skeleton className="h-9 w-28 rounded-full" />
-            <Skeleton className="h-9 w-24 rounded-full" />
+            <Skeleton className="h-11 w-24 rounded-full" />
+            <Skeleton className="h-11 w-28 rounded-full" />
+            <Skeleton className="h-11 w-24 rounded-full" />
           </div>
           <PanelSkeleton lines={8} />
         </>

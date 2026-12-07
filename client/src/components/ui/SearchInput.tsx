@@ -15,7 +15,7 @@ export function SearchInput({
         {...props}
       />
       {shortcut ? (
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line bg-cream-200/80 px-1.5 py-0.5 text-[11px] font-medium text-muted dark:bg-white/5">
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line bg-cream-200/80 px-1.5 py-0.5 text-xs font-medium text-muted dark:bg-white/5">
           Ctrl + K
         </span>
       ) : null}
