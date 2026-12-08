@@ -226,7 +226,11 @@ export function CompanySettingsPage() {
       <form id="company-form" onSubmit={onSubmit}>
         <Stack className="gap-4">
           {error ? <Alert variant="error">{error}</Alert> : null}
-          {message ? <Alert variant="success">{message}</Alert> : null}
+          {message ? (
+            <Alert variant="success" onClose={() => setMessage('')}>
+              {message}
+            </Alert>
+          ) : null}
 
           <Tabs items={pageTabs} value={tab} onChange={setTab} />
 

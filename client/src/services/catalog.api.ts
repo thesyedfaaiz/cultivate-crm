@@ -1,7 +1,15 @@
 import type { MaterialRecord, PartnerRecord, ServiceRecord, VendorRecord } from '../types/catalog'
 import type { Page } from './pagination'
 import { get, patch, post, query } from './http'
-import type { CatalogService, MaterialPayload, PartnerPayload, ServicePayload, VendorPayload } from './catalog.types'
+import type {
+  CatalogService,
+  MaterialPayload,
+  PartnerPayload,
+  ServicePayload,
+  SuggestRecipeQuantitiesPayload,
+  SuggestRecipeQuantitiesResult,
+  VendorPayload,
+} from './catalog.types'
 
 export const catalogApi: CatalogService = {
   listServices(options = {}) {
@@ -15,6 +23,9 @@ export const catalogApi: CatalogService = {
   },
   updateService(serviceId: string, payload: ServicePayload) {
     return patch<ServiceRecord>(`/catalog/services/${serviceId}`, payload)
+  },
+  suggestRecipeQuantities(payload: SuggestRecipeQuantitiesPayload) {
+    return post<SuggestRecipeQuantitiesResult>('/catalog/services/recipe-quantities', payload)
   },
   listMaterials(options = {}) {
     return get<Page<MaterialRecord>>(`/catalog/materials${query(options)}`)

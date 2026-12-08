@@ -13,6 +13,7 @@ import {
   Percent,
   Plus,
   Ruler,
+  Sparkles,
   Tag,
   Trash2,
   Wrench,
@@ -156,6 +157,9 @@ export function ServiceFormPage() {
   const [lineError, setLineError] = useState('')
   const [creatingMaterial, setCreatingMaterial] = useState(false)
   const [materialBusy, setMaterialBusy] = useState(false)
+  const [suggesting, setSuggesting] = useState(false)
+  const [suggestError, setSuggestError] = useState('')
+  const [suggestNotice, setSuggestNotice] = useState('')
   const [materialDraft, setMaterialDraft] = useState({
     name: '',
     category: '',
@@ -440,6 +444,53 @@ export function ServiceFormPage() {
     }
   }
 
+  async function suggestQuantities() {
+    if (suggesting || saving) return
+    setSuggestError('')
+    setSuggestNotice('')
+    if (!form.name.trim()) {
+      setSuggestError('Enter a service name before suggesting a recipe.')
+      return
+    }
+    if (!form.category) {
+      setSuggestError('Choose a category before suggesting a recipe.')
+      return
+    }
+    const materialIds = form.recipe.map((row) => row.materialId).filter(Boolean)
+    if (materialIds.length === 0 || materialIds.length !== form.recipe.length) return
+    setSuggesting(true)
+    try {
+      const result = await catalogService.suggestRecipeQuantities({
+        serviceId,
+        name: form.name.trim(),
+        category: form.category,
+        workType: form.workType,
+        projectTypes: form.projectTypes,
+        unit: form.unit,
+        description: form.description.trim() || undefined,
+        materialIds,
+      })
+      const byId = new Map(result.quantities.map((row) => [row.materialId, row]))
+      setForm((current) => ({
+        ...current,
+        recipe: current.recipe.map((row) => {
+          const suggestion = byId.get(row.materialId)
+          if (!suggestion) return row
+          return {
+            ...row,
+            qtyPerUnit: String(suggestion.qtyPerUnit),
+            wastagePercent: String(suggestion.wastagePercent),
+          }
+        }),
+      }))
+      setSuggestNotice('Review the recipe, then save the service.')
+    } catch (err) {
+      setSuggestError(getErrorMessage(err))
+    } finally {
+      setSuggesting(false)
+    }
+  }
+
   const columns: Array<DataTableColumn<RecipeRow>> = [
     {
       id: 'material',
@@ -584,6 +635,8 @@ export function ServiceFormPage() {
   const selectedWork = serviceWorkTypes().find((item) => item.id === form.workType)
   const lumpService = selectedWork?.price === 'lump'
   const subtypeOptions = selectedWork?.projectTypes ?? []
+  const recipeMaterialsReady =
+    form.recipe.length > 0 && form.recipe.every((row) => Boolean(row.materialId))
 
   return (
     <Stack className="gap-5">
@@ -597,7 +650,7 @@ export function ServiceFormPage() {
             <Button type="button" variant="outline" disabled={saving} onClick={() => navigate('/app/services')}>
               Cancel
             </Button>
-            <Button type="submit" form="service-form" disabled={saving || !serviceDirty}>
+            <Button type="submit" form="service-form" disabled={saving || suggesting || !serviceDirty}>
               <Check className="size-4" />
               {saving ? 'Saving…' : 'Save service'}
             </Button>
@@ -752,10 +805,32 @@ export function ServiceFormPage() {
                   emptyIcon={<Package className="size-5" />}
                   emptyMessage="No materials yet. Add the materials this service uses."
                 />
-                <Button type="button" variant="ghost" onClick={() => openLine()}>
-                  <Plus className="size-4" />
-                  Add material
-                </Button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button type="button" variant="ghost" onClick={() => openLine()} disabled={suggesting}>
+                    <Plus className="size-4" />
+                    Add material
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={suggesting || saving || !recipeMaterialsReady}
+                    onClick={() => void suggestQuantities()}
+                  >
+                    <Sparkles className="size-4" />
+                    {suggesting ? 'Suggesting…' : 'Suggest recipe'}
+                  </Button>
+                </div>
+                {form.recipe.length > 0 && !recipeMaterialsReady ? (
+                  <p className="text-sm text-muted">
+                    Choose a catalog material on every row before suggesting a recipe.
+                  </p>
+                ) : null}
+                {suggestError ? <Alert variant="error">{suggestError}</Alert> : null}
+                {suggestNotice ? (
+                  <Alert variant="success" onClose={() => setSuggestNotice('')}>
+                    {suggestNotice}
+                  </Alert>
+                ) : null}
               </div>
             ) : null}
             <div className="space-y-3 sm:col-span-2 lg:col-span-4">
@@ -959,7 +1034,7 @@ export function ServiceFormPage() {
               </p>
             ) : null}
             {creatingMaterial ? (
-              <Alert variant="info">
+              <Alert variant="info" persistent>
                 Unit and cost are set above when you create the material. Here you only set how much this
                 service uses.
               </Alert>

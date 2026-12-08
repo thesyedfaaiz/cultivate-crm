@@ -114,9 +114,9 @@ export function Modal({
             <X className="size-4" />
           </IconButton>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 [contain:paint]">{children}</div>
         {footer ? (
-          <div className="cultivate-actions cultivate-actions-end bg-white/20 px-5 py-4 backdrop-blur-md dark:bg-white/[0.04]">
+          <div className="cultivate-actions cultivate-actions-end relative z-10 shrink-0 border-t border-line bg-[var(--glass-fill-strong)] px-5 py-4">
             {footer}
           </div>
         ) : null}

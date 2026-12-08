@@ -8,6 +8,8 @@ import type {
   QuotePayload,
   QuoteSendResult,
   QuotesService,
+  SuggestQuoteServicesPayload,
+  SuggestQuoteServicesResult,
 } from './quotes.types'
 
 export const quotesApi: QuotesService = {
@@ -22,6 +24,9 @@ export const quotesApi: QuotesService = {
   },
   preview(payload: QuotePayload) {
     return post<QuotePreview>('/quotes/preview', payload)
+  },
+  suggestScopeServices(payload: SuggestQuoteServicesPayload) {
+    return post<SuggestQuoteServicesResult>('/quotes/scope-services', payload)
   },
   create(payload: QuotePayload) {
     return post<QuoteRecord>('/quotes', payload)

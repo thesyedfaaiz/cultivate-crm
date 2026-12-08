@@ -5,6 +5,7 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'RATE_LIMITED'
+  | 'UNAVAILABLE'
   | 'INTERNAL_ERROR';
 
 export class AppError extends Error {
@@ -39,6 +40,14 @@ export class AppError extends Error {
 
   static conflict(message: string, details?: unknown) {
     return new AppError(message, 409, 'CONFLICT', details);
+  }
+
+  static rateLimited(message = 'Too many requests') {
+    return new AppError(message, 429, 'RATE_LIMITED');
+  }
+
+  static unavailable(message = 'This service is unavailable') {
+    return new AppError(message, 503, 'UNAVAILABLE');
   }
 
   static internal(message = 'Unexpected server error') {

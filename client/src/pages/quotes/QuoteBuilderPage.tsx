@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   AlertTriangle,
@@ -19,6 +19,7 @@ import {
   Ruler,
   Save,
   Send,
+  Sparkles,
   Tag,
   Trash2,
   User,
@@ -29,12 +30,14 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   DecimalInput,
   DisabledHint,
   Field,
   IconButton,
   Input,
+  Modal,
   MultiSelect,
   PageHeader,
   Panel,
@@ -121,6 +124,14 @@ import {
 } from '../../types/quote'
 
 type BuilderLine = QuoteLine & { key: string }
+
+interface ScopeProposalRow {
+  serviceId: string
+  name: string
+  unit: string
+  pricingMode: 'simple' | 'material'
+  quantityText: string
+}
 
 function partnerRateLabel(rate: number, unit: string | undefined) {
   if (isLumpUnit(unit)) return `${money(rate)} lump`
@@ -402,6 +413,14 @@ export function QuoteBuilderPage() {
   const [notes, setNotes] = useState('')
   const [terms, setTerms] = useState('Net 30')
   const [lines, setLines] = useState<BuilderLine[]>([])
+  const [scopeNote, setScopeNote] = useState('')
+  const [scopeBusy, setScopeBusy] = useState(false)
+  const [scopeError, setScopeError] = useState('')
+  const [scopeNotice, setScopeNotice] = useState('')
+  const [scopeProposal, setScopeProposal] = useState<ScopeProposalRow[] | null>(null)
+  const [scopeUnmatched, setScopeUnmatched] = useState<string[]>([])
+  const [scopeReplaceOpen, setScopeReplaceOpen] = useState(false)
+  const [scopeReplacesLines, setScopeReplacesLines] = useState(false)
   const [preview, setPreview] = useState<QuotePreview | null>(null)
   const [previewing, setPreviewing] = useState(false)
   const [previewFailed, setPreviewFailed] = useState(false)
@@ -769,6 +788,12 @@ export function QuoteBuilderPage() {
     setPendingMaterials([])
   }
 
+  useEffect(() => {
+    setScopeProposal(null)
+    setScopeUnmatched([])
+    setScopeReplacesLines(false)
+  }, [workType, projectTypes])
+
   function openEditLine(line: BuilderLine) {
     setPendingLine(null)
     setEditingKey(line.key)
@@ -860,6 +885,156 @@ export function QuoteBuilderPage() {
     if (isLumpUnit(service.unit) || isLumpSumWork(workType)) setQuantityText('1')
   }
 
+  function pricedBuilderLine(source: BuilderLine, key: string): BuilderLine {
+    const pricedDraft = withVendorFreight(source, vendors)
+    const amounts = quoteLineAmounts(pricedDraft)
+    const profitDriver = amounts.marginMode === 'margin_percent'
+    const preDiscountUnitSell =
+      source.quantity > 0 ? roundMoney(amounts.sellBefore / source.quantity) : amounts.sellBefore
+    const nextLine: BuilderLine = {
+      ...pricedDraft,
+      materials: pricedDraft.materials ?? [],
+      extras: (pricedDraft.extras ?? []).filter(
+        (item) => item.source === 'freight' || item.label.trim(),
+      ),
+      marginMode: amounts.marginMode === 'margin_amount' ? 'sell' : amounts.marginMode,
+      marginPercentInput: profitDriver ? amounts.profit : undefined,
+      targetMarkupPercent: profitDriver ? amounts.profit : undefined,
+      sellTotalInput: amounts.sellBefore,
+      sellBeforeDiscount: amounts.sellBefore,
+      unitSell: preDiscountUnitSell,
+      materialsCost: amounts.materialsCost,
+      labourCost: amounts.labourCost,
+      extrasTotal: amounts.extrasTotal,
+      overheadAmount: amounts.overheadAmount,
+      lineCost: amounts.lineCost,
+      lineSell: amounts.lineSell,
+      discountAmount: amounts.discount,
+      key,
+    }
+    if (nextLine.lineSell > 0 || nextLine.lineCost > 0) {
+      nextLine.marginAmount = Number((nextLine.lineSell - nextLine.lineCost).toFixed(2))
+      nextLine.marginPercent = profitOnCostPercent(nextLine.lineCost, nextLine.lineSell)
+      nextLine.marginOnSellPercent = marginOnSellPercent(nextLine.lineCost, nextLine.lineSell)
+    }
+    return nextLine
+  }
+
+  function lineFromCatalogService(service: ServiceRecord, quantity: number | null): BuilderLine {
+    const created = createBuilderLine(service.pricingMode === 'material' ? 'material' : 'simple')
+    const measured = !isLumpUnit(service.unit) && !isLumpSumWork(workType)
+    const qty = measured && quantity && quantity > 0 ? quantity : created.quantity
+    const filled = applyServiceToLine({ ...created, quantity: qty }, service, settings?.overheadPercent ?? 10)
+    if (filled.marginMode === 'margin_percent') {
+      filled.targetMarkupPercent = filled.marginPercentInput ?? filled.targetMarkupPercent
+    }
+    const source = isLumpSumWork(workType) ? lumpLine(filled) : lockLumpLine(filled)
+    return pricedBuilderLine(source, source.key)
+  }
+
+  function requestScopeServices() {
+    if (scopeBusy || !scopeNote.trim()) return
+    if (lines.length > 0 || pendingLine) {
+      setScopeReplaceOpen(true)
+      return
+    }
+    setScopeReplacesLines(false)
+    void findScopeServices(false)
+  }
+
+  async function findScopeServices(replace: boolean) {
+    const scope = scopeNote.trim()
+    if (!scope || scopeBusy) return
+    setScopeError('')
+    setScopeNotice('')
+    setScopeProposal(null)
+    setScopeUnmatched([])
+    setScopeReplacesLines(replace)
+    setScopeBusy(true)
+    try {
+      const excludeServiceIds = replace
+        ? []
+        : lines.map((line) => line.serviceId).filter((id): id is string => Boolean(id))
+      if (!replace && pendingLine?.serviceId) excludeServiceIds.push(pendingLine.serviceId)
+      const result = await quotesService.suggestScopeServices({
+        scope,
+        workType,
+        projectTypes,
+        excludeServiceIds,
+      })
+      const rows = result.services.flatMap((row) => {
+        const service = services.find((item) => item._id === row.serviceId)
+        if (!service || !serviceFitsWork(service, workType, projectTypes)) return []
+        return [
+          {
+            serviceId: service._id,
+            name: service.name,
+            unit: service.unit,
+            pricingMode: service.pricingMode,
+            quantityText:
+              isLumpUnit(service.unit) || !row.quantity || row.quantity <= 0 ? '1' : String(row.quantity),
+          },
+        ]
+      })
+      setScopeUnmatched(result.unmatched)
+      if (rows.length === 0 && result.unmatched.length === 0) {
+        setScopeReplacesLines(false)
+        setScopeError('No catalog service matches that scope.')
+        return
+      }
+      setScopeProposal(rows)
+    } catch (err) {
+      setScopeReplacesLines(false)
+      setScopeError(getErrorMessage(err))
+    } finally {
+      setScopeBusy(false)
+    }
+  }
+
+  function dismissScopeProposal() {
+    setScopeProposal(null)
+    setScopeUnmatched([])
+    setScopeReplacesLines(false)
+  }
+
+  function addScopeServices() {
+    if (!scopeProposal?.length) return
+    const replacing = scopeReplacesLines
+    const existing = replacing
+      ? new Set<string>()
+      : new Set(lines.map((line) => line.serviceId).filter(Boolean))
+    const added: BuilderLine[] = []
+    for (const row of scopeProposal) {
+      if (existing.has(row.serviceId)) continue
+      const service = services.find((item) => item._id === row.serviceId)
+      if (!service || !serviceFitsWork(service, workType, projectTypes)) continue
+      const parsed = Number(row.quantityText)
+      const quantity = Number.isFinite(parsed) && parsed > 0 ? parsed : null
+      added.push(lineFromCatalogService(service, isLumpUnit(service.unit) ? null : quantity))
+      existing.add(service._id)
+    }
+    if (added.length === 0) {
+      setScopeError(
+        replacing ? 'No catalog service matches that scope.' : 'Those services are already on the quote.',
+      )
+      return
+    }
+    if (replacing) {
+      closeLineModal()
+      setLines(added)
+    } else {
+      setLines((current) => [...current, ...added])
+    }
+    setScopeProposal(null)
+    setScopeUnmatched([])
+    setScopeReplacesLines(false)
+    setScopeNotice(
+      replacing
+        ? `Replaced the service lines with ${added.length} ${added.length === 1 ? 'service' : 'services'}. Review the lines, then save the quote.`
+        : `Added ${added.length} ${added.length === 1 ? 'service' : 'services'}. Review the lines, then save the quote.`,
+    )
+  }
+
   function saveLineModal() {
     const source = isLumpSumWork(workType) ? lumpLine(draftLine) : lockLumpLine(draftLine)
     const priceError = quoteLinePriceError(workType, source)
@@ -894,38 +1069,7 @@ export function QuoteBuilderPage() {
       return
     }
     const named = { ...source, name }
-
-    const pricedDraft = withVendorFreight(named, vendors)
-    const amounts = quoteLineAmounts(pricedDraft)
-    const profitDriver = amounts.marginMode === 'margin_percent'
-    const preDiscountUnitSell =
-      source.quantity > 0 ? roundMoney(amounts.sellBefore / source.quantity) : amounts.sellBefore
-    const nextLine: BuilderLine = {
-      ...pricedDraft,
-      materials: pricedDraft.materials ?? [],
-      extras: (pricedDraft.extras ?? []).filter(
-        (item) => item.source === 'freight' || item.label.trim(),
-      ),
-      marginMode: amounts.marginMode === 'margin_amount' ? 'sell' : amounts.marginMode,
-      marginPercentInput: profitDriver ? amounts.profit : undefined,
-      targetMarkupPercent: profitDriver ? amounts.profit : undefined,
-      sellTotalInput: amounts.sellBefore,
-      sellBeforeDiscount: amounts.sellBefore,
-      unitSell: preDiscountUnitSell,
-      materialsCost: amounts.materialsCost,
-      labourCost: amounts.labourCost,
-      extrasTotal: amounts.extrasTotal,
-      overheadAmount: amounts.overheadAmount,
-      lineCost: amounts.lineCost,
-      lineSell: amounts.lineSell,
-      discountAmount: amounts.discount,
-      key: editingKey || source.key || newLineKey(),
-    }
-    if (nextLine.lineSell > 0 || nextLine.lineCost > 0) {
-      nextLine.marginAmount = Number((nextLine.lineSell - nextLine.lineCost).toFixed(2))
-      nextLine.marginPercent = profitOnCostPercent(nextLine.lineCost, nextLine.lineSell)
-      nextLine.marginOnSellPercent = marginOnSellPercent(nextLine.lineCost, nextLine.lineSell)
-    }
+    const nextLine = pricedBuilderLine(named, editingKey || source.key || newLineKey())
 
     if (editingKey) {
       setLines((current) =>
@@ -1076,6 +1220,28 @@ export function QuoteBuilderPage() {
   const isLocked = status === 'accepted' || status === 'declined'
   const awaitingApproval = needsApproval && status === 'pending_approval'
   const fieldsDisabled = isLocked || (isEdit ? !canUpdate : !canCreate)
+  useLayoutEffect(() => {
+    const element = document.getElementById('quote-scope')
+    if (!(element instanceof HTMLTextAreaElement)) return
+    const fit = () => {
+      if (!element.value) {
+        element.style.height = ''
+        element.style.overflowY = 'hidden'
+        return
+      }
+      const placeholder = element.placeholder
+      element.placeholder = ''
+      element.style.height = '0px'
+      const next = element.scrollHeight
+      const max = 160
+      element.style.height = `${Math.min(next, max)}px`
+      element.style.overflowY = next > max ? 'auto' : 'hidden'
+      element.placeholder = placeholder
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [scopeNote, fieldsDisabled])
   const formReady = Boolean(clientId && locationId && title.trim() && lines.length > 0)
   const selectedClient = clients.find((item) => item._id === clientId)
   const clientHasEmail = Boolean(selectedClient?.email?.trim())
@@ -1352,6 +1518,7 @@ export function QuoteBuilderPage() {
           onPointerDown={(event) => event.stopPropagation()}
         >
           <IconButton
+            className="size-7"
             aria-label="Remove line"
             tone="danger"
             disabled={fieldsDisabled || busy}
@@ -1445,6 +1612,67 @@ export function QuoteBuilderPage() {
     draftLine.extras.filter((item) => item.source !== 'freight').length +
     withVendorFreight(draftLine, vendors).extras.filter((item) => item.source === 'freight')
       .length
+  const scopeColumns: Array<DataTableColumn<ScopeProposalRow>> = [
+    {
+      id: 'name',
+      header: 'Service',
+      className: 'min-w-0',
+      cell: (row) => (
+        <TableName
+          dense
+          name={row.name}
+          description={row.pricingMode === 'material' ? `Material recipe · ${row.unit}` : `Simple rate · ${row.unit}`}
+        />
+      ),
+    },
+    {
+      id: 'qty',
+      header: 'Quantity',
+      className: 'w-32',
+      cell: (row) => (
+        <Input
+          aria-label={`Quantity for ${row.name}`}
+          type="number"
+          min="0"
+          step="0.01"
+          size="xs"
+          disabled={isLumpUnit(row.unit)}
+          value={row.quantityText}
+          className="text-right tabular-nums"
+          onChange={(event) => {
+            const quantityText = event.target.value
+            setScopeProposal((current) =>
+              current?.map((item) =>
+                item.serviceId === row.serviceId ? { ...item, quantityText } : item,
+              ) ?? null,
+            )
+          }}
+        />
+      ),
+    },
+    {
+      id: 'actions',
+      header: '',
+      className: 'w-12',
+      cell: (row) => (
+        <div className="flex justify-end">
+          <IconButton
+            className="size-7"
+            aria-label={`Remove ${row.name}`}
+            tone="danger"
+            onClick={() =>
+              setScopeProposal(
+                (current) => current?.filter((item) => item.serviceId !== row.serviceId) ?? null,
+              )
+            }
+          >
+            <X className="size-3.5" />
+          </IconButton>
+        </div>
+      ),
+    },
+  ]
+
   const lineDrawerTabs = [
     { id: 'details', label: 'Details' },
     {
@@ -1484,12 +1712,12 @@ export function QuoteBuilderPage() {
                   <DisabledHint reason={busy ? null : previewReason}>
                     <Button
                       type="button"
-                      size="md"
+                      size="xs"
                       variant="outline"
                       disabled={busy || Boolean(previewReason)}
                       onClick={() => void openPreview()}
                     >
-                      <Eye className="size-4" />
+                      <Eye className="size-3.5" />
                       Preview
                     </Button>
                   </DisabledHint>
@@ -1497,12 +1725,12 @@ export function QuoteBuilderPage() {
                     <DisabledHint reason={busy ? null : sendReason}>
                       <Button
                         type="button"
-                        size="md"
+                        size="xs"
                         variant="secondary"
                         disabled={busy || Boolean(sendReason)}
                         onClick={() => void markSent()}
                       >
-                        <Send className="size-4" />
+                        <Send className="size-3.5" />
                         {sending ? 'Sending…' : status === 'sent' ? 'Resend to client' : 'Send to client'}
                       </Button>
                     </DisabledHint>
@@ -1511,12 +1739,12 @@ export function QuoteBuilderPage() {
                     <DisabledHint reason={busy ? null : convertReason}>
                       <Button
                         type="button"
-                        size="md"
+                        size="xs"
                         variant="secondary"
                         disabled={busy || Boolean(convertReason)}
                         onClick={() => void convertToContract()}
                       >
-                        <FileSignature className="size-4" />
+                        <FileSignature className="size-3.5" />
                         {linkedContractId ? 'View contract' : 'Convert to contract'}
                       </Button>
                     </DisabledHint>
@@ -1525,11 +1753,11 @@ export function QuoteBuilderPage() {
                     <DisabledHint reason={busy ? null : saveReason}>
                       <Button
                         type="submit"
-                        size="md"
+                        size="xs"
                         disabled={busy || fieldsDisabled || !quoteDirty}
                         variant={status === 'pending_approval' ? 'secondary' : 'primary'}
                       >
-                        <Save className="size-4" />
+                        <Save className="size-3.5" />
                         {saving
                           ? 'Saving…'
                           : quoteDirty &&
@@ -1546,7 +1774,7 @@ export function QuoteBuilderPage() {
             />
 
           {isLocked ? (
-            <Alert variant="info">
+            <Alert variant="info" persistent>
               This quote is {quoteStatusLabel(status).toLowerCase()}. It is read-only. Use Preview to open the client document
               {linkedContractId
                 ? ', or View contract to open the linked contract.'
@@ -1555,16 +1783,20 @@ export function QuoteBuilderPage() {
                   : '.'}
             </Alert>
           ) : null}
-          {notice ? <Alert variant="success">{notice}</Alert> : null}
+          {notice ? (
+            <Alert variant="success" onClose={() => setNotice('')}>
+              {notice}
+            </Alert>
+          ) : null}
           {error ? <Alert variant="error">{error}</Alert> : null}
 
           <div className="grid w-full min-w-0 grid-cols-1 items-start gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_18rem] xl:grid-rows-[minmax(0,1fr)] xl:overflow-hidden">
           <div className="flex min-w-0 flex-col gap-2 xl:h-full xl:min-h-0">
           <Panel className="min-w-0 shrink-0 p-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <Field size="sm" label="Client" htmlFor="quote-client" requiredMark>
+              <Field size="xs" label="Client" htmlFor="quote-client" requiredMark>
                 <Select
-                  leadingIcon={<User className="size-4" />}
+                  leadingIcon={<User className="size-3.5" />}
                   id="quote-client"
                   required
                   disabled={fieldsDisabled}
@@ -1593,9 +1825,9 @@ export function QuoteBuilderPage() {
                   ))}
                 </Select>
               </Field>
-              <Field size="sm" label="Assigned Branch" htmlFor="quote-location" requiredMark>
+              <Field size="xs" label="Assigned Branch" htmlFor="quote-location" requiredMark>
                 <Select
-                  leadingIcon={<MapPin className="size-4" />}
+                  leadingIcon={<MapPin className="size-3.5" />}
                   id="quote-location"
                   required
                   disabled={fieldsDisabled}
@@ -1609,9 +1841,9 @@ export function QuoteBuilderPage() {
                   ))}
                 </Select>
               </Field>
-              <Field size="sm" label="Work type" htmlFor="quote-work-type">
+              <Field size="xs" label="Work type" htmlFor="quote-work-type">
                 <Select
-                  leadingIcon={<HardHat className="size-4" />}
+                  leadingIcon={<HardHat className="size-3.5" />}
                   id="quote-work-type"
                   disabled={fieldsDisabled}
                   value={workType}
@@ -1625,7 +1857,7 @@ export function QuoteBuilderPage() {
                 </Select>
               </Field>
               {subtypeOptions.length > 0 ? (
-                <Field size="sm" label="Project types" htmlFor="quote-project-types">
+                <Field size="xs" label="Project types" htmlFor="quote-project-types">
                   <MultiSelect
                     id="quote-project-types"
                     value={projectTypes}
@@ -1640,9 +1872,9 @@ export function QuoteBuilderPage() {
                   />
                 </Field>
               ) : null}
-              <Field size="sm" label="Quote date" htmlFor="quote-date">
+              <Field size="xs" label="Quote date" htmlFor="quote-date">
                 <Input
-                  leadingIcon={<Calendar className="size-4" />}
+                  leadingIcon={<Calendar className="size-3.5" />}
                   id="quote-date"
                   type="date"
                   disabled={fieldsDisabled}
@@ -1650,9 +1882,9 @@ export function QuoteBuilderPage() {
                   onChange={(event) => setQuoteDate(event.target.value)}
                 />
               </Field>
-              <Field size="sm" label="Valid until" htmlFor="quote-valid">
+              <Field size="xs" label="Valid until" htmlFor="quote-valid">
                 <Input
-                  leadingIcon={<Calendar className="size-4" />}
+                  leadingIcon={<Calendar className="size-3.5" />}
                   id="quote-valid"
                   type="date"
                   disabled={fieldsDisabled}
@@ -1661,14 +1893,14 @@ export function QuoteBuilderPage() {
                 />
               </Field>
               <Field
-                size="sm"
+                size="xs"
                 className="sm:col-span-2 lg:col-span-2"
                 label="Project / quote name"
                 htmlFor="quote-title"
                 requiredMark
               >
                 <Input
-                  leadingIcon={<FileText className="size-4" />}
+                  leadingIcon={<FileText className="size-3.5" />}
                   id="quote-title"
                   required
                   disabled={fieldsDisabled}
@@ -1677,18 +1909,53 @@ export function QuoteBuilderPage() {
                   placeholder="Smith Residence — Backyard Renovation"
                 />
               </Field>
+              {!fieldsDisabled ? (
+                <div className="flex items-start gap-2 sm:col-span-2 lg:col-span-4">
+                  <Field size="xs" className="min-w-0 flex-1" label="Job scope" htmlFor="quote-scope">
+                    <Textarea
+                      id="quote-scope"
+                      rows={1}
+                      value={scopeNote}
+                      disabled={scopeBusy}
+                      placeholder="400 SF Holland paver patio with polymeric sand, plus irrigation startup"
+                      className="h-7 min-h-7 resize-none overflow-hidden py-1 leading-4"
+                      onChange={(event) => setScopeNote(event.target.value)}
+                    />
+                  </Field>
+                  <Button
+                    type="button"
+                    size="xs"
+                    className="mt-[19px] h-7 shrink-0"
+                    disabled={scopeBusy || busy || !scopeNote.trim()}
+                    onClick={requestScopeServices}
+                  >
+                    <Sparkles className="size-3.5" />
+                    {scopeBusy ? 'Finding…' : 'Find services'}
+                  </Button>
+                </div>
+              ) : null}
             </div>
+            {!fieldsDisabled && !scopeProposal && (scopeError || scopeNotice) ? (
+              <div className="mt-2 space-y-2">
+                {scopeError ? <Alert variant="error">{scopeError}</Alert> : null}
+                {scopeNotice ? (
+                  <Alert variant="success" onClose={() => setScopeNotice('')}>
+                    {scopeNotice}
+                  </Alert>
+                ) : null}
+              </div>
+            ) : null}
           </Panel>
 
           <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
             <div className="cultivate-bar shrink-0">
-              <strong className="text-sm font-bold">Service lines</strong>
+              <strong className="text-xs font-bold">Service lines</strong>
               {!fieldsDisabled ? (
                 <div className="cultivate-actions">
                   <SearchableSelect
                     id="quote-add-service"
                     variant="field"
-                    size="sm"
+                    size="xs"
                     className="w-56 sm:w-64"
                     value=""
                     disabled={busy}
@@ -1699,11 +1966,11 @@ export function QuoteBuilderPage() {
                   />
                   <Button
                     type="button"
-                    size="sm"
+                    size="xs"
                     variant="ghost"
                     disabled={busy}
                     onClick={() => openAddLine('custom')}
-                    icon={<Plus className="size-4" />}
+                    icon={<Plus className="size-3.5" />}
                   >
                     Custom service
                   </Button>
@@ -1737,18 +2004,18 @@ export function QuoteBuilderPage() {
           </div>
           </div>
 
-          <div className="min-h-0 xl:h-full xl:overflow-y-auto">
-            <Panel className="h-fit min-w-0 p-4" aria-busy={previewing || summaryLoading}>
+          <div className="flex min-h-0 flex-col gap-3 xl:h-full xl:overflow-y-auto">
+            <Panel className="h-fit min-w-0 shrink-0 p-3" aria-busy={previewing || summaryLoading}>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold">Quote summary</h3>
-                {previewing || summaryLoading ? <Spinner className="size-4" /> : null}
+                <h3 className="text-sm font-bold">Quote summary</h3>
+                {previewing || summaryLoading ? <Spinner className="size-3.5" /> : null}
               </div>
               {previewFailed ? (
-                <p className="mt-3 text-sm font-medium text-danger" role="alert">
+                <p className="mt-2 text-xs font-medium text-danger" role="alert">
                   The quote total could not be calculated.
                 </p>
               ) : null}
-              <dl className="mt-3 space-y-2.5 text-sm">
+              <dl className="mt-2 space-y-1.5 text-xs">
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-muted">Subtotal</dt>
                   <dd className="font-semibold tabular-nums">
@@ -1792,7 +2059,7 @@ export function QuoteBuilderPage() {
                     {summaryLoading ? <span className="inline-block h-4 w-16 animate-pulse rounded-md bg-forest-500/15" /> : summaryText(estimatedCost)}
                   </dd>
                 </div>
-                <div className="rounded-xl bg-[#e7f6ea] px-3 py-2.5 dark:bg-forest-500/15">
+                <div className="rounded-xl bg-[#e7f6ea] px-2.5 py-1.5 dark:bg-forest-500/15">
                   <div className="flex items-start justify-between gap-3">
                     <dt>
                       <span className="font-medium text-forest-800 dark:text-forest-200">
@@ -1806,7 +2073,7 @@ export function QuoteBuilderPage() {
                         </span>
                       )}
                     </dt>
-                    <dd className="text-lg font-bold text-[#128a22] tabular-nums dark:text-forest-300">
+                    <dd className="text-base font-bold text-[#128a22] tabular-nums dark:text-forest-300">
                       {summaryLoading ? (
                         <span className="inline-block h-6 w-14 animate-pulse rounded-md bg-forest-700/15" />
                       ) : previewFailed ? (
@@ -1938,8 +2205,8 @@ export function QuoteBuilderPage() {
                   />
                 </div>
                 <div className="flex items-baseline justify-between gap-3 pt-1">
-                  <dt className="text-base font-semibold">Total</dt>
-                  <dd className="text-xl font-extrabold text-[#128a22] tabular-nums dark:text-forest-300">
+                  <dt className="text-sm font-semibold">Total</dt>
+                  <dd className="text-lg font-extrabold text-[#128a22] tabular-nums dark:text-forest-300">
                     {summaryLoading ? (
                       <span className="inline-block h-7 w-20 animate-pulse rounded-md bg-[#128a22]/15" />
                     ) : (
@@ -1952,42 +2219,119 @@ export function QuoteBuilderPage() {
               <DisabledHint reason={busy ? null : previewReason} className="w-full">
                 <Button
                   type="button"
-                  size="md"
+                  size="xs"
                   className="w-full"
                   disabled={busy || Boolean(previewReason)}
                   onClick={() => void openPreview()}
                 >
-                  <Eye className="size-4" />
+                  <Eye className="size-3.5" />
                   Preview
                 </Button>
               </DisabledHint>
               </div>
             </Panel>
+            <div className="grid shrink-0 grid-cols-1 gap-2">
+              <Field size="xs" label="Notes" htmlFor="quote-notes">
+                <Textarea
+                  leadingIcon={<FileText className="size-3.5" />}
+                  id="quote-notes"
+                  disabled={fieldsDisabled}
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </Field>
+              <Field size="xs" label="Terms & conditions" htmlFor="quote-terms">
+                <Textarea
+                  leadingIcon={<FileText className="size-3.5" />}
+                  id="quote-terms"
+                  disabled={fieldsDisabled}
+                  value={terms}
+                  onChange={(event) => setTerms(event.target.value)}
+                />
+              </Field>
+            </div>
           </div>
-          </div>
-
-          <div className="grid w-full min-w-0 shrink-0 grid-cols-1 gap-3 md:grid-cols-2">
-            <Field size="sm" label="Notes" htmlFor="quote-notes">
-              <Textarea
-                leadingIcon={<FileText className="size-4" />}
-                id="quote-notes"
-                disabled={fieldsDisabled}
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-              />
-            </Field>
-            <Field size="sm" label="Terms & conditions" htmlFor="quote-terms">
-              <Textarea
-                leadingIcon={<FileText className="size-4" />}
-                id="quote-terms"
-                disabled={fieldsDisabled}
-                value={terms}
-                onChange={(event) => setTerms(event.target.value)}
-              />
-            </Field>
           </div>
         </Stack>
       </form>
+      <ConfirmDialog
+        open={scopeReplaceOpen}
+        onClose={() => setScopeReplaceOpen(false)}
+        onConfirm={() => {
+          setScopeReplaceOpen(false)
+          void findScopeServices(true)
+        }}
+        title="Replace the service lines?"
+        description="This scope builds a new list and replaces every service line on the quote."
+        confirmLabel="Replace lines"
+        tone="danger"
+      />
+      <Modal
+        open={scopeProposal !== null}
+        onClose={dismissScopeProposal}
+        size="lg"
+        icon={<Sparkles className="size-5" />}
+        title={scopeReplacesLines ? 'Replace service lines' : 'Add suggested services'}
+        description={
+          scopeReplacesLines
+            ? 'These catalog services match the job scope. Confirming replaces every service line on the quote.'
+            : 'These catalog services match the job scope. Review the quantities, then add them to the quote.'
+        }
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={dismissScopeProposal}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!scopeProposal?.length}
+              onClick={addScopeServices}
+              icon={<Check className="size-4" />}
+            >
+              {scopeReplacesLines
+                ? `Replace lines${scopeProposal?.length ? ` (${scopeProposal.length})` : ''}`
+                : scopeProposal?.length === 1
+                  ? 'Add 1 service'
+                  : `Add ${scopeProposal?.length ?? 0} services`}
+            </Button>
+          </>
+        }
+      >
+        {scopeProposal ? (
+          <div className="space-y-3">
+            {scopeError ? <Alert variant="error">{scopeError}</Alert> : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="forest">
+                {scopeProposal.length} {scopeProposal.length === 1 ? 'match' : 'matches'}
+              </Badge>
+              {scopeUnmatched.length > 0 ? (
+                <Badge variant="warning">
+                  {scopeUnmatched.length} not in the catalog
+                </Badge>
+              ) : null}
+            </div>
+            <DataTable
+              compact
+              columns={scopeColumns}
+              data={scopeProposal}
+              getRowId={(row) => row.serviceId}
+              emptyMessage="No catalog service matches this scope."
+            />
+            {scopeUnmatched.length > 0 ? (
+              <div className="rounded-2xl border border-amber-300/45 bg-amber-50/70 px-3.5 py-3 dark:border-amber-400/30 dark:bg-amber-500/10">
+                <p className="text-sm font-semibold text-amber-950 dark:text-amber-200">Not in the catalog</p>
+                <ul className="mt-2 space-y-1">
+                  {scopeUnmatched.map((phrase) => (
+                    <li key={phrase} className="text-sm text-ink">
+                      {phrase}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </Modal>
     </>
   )
 
@@ -2085,9 +2429,9 @@ export function QuoteBuilderPage() {
     }
 
     const scopeControl = (
-      <Field size="sm" label="Scope / description" htmlFor="draft-scope" className="w-full">
+      <Field size="xs" label="Scope / description" htmlFor="draft-scope" className="w-full">
         <Input
-          leadingIcon={<FileText className="size-4" />}
+          leadingIcon={<FileText className="size-3.5" />}
           id="draft-scope"
           value={draftLine.description ?? ''}
           onChange={(event) => patchDraft({ description: event.target.value })}
@@ -2192,9 +2536,9 @@ export function QuoteBuilderPage() {
         : unitChoices
 
     const discountField = (
-      <Field size="sm" label="Discount %" htmlFor="draft-disc">
+      <Field size="xs" label="Discount %" htmlFor="draft-disc">
         <DecimalInput
-          leadingIcon={<Percent className="size-4" />}
+          leadingIcon={<Percent className="size-3.5" />}
           id="draft-disc"
           value={draftLine.discountType === 'percent' ? draftLine.discountValue : 0}
           onValueChange={(discountValue) =>
@@ -2245,13 +2589,13 @@ export function QuoteBuilderPage() {
               >
                 {(draftLine.kind === 'simple' || draftLine.kind === 'material') && (
                   <Field
-                    size="sm"
+                    size="xs"
                     label="Service"
                     htmlFor="draft-service"
                     className={lineService ? undefined : 'lg:col-span-2'}
                   >
                     <SearchableSelect
-                      leadingIcon={<Layers3 className="size-4" />}
+                      leadingIcon={<Layers3 className="size-3.5" />}
                       id="draft-service"
                       value={draftLine.serviceId ?? ''}
                       onChange={onDraftServiceChange}
@@ -2264,13 +2608,13 @@ export function QuoteBuilderPage() {
                 )}
                 {lineService ? (
                   <Field
-                    size="sm"
+                    size="xs"
                     label={lineService.isDesign ? 'Designer' : 'Subcontractor'}
                     htmlFor="draft-partner"
                   >
                     <SearchableSelect
                       id="draft-partner"
-                      size="sm"
+                      size="xs"
                       value={draftLine.partnerId ?? ''}
                       emptyLabel="None"
                       placeholder={lineService.isDesign ? 'Select designer' : 'Select subcontractor'}
@@ -2282,9 +2626,9 @@ export function QuoteBuilderPage() {
                   </Field>
                 ) : null}
                 {draftLine.kind === 'custom' ? (
-                  <Field size="sm" label="Name" htmlFor="draft-name" requiredMark>
+                  <Field size="xs" label="Name" htmlFor="draft-name" requiredMark>
                     <Input
-                      leadingIcon={<FileText className="size-4" />}
+                      leadingIcon={<FileText className="size-3.5" />}
                       id="draft-name"
                       required
                       value={draftLine.name}
@@ -2293,10 +2637,10 @@ export function QuoteBuilderPage() {
                   </Field>
                 ) : null}
                 {customLine ? (
-                  <Field size="sm" label="Subcontractor" htmlFor="draft-partner">
+                  <Field size="xs" label="Subcontractor" htmlFor="draft-partner">
                     <SearchableSelect
                       id="draft-partner"
-                      size="sm"
+                      size="xs"
                       value={draftLine.partnerId ?? ''}
                       emptyLabel="None"
                       placeholder="Select subcontractor"
@@ -2308,9 +2652,9 @@ export function QuoteBuilderPage() {
                   </Field>
                 ) : null}
                 {lumpQuote ? (
-                  <Field size="sm" label="Quantity" htmlFor="draft-qty">
+                  <Field size="xs" label="Quantity" htmlFor="draft-qty">
                     <Input
-                      leadingIcon={<Hash className="size-4" />}
+                      leadingIcon={<Hash className="size-3.5" />}
                       id="draft-qty"
                       value="1"
                       disabled
@@ -2320,9 +2664,9 @@ export function QuoteBuilderPage() {
                 ) : (
                   <>
                     {isLumpUnit(draftLine.unit) ? (
-                      <Field size="sm" label="Quantity" htmlFor="draft-qty">
+                      <Field size="xs" label="Quantity" htmlFor="draft-qty">
                         <Input
-                          leadingIcon={<Hash className="size-4" />}
+                          leadingIcon={<Hash className="size-3.5" />}
                           id="draft-qty"
                           value="1"
                           disabled
@@ -2330,9 +2674,9 @@ export function QuoteBuilderPage() {
                         />
                       </Field>
                     ) : (
-                      <Field size="sm" label="Quantity" htmlFor="draft-qty">
+                      <Field size="xs" label="Quantity" htmlFor="draft-qty">
                         <Input
-                          leadingIcon={<Hash className="size-4" />}
+                          leadingIcon={<Hash className="size-3.5" />}
                           id="draft-qty"
                           type="text"
                           inputMode="decimal"
@@ -2356,11 +2700,11 @@ export function QuoteBuilderPage() {
                         />
                       </Field>
                     )}
-                    <Field size="sm" label="Unit" htmlFor="draft-unit">
+                    <Field size="xs" label="Unit" htmlFor="draft-unit">
                       <Select
-                        leadingIcon={<Ruler className="size-4" />}
+                        leadingIcon={<Ruler className="size-3.5" />}
                         id="draft-unit"
-                        size="sm"
+                        size="xs"
                         value={draftLine.unit}
                         onChange={(event) => onDraftUnit(event.target.value)}
                       >
@@ -2407,7 +2751,7 @@ export function QuoteBuilderPage() {
                     afterLabour={
                       showMaterialTabs ? (
                         <Field
-                          size="sm"
+                          size="xs"
                           label="Overhead %"
                           htmlFor="draft-oh-outdoor"
                           hint={
@@ -2417,7 +2761,7 @@ export function QuoteBuilderPage() {
                           }
                         >
                           <DecimalInput
-                            leadingIcon={<Percent className="size-4" />}
+                            leadingIcon={<Percent className="size-3.5" />}
                             id="draft-oh-outdoor"
                             readOnly={Boolean(draftLine.partnerId)}
                             value={draftLine.overheadPercent}
@@ -2428,9 +2772,9 @@ export function QuoteBuilderPage() {
                     }
                   />
                   {discountField}
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <span className="text-xs text-muted">Total</span>
-                    <span className="flex h-8 items-center text-sm font-semibold tabular-nums text-[#128a22] dark:text-forest-300">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-[11px] text-muted">Total</span>
+                    <span className="flex h-7 items-center text-xs font-semibold tabular-nums text-[#128a22] dark:text-forest-300">
                       {money(priced.lineCost)}
                     </span>
                   </div>
@@ -2440,25 +2784,25 @@ export function QuoteBuilderPage() {
               {!outdoorPrice && (draftLine.kind === 'simple' || draftLine.kind === 'custom') ? (
                 <>
                   <Field
-                    size="sm"
+                    size="xs"
                     label={lumpQuote || draftLine.partnerId ? 'Cost' : 'Unit cost'}
                     htmlFor="draft-cost"
                     hint={partnerHint}
                   >
                     <DecimalInput
-                      leadingIcon={<DollarSign className="size-4" />}
+                      leadingIcon={<DollarSign className="size-3.5" />}
                       id="draft-cost"
                       value={draftLine.partnerId ? priced.directCost : draftLine.unitCost}
                       onValueChange={setLineCost}
                     />
                   </Field>
                   <Field
-                    size="sm"
+                    size="xs"
                     label={lumpQuote ? 'Sell' : 'Unit sell'}
                     htmlFor="draft-sell"
                   >
                     <DecimalInput
-                      leadingIcon={<DollarSign className="size-4" />}
+                      leadingIcon={<DollarSign className="size-3.5" />}
                       id="draft-sell"
                       value={draftLine.unitSell}
                       onValueChange={(unitSell) => {
@@ -2476,7 +2820,7 @@ export function QuoteBuilderPage() {
               {!outdoorPrice && showMaterialTabs ? (
                 <>
                     <Field
-                      size="sm"
+                      size="xs"
                       label="Labour"
                       htmlFor="draft-labour"
                       hint={
@@ -2486,29 +2830,29 @@ export function QuoteBuilderPage() {
                       }
                     >
                       <DecimalInput
-                        leadingIcon={<DollarSign className="size-4" />}
+                        leadingIcon={<DollarSign className="size-3.5" />}
                         id="draft-labour"
                         value={draftLine.labourCost}
                         onValueChange={(labourCost) => patchDraft({ labourCost })}
                       />
                     </Field>
                     <Field
-                      size="sm"
+                      size="xs"
                       label="Overhead %"
                       htmlFor="draft-oh"
                       hint={draftLine.partnerId ? 'Not applied while a partner sets the cost' : undefined}
                     >
                       <DecimalInput
-                        leadingIcon={<Percent className="size-4" />}
+                        leadingIcon={<Percent className="size-3.5" />}
                         id="draft-oh"
                         readOnly={Boolean(draftLine.partnerId)}
                         value={draftLine.overheadPercent}
                         onValueChange={(overheadPercent) => patchDraft({ overheadPercent })}
                       />
                     </Field>
-                    <Field size="sm" label="Target profit %" htmlFor="draft-margin">
+                    <Field size="xs" label="Target profit %" htmlFor="draft-margin">
                       <DecimalInput
-                        leadingIcon={<Percent className="size-4" />}
+                        leadingIcon={<Percent className="size-3.5" />}
                         id="draft-margin"
                         allowNegative
                         value={draftLine.marginPercentInput ?? 40}
@@ -2545,27 +2889,27 @@ export function QuoteBuilderPage() {
           {showMaterialTabs && lineDrawerTab === 'materials' ? (
             <div className="space-y-3">
               {draftLine.partnerId ? (
-                <p className="text-sm text-muted">
+                <p className="text-xs text-muted">
                   {draftLine.partnerName || 'The partner'} sets this line&apos;s cost. These
                   materials stay on the line and are not added on top.
                 </p>
               ) : null}
               {draftLine.materials.length === 0 ? (
-                <p className="text-sm text-muted">
+                <p className="text-xs text-muted">
                   Pick a service on Details to load the recipe materials.
                 </p>
               ) : (
                 <div className="overflow-hidden rounded-lg border border-line">
                   <div className="max-h-48 overflow-auto">
-                    <table className="w-full border-collapse text-sm">
+                    <table className="w-full border-collapse text-xs">
                       <thead>
                         <tr className="cultivate-table-head text-left text-xs text-white">
-                          <th className="px-3 py-2 font-semibold">Material</th>
-                          <th className="px-3 py-2 font-semibold whitespace-nowrap">Type</th>
-                          <th className="px-3 py-2 font-semibold">Qty</th>
-                          <th className="px-3 py-2 font-semibold">Rate</th>
-                          <th className="px-3 py-2 font-semibold">Cost</th>
-                          <th className="w-10 px-2 py-2" aria-label="Actions" />
+                          <th className="px-2.5 py-1 font-semibold">Material</th>
+                          <th className="px-2.5 py-1 font-semibold whitespace-nowrap">Type</th>
+                          <th className="px-2.5 py-1 font-semibold">Qty</th>
+                          <th className="px-2.5 py-1 font-semibold">Rate</th>
+                          <th className="px-2.5 py-1 font-semibold">Cost</th>
+                          <th className="w-10 px-1.5 py-1" aria-label="Actions" />
                         </tr>
                       </thead>
                       <tbody>
@@ -2580,12 +2924,12 @@ export function QuoteBuilderPage() {
                               key={`${material.materialName}-${materialIndex}`}
                               className="border-b border-line last:border-b-0"
                             >
-                              <td className="max-w-[16rem] px-3 py-2 align-middle">
-                                <strong className="block truncate text-sm text-ink">
+                              <td className="max-w-[16rem] px-2.5 py-1 align-middle">
+                                <strong className="block truncate text-xs text-ink">
                                   {material.materialName}
                                 </strong>
                               </td>
-                              <td className="px-3 py-2 align-middle whitespace-nowrap">
+                              <td className="px-2.5 py-1 align-middle whitespace-nowrap">
                                 <span className="inline-flex items-center gap-1.5">
                                   <Badge variant={material.added ? 'gold' : 'muted'}>
                                     {material.added ? 'Custom added' : 'Recipe'}
@@ -2598,10 +2942,10 @@ export function QuoteBuilderPage() {
                                   </span>
                                 </span>
                               </td>
-                              <td className="px-3 py-2 align-middle">
+                              <td className="px-2.5 py-1 align-middle">
                                 {material.added ? (
                                     <DecimalInput
-                                    size="sm"
+                                    size="xs"
                                     id={`added-qty-${materialIndex}`}
                                     aria-label={`Quantity for ${material.materialName}`}
                                     value={material.qtyPerUnit}
@@ -2620,9 +2964,9 @@ export function QuoteBuilderPage() {
                                   </span>
                                 )}
                               </td>
-                              <td className="min-w-[9rem] px-3 py-2 align-middle">
+                              <td className="min-w-[9rem] px-2.5 py-1 align-middle">
                                 <Select
-                                  size="sm"
+                                  size="xs"
                                   id={`material-rate-source-${materialIndex}`}
                                   aria-label={`Rate source for ${material.materialName}`}
                                   value={
@@ -2672,7 +3016,7 @@ export function QuoteBuilderPage() {
                                   ))}
                                 </Select>
                               </td>
-                              <td className="px-3 py-2 align-middle">
+                              <td className="px-2.5 py-1 align-middle">
                                 {material.rateSource === 'vendor' ? (
                                   <div className="flex flex-col gap-0.5">
                                     <span className="font-semibold tabular-nums text-ink">
@@ -2689,7 +3033,7 @@ export function QuoteBuilderPage() {
                                   </div>
                                 ) : (
                                   <DecimalInput
-                                    size="sm"
+                                    size="xs"
                                     id={`material-rate-${materialIndex}`}
                                     aria-label={`Manual cost for ${material.materialName}`}
                                     value={material.rate}
@@ -2705,9 +3049,10 @@ export function QuoteBuilderPage() {
                                   />
                                 )}
                               </td>
-                              <td className="px-2 py-2 align-middle">
+                              <td className="px-1.5 py-1 align-middle">
                                 {material.added ? (
                                   <IconButton
+                                    className="size-7"
                                     aria-label={`Remove ${material.materialName}`}
                                     tone="danger"
                                     onClick={() => {
@@ -2741,9 +3086,9 @@ export function QuoteBuilderPage() {
                       <div key={row.key} className="flex items-center gap-2">
                         <SearchableSelect
                           className="min-w-0 flex-1"
-                          leadingIcon={<Package className="size-4" />}
+                          leadingIcon={<Package className="size-3.5" />}
                           id={`extra-material-${row.key}`}
-                          size="sm"
+                          size="xs"
                           value={row.materialId}
                           onChange={(materialId) => updatePendingMaterial(row.key, { materialId }, true)}
                           placeholder="Select material"
@@ -2754,7 +3099,7 @@ export function QuoteBuilderPage() {
                             .map((item) => materialPickerOption(item))}
                         />
                         <Input
-                          size="sm"
+                          size="xs"
                           className="w-20 shrink-0"
                           id={`extra-material-qty-${row.key}`}
                           aria-label={`Qty (job total) for material ${index + 1}`}
@@ -2779,6 +3124,7 @@ export function QuoteBuilderPage() {
                           }
                         />
                         <IconButton
+                          className="size-7"
                           aria-label={`Remove material row ${index + 1}`}
                           tone="danger"
                           onMouseDown={(event) => event.preventDefault()}
@@ -2798,7 +3144,7 @@ export function QuoteBuilderPage() {
                   </div>
                 ) : null}
                 <div className="mt-2 flex items-center gap-1.5">
-                  <Button type="button" variant="outline" size="sm" onClick={addPendingMaterial}>
+                  <Button type="button" variant="outline" size="xs" onClick={addPendingMaterial}>
                     <Plus className="size-3.5" />
                     Add material
                   </Button>
@@ -2819,7 +3165,7 @@ export function QuoteBuilderPage() {
                 .map((extra) => (
                   <div
                     key={`freight-${extra.vendorId}`}
-                    className="mt-1.5 flex items-center justify-between gap-3 text-sm"
+                    className="mt-1.5 flex items-center justify-between gap-3 text-xs"
                   >
                     <span className="min-w-0 truncate">{extra.label}</span>
                     <span className="shrink-0 tabular-nums">{money(extra.amount)}</span>
@@ -2839,8 +3185,8 @@ export function QuoteBuilderPage() {
                   .map((extra, extraIndex) => (
                     <div key={`extra-${extraIndex}`} className="flex items-center gap-2">
                       <Input
-                        size="sm"
-                        leadingIcon={<FileText className="size-4" />}
+                        size="xs"
+                        leadingIcon={<FileText className="size-3.5" />}
                         aria-label={`Extra cost ${extraIndex + 1}`}
                         placeholder="Equipment, disposal, permit"
                         value={extra.label}
@@ -2853,9 +3199,9 @@ export function QuoteBuilderPage() {
                         }}
                       />
                       <DecimalInput
-                        size="sm"
+                        size="xs"
                         className="w-24 shrink-0"
-                        leadingIcon={<DollarSign className="size-4" />}
+                        leadingIcon={<DollarSign className="size-3.5" />}
                         aria-label={`Extra cost amount ${extraIndex + 1}`}
                         value={extra.amount}
                         onValueChange={(amount) => {
@@ -2870,6 +3216,7 @@ export function QuoteBuilderPage() {
                         }}
                       />
                       <IconButton
+                        className="size-7"
                         aria-label={`Remove extra cost ${extraIndex + 1}`}
                         tone="danger"
                         onClick={() =>
@@ -2888,7 +3235,7 @@ export function QuoteBuilderPage() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="xs"
                 className="mt-2"
                 onClick={() =>
                   patchDraft({
@@ -2907,10 +3254,10 @@ export function QuoteBuilderPage() {
           </fieldset>
           {!fieldsDisabled ? (
             <div className="flex justify-end gap-2">
-              <Button type="button" size="sm" variant="ghost" onClick={closeLineModal}>
+              <Button type="button" size="xs" variant="ghost" onClick={closeLineModal}>
                 Cancel
               </Button>
-              <Button type="button" size="sm" onClick={saveLineModal} icon={<Check className="size-4" />}>
+              <Button type="button" size="xs" onClick={saveLineModal} icon={<Check className="size-3.5" />}>
                 {editingKey ? 'Save changes' : 'Add to quote'}
               </Button>
             </div>

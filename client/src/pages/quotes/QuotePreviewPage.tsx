@@ -275,7 +275,11 @@ export function QuotePreviewPage() {
         </Badge>
       </div>
 
-      {notice ? <Alert variant="success">{notice}</Alert> : null}
+      {notice ? (
+        <Alert variant="success" onClose={() => setNotice('')}>
+          {notice}
+        </Alert>
+      ) : null}
       {error ? <Alert variant="error">{error}</Alert> : null}
 
       <div className="mx-auto w-full max-w-[920px] overflow-hidden rounded-2xl border border-forest-700/10 bg-cream-100 shadow-[0_18px_50px_rgba(18,39,16,0.12)] dark:border-white/10 dark:bg-cream-200">

@@ -18,7 +18,7 @@ export function IncludedScopeList({
         {rows.map((item, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
-              size="sm"
+              size="xs"
               value={item}
               placeholder="In-ground swimming pool (gunite or shotcrete)"
               aria-label={`Included item ${index + 1}`}
@@ -29,6 +29,7 @@ export function IncludedScopeList({
               }}
             />
             <IconButton
+              className="size-7"
               aria-label={`Remove included item ${index + 1}`}
               tone="danger"
               onClick={() => onChange(rows.filter((_, itemIndex) => itemIndex !== index))}
@@ -41,7 +42,7 @@ export function IncludedScopeList({
       <Button
         type="button"
         variant="outline"
-        size="sm"
+        size="xs"
         className="mt-2"
         onClick={() => onChange([...rows, ''])}
       >

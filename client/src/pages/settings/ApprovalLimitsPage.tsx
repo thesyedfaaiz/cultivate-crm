@@ -200,7 +200,9 @@ export function ApprovalLimitsPage() {
           emptyMessage="No approval limits configured."
         />
       ) : (
-        <Alert variant="info">Approval limits are available to roles that can configure them.</Alert>
+        <Alert variant="info" persistent>
+          Approval limits are available to roles that can configure them.
+        </Alert>
       )}
 
       <Drawer

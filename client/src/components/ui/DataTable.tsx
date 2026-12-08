@@ -77,7 +77,7 @@ export function DataTable<T>({
   const showSkeleton = loading && data.length === 0
   const skeletonRows = 6
   // Fit still needs roomy left/right padding so edge columns aren't flush to the shell.
-  const cellPad = compact ? 'px-3 py-1.5' : fit ? 'px-5 py-3.5' : 'px-4 py-3.5'
+  const cellPad = compact ? 'px-2.5 py-1' : fit ? 'px-5 py-3.5' : 'px-4 py-3.5'
   const columnCount = columns.length
   const edgeStart = compact ? 'pl-3.5' : 'pl-6'
   const edgeEnd = compact ? 'pr-3.5' : 'pr-6'
@@ -114,7 +114,7 @@ export function DataTable<T>({
             bodyScroll && 'min-h-0 flex-1 overflow-y-auto',
           )}
         >
-          <table className="text-sm">
+          <table className={compact ? 'text-xs' : 'text-sm'}>
             <thead>
               <tr className="cultivate-table-head text-left text-xs text-white">
                 {selectable ? (
@@ -224,7 +224,10 @@ export function DataTable<T>({
                               type="button"
                               aria-expanded={isExpanded}
                               aria-label={isExpanded ? 'Collapse row' : 'Expand row'}
-                              className="inline-flex size-7 items-center justify-center rounded-lg text-forest-800 hover:bg-forest-500/10 dark:text-forest-100"
+                              className={cn(
+                                'inline-flex items-center justify-center rounded-lg text-forest-800 hover:bg-forest-500/10 dark:text-forest-100',
+                                compact ? 'size-6' : 'size-7',
+                              )}
                               onClick={(event) => {
                                 event.preventDefault()
                                 event.stopPropagation()
@@ -232,7 +235,11 @@ export function DataTable<T>({
                               }}
                             >
                               <ChevronRight
-                                className={cn('size-4 transition', isExpanded && 'rotate-90')}
+                                className={cn(
+                                  'transition',
+                                  compact ? 'size-3.5' : 'size-4',
+                                  isExpanded && 'rotate-90',
+                                )}
                               />
                             </button>
                           </td>

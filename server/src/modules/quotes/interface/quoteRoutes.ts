@@ -25,6 +25,14 @@ export function createQuoteRoutes(container: AppContainer) {
   );
 
   router.post(
+    '/scope-services',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const suggestion = await container.suggestQuoteServices.suggest(req.tenant!, req.body);
+      return ok(res, suggestion);
+    }),
+  );
+
+  router.post(
     '/preview',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const preview = await container.quoteService.preview(req.tenant!, req.body);

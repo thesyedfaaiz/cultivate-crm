@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { DecimalInput, Field } from '../ui'
 
 const dollar = (
-  <span className="text-sm font-semibold text-forest-800 dark:text-forest-200">$</span>
+  <span className="text-xs font-semibold text-forest-800 dark:text-forest-200">$</span>
 )
 
 /** Outdoor line price: cost and labour build the total, and sell and profit drive each other. */
@@ -42,7 +42,7 @@ export function LinePriceBar({
   return (
     <>
         <Field
-          size="sm"
+          size="xs"
           label="Cost"
           htmlFor="draft-cost"
           hint={costHint}
@@ -56,7 +56,7 @@ export function LinePriceBar({
             onValueChange={onCost}
           />
         </Field>
-        <Field size="sm" label="Labour" htmlFor="draft-labour" hint={labourHint}>
+        <Field size="xs" label="Labour" htmlFor="draft-labour" hint={labourHint}>
           <DecimalInput
             leadingIcon={dollar}
             id="draft-labour"
@@ -65,7 +65,7 @@ export function LinePriceBar({
           />
         </Field>
         {afterLabour}
-        <Field size="sm" label="Sell" htmlFor="draft-sell" hint={sellHint}>
+        <Field size="xs" label="Sell" htmlFor="draft-sell" hint={sellHint}>
           <DecimalInput
             leadingIcon={dollar}
             id="draft-sell"
@@ -73,7 +73,7 @@ export function LinePriceBar({
             onValueChange={onSell}
           />
         </Field>
-        <Field size="sm" label="Target profit %" htmlFor="draft-margin" hint={profitHint}>
+        <Field size="xs" label="Target profit %" htmlFor="draft-margin" hint={profitHint}>
           <DecimalInput
             id="draft-margin"
             allowNegative

@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
-import type { HTMLAttributes, ReactNode } from 'react'
+import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
+import { useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 const alertVariants = cva(
@@ -25,27 +25,69 @@ const alertVariants = cva(
 )
 
 const icons: Record<string, ReactNode> = {
-  error: <AlertTriangle className="mt-0.5 size-4 shrink-0" />,
-  success: <CheckCircle2 className="mt-0.5 size-4 shrink-0" />,
-  info: <Info className="mt-0.5 size-4 shrink-0" />,
-  warning: <AlertTriangle className="mt-0.5 size-4 shrink-0" />,
+  error: <AlertTriangle className="size-4 shrink-0" />,
+  success: <CheckCircle2 className="size-4 shrink-0" />,
+  info: <Info className="size-4 shrink-0" />,
+  warning: <AlertTriangle className="size-4 shrink-0" />,
 }
 
 export interface AlertProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof alertVariants> {
   icon?: ReactNode
+  /**
+   * Shows the close button and clears the banner. The parent drops the message
+   * so a later render does not put the same banner back.
+   */
+  onClose?: () => void
+  /** Standing copy that is still true. No close button, and no auto-dismiss. */
+  persistent?: boolean
+  /**
+   * Milliseconds before onClose runs. Omit it and the banner stays until the
+   * user closes it or the parent clears it.
+   */
+  dismissAfter?: number
 }
 
-export function Alert({ className, variant = 'info', icon, children, ...props }: AlertProps) {
+export function Alert({
+  className,
+  variant = 'info',
+  icon,
+  onClose,
+  persistent = false,
+  dismissAfter,
+  children,
+  ...props
+}: AlertProps) {
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const closable = Boolean(onClose) && !persistent
+  const messageKey = typeof children === 'string' ? children : undefined
+
+  useEffect(() => {
+    if (!closable || dismissAfter == null || dismissAfter <= 0) return
+    const timer = window.setTimeout(() => onCloseRef.current?.(), dismissAfter)
+    return () => window.clearTimeout(timer)
+  }, [closable, dismissAfter, messageKey])
+
   return (
     <div
-      className={cn(alertVariants({ variant }), 'w-full min-w-0', className)}
+      className={cn(alertVariants({ variant }), 'w-full min-w-0 items-center', className)}
       role="status"
       {...props}
     >
       {icon ?? icons[variant ?? 'info']}
       <div className="min-w-0 flex-1 wrap-anywhere">{children}</div>
+      {closable ? (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={onClose}
+          className="ml-2 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-current/40 text-current transition hover:bg-black/10 dark:hover:bg-white/10"
+        >
+          <X className="size-3.5" />
+        </button>
+      ) : null}
     </div>
   )
 }

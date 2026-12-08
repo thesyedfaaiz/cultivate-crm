@@ -38,7 +38,11 @@ export function ForgotPasswordPage() {
       <form onSubmit={onSubmit}>
         <Stack className="gap-3.5">
           {error ? <Alert variant="error">{error}</Alert> : null}
-          {message ? <Alert variant="success">{message}</Alert> : null}
+          {message ? (
+            <Alert variant="success" onClose={() => setMessage('')}>
+              {message}
+            </Alert>
+          ) : null}
           <Input
             type="email"
             required

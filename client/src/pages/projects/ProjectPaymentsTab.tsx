@@ -309,7 +309,7 @@ export function ProjectPaymentsTab({
         <form id="project-record-payment-form" className="space-y-3" onSubmit={onSubmit}>
           {formError ? <Alert variant="error">{formError}</Alert> : null}
           {correcting ? (
-            <Alert variant="info">
+            <Alert variant="info" persistent>
               Original row stays voided for the audit trail. This creates a new payment record.
             </Alert>
           ) : null}

@@ -69,6 +69,18 @@ const envSchema = z.object({
     .optional()
     .default('')
     .transform((value) => value.trim()),
+  /** Empty keeps the API up and turns recipe suggestions off. */
+  OPENAI_API_KEY: z
+    .string()
+    .optional()
+    .default('')
+    .transform((value) => value.trim()),
+  OPENAI_MODEL: z
+    .string()
+    .optional()
+    .default('gpt-4.1-mini')
+    .transform((value) => value.trim() || 'gpt-4.1-mini'),
+  OPENAI_TIMEOUT_MS: z.coerce.number().int().positive().default(20_000),
 });
 
 const parsed = envSchema.safeParse(process.env);

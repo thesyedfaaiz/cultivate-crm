@@ -371,7 +371,11 @@ export function MessagesPage() {
         description="Client and staff alerts. Turn Send on per row. Email and SMS are independent toggles. Click a log row for delivery detail."
       />
       {error ? <Alert variant="error">{error}</Alert> : null}
-      {note ? <Alert variant="success">{note}</Alert> : null}
+      {note ? (
+        <Alert variant="success" onClose={() => setNote('')}>
+          {note}
+        </Alert>
+      ) : null}
       <Tabs
         items={[
           { id: 'client', label: 'Client', count: templates.filter((t) => t.audience !== 'staff').length },

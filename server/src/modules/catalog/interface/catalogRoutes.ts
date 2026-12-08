@@ -30,6 +30,14 @@ export function createCatalogRoutes(container: AppContainer) {
     }),
   );
 
+  router.post(
+    '/services/recipe-quantities',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const quantities = await container.suggestServiceRecipe.suggest(req.tenant!, req.body);
+      return ok(res, quantities);
+    }),
+  );
+
   router.get(
     '/services/:serviceId',
     asyncHandler(async (req: AuthenticatedRequest, res) => {

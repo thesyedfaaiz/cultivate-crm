@@ -1165,7 +1165,7 @@ export function ProjectDetailPage() {
           {openPunch > 0 ? <Badge variant="warning">{openPunch} punch open</Badge> : null}
         </div>
         {(project.scheduleSlipDays ?? 0) > 0 ? (
-          <Alert variant="warning" className="mt-3">
+          <Alert variant="warning" persistent className="mt-3">
             Schedule slipped +{project.scheduleSlipDays} day
             {project.scheduleSlipDays === 1 ? '' : 's'} — later stage dates and the target completion
             moved forward automatically.
@@ -1504,7 +1504,7 @@ export function ProjectDetailPage() {
               </div>
             ) : null}
             {project.recurringBilling?.enabled ? (
-              <Alert variant="info">
+              <Alert variant="info" persistent>
                 Recurring maintenance does not track service stages. Billing alerts come later.
               </Alert>
             ) : null}

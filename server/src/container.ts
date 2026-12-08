@@ -14,7 +14,12 @@ import { ClientService } from './modules/clients/application/ClientService.js';
 import { ClientDocumentService } from './modules/clients/application/ClientDocumentService.js';
 import { PaymentService } from './modules/payments/application/PaymentService.js';
 import { CatalogService } from './modules/catalog/application/CatalogService.js';
+import { SuggestServiceRecipe } from './modules/catalog/application/SuggestServiceRecipe.js';
+import { OpenAiLanguageModel } from './modules/ai/infrastructure/OpenAiLanguageModel.js';
+import { RecordingLanguageModel } from './modules/ai/infrastructure/RecordingLanguageModel.js';
+import { UnavailableLanguageModel } from './modules/ai/infrastructure/UnavailableLanguageModel.js';
 import { QuoteService } from './modules/quotes/application/QuoteService.js';
+import { SuggestQuoteServices } from './modules/quotes/application/SuggestQuoteServices.js';
 import { QuotePdfService } from './modules/quotes/application/QuotePdfService.js';
 import { ContractService } from './modules/contracts/application/ContractService.js';
 import { ProjectService } from './modules/projects/application/ProjectService.js';
@@ -46,6 +51,11 @@ const clientService = new ClientService(permissionResolver, auditService);
 const fileService = new FileService(permissionResolver, storage);
 const clientDocumentService = new ClientDocumentService(permissionResolver, auditService, fileService);
 const catalogService = new CatalogService(permissionResolver, auditService);
+const languageModel = new RecordingLanguageModel(
+  env.OPENAI_API_KEY ? new OpenAiLanguageModel() : new UnavailableLanguageModel(),
+);
+const suggestServiceRecipe = new SuggestServiceRecipe(permissionResolver, languageModel);
+const suggestQuoteServices = new SuggestQuoteServices(permissionResolver, languageModel);
 const communicationService = new CommunicationService(
   permissionResolver,
   auditService,
@@ -99,6 +109,9 @@ export const container = {
   clientDocumentService,
   paymentService,
   catalogService,
+  languageModel,
+  suggestServiceRecipe,
+  suggestQuoteServices,
   quoteService,
   quotePdfService,
   contractService,

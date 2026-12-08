@@ -47,6 +47,7 @@ export function UsersPage() {
   const [error, setError] = useState('')
   const [modalError, setModalError] = useState('')
   const [inviteUrl, setInviteUrl] = useState('')
+  const [inviteDismissed, setInviteDismissed] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [form, setForm] = useState({
     email: '',
@@ -125,6 +126,7 @@ export function UsersPage() {
     }))
     setModalError('')
     setInviteUrl('')
+    setInviteDismissed(false)
     setModalOpen(true)
   }
 
@@ -133,6 +135,7 @@ export function UsersPage() {
     setSaving(true)
     setModalError('')
     setInviteUrl('')
+    setInviteDismissed(false)
     try {
       const invite = await accessService.createInvite({
         email: form.email,
@@ -325,8 +328,8 @@ export function UsersPage() {
       >
         <form id="invite-form" className="space-y-4" onSubmit={onInvite}>
           {modalError ? <Alert variant="error">{modalError}</Alert> : null}
-          {inviteUrl ? (
-            <Alert variant="success">
+          {inviteUrl && !inviteDismissed ? (
+            <Alert variant="success" onClose={() => setInviteDismissed(true)}>
               Invite created. Email is not sending yet — share this link:{' '}
               <a className="underline break-all" href={inviteUrl}>
                 {inviteUrl}

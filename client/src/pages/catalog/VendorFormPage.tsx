@@ -579,7 +579,7 @@ export function VendorFormPage() {
         <div className="space-y-4">
           {rateError ? <Alert variant="error">{rateError}</Alert> : null}
           {catalog.length === 0 ? (
-            <Alert variant="info">
+            <Alert variant="info" persistent>
               Add a material in the catalog before attaching a vendor rate.
             </Alert>
           ) : null}

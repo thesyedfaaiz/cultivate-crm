@@ -11,11 +11,27 @@ export interface CatalogListParams {
   activeOnly?: boolean
 }
 
+export interface SuggestRecipeQuantitiesPayload {
+  serviceId?: string
+  name: string
+  category: string
+  workType: string
+  projectTypes?: string[]
+  unit: string
+  description?: string
+  materialIds: string[]
+}
+
+export interface SuggestRecipeQuantitiesResult {
+  quantities: Array<{ materialId: string; qtyPerUnit: number; wastagePercent: number }>
+}
+
 export interface CatalogService {
   listServices(options?: { activeOnly?: boolean; q?: string; workType?: string; category?: string } & PageParams): Promise<Page<ServiceRecord>>
   getService(serviceId: string): Promise<ServiceRecord>
   createService(payload: ServicePayload): Promise<ServiceRecord>
   updateService(serviceId: string, payload: ServicePayload): Promise<ServiceRecord>
+  suggestRecipeQuantities(payload: SuggestRecipeQuantitiesPayload): Promise<SuggestRecipeQuantitiesResult>
   listMaterials(options?: CatalogListParams & PageParams & { category?: string }): Promise<Page<MaterialRecord>>
   createMaterial(payload: MaterialPayload): Promise<MaterialRecord>
   updateMaterial(materialId: string, payload: MaterialPayload): Promise<MaterialRecord>

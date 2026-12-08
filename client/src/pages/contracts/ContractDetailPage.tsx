@@ -412,16 +412,16 @@ export function ContractDetailPage() {
       <FormErrorAlert message={formErrors.formError} />
       {designAvailable === true && designFileCount !== null ? (
         designFileCount > 0 ? (
-          <Alert variant="success">
+          <Alert variant="success" persistent>
             A design file is on this contract. Starting the project carries it onto the project.
           </Alert>
         ) : (
-          <Alert variant="warning">
+          <Alert variant="warning" persistent>
             Upload a design file on the Files tab before starting this project. The file stays with the contract and moves onto the project.
           </Alert>
         )
       ) : designAvailable === false ? (
-        <Alert>
+        <Alert persistent>
           This quote prices new design work. The project starts with that design stage.
         </Alert>
       ) : null}

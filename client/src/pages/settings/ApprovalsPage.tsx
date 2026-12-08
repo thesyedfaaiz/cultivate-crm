@@ -29,7 +29,9 @@ export function ApprovalsPage() {
           onLoading={setRefreshing}
         />
       ) : (
-        <Alert variant="info">The approval queue is available to roles that can view approvals.</Alert>
+        <Alert variant="info" persistent>
+          The approval queue is available to roles that can view approvals.
+        </Alert>
       )}
     </Stack>
   )
