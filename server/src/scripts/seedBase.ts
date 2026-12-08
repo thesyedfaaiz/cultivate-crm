@@ -245,6 +245,7 @@ export async function applyBaseSeed(
       {
         id: material._id,
         manualCost: material.manualCost ?? 0,
+        defaultUnit: material.defaultUnit,
       },
     ]),
   );
@@ -297,16 +298,21 @@ export async function applyBaseSeed(
       freightAmount: vendor.freightAmount ?? 0,
       notes: vendor.notes,
       isActive: vendor.isActive,
-      materials: vendor.materials.map((rate) => {
-        const material = materialByName.get(rate.materialName);
-        if (!material) throw new Error(`Material missing while saving vendor ${vendor.name}: ${rate.materialName}`);
-        return {
-          materialId: material.id,
-          rate: rate.rate,
-          stock: 0,
-          unit: rate.unit,
-          rateUpdatedAt: now,
-        };
+      materials: vendor.locationNames.flatMap((locationName) => {
+        const locationId = offices.get(locationName);
+        if (!locationId) throw new Error(`Office missing while saving vendor ${vendor.name}: ${locationName}`);
+        return vendor.materials.map((rate) => {
+          const material = materialByName.get(rate.materialName);
+          if (!material) throw new Error(`Material missing while saving vendor ${vendor.name}: ${rate.materialName}`);
+          return {
+            materialId: material.id,
+            locationId,
+            rate: rate.rate,
+            stock: 0,
+            unit: material.defaultUnit,
+            rateUpdatedAt: now,
+          };
+        });
       }),
     })),
   );

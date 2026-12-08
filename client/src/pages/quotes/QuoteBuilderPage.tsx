@@ -88,7 +88,7 @@ import {
 import { materialPickerOption } from '../../lib/catalogLabels'
 import { partnerTradeLabel } from '../../lib/partnerTrades'
 import { decimalFieldText } from '../../lib/decimalField'
-import { isRateStale, offersForBranch, withVendorFreight } from '../../lib/vendorRates'
+import { alignLineVendorRates, isRateStale, offersForBranch, withVendorFreight } from '../../lib/vendorRates'
 import { collectPages } from '../../services/pagination'
 import {
   catalogService,
@@ -1091,6 +1091,23 @@ export function QuoteBuilderPage() {
     return saved.map((line) => toBuilderLine(line, workType))
   }
 
+  function manualCostFor(materialId?: string) {
+    return catalogMaterials.find((item) => item._id === materialId)?.manualCost
+  }
+
+  function applyQuoteBranch(nextId: string, nextName?: string) {
+    setLocationId(nextId)
+    if (nextName !== undefined) setSavedLocationName(nextName)
+    if (vendors.length === 0) return
+    setLines((current) =>
+      current.map((line) => alignLineVendorRates(line, vendors, nextId, manualCostFor)),
+    )
+    setDraftLine((current) => alignLineVendorRates(current, vendors, nextId, manualCostFor))
+    setPendingLine((current) =>
+      current ? alignLineVendorRates(current, vendors, nextId, manualCostFor) : current,
+    )
+  }
+
   function designLineMissing() {
     if (!designChoiceSet || designAvailable) return false
     return !lines.some((line) =>
@@ -1808,8 +1825,7 @@ export function QuoteBuilderPage() {
                     if (selected) {
                       if (!clientLocationIds(selected).includes(locationId)) {
                         const branch = clientBranch(selected)
-                        setLocationId(branch.id)
-                        setSavedLocationName(branch.name)
+                        applyQuoteBranch(branch.id, branch.name)
                       }
                       if (!title) setTitle(`${selected.name} — Quote`)
                     }
@@ -1832,7 +1848,7 @@ export function QuoteBuilderPage() {
                   required
                   disabled={fieldsDisabled}
                   value={locationId}
-                  onChange={(event) => setLocationId(event.target.value)}
+                  onChange={(event) => applyQuoteBranch(event.target.value)}
                 >
                   {locationChoices.map((location) => (
                     <option key={location.id} value={location.id}>

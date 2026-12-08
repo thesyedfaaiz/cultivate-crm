@@ -1,7 +1,7 @@
 import type { Query } from 'mongoose';
 
 /** Keep this aligned with the client's pagination constants. */
-export const DEFAULT_PAGE_SIZE = 20;
+export const DEFAULT_PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 100;
 
 export interface PageQuery {

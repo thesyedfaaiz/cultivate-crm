@@ -82,6 +82,7 @@ function partnerRoles(input: { type?: 'subcontractor' | 'designer' | 'both'; rol
 
 const vendorRateSchema = z.object({
   materialId: z.string().min(1),
+  locationId: z.string().min(1),
   rate: z.number().min(0),
   stock: z.number().min(0).optional(),
   unit: z.enum(MATERIAL_UNITS).optional(),
@@ -98,7 +99,7 @@ const vendorSchema = z.object({
   freightAmount: z.number().min(0).optional(),
   notes: z.string().max(2000).optional(),
   isActive: z.boolean().optional(),
-  materials: z.array(vendorRateSchema).max(80).optional(),
+  materials: z.array(vendorRateSchema).max(2000).optional(),
 });
 
 const SERVICE_WORK_TYPES = serviceWorkTypes().map((work) => work.id) as [WorkTypeId, ...WorkTypeId[]];
@@ -589,6 +590,7 @@ export class CatalogService {
     materials?: Array<{
       _id?: Types.ObjectId;
       materialId: Types.ObjectId;
+      locationId?: Types.ObjectId | null;
       rate: number;
       stock?: number | null;
       unit?: string | null;
@@ -625,6 +627,7 @@ export class CatalogService {
         _id: item._id,
         materialId: String(item.materialId),
         materialName: names.get(String(item.materialId)) ?? 'Material',
+        ...(item.locationId ? { locationId: String(item.locationId) } : {}),
         rate: item.rate,
         stock: item.stock ?? 0,
         unit: item.unit || 'EA',
@@ -636,12 +639,23 @@ export class CatalogService {
   private async resolveVendorRates(
     organizationId: string,
     incoming: z.infer<typeof vendorRateSchema>[],
-    existing: Array<{ materialId: Types.ObjectId; rate: number; rateUpdatedAt: Date }>,
+    existing: Array<{
+      materialId: Types.ObjectId;
+      locationId?: Types.ObjectId | null;
+      rate: number;
+      rateUpdatedAt: Date;
+    }>,
+    locationIds: Types.ObjectId[],
   ) {
+    const allowed = new Set(locationIds.map((id) => String(id)));
     const seen = new Set<string>();
     for (const item of incoming) {
-      if (seen.has(item.materialId)) throw AppError.badRequest('A vendor can list each material once');
-      seen.add(item.materialId);
+      if (!allowed.has(item.locationId)) {
+        throw AppError.badRequest('A rate must use one of this vendor\'s branches');
+      }
+      const key = `${item.materialId}:${item.locationId}`;
+      if (seen.has(key)) throw AppError.badRequest('This branch already has a rate for that material');
+      seen.add(key);
     }
     const materials = incoming.length
       ? await MaterialModel.find({
@@ -654,13 +668,17 @@ export class CatalogService {
     return incoming.map((item) => {
       const material = byId.get(item.materialId);
       if (!material) throw AppError.badRequest('One of the vendor rates uses an unknown material');
-      const previous = existing.find((rate) => String(rate.materialId) === item.materialId);
+      const previous = existing.find(
+        (rate) =>
+          String(rate.materialId) === item.materialId && String(rate.locationId ?? '') === item.locationId,
+      );
       const rateChanged = !previous || previous.rate !== item.rate;
       return {
         materialId: material._id,
+        locationId: toObjectId(item.locationId, 'locationId'),
         rate: item.rate,
         stock: item.stock ?? 0,
-        unit: item.unit || material.defaultUnit,
+        unit: material.defaultUnit,
         rateUpdatedAt: rateChanged || !previous ? new Date() : previous.rateUpdatedAt,
       };
     });
@@ -708,8 +726,13 @@ export class CatalogService {
     this.permissionResolver.requirePermission(actor, 'vendors.manage');
     const input = vendorSchema.parse(raw);
     await this.assertUniqueName('vendor', actor.organizationId, input.name);
-    const materials = await this.resolveVendorRates(actor.organizationId, input.materials ?? [], []);
     const locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
+    const materials = await this.resolveVendorRates(
+      actor.organizationId,
+      input.materials ?? [],
+      [],
+      locationIds,
+    );
     const flags = recordStatus(input.status, input.isActive);
     const vendor = await VendorModel.create({
       organizationId: actor.organizationId,
@@ -772,7 +795,13 @@ export class CatalogService {
         actor.organizationId,
         input.materials,
         vendor.materials ?? [],
+        vendor.locationIds ?? [],
       )) as typeof vendor.materials;
+    } else if (input.locationIds !== undefined) {
+      const allowed = new Set((vendor.locationIds ?? []).map((id) => String(id)));
+      vendor.materials = (vendor.materials ?? []).filter(
+        (item) => !item.locationId || allowed.has(String(item.locationId)),
+      ) as typeof vendor.materials;
     }
     await vendor.save();
     await this.auditService.record({

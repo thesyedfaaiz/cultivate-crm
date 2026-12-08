@@ -36,6 +36,8 @@ export interface VendorRate {
   _id?: string
   materialId: string
   materialName: string
+  /** Branch this price belongs to. Missing on rates saved before branch prices. */
+  locationId?: string
   rate: number
   stock: number
   unit: string

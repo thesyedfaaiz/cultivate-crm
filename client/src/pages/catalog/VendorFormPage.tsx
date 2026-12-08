@@ -9,6 +9,7 @@ import {
   Mail,
   MapPin,
   Package,
+  Copy,
   Pencil,
   Phone,
   Plus,
@@ -23,6 +24,7 @@ import {
   Button,
   DataTable,
   Field,
+  TableName,
   IconButton,
   Input,
   Modal,
@@ -42,9 +44,9 @@ import { formatDate } from '../../lib/formatDate'
 import { newId } from '../../lib/id'
 import { isRateStale } from '../../lib/vendorRates'
 import { catalogService, organizationService } from '../../services'
-import { collectPages } from '../../services/pagination'
+import { collectPages, DEFAULT_PAGE_SIZE, rangeLabel } from '../../services/pagination'
 import { useAuthStore } from '../../store/authStore'
-import { MATERIAL_UNIT_OPTIONS, type CatalogStatus, type MaterialRecord, type MaterialUnit } from '../../types/catalog'
+import { type CatalogStatus, type MaterialRecord, type VendorRate } from '../../types/catalog'
 import { CATALOG_STATUSES, VENDOR_CATEGORIES, materialPickerOption } from '../../lib/catalogLabels'
 import type { LocationRecord } from '../../types/auth'
 import { money } from '../../types/quote'
@@ -53,6 +55,7 @@ interface RateRow {
   key: string
   materialId: string
   materialName: string
+  locationId?: string
   rate: string
   stock: string
   unit: string
@@ -85,11 +88,12 @@ const emptyForm = (): VendorForm => ({
   rates: [],
 })
 
-function blankRate(): RateRow {
+function blankRate(locationId?: string): RateRow {
   return {
     key: newId(),
     materialId: '',
     materialName: '',
+    locationId,
     rate: '',
     stock: '0',
     unit: 'EA',
@@ -97,8 +101,30 @@ function blankRate(): RateRow {
   }
 }
 
+/** A saved rate with no branch is copied onto every branch this vendor already serves. */
+function rowsFromVendor(materials: VendorRate[], locationIds: string[]): RateRow[] {
+  return materials.flatMap((item) => {
+    const branches = item.locationId ? [item.locationId] : locationIds
+    const targets = branches.length > 0 ? branches : [undefined]
+    return targets.map((locationId) => ({
+      key: locationId ? `${item._id ?? item.materialId}-${locationId}` : (item._id ?? item.materialId),
+      materialId: item.materialId,
+      materialName: item.materialName,
+      locationId,
+      rate: String(item.rate),
+      stock: String(item.stock ?? 0),
+      unit: item.unit || 'EA',
+      rateUpdatedAt: item.rateUpdatedAt,
+    }))
+  })
+}
+
 function formatUpdated(value?: string) {
   return formatDate(value)
+}
+
+function ratesDiffer(previous: string, next: string) {
+  return Number(previous || 0) !== Number(next || 0)
 }
 
 function rateMaterialOptions(catalog: MaterialRecord[], draft: RateRow) {
@@ -125,6 +151,9 @@ export function VendorFormPage() {
   const [offices, setOffices] = useState<LocationRecord[]>([])
   const [staleDays, setStaleDays] = useState(30)
   const [form, setForm] = useState<VendorForm>(emptyForm())
+  const [rateBranch, setRateBranch] = useState('')
+  const [ratePage, setRatePage] = useState(1)
+  const [copyFrom, setCopyFrom] = useState('')
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [formError, setFormError] = useState('')
@@ -160,25 +189,20 @@ export function VendorFormPage() {
         )
         setStaleDays(org?.settings?.rateStaleDays ?? 30)
         if (vendor) {
+          const locationIds = vendor.locationIds ?? []
+          setRateBranch(locationIds[0] ?? '')
+          setCopyFrom(locationIds[1] ?? '')
           setForm({
             name: vendor.name,
             contactName: vendor.contactName ?? '',
             phone: vendor.phone ?? '',
             email: vendor.email ?? '',
-            locationIds: vendor.locationIds ?? [],
+            locationIds,
             categories: vendor.categories ?? [],
             status: vendor.status ?? (vendor.isActive ? 'active' : 'inactive'),
             freightAmount: vendor.freightAmount ? String(vendor.freightAmount) : '',
             notes: vendor.notes ?? '',
-            rates: vendor.materials.map((item) => ({
-              key: item._id ?? item.materialId,
-              materialId: item.materialId,
-              materialName: item.materialName,
-              rate: String(item.rate),
-              stock: String(item.stock ?? 0),
-              unit: item.unit || 'EA',
-              rateUpdatedAt: item.rateUpdatedAt,
-            })),
+            rates: rowsFromVendor(vendor.materials, locationIds),
           })
         }
       })
@@ -228,11 +252,13 @@ export function VendorFormPage() {
       {
         id: 'material',
         header: 'Material',
-        cell: (row) => materialName(row),
+        className: 'w-[38%]',
+        cell: (row) => <TableName name={materialName(row)} />,
       },
       {
         id: 'rate',
         header: 'Rate',
+        className: 'whitespace-nowrap',
         cell: (row) => (
           <span className="inline-flex items-center gap-2">
             {money(Number(row.rate || 0))}
@@ -247,16 +273,19 @@ export function VendorFormPage() {
       {
         id: 'stock',
         header: 'Stock',
+        className: 'whitespace-nowrap',
         cell: (row) => Number(row.stock || 0).toLocaleString('en-US'),
       },
       {
         id: 'unit',
         header: 'Unit',
+        className: 'whitespace-nowrap',
         cell: (row) => row.unit,
       },
       {
         id: 'updated',
         header: 'Last updated',
+        className: 'w-[8.5rem] whitespace-nowrap',
         cell: (row) => formatUpdated(row.rateUpdatedAt),
       },
       {
@@ -288,12 +317,28 @@ export function VendorFormPage() {
     [catalog, staleDays],
   )
 
+  const branchRates = useMemo(
+    () => form.rates.filter((row) => row.locationId === rateBranch),
+    [form.rates, rateBranch],
+  )
+  const ratePageCount = Math.max(1, Math.ceil(branchRates.length / DEFAULT_PAGE_SIZE))
+  const visibleRatePage = Math.min(ratePage, ratePageCount)
+
+  useEffect(() => {
+    setRatePage(1)
+  }, [rateBranch])
+
+  useEffect(() => {
+    setRatePage((current) => Math.min(current, ratePageCount))
+  }, [ratePageCount])
+
   function openRate(row?: RateRow) {
+    if (!row && !rateBranch) return
     const material = row ? catalog.find((item) => item._id === row.materialId) : undefined
     setRateDraft(
       row ?? {
-        ...blankRate(),
-        unit: material?.defaultUnit ?? 'EA',
+        ...blankRate(rateBranch),
+        unit: material?.defaultUnit ?? '',
       },
     )
     setRateError('')
@@ -316,23 +361,61 @@ export function VendorFormPage() {
       setRateError('Choose a material.')
       return
     }
+    if (!rateDraft.locationId) {
+      setRateError('Choose a branch before adding a rate.')
+      return
+    }
     const duplicate = form.rates.some(
-      (row) => row.materialId === rateDraft.materialId && row.key !== rateDraft.key,
+      (row) =>
+        row.materialId === rateDraft.materialId &&
+        row.locationId === rateDraft.locationId &&
+        row.key !== rateDraft.key,
     )
     if (duplicate) {
-      setRateError('This vendor already has a rate for that material.')
+      setRateError('This branch already has a rate for that material.')
       return
     }
     setForm((current) => {
-      const exists = current.rates.some((row) => row.key === rateDraft.key)
+      const previous = current.rates.find((row) => row.key === rateDraft.key)
+      const nextRow =
+        !previous || ratesDiffer(previous.rate, rateDraft.rate)
+          ? { ...rateDraft, rateUpdatedAt: new Date().toISOString() }
+          : rateDraft
+      const exists = Boolean(previous)
       return {
         ...current,
         rates: exists
-          ? current.rates.map((row) => (row.key === rateDraft.key ? rateDraft : row))
-          : [...current.rates, rateDraft],
+          ? current.rates.map((row) => (row.key === nextRow.key ? nextRow : row))
+          : [...current.rates, nextRow],
       }
     })
+    if (!form.rates.some((row) => row.key === rateDraft.key)) {
+      const nextCount = branchRates.length + 1
+      setRatePage(Math.max(1, Math.ceil(nextCount / DEFAULT_PAGE_SIZE)))
+    }
     setRateOpen(false)
+  }
+
+  function copyBranchRates() {
+    const source = form.locationIds.includes(copyFrom) && copyFrom !== rateBranch
+      ? copyFrom
+      : form.locationIds.find((id) => id !== rateBranch)
+    if (!source || !rateBranch) return
+    setForm((current) => {
+      const taken = new Set(
+        current.rates.filter((row) => row.locationId === rateBranch).map((row) => row.materialId),
+      )
+      const additions = current.rates
+        .filter((row) => row.locationId === source && row.materialId && !taken.has(row.materialId))
+        .map((row) => ({
+          ...row,
+          key: newId(),
+          locationId: rateBranch,
+          rateUpdatedAt: new Date().toISOString(),
+        }))
+      if (additions.length === 0) return current
+      return { ...current, rates: [...current.rates, ...additions] }
+    })
   }
 
   async function onSubmit(event: FormEvent) {
@@ -347,8 +430,8 @@ export function VendorFormPage() {
       setFormError('Choose at least one category.')
       return
     }
-    if (form.rates.some((row) => !row.materialId)) {
-      setFormError('Each rate needs a material.')
+    if (form.rates.some((row) => !row.materialId || !row.locationId)) {
+      setFormError('Each rate needs a material and a branch.')
       return
     }
     setSaving(true)
@@ -366,9 +449,10 @@ export function VendorFormPage() {
         isActive: form.status !== 'inactive',
         materials: form.rates.map((row) => ({
           materialId: row.materialId,
+          locationId: row.locationId,
           rate: Number(row.rate || 0),
           stock: Number(row.stock || 0),
-          unit: row.unit,
+          ...(row.unit ? { unit: row.unit } : {}),
         })),
       }
       if (vendorId) await catalogService.updateVendor(vendorId, payload)
@@ -491,7 +575,18 @@ export function VendorFormPage() {
                 minSelected={1}
                 placeholder="Select branches"
                 value={form.locationIds}
-                onChange={(locationIds) => setForm({ ...form, locationIds })}
+                onChange={(locationIds) => {
+                  setForm((current) => ({
+                    ...current,
+                    locationIds,
+                    rates: current.rates.filter(
+                      (row) => !row.locationId || locationIds.includes(row.locationId),
+                    ),
+                  }))
+                  setRateBranch((current) =>
+                    locationIds.includes(current) ? current : (locationIds[0] ?? ''),
+                  )
+                }}
                 options={branchOptions}
               />
             </Field>
@@ -544,14 +639,76 @@ export function VendorFormPage() {
               />
             </Field>
             <div className="space-y-3 sm:col-span-2 lg:col-span-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  {form.locationIds.map((id) => {
+                    const count = form.rates.filter((row) => row.locationId === id).length
+                    const name = offices.find((office) => office._id === id)?.name || 'Branch'
+                    return (
+                      <Button
+                        key={id}
+                        type="button"
+                        size="sm"
+                        variant={id === rateBranch ? 'primary' : 'outline'}
+                        onClick={() => setRateBranch(id)}
+                      >
+                        {name} · {count}
+                      </Button>
+                    )
+                  })}
+                </div>
+                {form.locationIds.filter((id) => id !== rateBranch).length > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <Select
+                      id="vendor-copy-from"
+                      className="w-44"
+                      value={
+                        form.locationIds.includes(copyFrom) && copyFrom !== rateBranch
+                          ? copyFrom
+                          : (form.locationIds.find((id) => id !== rateBranch) ?? '')
+                      }
+                      onChange={(event) => setCopyFrom(event.target.value)}
+                    >
+                      {form.locationIds
+                        .filter((id) => id !== rateBranch)
+                        .map((id) => (
+                          <option key={id} value={id}>
+                            {offices.find((office) => office._id === id)?.name || 'Branch'}
+                          </option>
+                        ))}
+                    </Select>
+                    <Button type="button" size="sm" variant="outline" onClick={copyBranchRates}>
+                      <Copy className="size-3.5" />
+                      Copy rates
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
               <DataTable
                 columns={columns}
-                data={form.rates}
+                data={branchRates.slice(
+                  (visibleRatePage - 1) * DEFAULT_PAGE_SIZE,
+                  visibleRatePage * DEFAULT_PAGE_SIZE,
+                )}
                 getRowId={(row) => row.key}
                 emptyIcon={<Package className="size-5" />}
-                emptyMessage="No rates yet. Add the materials this vendor sells."
+                emptyMessage={
+                  rateBranch
+                    ? 'No rates at this branch yet.'
+                    : 'Choose a branch before adding rates.'
+                }
+                pagination={
+                  branchRates.length > 0
+                    ? {
+                        page: visibleRatePage,
+                        pageCount: ratePageCount,
+                        totalLabel: rangeLabel(visibleRatePage, DEFAULT_PAGE_SIZE, branchRates.length),
+                        onChange: setRatePage,
+                      }
+                    : undefined
+                }
               />
-              <Button type="button" variant="ghost" onClick={() => openRate()}>
+              <Button type="button" variant="ghost" onClick={() => openRate()} disabled={!rateBranch}>
                 <Plus className="size-4" />
                 Add material
               </Button>
@@ -564,7 +721,7 @@ export function VendorFormPage() {
         onClose={() => setRateOpen(false)}
         icon={<DollarSign className="size-5" />}
         title={editingRate ? 'Edit rate' : 'Add material'}
-        description="One rate per material. The quote keeps the rate you pick, even if this number changes later."
+        description="This price is only for the branch you have open. The quote keeps the rate you pick, even if this number changes later."
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setRateOpen(false)}>
@@ -619,21 +776,14 @@ export function VendorFormPage() {
                 onChange={(event) => setRateDraft({ ...rateDraft, stock: event.target.value })}
               />
             </Field>
-            <Field label="Unit" htmlFor="rate-unit">
-              <Select
+            <Field label="Unit" htmlFor="rate-unit" hint="Taken from the material. A branch cannot change it.">
+              <Input
                 leadingIcon={<Ruler className="size-4" />}
                 id="rate-unit"
                 value={rateDraft.unit}
-                onChange={(event) =>
-                  setRateDraft({ ...rateDraft, unit: event.target.value as MaterialUnit })
-                }
-              >
-                {MATERIAL_UNIT_OPTIONS.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
-                  </option>
-                ))}
-              </Select>
+                disabled
+                readOnly
+              />
             </Field>
           </div>
         </div>

@@ -3,6 +3,8 @@ import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 const vendorRateSchema = new Schema(
   {
     materialId: { type: Schema.Types.ObjectId, ref: 'Material', required: true },
+    /** Branch this price belongs to. Absent only on rates saved before branch prices. */
+    locationId: { type: Schema.Types.ObjectId, ref: 'Location' },
     rate: { type: Number, required: true, min: 0 },
     stock: { type: Number, min: 0, default: 0 },
     unit: { type: String, trim: true, default: 'EA' },
