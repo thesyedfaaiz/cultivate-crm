@@ -97,9 +97,21 @@ jobs:
               pm2 start dist/server.js --name cultivate-crm-api --cwd "$APP/server"
             fi
             pm2 save
-            sleep 3
-            curl -fsS http://127.0.0.1:5000/health
+            # Node is still booting right after restart. A single curl fails the deploy.
+            ready=0
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+              if curl -fsS http://127.0.0.1:5000/health; then
+                ready=1
+                break
+              fi
+              sleep 3
+            done
             echo
+            if [[ "$ready" -ne 1 ]]; then
+              echo "API did not become healthy"
+              pm2 logs cultivate-crm-api --lines 40 --nostream || true
+              exit 1
+            fi
             echo "Deploy OK"
 
       - name: Verify public health
