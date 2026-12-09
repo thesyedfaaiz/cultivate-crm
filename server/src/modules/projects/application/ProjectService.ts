@@ -856,7 +856,7 @@ export class ProjectService {
 
     if (input.status && input.status !== previousStatus) {
       const notifyKey =
-        input.status === 'in_progress'
+        input.status === 'in_progress' && previousStatus === 'not_started'
           ? 'stage-started'
           : input.status === 'done'
             ? 'stage-done'

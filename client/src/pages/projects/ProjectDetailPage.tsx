@@ -9,6 +9,9 @@ import {
   ClipboardList,
   Clock,
   ChevronDown,
+  Columns3,
+  Eye,
+  List,
   DollarSign,
   Droplets,
   FileSignature,
@@ -74,6 +77,7 @@ import type { ClientDocumentRecord } from '../../types/document'
 import type { PaymentRecord } from '../../types/payment'
 import type { QuoteRecord } from '../../types/quote'
 import { ProjectPaymentsTab } from './ProjectPaymentsTab'
+import { ProjectStageBoard } from './ProjectStageBoard'
 import { StoredImage } from '../../components/files/StoredFile'
 import { useAuthStore } from '../../store/authStore'
 import type { MemberRecord } from '../../types/auth'
@@ -154,6 +158,8 @@ function stageVariant(status: StageStatus) {
       return 'success' as const
     case 'in_progress':
       return 'forest' as const
+    case 'review':
+      return 'gold' as const
     default:
       return 'muted' as const
   }
@@ -176,6 +182,8 @@ function StageStatusPill({ status }: { status: StageStatus }) {
       <Check className="size-3" />
     ) : status === 'in_progress' ? (
       <Play className="size-3" />
+    ) : status === 'review' ? (
+      <Eye className="size-3" />
     ) : (
       <Circle className="size-3" />
     )
@@ -306,7 +314,7 @@ export function ProjectDetailPage() {
   const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
   const [tab, setTab] = useState(() => searchParams.get('tab') || 'overview')
   const [openServiceIds, setOpenServiceIds] = useState<string[] | null>(null)
-
+  const [stageView, setStageView] = useState<'list' | 'kanban'>('list')
   const payments = usePagedList<PaymentRecord, PaymentPage>({
     enabled: Boolean(projectId) && canViewPayments,
     filters: { projectId },
@@ -629,7 +637,7 @@ export function ProjectDetailPage() {
   async function advanceStageStatus(
     serviceId: string,
     stage: ProjectServiceStage,
-    nextStatus: Extract<StageStatus, 'in_progress' | 'done'>,
+    nextStatus: StageStatus,
     notifyMediaFileIds?: string[],
   ) {
     if (!canStages || !project || project.status === 'done' || project.recurringBilling?.enabled) {
@@ -746,11 +754,11 @@ export function ProjectDetailPage() {
     }
   }
 
-  async function markPunchDone(itemId: string) {
+  async function markPunchStatus(itemId: string, status: PunchItem['status']) {
     setSaving(true)
     setError('')
     try {
-      setProject(await projectsService.updatePunchItem(projectId, itemId, { status: 'done' }))
+      setProject(await projectsService.updatePunchItem(projectId, itemId, { status }))
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -866,10 +874,16 @@ export function ProjectDetailPage() {
           canStages &&
           project?.status !== 'done' &&
           !project?.recurringBilling?.enabled &&
-          (stage.status === 'not_started' || stage.status === 'in_progress')
+          stage.status !== 'done'
         const advancing = advancingStageKey === `${service._id}:${stage._id}`
-        const nextStatus = stage.status === 'not_started' ? 'in_progress' : 'done'
-        const nextLabel = stage.status === 'not_started' ? 'Start stage' : 'Complete stage'
+        const nextStatus =
+          stage.status === 'not_started' ? 'in_progress' : stage.status === 'in_progress' ? 'review' : 'done'
+        const nextLabel =
+          stage.status === 'not_started'
+            ? 'Start stage'
+            : stage.status === 'in_progress'
+              ? 'Move to review'
+              : 'Complete stage'
         return (
           <div className="flex items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
             <StageStatusPill status={stage.status} />
@@ -886,6 +900,8 @@ export function ProjectDetailPage() {
               >
                 {stage.status === 'not_started' ? (
                   <Play className="size-3.5 fill-current" />
+                ) : stage.status === 'in_progress' ? (
+                  <Eye className="size-3.5" />
                 ) : (
                   <Check className="size-3.5" strokeWidth={3} />
                 )}
@@ -1040,7 +1056,7 @@ export function ProjectDetailPage() {
             variant="outline"
             onClick={(event) => {
               event.stopPropagation()
-              void markPunchDone(item._id)
+              void markPunchStatus(item._id, 'done')
             }}
           >
             <Check className="size-3.5" />
@@ -1082,6 +1098,38 @@ export function ProjectDetailPage() {
     ? sortedServices.find((service) => service._id === stageMenu.serviceId)
     : undefined
   const menuStage = menuService?.stages.find((stage) => stage._id === stageMenu?.stageId)
+  const stageViewSwitch = (
+    <div
+      className="inline-flex items-center rounded-lg border border-line bg-white p-0.5 shadow-sm dark:border-white/15 dark:bg-white/5"
+      role="group"
+      aria-label="Stage view"
+    >
+      <button
+        type="button"
+        className={cn(
+          'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-semibold',
+          stageView === 'list' ? 'bg-brand text-white shadow-sm' : 'text-muted',
+        )}
+        aria-pressed={stageView === 'list'}
+        onClick={() => setStageView('list')}
+      >
+        <List className="size-4" />
+        List
+      </button>
+      <button
+        type="button"
+        className={cn(
+          'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-semibold',
+          stageView === 'kanban' ? 'bg-brand text-white shadow-sm' : 'text-muted',
+        )}
+        aria-pressed={stageView === 'kanban'}
+        onClick={() => setStageView('kanban')}
+      >
+        <Columns3 className="size-4" />
+        Kanban
+      </button>
+    </div>
+  )
   const openPunch = openPunchCount(project)
   const projectStages = project.services.flatMap((service) => service.stages)
   const costSummary = projectCostSummary(project)
@@ -1556,6 +1604,9 @@ export function ProjectDetailPage() {
 
       {tab === 'stages' ? (
       <Stack className="gap-3">
+        {sortedServices.length === 0 || stageView !== 'kanban' ? (
+          <div className="flex justify-end">{stageViewSwitch}</div>
+        ) : null}
         {sortedServices.length === 0 ? (
           <Panel>
             <p className="text-sm text-muted">
@@ -1564,6 +1615,22 @@ export function ProjectDetailPage() {
                 : 'This project has no services yet.'}
             </p>
           </Panel>
+        ) : stageView === 'kanban' ? (
+          <ProjectStageBoard
+            services={sortedServices}
+            punchList={project.punchList ?? []}
+            canDrag={stageEditable}
+            canPunch={(canStages || canManage) && project.status !== 'done'}
+            saving={saving}
+            movingStageKey={advancingStageKey}
+            viewToggle={stageViewSwitch}
+            onMoveStage={(serviceId, stage, nextStatus) => {
+              if (nextStatus === 'done') openCompleteStage(serviceId, stage)
+              else void advanceStageStatus(serviceId, stage, nextStatus)
+            }}
+            onOpenStage={openStage}
+            onPunchStatus={(itemId, nextStatus) => void markPunchStatus(itemId, nextStatus)}
+          />
         ) : (
           sortedServices.map((service) => {
             const rows = [...service.stages].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))

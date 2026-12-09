@@ -2,7 +2,7 @@ import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 import { PROJECT_SUBTYPE_IDS, WORK_TYPE_IDS } from '../../../shared/workCatalog.js';
 
 export const PROJECT_STATUSES = ['active', 'on_hold', 'done'] as const;
-export const STAGE_STATUSES = ['not_started', 'in_progress', 'done'] as const;
+export const STAGE_STATUSES = ['not_started', 'in_progress', 'review', 'done'] as const;
 export const PUNCH_STATUSES = ['open', 'done'] as const;
 export const SCHEDULE_STATUSES = ['on_track', 'at_risk', 'delayed'] as const;
 

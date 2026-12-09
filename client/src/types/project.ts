@@ -3,7 +3,7 @@ import { progressFromServices } from '../lib/serviceProgress'
 import type { ProjectSubtypeId, WorkTypeId } from '../lib/workCatalog'
 
 export type ProjectStatus = 'active' | 'on_hold' | 'done'
-export type StageStatus = 'not_started' | 'in_progress' | 'done'
+export type StageStatus = 'not_started' | 'in_progress' | 'review' | 'done'
 export type PunchStatus = 'open' | 'done'
 export type ScheduleStatus = 'on_track' | 'at_risk' | 'delayed'
 
@@ -129,6 +129,7 @@ export const PROJECT_STATUS_OPTIONS: Array<{ value: ProjectStatus; label: string
 export const STAGE_STATUS_OPTIONS: Array<{ value: StageStatus; label: string }> = [
   { value: 'not_started', label: 'Not started' },
   { value: 'in_progress', label: 'In progress' },
+  { value: 'review', label: 'Review' },
   { value: 'done', label: 'Done' },
 ]
 
@@ -202,7 +203,10 @@ export function projectProgress(project: Pick<ProjectRecord, 'services'>) {
 export function serviceStatus(service: Pick<ProjectServiceItem, 'stages' | 'progressPercent'>): StageStatus {
   const stages = service.stages ?? []
   if (stages.length > 0 && stages.every((stage) => stage.status === 'done')) return 'done'
-  if (service.progressPercent > 0 || stages.some((stage) => stage.status === 'in_progress' || stage.status === 'done')) {
+  if (
+    service.progressPercent > 0 ||
+    stages.some((stage) => stage.status === 'in_progress' || stage.status === 'review' || stage.status === 'done')
+  ) {
     return 'in_progress'
   }
   return 'not_started'
