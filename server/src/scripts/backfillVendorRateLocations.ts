@@ -1,20 +1,24 @@
 /**
  * Copy each vendor material rate that has no branch onto every branch that vendor serves.
  * Rates already tied to a branch are left as they are. A rate for a branch the vendor no longer
- * serves is removed. Does not print the database URI. Local database only.
- * Usage (from server/): npx tsx src/scripts/backfillVendorRateLocations.ts
+ * serves is removed. Does not print the database URI.
+ * Usage (from server/):
+ *   npx tsx src/scripts/backfillVendorRateLocations.ts
+ *   npx tsx src/scripts/backfillVendorRateLocations.ts .env.prod --confirm-prod
  */
 import { config as loadEnv } from 'dotenv';
 import dns from 'dns';
 import mongoose from 'mongoose';
-import { resolve } from 'path';
+import { basename, resolve } from 'path';
 import { VendorModel } from '../modules/catalog/infrastructure/VendorModel.js';
 
-const envFile = process.argv[2] ?? '.env';
-if (envFile.replace(/\\/g, '/').includes('.env.prod')) {
-  throw new Error('Refusing to backfill production.');
-}
-loadEnv({ path: resolve(process.cwd(), envFile), override: true });
+const envArg = process.argv.find((arg) => {
+  const name = basename(arg);
+  return name === '.env' || name.startsWith('.env.');
+}) ?? '.env';
+const envFile = basename(envArg);
+const confirmProd = process.argv.includes('--confirm-prod');
+loadEnv({ path: resolve(process.cwd(), envArg), override: true });
 
 function errorText(error: unknown): string {
   if (!error) return '';
@@ -51,8 +55,15 @@ async function main() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error(`MONGODB_URI missing in ${envFile}`);
   const dbName = uri.split('/').pop()?.split('?')[0] ?? '(unknown)';
-  if (dbName !== 'cultivate-crm-local') {
-    throw new Error(`Refusing to backfill ${dbName}. This script only runs on cultivate-crm-local.`);
+  if (envFile === '.env') {
+    if (confirmProd) throw new Error('Do not pass --confirm-prod with the local env file.');
+    if (dbName !== 'cultivate-crm-local') {
+      throw new Error(`Refusing to backfill ${dbName}. The local env file only runs on cultivate-crm-local.`);
+    }
+  } else if (!(envFile === '.env.prod' && confirmProd && dbName === 'cultivate-crm-prod')) {
+    throw new Error(
+      'Refusing to backfill. Production needs .env.prod, --confirm-prod, and the cultivate-crm-prod database together.',
+    );
   }
   console.log(`Vendor rates by branch from ${envFile}`);
   console.log(`Connecting to database: ${dbName}`);
