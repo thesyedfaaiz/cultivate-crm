@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '../../lib/cn'
+import { EmptyState } from './EmptyState'
 import { Skeleton } from './Skeleton'
 import { Pagination, type PaginationProps } from './Pagination'
 import { Toggle } from './Toggle'
@@ -116,7 +117,12 @@ export function DataTable<T>({
         >
           <table className={compact ? 'text-xs' : 'text-sm'}>
             <thead>
-              <tr className="cultivate-table-head text-left text-xs text-white">
+              <tr
+                className={cn(
+                  'cultivate-table-head text-left text-xs text-white',
+                  bodyScroll && 'sticky top-0 z-10',
+                )}
+              >
                 {selectable ? (
                   <th className={cn('w-12', cellPad, fit && edgeStart)}>
                     <Toggle
@@ -172,13 +178,10 @@ export function DataTable<T>({
                 ))
               ) : data.length === 0 ? (
                 <tr className="cultivate-glass-row">
-                  <td colSpan={colSpan} className={cn(cellPad, 'py-10 text-center text-sm text-muted')}>
-                    {emptyIcon ? (
-                      <div className="mb-2 flex justify-center text-forest-700/80 dark:text-forest-300/80">
-                        {emptyIcon}
-                      </div>
-                    ) : null}
-                    {emptyMessage}
+                  <td colSpan={colSpan} className="p-0">
+                    <EmptyState compact icon={emptyIcon} className="py-10">
+                      {emptyMessage}
+                    </EmptyState>
                   </td>
                 </tr>
               ) : (

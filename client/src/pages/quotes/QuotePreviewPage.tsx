@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Download, Eye, Send, Shield } from 'lucide-react'
+import { ArrowLeft, Download, Eye, FileSignature, Send, Shield } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   Alert,
@@ -12,9 +12,9 @@ import {
   crumb,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
-import { quoteSendReasons } from '../../lib/quoteSend'
+import { quoteContractReasons, quoteSendReasons } from '../../lib/quoteSend'
 import { collectPages } from '../../services/pagination'
-import { catalogService, quotesService } from '../../services'
+import { catalogService, contractsService, quotesService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import { quoteStatusLabel, quoteStatusVariant, type QuoteRecord } from '../../types/quote'
 
@@ -43,12 +43,15 @@ export function QuotePreviewPage() {
   const navigate = useNavigate()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canSend = hasPermission('quotes.send')
+  const canManageContracts = hasPermission('contracts.manage')
 
   const [quote, setQuote] = useState<QuoteRecord | null>(null)
+  const [linkedContractId, setLinkedContractId] = useState<string | null>(null)
   const [pdfUrl, setPdfUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [pdfLoading, setPdfLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [proceeding, setProceeding] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -80,6 +83,25 @@ export function QuotePreviewPage() {
       cancelled = true
     }
   }, [quoteId])
+
+  useEffect(() => {
+    if (!quoteId || !canManageContracts) {
+      setLinkedContractId(null)
+      return
+    }
+    let cancelled = false
+    void contractsService
+      .list({ quoteId, page: 1, pageSize: 1 })
+      .then((linked) => {
+        if (!cancelled) setLinkedContractId(linked.items[0]?._id ?? null)
+      })
+      .catch(() => {
+        if (!cancelled) setLinkedContractId(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [quoteId, canManageContracts])
 
   useEffect(() => {
     let cancelled = false
@@ -149,6 +171,42 @@ export function QuotePreviewPage() {
     }
   }
 
+  async function proceedToContract() {
+    if (!quote) return
+    if (linkedContractId) {
+      navigate(`/app/contracts/${linkedContractId}`)
+      return
+    }
+    if (quote.designAvailable === false && designServiceIds === null) {
+      setError('Checking the design service on this quote.')
+      return
+    }
+    const blocked = quoteContractReasons({
+      ...previewSendInput(quote, designServiceIds),
+      status: quote.status,
+      needsApproval: quote.needsApproval,
+    })
+    if (blocked.length) {
+      setError(blocked.join(' '))
+      return
+    }
+    setProceeding(true)
+    setError('')
+    setNotice('')
+    try {
+      const created = await contractsService.createFromQuote({
+        quoteId: quote._id,
+        title: quote.title,
+        status: 'draft',
+      })
+      navigate(`/app/contracts/${created._id}`)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setProceeding(false)
+    }
+  }
+
   async function sendQuote() {
     if (!quoteId || !quote) return
     const blocked = quoteSendReasons(previewSendInput(quote, designServiceIds))
@@ -209,14 +267,33 @@ export function QuotePreviewPage() {
 
   const builderPath = `/app/quotes/${quote._id}`
   const canShowSend = canSend
+  const canShowProceed =
+    canManageContracts && quote.status !== 'declined' && quote.status !== 'expired'
   const designCheckPending = quote.designAvailable === false && designServiceIds === null
-  const sendReasons = designCheckPending ? [] : quoteSendReasons(previewSendInput(quote, designServiceIds))
+  const previewRules = previewSendInput(quote, designServiceIds)
+  const sendReasons = designCheckPending ? [] : quoteSendReasons(previewRules)
   const sendReason = designCheckPending
     ? 'Checking the design service on this quote.'
     : sendReasons.length
       ? sendReasons.join(' ')
       : null
-  const sendBusy = sending || downloading || pdfLoading
+  const contractReasons = designCheckPending
+    ? []
+    : quoteContractReasons({
+        ready: previewRules.ready,
+        designAvailable: previewRules.designAvailable,
+        hasDesignLine: previewRules.hasDesignLine,
+        status: quote.status,
+        needsApproval: quote.needsApproval,
+      })
+  const contractReason = linkedContractId
+    ? null
+    : designCheckPending
+      ? 'Checking the design service on this quote.'
+      : contractReasons.length
+        ? contractReasons.join(' ')
+        : null
+  const sendBusy = sending || proceeding || downloading || pdfLoading
   const downloadReason = pdfLoading ? 'The client PDF is still loading.' : null
 
   return (
@@ -254,7 +331,29 @@ export function QuotePreviewPage() {
                 </Button>
               </DisabledHint>
             ) : null}
-            <DisabledHint reason={sending || downloading ? null : downloadReason}>
+            {canShowProceed ? (
+              <DisabledHint reason={sending || proceeding || downloading ? null : contractReason}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={
+                    sending ||
+                    proceeding ||
+                    downloading ||
+                    (!linkedContractId && (designCheckPending || Boolean(contractReason)))
+                  }
+                  onClick={() => void proceedToContract()}
+                >
+                  <FileSignature className="size-4" />
+                  {proceeding
+                    ? 'Proceeding…'
+                    : linkedContractId
+                      ? 'View contract'
+                      : 'Proceed to contract'}
+                </Button>
+              </DisabledHint>
+            ) : null}
+            <DisabledHint reason={sending || proceeding || downloading ? null : downloadReason}>
               <Button
                 type="button"
                 disabled={sending || downloading || pdfLoading}

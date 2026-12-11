@@ -48,13 +48,14 @@ import {
   IconButton,
   Input,
   Drawer,
+  EmptyState,
   Modal,
   PageHeader,
   Panel,
+  SectionCard,
   RecordSkeleton,
   Tabs,
   MultiSelect,
-  ProgressBar,
   ProgressDonut,
   Select,
   Stack,
@@ -68,6 +69,7 @@ import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { createdAtColumn } from '../../lib/createdAtColumn'
+import { isDesignOnlyProject } from '../../lib/designAccess'
 import { formatDate } from '../../lib/formatDate'
 import { formatWorkLabel } from '../../lib/workCatalog'
 import { accessService, clientsService, paymentsService, projectsService, quotesService } from '../../services'
@@ -76,8 +78,10 @@ import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
 import type { ClientDocumentRecord } from '../../types/document'
 import type { PaymentRecord } from '../../types/payment'
 import type { QuoteRecord } from '../../types/quote'
-import { ProjectPaymentsTab } from './ProjectPaymentsTab'
+import { ProjectPaymentsTab, type PaymentQuery, type PaymentSide } from './ProjectPaymentsTab'
+import { ProjectSummary } from './ProjectSummary'
 import { ProjectStageBoard } from './ProjectStageBoard'
+import { DrawingsPage } from '../drawings/DrawingsPage'
 import { StoredImage } from '../../components/files/StoredFile'
 import { useAuthStore } from '../../store/authStore'
 import type { MemberRecord } from '../../types/auth'
@@ -92,6 +96,7 @@ import {
   projectContractLabel,
   projectCostSummary,
   projectProgress,
+  peopleLabel,
   projectUserName,
   scheduleStatusLabel,
   serviceHasActualCost,
@@ -243,6 +248,8 @@ export function ProjectDetailPage() {
   const canManageCosts = hasPermission('costs.manage')
   const canViewPayments = hasPermission('payments.view')
   const canRecordPayments = hasPermission('payments.record')
+  const canDrawings = hasPermission('drawings.view')
+  const designOnly = isDesignOnlyProject(hasPermission)
 
   const [project, setProject] = useState<ProjectRecord | null>(null)
   const [loading, setLoading] = useState(true)
@@ -258,10 +265,12 @@ export function ProjectDetailPage() {
   const [startDate, setStartDate] = useState('')
   const [targetCompletionDate, setTargetCompletionDate] = useState('')
   const [supervisorId, setSupervisorId] = useState('')
+  const [designerIds, setDesignerIds] = useState<string[]>([])
   const [people, setPeople] = useState<MemberRecord[]>([])
+  const [peopleReady, setPeopleReady] = useState(false)
   const projectForm = useMemo(
-    () => ({ title, status, notes, startDate, targetCompletionDate, supervisorId }),
-    [title, status, notes, startDate, targetCompletionDate, supervisorId],
+    () => ({ title, status, notes, startDate, targetCompletionDate, supervisorId, designerIds }),
+    [title, status, notes, startDate, targetCompletionDate, supervisorId, designerIds],
   )
   const { dirty: projectDirty, syncBaseline: syncProjectBaseline } = useFormDirty(projectForm)
 
@@ -315,11 +324,34 @@ export function ProjectDetailPage() {
   const [tab, setTab] = useState(() => searchParams.get('tab') || 'overview')
   const [openServiceIds, setOpenServiceIds] = useState<string[] | null>(null)
   const [stageView, setStageView] = useState<'list' | 'kanban'>('list')
+  const [paymentSide, setPaymentSide] = useState<PaymentSide>(() =>
+    searchParams.get('pay') === 'partner' ? 'partner' : 'client',
+  )
+  const [paymentQuery, setPaymentQuery] = useState<PaymentQuery>({
+    method: '',
+    partnerType: '',
+    trade: '',
+    q: '',
+  })
   const payments = usePagedList<PaymentRecord, PaymentPage>({
     enabled: Boolean(projectId) && canViewPayments,
-    filters: { projectId },
-    load: (paging) => paymentsService.list({ projectId, ...paging }),
+    filters: { projectId, paymentSide, paymentQuery },
+    load: (paging) =>
+      paymentsService.list({
+        projectId,
+        direction: paymentSide,
+        method: paymentQuery.method || undefined,
+        partnerType: paymentQuery.partnerType || undefined,
+        trade: paymentQuery.trade || undefined,
+        q: paymentQuery.q || undefined,
+        ...paging,
+      }),
   })
+
+  function changePaymentSide(next: PaymentSide) {
+    setPaymentSide(next)
+    setPaymentQuery({ method: '', partnerType: '', trade: '', q: '' })
+  }
 
   async function load() {
     setLoading(true)
@@ -330,7 +362,9 @@ export function ProjectDetailPage() {
       const nextStart = next.startDate ? next.startDate.slice(0, 10) : ''
       const nextTarget = next.targetCompletionDate ? next.targetCompletionDate.slice(0, 10) : ''
       const nextSupervisor = userIdOf(next.siteSupervisorUserId)
+      const nextDesigners = (next.designerUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean)
       setProject(next)
+      setDesignerIds(nextDesigners)
       setTitle(next.title)
       setStatus(nextStatus)
       setNotes(nextNotes)
@@ -344,6 +378,7 @@ export function ProjectDetailPage() {
         startDate: nextStart,
         targetCompletionDate: nextTarget,
         supervisorId: nextSupervisor,
+        designerIds: nextDesigners,
       })
       setError('')
     } catch (err) {
@@ -355,16 +390,24 @@ export function ProjectDetailPage() {
   }
 
   useEffect(() => {
-    setTab(searchParams.get('tab') || 'overview')
     setOpenServiceIds(null)
     void load()
   }, [projectId])
+
+  useEffect(() => {
+    setTab(searchParams.get('tab') || 'overview')
+  }, [searchParams])
 
   function onTabChange(next: string) {
     setTab(next)
     if (next === 'overview') setSearchParams({}, { replace: true })
     else setSearchParams({ tab: next }, { replace: true })
   }
+
+  useEffect(() => {
+    if (!designOnly) return
+    if (['quote', 'contract', 'stages', 'payments', 'punch'].includes(tab)) onTabChange('overview')
+  }, [designOnly, tab])
 
   useEffect(() => {
     if (!canPickPeople) return
@@ -377,9 +420,12 @@ export function ProjectDetailPage() {
             .filter((member) => member.status === 'active' && member.userId.status === 'active')
             .sort((a, b) => memberLabel(a).localeCompare(memberLabel(b))),
         )
+        setPeopleReady(true)
       })
       .catch(() => {
-        if (!cancelled) setPeople([])
+        if (cancelled) return
+        setPeople([])
+        setPeopleReady(true)
       })
     return () => {
       cancelled = true
@@ -458,7 +504,9 @@ export function ProjectDetailPage() {
           ...(canAssign && supervisorId !== userIdOf(project.siteSupervisorUserId)
             ? { siteSupervisorUserId: supervisorId }
             : {}),
+        ...(canAssign ? { designerUserIds: designerIds } : {}),
       })
+      setDesignerIds((saved.designerUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean))
       const nextSupervisor = userIdOf(saved.siteSupervisorUserId)
       setProject(saved)
       setTitle(saved.title)
@@ -478,6 +526,7 @@ export function ProjectDetailPage() {
           ? saved.targetCompletionDate.slice(0, 10)
           : '',
         supervisorId: nextSupervisor,
+        designerIds: (saved.designerUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean),
       })
     } catch (err) {
       setError(getErrorMessage(err))
@@ -1169,12 +1218,16 @@ export function ProjectDetailPage() {
           breadcrumbs={[crumb.crm, crumb.projects, crumb.here(project.projectNumber)]}
           icon={<FolderKanban className="size-5" />}
           title={project.title}
-          description={`${projectClientName(project)} · from ${projectContractLabel(project)}`}
+          description={
+            designOnly
+              ? projectClientName(project)
+              : `${projectClientName(project)} · from ${projectContractLabel(project)}`
+          }
           onRefresh={() => void load()}
           refreshing={loading}
           actions={
             <>
-              {contractId ? (
+              {contractId && canSeeContracts ? (
                 <Button
                   type="button"
                   variant="outline"
@@ -1209,8 +1262,8 @@ export function ProjectDetailPage() {
               Actual {money(costSummary.actual)}
             </Badge>
           ) : null}
-          <Badge variant="muted">Progress {progress}%</Badge>
-          {openPunch > 0 ? <Badge variant="warning">{openPunch} punch open</Badge> : null}
+          {designOnly ? null : <Badge variant="muted">Progress {progress}%</Badge>}
+          {!designOnly && openPunch > 0 ? <Badge variant="warning">{openPunch} punch open</Badge> : null}
         </div>
         {(project.scheduleSlipDays ?? 0) > 0 ? (
           <Alert variant="warning" persistent className="mt-3">
@@ -1226,24 +1279,31 @@ export function ProjectDetailPage() {
       <Tabs
         items={[
           { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="size-4" /> },
-          ...(canSeeQuotes
-            ? [{ id: 'quote', label: 'Quote', icon: <FileText className="size-4" /> }]
-            : []),
-          ...(canSeeContracts
-            ? [{ id: 'contract', label: 'Contract', icon: <FileSignature className="size-4" /> }]
-            : []),
-          { id: 'stages', label: 'Services', count: project.services.length, icon: <Layers3 className="size-4" /> },
-          ...(canViewPayments
-            ? [
+          ...(designOnly || !canSeeQuotes
+            ? []
+            : [{ id: 'quote', label: 'Quote', icon: <FileText className="size-4" /> }]),
+          ...(designOnly || !canSeeContracts
+            ? []
+            : [{ id: 'contract', label: 'Contract', icon: <FileSignature className="size-4" /> }]),
+          ...(designOnly
+            ? []
+            : [{ id: 'stages', label: 'Services', count: project.services.length, icon: <Layers3 className="size-4" /> }]),
+          ...(designOnly || !canViewPayments
+            ? []
+            : [
                 {
                   id: 'payments',
                   label: 'Payments',
                   count: payments.total,
                   icon: <Wallet className="size-4" />,
                 },
-              ]
+              ]),
+          ...(designOnly
+            ? []
+            : [{ id: 'punch', label: 'Punch list', count: project.punchList?.length ?? 0, icon: <ClipboardList className="size-4" /> }]),
+          ...(canDrawings
+            ? [{ id: 'drawings', label: 'Drawings', icon: <Eye className="size-4" /> }]
             : []),
-          { id: 'punch', label: 'Punch list', count: project.punchList?.length ?? 0, icon: <ClipboardList className="size-4" /> },
           { id: 'documents', label: 'Documents', count: projectDocuments.total, icon: <ScrollText className="size-4" /> },
         ]}
         value={tab}
@@ -1251,22 +1311,19 @@ export function ProjectDetailPage() {
       />
 
       {tab === 'quote' && canSeeQuotes ? (
-        <Panel className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-base font-bold">
-                {linkedQuote?.quoteNumber ?? (typeof project.quoteId === 'string' ? 'Quote' : project.quoteId.quoteNumber)}
-              </h3>
-              <p className="text-sm text-muted">
-                {linkedQuote?.title ?? (typeof project.quoteId === 'string' ? '' : project.quoteId.title)}
-              </p>
-            </div>
-            {projectQuoteId ? (
-              <Button type="button" variant="outline" onClick={() => navigate(`/app/quotes/${projectQuoteId}`)}>
+        <SectionCard
+          icon={<FileText />}
+          title={linkedQuote?.quoteNumber ?? (typeof project.quoteId === 'string' ? 'Quote' : project.quoteId.quoteNumber)}
+          description={linkedQuote?.title ?? (typeof project.quoteId === 'string' ? '' : project.quoteId.title)}
+          actions={
+            projectQuoteId ? (
+              <Button type="button" size="sm" variant="outline" onClick={() => navigate(`/app/quotes/${projectQuoteId}`)}>
                 Open quote
               </Button>
-            ) : null}
-          </div>
+            ) : null
+          }
+          bodyClassName="space-y-4"
+        >
           {linkedQuote ? (
             <div className="space-y-2">
               {linkedQuote.lines.map((line) => (
@@ -1283,26 +1340,23 @@ export function ProjectDetailPage() {
           ) : (
             <p className="text-sm text-muted">Loading the quote…</p>
           )}
-        </Panel>
+        </SectionCard>
       ) : null}
 
       {tab === 'contract' && canSeeContracts ? (
-        <Panel className="space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-base font-bold">
-                {typeof project.contractId === 'string' ? 'Contract' : project.contractId.contractNumber}
-              </h3>
-              <p className="text-sm text-muted">
-                {typeof project.contractId === 'string' ? '' : project.contractId.title}
-              </p>
-            </div>
-            {contractId ? (
-              <Button type="button" variant="outline" onClick={() => navigate(`/app/contracts/${contractId}`)}>
+        <SectionCard
+          icon={<FileSignature />}
+          title={typeof project.contractId === 'string' ? 'Contract' : project.contractId.contractNumber}
+          description={typeof project.contractId === 'string' ? undefined : project.contractId.title}
+          actions={
+            contractId ? (
+              <Button type="button" size="sm" variant="outline" onClick={() => navigate(`/app/contracts/${contractId}`)}>
                 Open contract
               </Button>
-            ) : null}
-          </div>
+            ) : null
+          }
+          bodyClassName="space-y-3"
+        >
           {typeof project.contractId === 'string' ? null : (
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between gap-3">
@@ -1316,7 +1370,7 @@ export function ProjectDetailPage() {
             </dl>
           )}
           <p className="text-sm text-muted">Contract and design files are on the Documents tab.</p>
-        </Panel>
+        </SectionCard>
       ) : null}
 
       {tab === 'documents' && projectClientId ? (
@@ -1335,6 +1389,10 @@ export function ProjectDetailPage() {
             projectId={projectId}
             canRecord={canRecordPayments}
             payments={payments}
+            side={paymentSide}
+            onSideChange={changePaymentSide}
+            query={paymentQuery}
+            onQueryChange={setPaymentQuery}
           />
         ) : (
           <Panel>
@@ -1347,12 +1405,8 @@ export function ProjectDetailPage() {
 
       {tab === 'overview' ? (
       <div className="grid w-full min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <Panel>
+        <SectionCard icon={<FolderKanban />} title="Project details">
           <form className="space-y-4" onSubmit={saveProject}>
-            <h3 className="flex items-center gap-2 text-base font-bold">
-              <FolderKanban className="size-4 text-forest-700 dark:text-forest-300" />
-              Project details
-            </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Title" htmlFor="project-title" requiredMark>
                 <Input
@@ -1452,8 +1506,57 @@ export function ProjectDetailPage() {
                   ))}
                 </Select>
               </Field>
-            ) : null}
+              ) : null}
+              {canAssign ? (
+                <Field
+                  label="Designers"
+                  htmlFor="project-designers"
+                  hint={
+                    peopleReady &&
+                    people.every((member) => !member.roleIds.some((role) => role.systemKey === 'designer'))
+                      ? 'Invite a teammate with the Designer role. Only that role can be assigned here.'
+                      : undefined
+                  }
+                >
+                  <MultiSelect
+                    id="project-designers"
+                    value={designerIds}
+                    disabled={project.status === 'done' || (!canManage && saving)}
+                    placeholder={
+                      peopleReady &&
+                      people.every((member) => !member.roleIds.some((role) => role.systemKey === 'designer'))
+                        ? 'No Designer accounts yet'
+                        : 'Select designers'
+                    }
+                    options={people
+                      .filter((member) => member.roleIds.some((role) => role.systemKey === 'designer'))
+                      .map((member) => ({ value: member.userId._id, label: memberLabel(member) }))}
+                    onChange={setDesignerIds}
+                  />
+                </Field>
+              ) : null}
             </div>
+            {canAssign && !canManage && project.status !== 'done' ? (
+              <Button
+                type="button"
+                size="sm"
+                disabled={saving}
+                onClick={() => {
+                  setSaving(true)
+                  setError('')
+                  void projectsService
+                    .update(projectId, { designerUserIds: designerIds })
+                    .then((saved) => {
+                      setProject(saved)
+                      setDesignerIds((saved.designerUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean))
+                    })
+                    .catch((err) => setError(getErrorMessage(err)))
+                    .finally(() => setSaving(false))
+                }}
+              >
+                Save designers
+              </Button>
+            ) : null}
             <Field label="Notes" htmlFor="project-notes">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
@@ -1473,134 +1576,55 @@ export function ProjectDetailPage() {
               </Button>
             ) : null}
           </form>
-        </Panel>
+        </SectionCard>
 
-        <Panel className="space-y-4">
-          <h3 className="text-base font-bold">Summary</h3>
-          <dl className="space-y-3 text-sm">
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Client</dt>
-              <dd className="font-semibold">{projectClientName(project)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Contract</dt>
-              <dd className="font-semibold">{projectContractLabel(project)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Supervisor</dt>
-              <dd className="font-semibold">{projectUserName(project.siteSupervisorUserId)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Project manager</dt>
-              <dd className="font-semibold">{projectUserName(project.projectManagerUserId)}</dd>
-            </div>
-            <div>
-              <div className="mb-1.5 flex justify-between gap-3">
-                <dt className="text-muted">Project progress</dt>
-                <dd className="font-semibold">{progress}%</dd>
-              </div>
-              <ProgressBar value={progress} empty={project.services.length === 0} />
-            </div>
-            {canViewPayments ? (
-              <div className="rounded-xl border border-line bg-cream-100 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Client payments
-                  </p>
-                  <button
-                    type="button"
-                    className="text-xs font-semibold text-forest-700 underline underline-offset-2 dark:text-forest-300"
-                    onClick={() => onTabChange('payments')}
-                  >
-                    Open tab
-                  </button>
-                </div>
-                {(() => {
-                  const paymentContract =
-                    payments.result.summary?.contract ?? payments.result.summary?.contracts?.[0]
-                  const received = paymentContract?.received ?? payments.result.summary?.received ?? 0
-                  const value = paymentContract?.currentValue ?? 0
-                  const balance = Math.max(0, paymentContract?.balance ?? payments.result.summary?.outstanding ?? 0)
-                  const pct = value > 0 ? Math.min(100, Math.round((received / value) * 100)) : 0
-                  return (
-                    <div className="space-y-1.5 text-sm">
-                      <div className="flex justify-between gap-3">
-                        <span className="text-muted">Received / contract</span>
-                        <span className="font-semibold">
-                          {money(received)}
-                          {value > 0 ? (
-                            <span className="font-normal text-muted"> / {money(value)}</span>
-                          ) : null}
-                        </span>
-                      </div>
-                      <ProgressBar
-                        value={pct}
-                        empty={value <= 0 && received <= 0}
-                        size="xs"
-                        tone={balance <= 0.004 ? 'forest' : 'orange'}
-                      />
-                      <div className="flex justify-between gap-3">
-                        <span className="text-muted">Balance due</span>
-                        <span className="font-semibold">{money(balance)}</span>
-                      </div>
-                      <p className="pt-1 text-xs text-muted">
-                        Contract amount the client owes — separate from job cost below.
-                      </p>
-                    </div>
-                  )
-                })()}
-              </div>
-            ) : null}
-            {project.recurringBilling?.enabled ? (
-              <Alert variant="info" persistent>
-                Recurring maintenance does not track service stages. Billing alerts come later.
-              </Alert>
-            ) : null}
-            {canViewCosts && !project.recurringBilling?.enabled ? (
-              <div className="rounded-xl border border-line bg-cream-100 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                  Job cost rollup
-                </p>
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between gap-3">
-                    <span className="text-muted">Expected</span>
-                    <span className="font-semibold">{money(costSummary.expected)}</span>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-muted">Actual</span>
-                    <span className="font-semibold">
-                      {costSummary.recordedCount > 0 ? money(costSummary.actual) : '—'}
-                    </span>
-                  </div>
-                  {costSummary.recordedCount > 0 ? (
-                    <div className="flex justify-between gap-3">
-                      <span className="text-muted">
-                        Variance
-                        {costSummary.partial ? ' (recorded only)' : ''}
-                      </span>
-                      <Badge
-                        variant={costVarianceLabel(costSummary.expectedCompared, costSummary.actual).tone}
-                      >
-                        {costVarianceLabel(costSummary.expectedCompared, costSummary.actual).text}
-                      </Badge>
-                    </div>
-                  ) : null}
-                  {missingActualCosts.length > 0 ? (
-                    <p className="pt-1 text-xs text-amber-800 dark:text-amber-200">
-                      Still need actual cost on {missingActualCosts.length} completed service
-                      {missingActualCosts.length === 1 ? '' : 's'}.
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-            {closeBlockedReason ? (
-              <p className="text-xs text-muted">{closeBlockedReason}</p>
-            ) : null}
-          </dl>
-        </Panel>
+        <SectionCard
+          icon={<ClipboardList />}
+          title="Summary"
+          className="h-auto"
+          bodyClassName="space-y-3"
+          actions={
+            <Badge variant={scheduleBadgeVariant(project.scheduleStatus)}>
+              <CheckCircle2 className="size-3.5" />
+              {scheduleStatusLabel(project.scheduleStatus)}
+            </Badge>
+          }
+        >
+          <ProjectSummary
+            designOnly={designOnly}
+            canViewCosts={canViewCosts}
+            canViewPayments={canViewPayments}
+            canSeeContracts={canSeeContracts}
+            clientName={projectClientName(project)}
+            contract={typeof project.contractId === 'object' ? project.contractId : null}
+            supervisor={projectUserName(project.siteSupervisorUserId)}
+            manager={projectUserName(project.projectManagerUserId)}
+            designers={peopleLabel(project.designerUserIds)}
+            progress={progress}
+            progressEmpty={project.services.length === 0}
+            quoteSubtotal={typeof project.quoteId === 'object' ? project.quoteId.subtotal : undefined}
+            quoteDiscount={typeof project.quoteId === 'object' ? project.quoteId.totalDiscount : undefined}
+            quoteMargin={typeof project.quoteId === 'object' ? project.quoteId.totalMargin : undefined}
+            quoteCost={typeof project.quoteId === 'object' ? project.quoteId.totalCost : undefined}
+            costSummary={canViewCosts ? costSummary : null}
+            payments={payments.result.summary}
+            paymentsLoading={payments.initialLoading}
+            recurring={Boolean(project.recurringBilling?.enabled)}
+            closeout={
+              project.status === 'done'
+                ? ''
+                : closeBlockedReason || 'Close-out requires every service stage done and an empty punch list.'
+            }
+            onOpenPayments={(next) => {
+              changePaymentSide(next)
+              onTabChange('payments')
+            }}
+          />
+        </SectionCard>
       </div>
       ) : null}
+
+      {tab === 'drawings' && canDrawings ? <DrawingsPage fixedProjectId={projectId} /> : null}
 
       {tab === 'stages' ? (
       <Stack className="gap-3">
@@ -1609,11 +1633,11 @@ export function ProjectDetailPage() {
         ) : null}
         {sortedServices.length === 0 ? (
           <Panel>
-            <p className="text-sm text-muted">
+            <EmptyState compact>
               {project.recurringBilling?.enabled
                 ? 'Recurring maintenance projects do not use service stages.'
                 : 'This project has no services yet.'}
-            </p>
+            </EmptyState>
           </Panel>
         ) : stageView === 'kanban' ? (
           <ProjectStageBoard

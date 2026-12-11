@@ -6,6 +6,7 @@ import {
   ContactRound,
   FileSignature,
   FileText,
+  DraftingCompass,
   FolderKanban,
   Handshake,
   LayoutDashboard,
@@ -31,6 +32,7 @@ import { useCompanyFavicon } from '../components/brand/useCompanyFavicon'
 import { ThemeToggle } from '../components/theme/ThemeToggle'
 import { Avatar, ConfirmDialog, IconButton, Select, outlineIconButtonClass } from '../components/ui'
 import { cn } from '../lib/cn'
+import { designHomeKind } from '../lib/designAccess'
 import { useAuthStore } from '../store/authStore'
 
 const SIDEBAR_COLLAPSED_KEY = 'cultivate-sidebar-collapsed'
@@ -41,6 +43,7 @@ const links = [
   { to: '/app/quotes', label: 'Quotes', icon: FileText, permission: 'quotes.view' },
   { to: '/app/contracts', label: 'Contracts', icon: FileSignature, permission: 'contracts.view' },
   { to: '/app/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
+  { to: '/app/drawings', label: 'Drawings & Approval', icon: DraftingCompass, permission: 'drawings.view' },
   { to: '/app/messages', label: 'Messages', icon: MessageSquare, permission: 'communications.view' },
   { to: '/app/services', label: 'Services', icon: Shovel, permission: 'catalog.view' },
   { to: '/app/materials', label: 'Materials', icon: Package, permission: 'catalog.view' },
@@ -60,6 +63,7 @@ export function AppLayout() {
   const location = useLocation()
   const user = useAuthStore((state) => state.user)
   const hasPermission = useAuthStore((state) => state.hasPermission)
+  const homeLabel = designHomeKind(hasPermission) ? 'Dashboard' : 'Command Center'
   const organization = useAuthStore((state) => state.organization)
   useCompanyFavicon(organization?.logoUrl)
   const membership = useAuthStore((state) => state.membership)
@@ -199,12 +203,13 @@ export function AppLayout() {
           <div className={cn('flex flex-col gap-1', collapsed && 'lg:items-center lg:gap-1.5')}>
             {links.filter((link) => hasPermission(link.permission)).map((link) => {
               const Icon = link.icon
+              const label = link.to === '/app' ? homeLabel : link.label
               return (
                 <NavLink
                   key={link.to}
                   to={link.to}
                   end={link.end}
-                  title={collapsed ? link.label : undefined}
+                  title={collapsed ? label : undefined}
                   className={({ isActive }) =>
                     cn(
                       'flex cursor-pointer items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition',
@@ -217,7 +222,7 @@ export function AppLayout() {
                   }
                 >
                   <Icon className={cn('shrink-0', collapsed ? 'size-4 lg:size-5' : 'size-4')} />
-                  <span className={cn(collapsed && 'lg:hidden')}>{link.label}</span>
+                  <span className={cn(collapsed && 'lg:hidden')}>{label}</span>
                 </NavLink>
               )
             })}

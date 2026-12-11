@@ -16,11 +16,20 @@ export function createPaymentRoutes(container: AppContainer) {
   router.get(
     '/',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
-      const clientId = typeof req.query.clientId === 'string' ? req.query.clientId : undefined;
-      const projectId = typeof req.query.projectId === 'string' ? req.query.projectId : undefined;
+      const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
+      const clientId = text(req.query.clientId);
+      const projectId = text(req.query.projectId);
       const payments = await container.paymentService.list(
         req.tenant!,
-        { clientId, projectId },
+        {
+          clientId,
+          projectId,
+          direction: text(req.query.direction),
+          method: text(req.query.method),
+          partnerType: text(req.query.partnerType),
+          trade: text(req.query.trade),
+          q: text(req.query.q),
+        },
         readPageQuery(req.query),
       );
       return ok(res, payments);
@@ -32,6 +41,48 @@ export function createPaymentRoutes(container: AppContainer) {
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const payment = await container.paymentService.record(req.tenant!, req.body);
       return created(res, payment);
+    }),
+  );
+
+  router.get(
+    '/vendors/:vendorId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
+      const payments = await container.vendorPaymentService.list(
+        req.tenant!,
+        paramId(req, 'vendorId'),
+        {
+          method: text(req.query.method),
+          q: text(req.query.q),
+          locationId: text(req.query.locationId),
+        },
+        readPageQuery(req.query),
+      );
+      return ok(res, payments);
+    }),
+  );
+
+  router.post(
+    '/vendors/:vendorId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const payment = await container.vendorPaymentService.record(
+        req.tenant!,
+        paramId(req, 'vendorId'),
+        req.body,
+      );
+      return created(res, payment);
+    }),
+  );
+
+  router.delete(
+    '/vendors/:vendorId/:paymentId',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const result = await container.vendorPaymentService.void(
+        req.tenant!,
+        paramId(req, 'vendorId'),
+        paramId(req, 'paymentId'),
+      );
+      return ok(res, result);
     }),
   );
 

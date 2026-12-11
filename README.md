@@ -67,3 +67,22 @@ Client UI lives under `client/src/components/ui` and is theme-aware via a class-
 ## Next Phase 1 modules
 
 After this baseline: leads/clients → price sheet → quotes/PDF → contracts → projects/stages → SMS/email → payments.
+
+
+
+Person	Role	Email
+Dana Test
+Designer
+dana.designer@test.cultivate.local
+Morgan Test
+Design Manager
+morgan.design@test.cultivate.local
+Pat Test
+Project Manager
+pat.manager@test.cultivate.local
+Finn Test
+Field Staff
+finn.field@test.cultivate.local
+Sam Test
+Site Supervisor
+sam.supervisor@test.cultivate.local

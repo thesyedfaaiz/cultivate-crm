@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { Calendar, Check, ChevronDown, RotateCcw } from 'lucide-react'
-import { Avatar, Spinner } from '../../components/ui'
+import { Avatar, EmptyState, Spinner } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { formatDate } from '../../lib/formatDate'
 import {
@@ -245,7 +245,9 @@ export function ProjectStageBoard({
           </div>
 
           {lanes.length === 0 ? (
-            <p className="px-1 py-6 text-sm text-muted">No services match this filter.</p>
+            <EmptyState compact className="px-1 py-6">
+              No services match this filter.
+            </EmptyState>
           ) : (
             lanes.map(({ service, stages }) => {
               const closed = collapsed[service._id] === true

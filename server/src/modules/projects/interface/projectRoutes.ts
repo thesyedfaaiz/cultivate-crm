@@ -9,7 +9,7 @@ import {
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { paramId } from '../../../shared/http/params.js';
 import { readPageQuery } from '../../../shared/http/pagination.js';
-import { readRawUpload } from '../../../shared/http/rawUpload.js';
+import { isUploadBody, readRawUpload } from '../../../shared/http/rawUpload.js';
 
 export function createProjectRoutes(container: AppContainer) {
   const router = Router();
@@ -119,17 +119,7 @@ export function createProjectRoutes(container: AppContainer) {
 
   router.post(
     '/:projectId/services/:serviceId/stages/:stageId/photos',
-    express.raw({
-      type: [
-        'image/png',
-        'image/jpeg',
-        'image/webp',
-        'video/mp4',
-        'video/webm',
-        'video/quicktime',
-      ],
-      limit: '40mb',
-    }),
+    express.raw({ type: isUploadBody, limit: '40mb' }),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const project = await container.projectService.addStagePhoto(
         req.tenant!,

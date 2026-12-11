@@ -3,6 +3,7 @@ import type { LatLngBoundsExpression } from 'leaflet'
 import { Marker, Popup } from 'react-leaflet'
 import { useTheme } from '../../theme/ThemeProvider'
 import { cn } from '../../../lib/cn'
+import { EmptyState } from '../EmptyState'
 import { MapCanvas } from './MapCanvas'
 import { PINNED_ZOOM, type PinTone } from './mapTheme'
 import { brandPin } from './pinIcon'
@@ -43,7 +44,9 @@ export function MarkerMap({
           className,
         )}
       >
-        {emptyMessage}
+        <EmptyState compact className="h-full w-full bg-transparent px-4 py-6">
+          {emptyMessage}
+        </EmptyState>
       </div>
     )
   }

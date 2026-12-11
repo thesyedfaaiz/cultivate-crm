@@ -13,6 +13,11 @@ import { MembershipModel } from '../../access/infrastructure/MembershipModel.js'
 import { RoleModel } from '../../access/infrastructure/RoleModel.js';
 import { UserModel } from '../../identity/infrastructure/UserModel.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
+import {
+  documentBrandIdForWorkType,
+  type DocumentBrandId,
+} from '../../../shared/documentBrand.js';
 import { MessageLogModel } from '../infrastructure/MessageLogModel.js';
 import { MessageTemplateModel } from '../infrastructure/MessageTemplateModel.js';
 import { StaffAlertDedupeModel } from '../infrastructure/StaffAlertDedupeModel.js';
@@ -119,6 +124,36 @@ const DEFAULT_TEMPLATES: Array<{
     enabled: true,
     body: 'Money risk on {project} ({clientName}): {status}. Amount {amount}. Due {date}.',
   },
+  {
+    key: 'staff-drawing-uploaded',
+    name: 'Drawing uploaded',
+    when: 'A drawing version is uploaded for approval',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: '{stage} on {project} ({clientName}) is waiting for approval.',
+  },
+  {
+    key: 'staff-drawing-approved',
+    name: 'Drawing approved',
+    when: 'A drawing version is approved',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: '{stage} on {project} ({clientName}) was approved.',
+  },
+  {
+    key: 'staff-drawing-revision',
+    name: 'Drawing revision requested',
+    when: 'A drawing is sent back with a remark',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: '{stage} on {project} ({clientName}) needs a revision. {status}',
+  },
 ];
 
 const updateTemplateSchema = z
@@ -139,6 +174,8 @@ export type ClientNotifyContext = {
   amount?: string;
   status?: string;
   date?: string;
+  /** Outdoor stays Cultivate. Inspection and construction use MSG Build. */
+  brandId?: DocumentBrandId;
 };
 
 export type StaffNotifyContext = {
@@ -151,10 +188,13 @@ export type StaffNotifyContext = {
   amount?: string;
   status?: string;
   date?: string;
-  /** approval | project — how to resolve recipients */
-  recipientMode: 'approval' | 'project';
+  /** approval | project | users — how to resolve recipients */
+  recipientMode: 'approval' | 'project' | 'users';
   projectManagerUserId?: string | null;
   siteSupervisorUserId?: string | null;
+  userIds?: string[];
+  /** Outdoor stays Cultivate. Inspection and construction use MSG Build. */
+  brandId?: DocumentBrandId;
 };
 
 export type ClientNotifyOptions = {
@@ -389,6 +429,11 @@ export class CommunicationService {
       body = `${body}\n\n${options.bodyExtra.trim()}`;
     }
     const subject = `${template.name} — ${context.projectName}`;
+    const brandId = await this.resolveBrandId(
+      context.organizationId,
+      context.projectId,
+      context.brandId,
+    );
     const emailTo = client.email?.trim();
     const smsTo = client.phone?.trim();
     const attempts = await this.deliverChannels({
@@ -399,6 +444,7 @@ export class CommunicationService {
       subject,
       body,
       attachments: options?.attachments,
+      brandId,
       missingEmailError: 'Client has no email address',
       missingSmsError: 'Client has no phone number',
     });
@@ -451,6 +497,11 @@ export class CommunicationService {
       date: context.date || '',
     });
     const subject = `${template.name} — ${context.projectName}`;
+    const brandId = await this.resolveBrandId(
+      context.organizationId,
+      context.projectId,
+      context.brandId,
+    );
     const logs = [];
 
     for (const person of recipients) {
@@ -461,6 +512,7 @@ export class CommunicationService {
         smsTo: person.phone,
         subject,
         body,
+        brandId,
         missingEmailError: 'Staff member has no email',
         missingSmsError: 'Staff member has no phone',
       });
@@ -490,6 +542,62 @@ export class CommunicationService {
     return logs.length > 0 ? logs : null;
   }
 
+  /** Writes a staff log when a drawing notice has nobody left to email. */
+  async recordStaffWithNoRecipient(input: {
+    organizationId: string;
+    templateKey: string;
+    projectId?: string;
+    projectName: string;
+    clientName: string;
+    stageName: string;
+    status?: string;
+    reason: string;
+  }) {
+    await this.ensureTemplates(input.organizationId);
+    const template = await MessageTemplateModel.findOne({
+      organizationId: input.organizationId,
+      key: input.templateKey,
+      audience: 'staff',
+    }).lean();
+    if (!template) return null;
+    const body = `${fillBody(template.body, {
+      clientName: input.clientName,
+      project: input.projectName,
+      stage: input.stageName,
+      amount: '',
+      status: input.status || '',
+      date: '',
+    })} ${input.reason}`;
+    const log = await MessageLogModel.create({
+      organizationId: input.organizationId,
+      audience: 'staff',
+      templateKey: template.key,
+      templateName: template.name,
+      clientName: 'No recipient',
+      projectId: input.projectId,
+      projectName: input.projectName,
+      stageName: input.stageName,
+      paymentStatus: input.status || undefined,
+      subject: `${template.name} — ${input.projectName}`,
+      to: 'No recipient',
+      channels: ['Email'],
+      attempts: [
+        {
+          channel: 'Email',
+          to: 'No recipient',
+          mode: 'skipped',
+          status: 'skipped',
+          error: input.reason,
+        },
+      ],
+      outcome: 'skipped',
+      delivery: 'skipped',
+      body,
+      sentAt: new Date(),
+    });
+    return serializeLog(log.toObject() as never);
+  }
+
   /** Claim a once-per-day send slot for a staff risk alert. Returns false if already sent today. */
   async claimDailyStaffAlert(input: {
     organizationId: string;
@@ -514,6 +622,25 @@ export class CommunicationService {
   }
 
   private async resolveStaffRecipients(context: StaffNotifyContext): Promise<StaffRecipient[]> {
+    if (context.recipientMode === 'users') {
+      const ids = (context.userIds ?? []).filter((id) => Types.ObjectId.isValid(id));
+      if (ids.length === 0) return [];
+      const users = await UserModel.find({
+        _id: { $in: ids },
+        status: { $ne: 'disabled' },
+      })
+        .select('firstName lastName email phone status')
+        .lean();
+      return this.dedupeRecipients(
+        users.map((user) => ({
+          userId: String(user._id),
+          name: personLabel(user),
+          email: user.email?.trim() || undefined,
+          phone: user.phone?.trim() || undefined,
+        })),
+      );
+    }
+
     if (context.recipientMode === 'approval') {
       return this.usersWithPermission(context.organizationId, 'approvals.decide', true);
     }
@@ -608,6 +735,24 @@ export class CommunicationService {
     return out;
   }
 
+  /** Inspection and construction jobs use the MSG Build shell. Outdoor stays Cultivate. */
+  private async resolveBrandId(
+    organizationId: string,
+    projectId?: string,
+    explicit?: DocumentBrandId,
+  ): Promise<DocumentBrandId | undefined> {
+    if (explicit) return explicit;
+    if (!projectId || !Types.ObjectId.isValid(projectId)) return undefined;
+    const project = await ProjectModel.findOne({
+      _id: projectId,
+      organizationId,
+      deletedAt: null,
+    })
+      .select('workType')
+      .lean();
+    return project ? documentBrandIdForWorkType(project.workType) : undefined;
+  }
+
   private async deliverChannels(input: {
     email: boolean;
     sms: boolean;
@@ -616,6 +761,7 @@ export class CommunicationService {
     subject: string;
     body: string;
     attachments?: EmailAttachment[];
+    brandId?: DocumentBrandId;
     missingEmailError: string;
     missingSmsError: string;
   }): Promise<ChannelAttempt[]> {
@@ -637,6 +783,7 @@ export class CommunicationService {
             subject: input.subject,
             text: input.body,
             attachments: input.attachments,
+            brandId: input.brandId,
           });
           attempts.push({ channel: 'Email', to: input.emailTo, mode: 'smtp', status: 'sent' });
         } catch (error) {
@@ -656,6 +803,7 @@ export class CommunicationService {
           subject: input.subject,
           text: input.body,
           attachments: input.attachments,
+          brandId: input.brandId,
         });
         attempts.push({ channel: 'Email', to: input.emailTo, mode: 'console', status: 'logged' });
       }
@@ -790,6 +938,9 @@ export class CommunicationService {
             'staff-payment-due',
             'staff-project-risk-schedule',
             'staff-project-risk-money',
+            'staff-drawing-uploaded',
+            'staff-drawing-approved',
+            'staff-drawing-revision',
           ],
         },
         audience: { $ne: 'staff' },

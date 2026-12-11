@@ -133,6 +133,7 @@ export class QuoteService {
     title: string;
     clientId: string;
     reason: string;
+    workType?: string | null;
   }) {
     if (!this.communicationService) return;
     try {
@@ -144,6 +145,7 @@ export class QuoteService {
         clientId: input.clientId,
         clientName: client?.name || 'Client',
         status: input.reason,
+        brandId: documentBrandIdForWorkType(input.workType),
       });
     } catch (error) {
       console.error('[messages] staff-approval-required failed', error);
@@ -711,6 +713,7 @@ export class QuoteService {
         title: quote.title,
         clientId: String(quote.clientId),
         reason: `Quote ${quote.quoteNumber} needs approval`,
+        workType: quote.workType,
       });
     }
 
@@ -793,6 +796,7 @@ export class QuoteService {
         title: existing.title,
         clientId: String(existing.clientId),
         reason: `Quote ${existing.quoteNumber} needs approval`,
+        workType: existing.workType,
       });
     }
 

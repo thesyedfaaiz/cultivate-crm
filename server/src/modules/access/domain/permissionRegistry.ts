@@ -71,8 +71,8 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   { key: 'media.upload', module: 'projects', description: 'Upload progress media', defaultScopes: ['assigned'] },
 
   // Finance
-  { key: 'payments.view', module: 'payments', description: 'View payments and receivables', defaultScopes: ['organization', 'location'] },
-  { key: 'payments.record', module: 'payments', description: 'Record payments', defaultScopes: ['organization', 'location'] },
+  { key: 'payments.view', module: 'payments', description: 'View client, partner, and vendor payments', defaultScopes: ['organization', 'location'] },
+  { key: 'payments.record', module: 'payments', description: 'Record client, partner, and vendor payments', defaultScopes: ['organization', 'location'] },
   { key: 'costs.view', module: 'payments', description: 'View expected and actual project service costs', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'costs.manage', module: 'payments', description: 'Record actual cost when a project service is complete', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'financials.view', module: 'payments', description: 'View margins and financial summaries', defaultScopes: ['organization', 'location'] },
@@ -186,6 +186,8 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
           'media.upload',
           'costs.view',
           'costs.manage',
+          'drawings.view',
+          'drawings.approve',
         ],
         'location',
       ),
@@ -199,7 +201,7 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
     permissions: [
       ...grants(['org.view', 'locations.view', 'dashboard.grid'], 'organization'),
       ...grants(
-        ['projects.view', 'stages.manage', 'tasks.view', 'tasks.manage', 'media.upload'],
+        ['projects.view', 'stages.manage', 'tasks.view', 'tasks.manage', 'media.upload', 'drawings.view'],
         'assigned',
       ),
     ],
@@ -211,7 +213,7 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
     isLocked: false,
     permissions: [
       ...grants(['org.view', 'dashboard.grid'], 'organization'),
-      ...grants(['projects.view', 'tasks.view', 'tasks.manage'], 'assigned'),
+      ...grants(['projects.view', 'tasks.view', 'tasks.manage', 'drawings.view'], 'assigned'),
     ],
   },
   {
@@ -230,6 +232,7 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
           'projects.view',
           'payments.view',
           'payments.record',
+          'vendors.view',
           'costs.view',
           'costs.manage',
           'financials.view',
@@ -259,7 +262,7 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
     permissions: [
       ...grants(['org.view', 'locations.view', 'dashboard.grid'], 'organization'),
       ...grants(['projects.view', 'projects.assign', 'tasks.view', 'tasks.manage'], 'location'),
-      ...grants(['drawings.view', 'drawings.upload', 'drawings.approve', 'media.upload'], 'assigned'),
+      ...grants(['drawings.view', 'drawings.upload', 'drawings.approve', 'media.upload'], 'location'),
     ],
   },
 ];

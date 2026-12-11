@@ -40,6 +40,9 @@ const projectServiceSchema = new Schema(
     name: { type: String, required: true, trim: true },
     /** Expected cost from the quote line. Fixed for the life of the project. */
     cost: { type: Number, required: true, min: 0, default: 0 },
+    /** Partner chosen on the quote line. Owed amount is this service's cost. */
+    partnerId: { type: Schema.Types.ObjectId, ref: 'Partner' },
+    partnerName: { type: String, trim: true, maxlength: 160 },
     /**
      * Actual cost incurred for this service. Recorded when the service is
      * complete so expected vs actual can be tracked.
@@ -94,6 +97,8 @@ const projectSchema = new Schema(
     siteSupervisorUserId: { type: Schema.Types.ObjectId, ref: 'User' },
     projectManagerUserId: { type: Schema.Types.ObjectId, ref: 'User' },
     fieldStaffUserIds: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    /** Designers who upload drawings. Stage assignment does not grant this. */
+    designerUserIds: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     startDate: { type: Date },
     targetCompletionDate: { type: Date },
     /** Baseline completion; auto-shift rewrites `targetCompletionDate` only. */

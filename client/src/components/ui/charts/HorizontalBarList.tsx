@@ -9,6 +9,7 @@ import {
   YAxis,
 } from 'recharts'
 import { cn } from '../../../lib/cn'
+import { EmptyState } from '../EmptyState'
 import { ChartTooltipContent } from './ChartTooltip'
 import {
   formatChartPercent,
@@ -41,7 +42,11 @@ export function HorizontalBarList({
   const chartHeight = height ?? Math.max(120, items.length * 44)
 
   if (items.length === 0) {
-    return <p className={cn('text-sm text-muted', className)}>No data yet</p>
+    return (
+      <EmptyState compact className={cn('px-0 py-4', className)}>
+        No data yet
+      </EmptyState>
+    )
   }
 
   const data = items.map((item) => {

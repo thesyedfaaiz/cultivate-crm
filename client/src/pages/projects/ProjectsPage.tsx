@@ -18,6 +18,7 @@ import { usePagedList } from '../../hooks/usePagedList'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { formatWorkLabel } from '../../lib/workCatalog'
 import { projectsService } from '../../services'
+import { isDesignOnlyProject } from '../../lib/designAccess'
 import { useAuthStore } from '../../store/authStore'
 import {
   PROJECT_STATUS_OPTIONS,
@@ -44,6 +45,7 @@ export function ProjectsPage() {
   const navigate = useNavigate()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('projects.view')
+  const designOnly = isDesignOnlyProject(hasPermission)
   const projects = usePagedList<ProjectRecord>({
     enabled: canView,
     load: (paging) => projectsService.list(paging),
@@ -167,7 +169,7 @@ export function ProjectsPage() {
       {projects.error ? <Alert variant="error">{projects.error}</Alert> : null}
 
       <DataTable
-        columns={columns}
+        columns={columns.filter((column) => !designOnly || (column.id !== 'budget' && column.id !== 'progress'))}
         data={projects.items}
         getRowId={(project) => project._id}
         loading={projects.loading}

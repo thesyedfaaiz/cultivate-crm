@@ -3,7 +3,7 @@ import path from 'node:path';
 
 /**
  * Client-facing quote/email brands are fixed by work type for now (not tenant logo).
- * Outdoor → Cultivate. Inspection / construction → MS Global Inspections.
+ * Outdoor → Cultivate World. Inspection / construction → MSG Build.
  */
 
 export type DocumentBrandId = 'cultivate' | 'ms_global';
@@ -32,6 +32,8 @@ export interface DocumentBrand {
   siteUrl: string;
   siteLabel: string;
   contactEmail: string;
+  /** Shown in the email footer when the brand publishes a phone number. */
+  phone?: string;
   /** PNG under server/src/assets/brand (copied to dist on build). */
   logoFileName: string;
   /** Extra FROM lines under the brand name on the PDF. */
@@ -71,32 +73,34 @@ const CULTIVATE: DocumentBrand = {
 
 const MS_GLOBAL: DocumentBrand = {
   id: 'ms_global',
-  displayName: 'MS Global Inspections',
-  shortName: 'MS Global',
-  primary: '#1e3a8a',
-  primaryDark: '#0a111f',
-  ink: '#0a111f',
-  muted: '#5b6472',
-  row: '#eef2ff',
-  hair: '#d8dee9',
-  rule: '#d0d7e2',
-  pageBg: '#e8ecf3',
-  cardBorder: '#cfd6e2',
-  headerBg: '#0a111f',
-  headerText: '#ffffff',
-  headerMuted: '#a5b4fc',
-  accentBar: '#a5b4fc',
-  link: '#1e3a8a',
-  footerMuted: '#8b93a3',
-  siteUrl: 'https://msginspections.com',
-  siteLabel: 'msginspections.com',
-  contactEmail: 'info@msginspections.com',
-  logoFileName: 'ms-global-logo-wide.png',
+  displayName: 'MSG Build',
+  shortName: 'MSG Build',
+  // Sampled from msgbuild.com: navy ink, cream paper, coral accent.
+  primary: '#141b2d',
+  primaryDark: '#141b2d',
+  ink: '#141b2d',
+  muted: '#5c6376',
+  row: '#eae5db',
+  hair: '#e3ddd0',
+  rule: '#e3ddd0',
+  pageBg: '#f4f1ea',
+  cardBorder: '#e3ddd0',
+  headerBg: '#ffffff',
+  headerText: '#141b2d',
+  headerMuted: '#5c6376',
+  accentBar: '#ff7a30',
+  link: '#b8470f',
+  footerMuted: '#858b9b',
+  siteUrl: 'https://msgbuild.com',
+  siteLabel: 'msgbuild.com',
+  contactEmail: 'info@msgbuild.com',
+  phone: '(818) 294-2477',
+  logoFileName: 'msg-build-logo.png',
   companyLines: [
-    'Los Angeles, CA · Since 2014',
-    'Inspection & construction',
-    'info@msginspections.com',
-    'msginspections.com',
+    'Los Angeles, CA',
+    '(818) 294-2477',
+    'info@msgbuild.com',
+    'msgbuild.com',
   ],
 };
 
@@ -112,29 +116,24 @@ export function getDocumentBrandById(id?: DocumentBrandId | null): DocumentBrand
   return id === 'ms_global' ? MS_GLOBAL : CULTIVATE;
 }
 
-function brandAssetsDir() {
-  // Build copies brand assets to dist/assets/brand; tsx uses src/assets/brand.
-  const candidates = [
-    path.resolve(process.cwd(), 'dist/assets/brand'),
+function brandAssetDirs() {
+  // src first so a rebuilt logo is not hidden by an older dist copy while tsx is running.
+  return [
     path.resolve(process.cwd(), 'src/assets/brand'),
+    path.resolve(process.cwd(), 'dist/assets/brand'),
     path.resolve(process.cwd(), 'assets/brand'),
   ];
-  return candidates.find((dir) => fs.existsSync(dir)) ?? candidates[1]!;
 }
 
 export function readBrandLogo(brand: DocumentBrand): Buffer | null {
-  const full = path.join(brandAssetsDir(), brand.logoFileName);
-  if (!fs.existsSync(full)) {
-    // Prefer wide mark; fall back to icon-only crop from the site.
-    const fallback = path.join(brandAssetsDir(), 'ms-global-logo.png');
-    if (brand.id === 'ms_global' && fs.existsSync(fallback)) {
-      return fs.readFileSync(fallback);
+  const names = [brand.logoFileName];
+  if (brand.id === 'ms_global') names.push('ms-global-logo-wide.png', 'ms-global-logo.png');
+  if (brand.id === 'cultivate') names.push('cultivate-logo.png');
+  for (const dir of brandAssetDirs()) {
+    for (const name of names) {
+      const full = path.join(dir, name);
+      if (fs.existsSync(full)) return fs.readFileSync(full);
     }
-    const cultivate = path.join(brandAssetsDir(), 'cultivate-logo.png');
-    if (brand.id === 'cultivate' && fs.existsSync(cultivate)) {
-      return fs.readFileSync(cultivate);
-    }
-    return null;
   }
-  return fs.readFileSync(full);
+  return null;
 }

@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts'
 import { cn } from '../../../lib/cn'
+import { EmptyState } from '../EmptyState'
 import { ChartTooltipContent } from './ChartTooltip'
 import {
   chartTrack,
@@ -51,7 +52,9 @@ export function BarChart({
         )}
         style={{ minHeight: height }}
       >
-        {emptyMessage}
+        <EmptyState compact className="h-full w-full bg-transparent px-4 py-4">
+          {emptyMessage}
+        </EmptyState>
       </div>
     )
   }

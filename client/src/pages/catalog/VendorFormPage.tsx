@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Check,
+  ClipboardList,
   Clock,
   DollarSign,
   FileText,
@@ -17,6 +18,7 @@ import {
   Store,
   Trash2,
   User,
+  Wallet,
 } from 'lucide-react'
 import {
   Alert,
@@ -34,6 +36,7 @@ import {
   SearchableSelect,
   Select,
   Stack,
+  Tabs,
   Textarea,
   crumb,
   type DataTableColumn,
@@ -50,6 +53,7 @@ import { type CatalogStatus, type MaterialRecord, type VendorRate } from '../../
 import { CATALOG_STATUSES, VENDOR_CATEGORIES, materialPickerOption } from '../../lib/catalogLabels'
 import type { LocationRecord } from '../../types/auth'
 import { money } from '../../types/quote'
+import { VendorPaymentsTab } from './VendorPaymentsTab'
 
 interface RateRow {
   key: string
@@ -144,8 +148,12 @@ function rateMaterialOptions(catalog: MaterialRecord[], draft: RateRow) {
 export function VendorFormPage() {
   const { vendorId } = useParams()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canManage = hasPermission('vendors.manage')
+  const canView = hasPermission('vendors.view')
+  const canViewPayments = hasPermission('payments.view')
+  const canSeeCatalog = hasPermission('catalog.view')
   const sessionLocations = useAuthStore((state) => state.locations)
   const [catalog, setCatalog] = useState<MaterialRecord[]>([])
   const [offices, setOffices] = useState<LocationRecord[]>([])
@@ -165,12 +173,15 @@ export function VendorFormPage() {
   const editingRate = form.rates.some((row) => row.key === rateDraft.key)
 
   useEffect(() => {
-    if (!canManage) return
+    if (!canView && !canManage) return
     let cancelled = false
     setReady(false)
     setLoadError('')
+    const materialsRequest = canSeeCatalog
+      ? collectPages((paging) => catalogService.listMaterials({ activeOnly: false, ...paging }))
+      : Promise.resolve([] as MaterialRecord[])
     void Promise.all([
-      collectPages((paging) => catalogService.listMaterials({ activeOnly: false, ...paging })),
+      materialsRequest,
       organizationService.get().catch(() => null),
       organizationService.listLocations().catch(() => null),
       vendorId ? catalogService.getVendor(vendorId) : Promise.resolve(null),
@@ -215,7 +226,7 @@ export function VendorFormPage() {
     return () => {
       cancelled = true
     }
-  }, [canManage, vendorId, sessionLocations])
+  }, [canView, canManage, canSeeCatalog, vendorId, sessionLocations])
 
   useEffect(() => {
     if (!ready) return
@@ -288,33 +299,37 @@ export function VendorFormPage() {
         className: 'w-[8.5rem] whitespace-nowrap',
         cell: (row) => formatUpdated(row.rateUpdatedAt),
       },
-      {
-        id: 'actions',
-        header: '',
-        headerClassName: 'w-24',
-        className: 'w-24',
-        cell: (row) => (
-          <div className="flex justify-end gap-1">
-            <IconButton aria-label={`Edit ${materialName(row)} rate`} onClick={() => openRate(row)}>
-              <Pencil className="size-3.5" />
-            </IconButton>
-            <IconButton
-              aria-label={`Remove ${materialName(row)} rate`}
-              tone="danger"
-              onClick={() =>
-                setForm((current) => ({
-                  ...current,
-                  rates: current.rates.filter((item) => item.key !== row.key),
-                }))
-              }
-            >
-              <Trash2 className="size-3.5" />
-            </IconButton>
-          </div>
-        ),
-      },
+      ...(canManage
+        ? [
+            {
+              id: 'actions',
+              header: '',
+              headerClassName: 'w-24',
+              className: 'w-24',
+              cell: (row: RateRow) => (
+                <div className="flex justify-end gap-1">
+                  <IconButton aria-label={`Edit ${materialName(row)} rate`} onClick={() => openRate(row)}>
+                    <Pencil className="size-3.5" />
+                  </IconButton>
+                  <IconButton
+                    aria-label={`Remove ${materialName(row)} rate`}
+                    tone="danger"
+                    onClick={() =>
+                      setForm((current) => ({
+                        ...current,
+                        rates: current.rates.filter((item) => item.key !== row.key),
+                      }))
+                    }
+                  >
+                    <Trash2 className="size-3.5" />
+                  </IconButton>
+                </div>
+              ),
+            },
+          ]
+        : []),
     ],
-    [catalog, staleDays],
+    [catalog, staleDays, canManage],
   )
 
   const branchRates = useMemo(
@@ -465,18 +480,18 @@ export function VendorFormPage() {
     }
   }
 
-  if (!canManage) {
+  if (!canView && !canManage) {
     return (
       <PageHeader
         breadcrumbs={[crumb.crm, crumb.vendors]}
         title="Vendors"
-        description="You do not have permission to manage vendors."
+        description="You do not have permission to view vendors."
       />
     )
   }
 
   if (!ready) {
-    const title = vendorId ? 'Edit vendor' : 'Add vendor'
+    const title = vendorId ? 'Vendor' : 'Add vendor'
     return (
       <RecordSkeleton
         layout="form"
@@ -506,7 +521,39 @@ export function VendorFormPage() {
     )
   }
 
-  const title = vendorId ? 'Edit vendor' : 'Add vendor'
+  const requestedTab = searchParams.get('tab')
+  const tab = !vendorId
+    ? 'details'
+    : requestedTab === 'materials'
+      ? 'materials'
+      : requestedTab === 'payments' && canViewPayments
+        ? 'payments'
+        : 'details'
+  const title = !vendorId ? 'Add vendor' : form.name.trim() || 'Vendor'
+  const description = !vendorId
+    ? 'Set the branches this vendor supplies, the delivery charge, and the rates for catalog materials.'
+    : tab === 'payments'
+      ? 'Money paid to this vendor. Not linked to a project.'
+      : tab === 'materials'
+        ? canManage
+          ? 'Branch prices used when a quote line picks this vendor.'
+          : 'Branch prices for this vendor. You cannot edit them.'
+        : canManage
+          ? 'Contact, branches, and how this vendor is used on quotes.'
+          : 'Vendor details are read-only.'
+  const paymentOffices = form.locationIds.map((id) => ({
+    id,
+    name: offices.find((office) => office._id === id)?.name || 'Branch',
+  }))
+  const showDetails = !vendorId || tab === 'details'
+  const showMaterials = !vendorId || tab === 'materials'
+
+  function selectTab(next: string) {
+    const params = new URLSearchParams(searchParams)
+    if (next === 'details') params.delete('tab')
+    else params.set('tab', next)
+    setSearchParams(params, { replace: true })
+  }
 
   return (
     <Stack className="gap-5">
@@ -514,27 +561,55 @@ export function VendorFormPage() {
         breadcrumbs={[crumb.crm, crumb.vendors, crumb.here(title)]}
         icon={<Store className="size-5" />}
         title={title}
-        description="Set the branches this vendor supplies, the delivery charge, and the rates for catalog materials."
+        description={description}
         actions={
-          <>
-            <Button type="button" variant="outline" disabled={saving} onClick={() => navigate('/app/vendors')}>
-              Cancel
+          tab === 'payments' ? (
+            <Button type="button" variant="outline" onClick={() => navigate('/app/vendors')}>
+              Back
             </Button>
-            <Button type="submit" form="vendor-form" disabled={saving || !vendorDirty}>
-              <Check className="size-4" />
-              {saving ? 'Saving…' : 'Save vendor'}
-            </Button>
-          </>
+          ) : (
+            <>
+              <Button type="button" variant="outline" disabled={saving} onClick={() => navigate('/app/vendors')}>
+                {canManage ? 'Cancel' : 'Back'}
+              </Button>
+              {canManage ? (
+                <Button type="submit" form="vendor-form" disabled={saving || !vendorDirty}>
+                  <Check className="size-4" />
+                  {saving ? 'Saving…' : 'Save vendor'}
+                </Button>
+              ) : null}
+            </>
+          )
         }
       />
+      {vendorId ? (
+        <Tabs
+          value={tab}
+          onChange={selectTab}
+          items={[
+            { id: 'details', label: 'Details', icon: <ClipboardList className="size-4" /> },
+            { id: 'materials', label: 'Materials', icon: <Package className="size-4" />, count: form.rates.length },
+            ...(canViewPayments
+              ? [{ id: 'payments', label: 'Payments', icon: <Wallet className="size-4" /> }]
+              : []),
+          ]}
+        />
+      ) : null}
+      {tab === 'payments' && vendorId ? (
+        <VendorPaymentsTab vendorId={vendorId} vendorName={form.name.trim() || 'this vendor'} offices={paymentOffices} />
+      ) : null}
+      {tab === 'payments' ? null : (
       <form id="vendor-form" className="cultivate-reveal space-y-5" onSubmit={onSubmit}>
         {formError ? <Alert variant="error">{formError}</Alert> : null}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {showDetails ? (
+            <>
             <Field label="Vendor name" htmlFor="vendor-name" requiredMark>
               <Input
                 leadingIcon={<Store className="size-4" />}
                 id="vendor-name"
                 required
+                disabled={!canManage}
                 value={form.name}
                 placeholder="Enter vendor name"
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
@@ -544,6 +619,7 @@ export function VendorFormPage() {
               <Input
                 leadingIcon={<User className="size-4" />}
                 id="vendor-contact"
+                disabled={!canManage}
                 value={form.contactName}
                 placeholder="Enter contact person"
                 onChange={(event) => setForm({ ...form, contactName: event.target.value })}
@@ -553,6 +629,7 @@ export function VendorFormPage() {
               <Input
                 leadingIcon={<Phone className="size-4" />}
                 id="vendor-phone"
+                disabled={!canManage}
                 value={form.phone}
                 placeholder="Enter phone number"
                 onChange={(event) => setForm({ ...form, phone: event.target.value })}
@@ -563,6 +640,7 @@ export function VendorFormPage() {
                 leadingIcon={<Mail className="size-4" />}
                 id="vendor-email"
                 type="email"
+                disabled={!canManage}
                 value={form.email}
                 placeholder="Enter email address"
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
@@ -573,6 +651,7 @@ export function VendorFormPage() {
                 leadingIcon={<MapPin className="size-4" />}
                 id="vendor-branches"
                 minSelected={1}
+                disabled={!canManage}
                 placeholder="Select branches"
                 value={form.locationIds}
                 onChange={(locationIds) => {
@@ -594,6 +673,7 @@ export function VendorFormPage() {
               <MultiSelect
                 id="vendor-categories"
                 minSelected={1}
+                disabled={!canManage}
                 placeholder="Select categories"
                 value={form.categories}
                 onChange={(categories) => setForm({ ...form, categories })}
@@ -603,6 +683,7 @@ export function VendorFormPage() {
             <Field label="Status" htmlFor="vendor-status">
               <Select
                 id="vendor-status"
+                disabled={!canManage}
                 value={form.status}
                 onChange={(event) => setForm({ ...form, status: event.target.value as CatalogStatus })}
               >
@@ -621,6 +702,7 @@ export function VendorFormPage() {
               <Input
                 leadingIcon={<DollarSign className="size-4" />}
                 id="vendor-freight"
+                disabled={!canManage}
                 type="number"
                 min="0"
                 step="0.01"
@@ -633,11 +715,15 @@ export function VendorFormPage() {
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
                 id="vendor-notes"
+                disabled={!canManage}
                 value={form.notes}
                 placeholder="Delivery days, payment terms, and anything else the estimator should know."
                 onChange={(event) => setForm({ ...form, notes: event.target.value })}
               />
             </Field>
+            </>
+            ) : null}
+            {showMaterials ? (
             <div className="space-y-3 sm:col-span-2 lg:col-span-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
@@ -657,7 +743,7 @@ export function VendorFormPage() {
                     )
                   })}
                 </div>
-                {form.locationIds.filter((id) => id !== rateBranch).length > 0 ? (
+                {canManage && form.locationIds.filter((id) => id !== rateBranch).length > 0 ? (
                   <div className="flex items-center gap-2">
                     <Select
                       id="vendor-copy-from"
@@ -708,13 +794,17 @@ export function VendorFormPage() {
                     : undefined
                 }
               />
-              <Button type="button" variant="ghost" onClick={() => openRate()} disabled={!rateBranch}>
-                <Plus className="size-4" />
-                Add material
-              </Button>
+              {canManage ? (
+                <Button type="button" variant="ghost" onClick={() => openRate()} disabled={!rateBranch}>
+                  <Plus className="size-4" />
+                  Add material
+                </Button>
+              ) : null}
             </div>
+            ) : null}
           </div>
       </form>
+      )}
 
       <Modal
         open={rateOpen}

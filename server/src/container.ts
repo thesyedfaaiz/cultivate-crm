@@ -13,6 +13,7 @@ import { AuthService } from './modules/identity/application/AuthService.js';
 import { ClientService } from './modules/clients/application/ClientService.js';
 import { ClientDocumentService } from './modules/clients/application/ClientDocumentService.js';
 import { PaymentService } from './modules/payments/application/PaymentService.js';
+import { VendorPaymentService } from './modules/payments/application/VendorPaymentService.js';
 import { CatalogService } from './modules/catalog/application/CatalogService.js';
 import { SuggestServiceRecipe } from './modules/catalog/application/SuggestServiceRecipe.js';
 import { OpenAiLanguageModel } from './modules/ai/infrastructure/OpenAiLanguageModel.js';
@@ -23,6 +24,7 @@ import { SuggestQuoteServices } from './modules/quotes/application/SuggestQuoteS
 import { QuotePdfService } from './modules/quotes/application/QuotePdfService.js';
 import { ContractService } from './modules/contracts/application/ContractService.js';
 import { ProjectService } from './modules/projects/application/ProjectService.js';
+import { DrawingService } from './modules/drawings/application/DrawingService.js';
 import { FileService } from './modules/files/application/FileService.js';
 import { CommunicationService } from './modules/communications/application/CommunicationService.js';
 import { createPaymentReminderWorker } from './modules/payments/application/PaymentReminderWorker.js';
@@ -62,6 +64,7 @@ const communicationService = new CommunicationService(
   notifications,
 );
 const paymentService = new PaymentService(permissionResolver, auditService, communicationService);
+const vendorPaymentService = new VendorPaymentService(permissionResolver, auditService);
 const quoteService = new QuoteService(
   permissionResolver,
   auditService,
@@ -79,6 +82,12 @@ const contractService = new ContractService(
   communicationService,
 );
 const projectService = new ProjectService(
+  permissionResolver,
+  auditService,
+  fileService,
+  communicationService,
+);
+const drawingService = new DrawingService(
   permissionResolver,
   auditService,
   fileService,
@@ -108,6 +117,7 @@ export const container = {
   clientService,
   clientDocumentService,
   paymentService,
+  vendorPaymentService,
   catalogService,
   languageModel,
   suggestServiceRecipe,
@@ -116,6 +126,7 @@ export const container = {
   quotePdfService,
   contractService,
   projectService,
+  drawingService,
   fileService,
   communicationService,
   paymentReminderWorker,

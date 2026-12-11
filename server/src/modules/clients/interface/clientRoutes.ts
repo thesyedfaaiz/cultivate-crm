@@ -8,7 +8,7 @@ import {
 } from '../../../shared/http/authMiddleware.js';
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { readPageQuery } from '../../../shared/http/pagination.js';
-import { readRawUpload } from '../../../shared/http/rawUpload.js';
+import { isUploadBody, readRawUpload } from '../../../shared/http/rawUpload.js';
 import { paramId } from '../../../shared/http/params.js';
 
 function decodeDocumentName(value: string | undefined) {
@@ -101,10 +101,7 @@ export function createClientRoutes(container: AppContainer) {
 
   router.post(
     '/:clientId/documents/upload',
-    express.raw({
-      type: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
-      limit: '12mb',
-    }),
+    express.raw({ type: isUploadBody, limit: '12mb' }),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const document = await container.clientDocumentService.createFromFile(
         req.tenant!,
@@ -136,10 +133,7 @@ export function createClientRoutes(container: AppContainer) {
 
   router.post(
     '/:clientId/documents/:documentId/file',
-    express.raw({
-      type: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
-      limit: '12mb',
-    }),
+    express.raw({ type: isUploadBody, limit: '12mb' }),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const document = await container.clientDocumentService.attachFile(
         req.tenant!,

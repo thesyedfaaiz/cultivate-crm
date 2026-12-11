@@ -19,7 +19,8 @@ import { VendorFormPage } from './pages/catalog/VendorFormPage'
 import { VendorsPage } from './pages/catalog/VendorsPage'
 import { ClientDetailPage } from './pages/clients/ClientDetailPage'
 import { ClientsPage } from './pages/clients/ClientsPage'
-import { DashboardPage } from './pages/DashboardPage'
+import { DrawingsPage } from './pages/drawings/DrawingsPage'
+import { HomePage } from './pages/HomePage'
 import { ContractDetailPage } from './pages/contracts/ContractDetailPage'
 import { ContractsPage } from './pages/contracts/ContractsPage'
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage'
@@ -70,8 +71,8 @@ export default function App() {
               <Route
                 index
                 element={
-                  <RequireAccess permission="dashboard.grid" title="Command Center">
-                    <DashboardPage />
+                  <RequireAccess permission="dashboard.grid" title="Dashboard">
+                    <HomePage />
                   </RequireAccess>
                 }
               />
@@ -142,7 +143,7 @@ export default function App() {
               <Route
                 path="vendors/:vendorId"
                 element={
-                  <RequireAccess permission="vendors.manage" title="Vendor">
+                  <RequireAccess anyOf={['vendors.view', 'vendors.manage']} title="Vendor">
                     <VendorFormPage />
                   </RequireAccess>
                 }
@@ -216,6 +217,14 @@ export default function App() {
                 element={
                   <RequireAccess permission="contracts.view" title="Contract">
                     <ContractDetailPage />
+                  </RequireAccess>
+                }
+              />
+              <Route
+                path="drawings"
+                element={
+                  <RequireAccess permission="drawings.view" title="Drawings & Approval">
+                    <DrawingsPage />
                   </RequireAccess>
                 }
               />

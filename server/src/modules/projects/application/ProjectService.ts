@@ -7,8 +7,10 @@ import { PermissionResolver } from '../../access/application/PermissionResolver.
 import { AuditService } from '../../audit/application/AuditService.js';
 import { FileService } from '../../files/application/FileService.js';
 import { MembershipModel } from '../../access/infrastructure/MembershipModel.js';
+import { RoleModel } from '../../access/infrastructure/RoleModel.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
+import { mergeQuotePartners, type ServicePartnerSource } from '../domain/servicePartners.js';
 import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
 import {
   progressFromServices,
@@ -60,6 +62,7 @@ export const updateProjectSchema = z.object({
   siteSupervisorUserId: objectIdString.nullable().optional().or(z.literal('')),
   projectManagerUserId: objectIdString.nullable().optional().or(z.literal('')),
   fieldStaffUserIds: z.array(objectIdString).optional(),
+  designerUserIds: z.array(objectIdString).optional(),
   startDate: z.string().nullable().optional(),
   targetCompletionDate: z.string().nullable().optional(),
   notes: z.string().max(4000).optional(),
@@ -138,6 +141,7 @@ function projectAssignedUserIds(project: {
   siteSupervisorUserId?: Types.ObjectId | null;
   projectManagerUserId?: Types.ObjectId | null;
   fieldStaffUserIds?: Types.ObjectId[] | null;
+  designerUserIds?: Types.ObjectId[] | null;
   createdByUserId?: Types.ObjectId | null;
   services?: Array<{ stages?: Array<{ assignedUserIds?: Types.ObjectId[] | null }> }> | null;
 }) {
@@ -149,6 +153,7 @@ function projectAssignedUserIds(project: {
     project.projectManagerUserId,
     project.createdByUserId,
     ...(project.fieldStaffUserIds ?? []),
+    ...(project.designerUserIds ?? []),
     ...stageAssignees,
   ]
     .filter(Boolean)
@@ -264,6 +269,7 @@ export class ProjectService {
         { siteSupervisorUserId: userId },
         { projectManagerUserId: userId },
         { fieldStaffUserIds: userId },
+        { designerUserIds: userId },
         { createdByUserId: userId },
         { 'services.stages.assignedUserIds': userId },
       ],
@@ -278,6 +284,7 @@ export class ProjectService {
       siteSupervisorUserId?: Types.ObjectId | null;
       projectManagerUserId?: Types.ObjectId | null;
       fieldStaffUserIds?: Types.ObjectId[] | null;
+      designerUserIds?: Types.ObjectId[] | null;
       createdByUserId?: Types.ObjectId | null;
     },
   ) {
@@ -336,15 +343,42 @@ export class ProjectService {
       { path: 'contractId', select: 'contractNumber title status currentValue' },
       {
         path: 'quoteId',
-        select: 'quoteNumber title totalCost grandTotal status workType projectTypes',
+        select: 'quoteNumber title subtotal totalDiscount totalCost totalMargin grandTotal status workType projectTypes',
       },
       { path: 'siteSupervisorUserId', select: 'firstName lastName email' },
       { path: 'projectManagerUserId', select: 'firstName lastName email' },
+      { path: 'designerUserIds', select: 'firstName lastName email' },
       { path: 'services.stages.assignedUserIds', select: 'firstName lastName email' },
       { path: 'services.actualCostRecordedByUserId', select: 'firstName lastName email' },
       { path: 'punchList.assignedToUserId', select: 'firstName lastName email' },
     ]);
-    return project.toObject();
+    const plain = project.toObject();
+    await this.attachServicePartners(plain);
+    return plain;
+  }
+
+  /** Older projects keep the partner that was on the quote line, without a rewrite. */
+  private async attachServicePartners(project: {
+    services?: ServicePartnerSource[];
+    quoteId?: unknown;
+  }) {
+    const services = project.services ?? [];
+    if (services.length === 0) return;
+    const quoteRef = project.quoteId;
+    const quoteId =
+      quoteRef && typeof quoteRef === 'object' && quoteRef !== null && '_id' in quoteRef
+        ? (quoteRef as { _id: unknown })._id
+        : quoteRef;
+    let next = services;
+    if (services.some((service) => !service.partnerId) && quoteId) {
+      const quote = await QuoteModel.findById(quoteId).select('lines').lean();
+      if (quote?.lines?.length) next = mergeQuotePartners(services, quote.lines);
+    }
+    project.services = next.map((service) => ({
+      ...service,
+      partnerId: service.partnerId ? String(service.partnerId) : undefined,
+      partnerName: service.partnerName || undefined,
+    }));
   }
 
   private pricingFlags(actor: TenantContext) {
@@ -364,7 +398,13 @@ export class ProjectService {
       recurringBilling?: { amount?: number };
       services?: Array<{ cost?: number; actualCost?: number }>;
       contractId?: { currentValue?: number } | string;
-      quoteId?: { totalCost?: number; grandTotal?: number } | string;
+      quoteId?: {
+        totalCost?: number;
+        grandTotal?: number;
+        subtotal?: number;
+        totalDiscount?: number;
+        totalMargin?: number;
+      } | string;
     };
     if (!flags.seeCost) {
       record.budget = undefined;
@@ -373,13 +413,21 @@ export class ProjectService {
         service.cost = undefined;
         service.actualCost = undefined;
       }
-      if (record.quoteId && typeof record.quoteId === 'object') record.quoteId.totalCost = undefined;
+      if (record.quoteId && typeof record.quoteId === 'object') {
+        record.quoteId.totalCost = undefined;
+        record.quoteId.totalMargin = undefined;
+      }
     }
     if (!flags.seePrice) {
       if (record.contractId && typeof record.contractId === 'object') {
         record.contractId.currentValue = undefined;
       }
-      if (record.quoteId && typeof record.quoteId === 'object') record.quoteId.grandTotal = undefined;
+      if (record.quoteId && typeof record.quoteId === 'object') {
+        record.quoteId.grandTotal = undefined;
+        record.quoteId.subtotal = undefined;
+        record.quoteId.totalDiscount = undefined;
+        record.quoteId.totalMargin = undefined;
+      }
     }
     return record;
   }
@@ -419,9 +467,13 @@ export class ProjectService {
           .populate('clientId', 'name email phone type address')
           .populate('locationId', 'name code')
           .populate('contractId', 'contractNumber title status currentValue')
-          .populate('quoteId', 'quoteNumber title totalCost grandTotal status workType projectTypes')
+          .populate(
+            'quoteId',
+            'quoteNumber title subtotal totalDiscount totalCost totalMargin grandTotal status workType projectTypes',
+          )
           .populate('siteSupervisorUserId', 'firstName lastName email')
           .populate('projectManagerUserId', 'firstName lastName email')
+          .populate('designerUserIds', 'firstName lastName email')
           .populate('services.stages.assignedUserIds', 'firstName lastName email')
           .populate('services.actualCostRecordedByUserId', 'firstName lastName email')
           .populate('punchList.assignedToUserId', 'firstName lastName email')
@@ -488,6 +540,8 @@ export class ProjectService {
       serviceId: line.serviceId ? String(line.serviceId) : undefined,
       name: line.name,
       cost: Number(line.lineCost || 0),
+      partnerId: line.partnerId ? String(line.partnerId) : undefined,
+      partnerName: line.partnerName || undefined,
     }));
     if (quote.designAvailable === true) {
       await assertDesignFileOnContract(actor.organizationId, contract.clientId, contract._id);
@@ -512,6 +566,8 @@ export class ProjectService {
         serviceId: line.serviceId ? toObjectId(line.serviceId, 'serviceId') : undefined,
         name: line.name,
         cost: line.cost,
+        partnerId: line.partnerId ? toObjectId(line.partnerId, 'partnerId') : undefined,
+        partnerName: line.partnerName,
         progressPercent: progressFromStages(stages),
         sortOrder: index,
         stages,
@@ -536,6 +592,7 @@ export class ProjectService {
       projectManagerUserId:
         optionalUserId(input.projectManagerUserId) ?? new Types.ObjectId(actor.userId),
       fieldStaffUserIds: [],
+      designerUserIds: [],
       startDate: parseDate(input.startDate) ?? contract.startDate ?? new Date(),
       targetCompletionDate: parseDate(input.targetCompletionDate) ?? contract.endDate,
       plannedTargetCompletionDate: parseDate(input.targetCompletionDate) ?? contract.endDate,
@@ -585,10 +642,14 @@ export class ProjectService {
   }
 
   async update(actor: TenantContext, projectId: string, raw: unknown) {
-    this.permissionResolver.requirePermission(actor, 'projects.manage');
     const input = updateProjectSchema.parse(raw);
+    const designerOnly =
+      input.designerUserIds !== undefined && Object.keys(input).every((key) => key === 'designerUserIds');
+    if (!designerOnly) {
+      this.permissionResolver.requirePermission(actor, 'projects.manage');
+    }
     const project = await this.loadProjectDoc(actor, projectId);
-    this.assertProjectAccess(actor, 'projects.manage', project);
+    this.assertProjectAccess(actor, designerOnly ? 'projects.assign' : 'projects.manage', project);
 
     if (project.status === 'done') {
       throw AppError.badRequest('Completed projects cannot be edited');
@@ -610,6 +671,11 @@ export class ProjectService {
     if (input.fieldStaffUserIds !== undefined) {
       this.permissionResolver.requirePermission(actor, 'projects.assign');
       project.fieldStaffUserIds = input.fieldStaffUserIds.map((id) => toObjectId(id, 'userId'));
+    }
+    if (input.designerUserIds !== undefined) {
+      this.permissionResolver.requirePermission(actor, 'projects.assign');
+      await this.assertDesigners(actor.organizationId, input.designerUserIds);
+      project.designerUserIds = input.designerUserIds.map((id) => toObjectId(id, 'userId'));
     }
     if (input.startDate !== undefined) project.startDate = parseDate(input.startDate);
     if (input.targetCompletionDate !== undefined) {
@@ -652,6 +718,33 @@ export class ProjectService {
     });
 
     return this.getById(actor, String(project._id));
+  }
+
+  private async assertDesigners(organizationId: string, userIds: string[]) {
+    if (userIds.length === 0) return;
+    await this.assertActiveMembers(organizationId, userIds);
+    const designerRoles = await RoleModel.find({
+      organizationId,
+      systemKey: 'designer',
+      deletedAt: null,
+    })
+      .select('_id')
+      .lean();
+    const roleIds = new Set(designerRoles.map((role) => String(role._id)));
+    const memberships = await MembershipModel.find({
+      organizationId,
+      status: 'active',
+      userId: { $in: userIds.map((id) => toObjectId(id, 'userId')) },
+    })
+      .select('userId roleIds')
+      .lean();
+    const byUser = new Map(memberships.map((row) => [String(row.userId), row]));
+    for (const userId of userIds) {
+      const roles = (byUser.get(userId)?.roleIds ?? []).map(String);
+      if (!roles.some((roleId) => roleIds.has(roleId))) {
+        throw AppError.badRequest('Choose a Designer');
+      }
+    }
   }
 
   private findServiceStage(project: InstanceType<typeof ProjectModel>, serviceId: string, stageId: string) {

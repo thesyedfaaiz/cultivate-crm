@@ -6,6 +6,16 @@ const paymentSchema = new Schema(
     clientId: { type: Schema.Types.ObjectId, ref: 'Client', required: true, index: true },
     contractId: { type: Schema.Types.ObjectId, ref: 'Contract', required: true, index: true },
     locationId: { type: Schema.Types.ObjectId, ref: 'Location', required: true, index: true },
+    /** Set when the payment is recorded from a project. */
+    projectId: { type: Schema.Types.ObjectId, ref: 'Project' },
+    /** Client receipts count toward the contract. Partner rows are money out and do not. */
+    direction: { type: String, enum: ['client', 'partner'], default: 'client' },
+    method: { type: String, enum: ['bank_transfer', 'card', 'check', 'cash'] },
+    partnerId: { type: Schema.Types.ObjectId, ref: 'Partner' },
+    partnerName: { type: String, trim: true, maxlength: 160 },
+    partnerType: { type: String, enum: ['subcontractor', 'designer', 'both'] },
+    /** Trade chosen at record time. Later catalog edits do not change this row. */
+    trade: { type: String, trim: true, maxlength: 40 },
     /** Dollars, same unit as contract.currentValue. */
     amount: { type: Number, required: true, min: 0.01 },
     paidAt: { type: Date, required: true },

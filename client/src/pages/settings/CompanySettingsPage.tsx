@@ -26,8 +26,8 @@ import {
   MapPicker,
   Modal,
   PageHeader,
-  Panel,
   PanelSkeleton,
+  SectionCard,
   Row,
   Stack,
   Tabs,
@@ -235,17 +235,12 @@ export function CompanySettingsPage() {
           <Tabs items={pageTabs} value={tab} onChange={setTab} />
 
           {tab === 'company' ? (
-            <Panel>
+            <SectionCard
+              icon={<Building2 />}
+              title="Company"
+              description="The name and contact details printed on quotes and shown across the workspace."
+            >
               <Stack>
-                <div>
-                  <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <Building2 className="size-5 text-forest-700 dark:text-forest-300" />
-                    Company
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">
-                    The name and contact details printed on quotes and shown across the workspace.
-                  </p>
-                </div>
                 <Row>
                   <Field label="Company name" htmlFor="name">
                     <Input
@@ -329,22 +324,16 @@ export function CompanySettingsPage() {
                   </Field>
                 </Row>
               </Stack>
-            </Panel>
+            </SectionCard>
           ) : null}
 
           {tab === 'office' ? (
-            <Panel>
+            <SectionCard
+              icon={<MapPin />}
+              title="Office"
+              description="This address prints under the company name on the quote. A job site stays on the quote location."
+            >
               <Stack>
-                <div>
-                  <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <MapPin className="size-5 text-forest-700 dark:text-forest-300" />
-                    Office
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">
-                    This address prints under the company name on the quote. A job site stays on
-                    the quote location.
-                  </p>
-                </div>
                 <Field label="Street address" htmlFor="office-line1">
                   <Input
                     leadingIcon={<MapPin className="size-4" />}
@@ -440,102 +429,88 @@ export function CompanySettingsPage() {
                   </Suspense>
                 </Field>
               </Stack>
-            </Panel>
+            </SectionCard>
           ) : null}
 
           {tab === 'logo' ? (
-            <Panel>
-              <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
-                <div className="flex h-48 items-center justify-center rounded-2xl border border-line/70 bg-white px-6 dark:border-white/10 dark:bg-white/5">
-                  {logoSrc ? (
-                    <img
-                      src={logoSrc}
-                      alt={org.name || 'Company logo'}
-                      className="max-h-28 w-auto max-w-full object-contain"
-                    />
-                  ) : (
-                    <CompanyNameMark
-                      name={org.name}
-                      className="max-w-full overflow-visible text-center text-xl whitespace-normal text-forest-800"
-                    />
-                  )}
-                </div>
-                <Stack>
-                  <div>
-                    <h2 className="flex items-center gap-2 text-lg font-semibold">
-                      <ImagePlus className="size-5 text-forest-700 dark:text-forest-300" />
-                      Logo
-                    </h2>
-                    <p className="mt-1 text-sm text-muted">
-                      {hasLogo
-                        ? 'This logo is on the sidebar, the browser icon, and the quote PDF.'
-                        : 'No logo yet. The company name is shown until you upload one. The browser tab uses its own icon.'}
-                    </p>
-                  </div>
-                  <input
-                    ref={logoInput}
-                    type="file"
-                    accept="image/png,image/jpeg"
-                    className="sr-only"
-                    onChange={(event) => void onLogo(event.target.files?.[0])}
-                  />
-                  <div className="flex flex-wrap gap-2">
+            <SectionCard
+              icon={<ImagePlus />}
+              title="Logo"
+              description={
+                hasLogo
+                  ? 'This logo is on the sidebar, the browser icon, and the quote PDF.'
+                  : 'No logo yet. The company name is shown until you upload one. The browser tab uses its own icon.'
+              }
+              actions={
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    icon={<Eye className="size-4" />}
+                    onClick={() => setViewOpen(true)}
+                  >
+                    View
+                  </Button>
+                  {canUpdate ? (
                     <Button
                       type="button"
-                      variant="outline"
-                      icon={<Eye className="size-4" />}
-                      onClick={() => setViewOpen(true)}
+                      size="sm"
+                      variant="secondary"
+                      disabled={logoBusy}
+                      icon={hasLogo ? <RefreshCw className="size-4" /> : <ImagePlus className="size-4" />}
+                      onClick={() => logoInput.current?.click()}
                     >
-                      View
+                      {logoBusy ? 'Updating…' : hasLogo ? 'Replace' : 'Upload'}
                     </Button>
-                    {canUpdate ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={logoBusy}
-                        icon={
-                          hasLogo ? (
-                            <RefreshCw className="size-4" />
-                          ) : (
-                            <ImagePlus className="size-4" />
-                          )
-                        }
-                        onClick={() => logoInput.current?.click()}
-                      >
-                        {logoBusy ? 'Updating…' : hasLogo ? 'Replace' : 'Upload'}
-                      </Button>
-                    ) : null}
-                    {canUpdate && hasLogo ? (
-                      <Button
-                        type="button"
-                        variant="danger"
-                        disabled={logoBusy}
-                        icon={<Trash2 className="size-4" />}
-                        onClick={() => setRemoveOpen(true)}
-                      >
-                        Remove
-                      </Button>
-                    ) : null}
-                  </div>
-                  <p className="text-sm text-muted">PNG or JPEG, up to 2 MB. Logo changes apply immediately.</p>
-                </Stack>
+                  ) : null}
+                  {canUpdate && hasLogo ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="danger"
+                      disabled={logoBusy}
+                      icon={<Trash2 className="size-4" />}
+                      onClick={() => setRemoveOpen(true)}
+                    >
+                      Remove
+                    </Button>
+                  ) : null}
+                </>
+              }
+            >
+              <input
+                ref={logoInput}
+                type="file"
+                accept="image/png,image/jpeg"
+                className="sr-only"
+                onChange={(event) => void onLogo(event.target.files?.[0])}
+              />
+              <div className="flex h-48 items-center justify-center rounded-2xl border border-line/70 bg-white px-6 dark:border-white/10 dark:bg-white/5">
+                {logoSrc ? (
+                  <img
+                    src={logoSrc}
+                    alt={org.name || 'Company logo'}
+                    className="max-h-28 w-auto max-w-full object-contain"
+                  />
+                ) : (
+                  <CompanyNameMark
+                    name={org.name}
+                    className="max-w-full overflow-visible text-center text-xl whitespace-normal text-forest-800"
+                  />
+                )}
               </div>
-            </Panel>
+              <p className="mt-3 text-sm text-muted">PNG or JPEG, up to 2 MB. Logo changes apply immediately.</p>
+            </SectionCard>
           ) : null}
 
           {tab === 'calculator' ? (
-            <Panel>
+            <SectionCard
+              icon={<Percent />}
+              title="Calculator"
+              description="Tax and wastage defaults for new quotes, the minimum margin before a line is flagged Low, and when a vendor rate counts as old."
+            >
               <Stack>
-                <div>
-                  <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <Percent className="size-5 text-forest-700 dark:text-forest-300" />
-                    Calculator
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">
-                    Tax and wastage defaults for new quotes, the minimum margin before a line is flagged Low, and when a
-                    vendor rate counts as old.
-                  </p>
-                </div>
                 <Row className="lg:grid-cols-4">
                   <Field
                     label="Default tax %"
@@ -638,7 +613,7 @@ export function CompanySettingsPage() {
                   </Field>
                 </Row>
               </Stack>
-            </Panel>
+            </SectionCard>
           ) : null}
         </Stack>
       </form>

@@ -2,7 +2,7 @@ import type { ClientRecord, LatLng } from '../types/client'
 import { addressLatLng, clientLocationIds, clientLocationName, formatClientAddress } from '../types/client'
 import type { ContractRecord } from '../types/contract'
 import type { ProjectRecord, ProjectServiceItem, StageStatus } from '../types/project'
-import { projectProgress, serviceStatus } from '../types/project'
+import { projectCostSummary, projectProgress, serviceStatus } from '../types/project'
 import type { QuoteRecord } from '../types/quote'
 import { formatDate } from './formatDate'
 import {
@@ -353,56 +353,95 @@ export function portfolioStats(items: PortfolioItem[]) {
 
 export const OPEN_QUOTE_STATUSES = ['draft', 'pending_approval', 'approved', 'sent']
 
-export type PipelineStage = {
-  id: string
-  label: string
-  count: number
-  value: number
-  tone: 'gold' | 'forest' | 'blue'
+export type ProfitCostAnalysis = {
+  projectCount: number
+  /** Sell after discount, before tax. */
+  revenue: number
+  expectedCost: number
+  /** Sum of actual costs that have been recorded. Missing actuals are not treated as zero profit. */
+  actualCost: number
+  expectedProfit: number
+  /**
+   * Sell minus actual, only for projects whose every staged service has an actual cost.
+   * Null when no open project is fully recorded.
+   */
+  profitSoFar: number | null
+  profitSoFarCount: number
+}
+
+function cents(value: number) {
+  return Math.round((value + Number.EPSILON) * 100) / 100
+}
+
+/** Approved-quote economics for one project. Tax and the contract total are not revenue. */
+function quoteEconomics(project: ProjectRecord) {
+  const quote = project.quoteId
+  if (!quote || typeof quote === 'string') return null
+  const summary = projectCostSummary(project)
+  const hasCost =
+    typeof quote.totalCost === 'number' ||
+    (project.services ?? []).some((service) => typeof service.cost === 'number') ||
+    typeof project.budget === 'number'
+  if (!hasCost) return null
+  const expectedCost = typeof quote.totalCost === 'number' ? quote.totalCost : summary.expected
+  const margin = typeof quote.totalMargin === 'number' ? quote.totalMargin : undefined
+  if (typeof quote.subtotal === 'number') {
+    const sell = quote.subtotal - (quote.totalDiscount ?? 0)
+    return {
+      sell,
+      expectedCost,
+      profit: margin ?? sell - expectedCost,
+      actual: summary.actual,
+      allRecorded: summary.allStagedRecorded,
+    }
+  }
+  if (margin !== undefined) {
+    return {
+      sell: margin + expectedCost,
+      expectedCost,
+      profit: margin,
+      actual: summary.actual,
+      allRecorded: summary.allStagedRecorded,
+    }
+  }
+  return null
 }
 
 /**
- * Money moving through the funnel: quoted work, what has been signed, and what
- * is currently being delivered.
+ * Expected vs actual for projects that are still open. Done projects are left
+ * out: their profit is final and no longer part of this comparison.
  */
-export function pipelineValue({
-  quotes,
-  contracts,
-  projects,
-}: {
-  quotes: QuoteRecord[]
-  contracts: ContractRecord[]
-  projects: ProjectRecord[]
-}): PipelineStage[] {
-  const openQuotes = quotes.filter((item) => OPEN_QUOTE_STATUSES.includes(item.status))
-  const liveContracts = contracts.filter(
-    (item) => item.status === 'signed' || item.status === 'active',
-  )
-  const activeProjects = projects.filter((item) => item.status !== 'done')
-
-  return [
-    {
-      id: 'quoted',
-      label: 'Open quotes',
-      count: openQuotes.length,
-      value: openQuotes.reduce((sum, item) => sum + (item.grandTotal || 0), 0),
-      tone: 'gold',
-    },
-    {
-      id: 'signed',
-      label: 'Signed contracts',
-      count: liveContracts.length,
-      value: liveContracts.reduce((sum, item) => sum + (item.currentValue || 0), 0),
-      tone: 'forest',
-    },
-    {
-      id: 'delivering',
-      label: 'In delivery',
-      count: activeProjects.length,
-      value: activeProjects.reduce((sum, item) => sum + (item.budget || 0), 0),
-      tone: 'blue',
-    },
-  ]
+export function profitCostAnalysis(projects: ProjectRecord[]): ProfitCostAnalysis {
+  let revenue = 0
+  let expectedCost = 0
+  let actualCost = 0
+  let expectedProfit = 0
+  let profitSoFar = 0
+  let profitSoFarCount = 0
+  let projectCount = 0
+  for (const project of projects) {
+    if (project.status === 'done') continue
+    const row = quoteEconomics(project)
+    if (!row) continue
+    projectCount += 1
+    revenue += row.sell
+    expectedCost += row.expectedCost
+    actualCost += row.actual
+    expectedProfit += row.profit
+    if (row.allRecorded) {
+      profitSoFar += row.sell - row.actual
+      profitSoFarCount += 1
+    }
+  }
+  return {
+    projectCount,
+    revenue: cents(revenue),
+    expectedCost: cents(expectedCost),
+    actualCost: cents(actualCost),
+    expectedProfit: cents(expectedProfit),
+    profitSoFar: profitSoFarCount > 0 ? cents(profitSoFar) : null,
+    profitSoFarCount,
+  }
 }
 
 export function clientsByLocation(items: PortfolioItem[]) {

@@ -45,6 +45,7 @@ import {
   SearchableSelect,
   SegmentedControl,
   Select,
+  SectionCard,
   Spinner,
   Stack,
   TableName,
@@ -70,6 +71,7 @@ import {
 import {
   DESIGN_SEND_REASON,
   QUOTE_NOT_READY_REASON,
+  quoteContractReasons,
   quoteSendReasons,
 } from '../../lib/quoteSend'
 import {
@@ -383,6 +385,7 @@ export function QuoteBuilderPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [sending, setSending] = useState(false)
+  const [proceeding, setProceeding] = useState(false)
   const [quoteNumber, setQuoteNumber] = useState<string | null>(null)
   const [status, setStatus] = useState<QuoteStatus>('draft')
   const [needsApproval, setNeedsApproval] = useState(false)
@@ -1184,7 +1187,10 @@ export function QuoteBuilderPage() {
       return
     }
     if (!canCreate && !canUpdate) return
-    if (!quoteDirty && !nextStatus) return
+    // A saved quote with nothing new to store has no write to do. Returning
+    // without an id used to swallow Send to client on a clean draft. Preview
+    // already skips this path; Send must still get the existing id.
+    if (!quoteDirty && !nextStatus) return quoteId
     const statusToSave =
       nextStatus ?? ((totals?.needsApproval ?? needsApproval) ? 'pending_approval' : 'draft')
     if (statusToSave !== 'draft' && designLineMissing()) {
@@ -1283,15 +1289,20 @@ export function QuoteBuilderPage() {
       ? 'No unsaved changes.'
       : null
   const canShowSend = canSend
-  const canShowConvert =
-    Boolean(quoteId) &&
-    canManageContracts &&
-    (status === 'approved' || status === 'sent' || status === 'accepted')
-  const convertReason =
-    canShowConvert && !linkedContractId && quoteDirty
-      ? 'Save this quote before converting it to a contract.'
-      : null
-  const busy = saving || sending
+  const canShowProceed =
+    canManageContracts && status !== 'declined' && status !== 'expired'
+  const contractReasons = quoteContractReasons({
+    ready: formReady,
+    designAvailable: designChoiceSet ? designAvailable : undefined,
+    hasDesignLine,
+    status,
+    needsApproval: needsApproval || Boolean(preview?.needsApproval),
+  })
+  const contractReason =
+    !canShowProceed || linkedContractId || contractReasons.length === 0
+      ? null
+      : contractReasons.join(' ')
+  const busy = saving || sending || proceeding
 
   async function openPreview() {
     setError('')
@@ -1330,7 +1341,10 @@ export function QuoteBuilderPage() {
       const savedId = quoteId
         ? await save(status === 'sent' || status === 'approved' ? status : undefined)
         : await save('draft', { navigate: false })
-      if (!savedId) return
+      if (!savedId) {
+        setError((current) => current || 'Save this quote before sending it.')
+        return
+      }
       id = savedId
       const sent = await quotesService.send(id)
       const message =
@@ -1356,21 +1370,41 @@ export function QuoteBuilderPage() {
   }
 
   async function convertToContract() {
-    if (!quoteId) return
     if (linkedContractId) {
       navigate(`/app/contracts/${linkedContractId}`)
       return
     }
-    setSaving(true)
+    if (contractReason) {
+      setError(contractReason)
+      return
+    }
+    setProceeding(true)
     setError('')
+    let id = quoteId
     try {
-      const created = await contractsService.createFromQuote({ quoteId, title, status: 'draft' })
+      if (!id || quoteDirty) {
+        const savedId = id
+          ? await save(status === 'sent' || status === 'approved' ? status : undefined)
+          : await save('draft', { navigate: false })
+        if (!savedId) {
+          setError((current) => current || 'Save this quote before proceeding to a contract.')
+          return
+        }
+        id = savedId
+      }
+      const created = await contractsService.createFromQuote({ quoteId: id, title, status: 'draft' })
       setLinkedContractId(created._id)
+      setStatus('accepted')
       navigate(`/app/contracts/${created._id}`)
     } catch (err) {
-      setError(getErrorMessage(err))
+      const message = getErrorMessage(err)
+      if (!quoteId && id) {
+        navigate(`/app/quotes/${id}`, { replace: true, state: { error: message } })
+        return
+      }
+      setError(message)
     } finally {
-      setSaving(false)
+      setProceeding(false)
     }
   }
 
@@ -1707,7 +1741,7 @@ export function QuoteBuilderPage() {
               breadcrumbs={[crumb.crm, crumb.quotes, crumb.here(quoteNumber || 'New')]}
               icon={<FileText className="size-5" />}
               title="Quote Builder"
-              description="Pick services, set margin, then email the quote."
+              description="Pick services, set margin, then email the quote or proceed to a contract."
               className="shrink-0"
               onRefresh={() => setReloadKey((value) => value + 1)}
               refreshing={loading}
@@ -1752,17 +1786,21 @@ export function QuoteBuilderPage() {
                       </Button>
                     </DisabledHint>
                   ) : null}
-                  {canShowConvert ? (
-                    <DisabledHint reason={busy ? null : convertReason}>
+                  {canShowProceed ? (
+                    <DisabledHint reason={busy ? null : contractReason}>
                       <Button
                         type="button"
                         size="xs"
                         variant="secondary"
-                        disabled={busy || Boolean(convertReason)}
+                        disabled={busy || Boolean(contractReason)}
                         onClick={() => void convertToContract()}
                       >
                         <FileSignature className="size-3.5" />
-                        {linkedContractId ? 'View contract' : 'Convert to contract'}
+                        {proceeding
+                          ? 'Proceeding…'
+                          : linkedContractId
+                            ? 'View contract'
+                            : 'Proceed to contract'}
                       </Button>
                     </DisabledHint>
                   ) : null}
@@ -1795,8 +1833,8 @@ export function QuoteBuilderPage() {
               This quote is {quoteStatusLabel(status).toLowerCase()}. It is read-only. Use Preview to open the client document
               {linkedContractId
                 ? ', or View contract to open the linked contract.'
-                : canShowConvert
-                  ? ', or Convert to contract if one has not been created yet.'
+                : canShowProceed
+                  ? ', or Proceed to contract if one has not been created yet.'
                   : '.'}
             </Alert>
           ) : null}
@@ -2021,11 +2059,15 @@ export function QuoteBuilderPage() {
           </div>
 
           <div className="flex min-h-0 flex-col gap-3 xl:h-full xl:overflow-y-auto">
-            <Panel className="h-fit min-w-0 shrink-0 p-3" aria-busy={previewing || summaryLoading}>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold">Quote summary</h3>
-                {previewing || summaryLoading ? <Spinner className="size-3.5" /> : null}
-              </div>
+            <SectionCard
+              density="compact"
+              icon={<DollarSign />}
+              title="Quote summary"
+              className="h-fit min-w-0 shrink-0"
+              bodyClassName="pt-1"
+              aria-busy={previewing || summaryLoading}
+              actions={previewing || summaryLoading ? <Spinner className="size-3.5" /> : undefined}
+            >
               {previewFailed ? (
                 <p className="mt-2 text-xs font-medium text-danger" role="alert">
                   The quote total could not be calculated.
@@ -2245,7 +2287,7 @@ export function QuoteBuilderPage() {
                 </Button>
               </DisabledHint>
               </div>
-            </Panel>
+            </SectionCard>
             <div className="grid shrink-0 grid-cols-1 gap-2">
               <Field size="xs" label="Notes" htmlFor="quote-notes">
                 <Textarea

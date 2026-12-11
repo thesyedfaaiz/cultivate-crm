@@ -15,6 +15,7 @@ import { createQuoteRoutes } from './modules/quotes/interface/quoteRoutes.js';
 import { createContractRoutes } from './modules/contracts/interface/contractRoutes.js';
 import { createPaymentRoutes } from './modules/payments/interface/paymentRoutes.js';
 import { createProjectRoutes } from './modules/projects/interface/projectRoutes.js';
+import { createDrawingRoutes } from './modules/drawings/interface/drawingRoutes.js';
 import { createFileRoutes } from './modules/files/interface/fileRoutes.js';
 import { createCommunicationRoutes } from './modules/communications/interface/communicationRoutes.js';
 import { errorHandler, notFoundHandler } from './shared/http/errorHandler.js';
@@ -53,6 +54,7 @@ export function createApp() {
   app.use('/api/quotes', createQuoteRoutes(container));
   app.use('/api/contracts', createContractRoutes(container));
   app.use('/api/projects', createProjectRoutes(container));
+  app.use('/api/drawings', createDrawingRoutes(container));
   app.use('/api/payments', createPaymentRoutes(container));
   app.use('/api/files', createFileRoutes(container));
   app.use('/api/communications', createCommunicationRoutes(container));

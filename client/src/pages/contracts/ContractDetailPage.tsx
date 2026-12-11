@@ -25,7 +25,7 @@ import {
   Input,
   Drawer,
   PageHeader,
-  Panel,
+  SectionCard,
   RecordSkeleton,
   Tabs,
   Select,
@@ -448,12 +448,8 @@ export function ContractDetailPage() {
 
       {tab === 'overview' ? (
       <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <Panel>
+        <SectionCard icon={<FileSignature />} title="Contract details">
           <form className="space-y-4" onSubmit={saveContract}>
-            <h3 className="flex items-center gap-2 text-base font-bold">
-              <FileSignature className="size-4 text-forest-700 dark:text-forest-300" />
-              Contract details
-            </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Status" htmlFor="contract-status" error={formErrors.errorFor('status')}>
                 <Select
@@ -629,10 +625,9 @@ export function ContractDetailPage() {
               </Button>
             ) : null}
           </form>
-        </Panel>
+        </SectionCard>
 
-        <Panel className="space-y-3">
-          <h3 className="text-base font-bold">Value summary</h3>
+        <SectionCard icon={<DollarSign />} title="Value summary" bodyClassName="space-y-3">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-muted">Original (from quote)</dt>
@@ -652,7 +647,7 @@ export function ContractDetailPage() {
           <p className="text-xs text-muted">
             Pending change orders do not move the current value until approved.
           </p>
-        </Panel>
+        </SectionCard>
       </div>
       ) : null}
 

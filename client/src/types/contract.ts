@@ -54,7 +54,8 @@ export const CONTRACT_STATUS_OPTIONS: Array<{ value: ContractStatus; label: stri
 ]
 
 export function money(value: number, currency = 'USD') {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value || 0)
+  const amount = Number.isFinite(value) ? value : 0
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount)
 }
 
 export function contractClientName(contract: ContractRecord) {

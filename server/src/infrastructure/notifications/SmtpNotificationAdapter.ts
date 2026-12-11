@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { env } from '../../config/env.js';
-import { buildOutboundEmailHtml } from './emailLayout.js';
+import { getDocumentBrandById, readBrandLogo } from '../../shared/documentBrand.js';
+import { buildOutboundEmailHtml, MSG_BUILD_LOGO_CID } from './emailLayout.js';
 import type { EmailMessage, NotificationPort, SmsMessage } from './NotificationPort.js';
 
 export class SmtpNotificationAdapter implements NotificationPort {
@@ -31,6 +32,26 @@ export class SmtpNotificationAdapter implements NotificationPort {
       brand: message.brandId,
     });
 
+    const logo =
+      message.brandId === 'ms_global' ? readBrandLogo(getDocumentBrandById('ms_global')) : null;
+    const attachments = [
+      ...(message.attachments?.map((file) => ({
+        filename: file.filename,
+        content: file.content,
+        contentType: file.contentType,
+      })) ?? []),
+      ...(logo
+        ? [
+            {
+              filename: 'msg-build-logo.png',
+              content: logo,
+              contentType: 'image/png',
+              cid: MSG_BUILD_LOGO_CID,
+            },
+          ]
+        : []),
+    ];
+
     await this.transport.sendMail({
       from: env.SMTP_FROM || env.SMTP_USER,
       ...(env.SMTP_REPLY_TO ? { replyTo: env.SMTP_REPLY_TO } : {}),
@@ -38,11 +59,7 @@ export class SmtpNotificationAdapter implements NotificationPort {
       subject: message.subject,
       text: message.text,
       html,
-      attachments: message.attachments?.map((file) => ({
-        filename: file.filename,
-        content: file.content,
-        contentType: file.contentType,
-      })),
+      attachments,
     });
   }
 

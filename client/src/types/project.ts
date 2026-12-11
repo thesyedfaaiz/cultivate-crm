@@ -42,6 +42,9 @@ export interface ProjectServiceItem {
   name: string
   /** Expected cost from the quote line. Fixed for the life of the project. */
   cost: number
+  /** Partner chosen on the quote line for this service. */
+  partnerId?: string
+  partnerName?: string
   /** Actual cost incurred. Set when every stage on this service is done. */
   actualCost?: number | null
   actualCostRecordedAt?: string
@@ -93,6 +96,7 @@ export interface ProjectRecord {
   siteSupervisorUserId?: ProjectUserRef | string | null
   projectManagerUserId?: ProjectUserRef | string | null
   fieldStaffUserIds?: string[]
+  designerUserIds?: Array<string | ProjectUserRef>
   clientId: ClientRecord | string
   locationId: { _id: string; name: string; code?: string } | string
   contractId:
@@ -109,7 +113,12 @@ export interface ProjectRecord {
         _id: string
         quoteNumber: string
         title: string
+        /** Sell price before discount and tax. */
+        subtotal?: number
+        totalDiscount?: number
         totalCost: number
+        /** Sell after discount, minus cost. Tax is not included. */
+        totalMargin?: number
         grandTotal: number
         status: string
         workType?: string

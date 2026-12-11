@@ -23,6 +23,7 @@ import {
   Drawer,
   PageHeader,
   Panel,
+  SectionCard,
   RecordSkeleton,
   Stack,
   TableName,
@@ -305,8 +306,7 @@ export function ClientDetailPage() {
 
       {tab === 'overview' ? (
         <div className="grid w-full min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <Panel>
-            <h3 className="mb-4 text-base font-bold">Contact & address</h3>
+          <SectionCard icon={<Mail />} title="Contact & address">
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Email</dt>
@@ -339,14 +339,13 @@ export function ClientDetailPage() {
                 <dd className="mt-1 text-sm text-ink">{formatClientAddress(client.address)}</dd>
               </div>
             </dl>
-          </Panel>
+          </SectionCard>
 
-          <Panel>
-            <h3 className="mb-4 text-base font-bold">Notes</h3>
+          <SectionCard icon={<FileText />} title="Notes">
             <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted">
               {client.notes?.trim() || 'No notes yet.'}
             </p>
-          </Panel>
+          </SectionCard>
           {canViewQuotes ? (
           <Stack className="gap-3 lg:col-span-2">
             <div className="cultivate-bar">

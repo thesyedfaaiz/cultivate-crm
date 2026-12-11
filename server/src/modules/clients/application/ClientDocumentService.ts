@@ -353,6 +353,7 @@ export class ClientDocumentService {
         project.projectManagerUserId,
         project.createdByUserId,
         ...(project.fieldStaffUserIds ?? []),
+        ...(project.designerUserIds ?? []),
         ...stageAssignees,
       ]
         .filter(Boolean)

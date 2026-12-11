@@ -1,4 +1,4 @@
-export const FILE_PURPOSES = ['stage_photo', 'client_document', 'contract_file'] as const;
+export const FILE_PURPOSES = ['stage_photo', 'client_document', 'contract_file', 'drawing'] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
 const IMAGE_TYPES = {
@@ -67,11 +67,13 @@ export function extensionFor(purpose: FilePurpose, contentType: string) {
 export function uploadPermission(purpose: FilePurpose) {
   if (purpose === 'stage_photo') return 'media.upload';
   if (purpose === 'client_document') return 'clients.update';
+  if (purpose === 'drawing') return 'drawings.upload';
   return 'contracts.manage';
 }
 
 export function viewPermission(purpose: FilePurpose) {
   if (purpose === 'stage_photo') return 'projects.view';
   if (purpose === 'client_document') return 'clients.view';
+  if (purpose === 'drawing') return 'drawings.view';
   return 'contracts.view';
 }

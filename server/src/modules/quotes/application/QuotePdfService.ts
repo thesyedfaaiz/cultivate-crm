@@ -107,7 +107,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
       .save()
       .moveTo(LEFT, lineY)
       .lineTo(RIGHT, lineY)
-      .strokeColor(brand.primary)
+      .strokeColor(brand.accentBar)
       .lineWidth(1.6)
       .stroke()
       .restore();
@@ -138,6 +138,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
 
   const nextPage = () => {
     doc.addPage();
+    paintPage();
     drawFooter();
     y = 46;
   };
@@ -146,18 +147,24 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     if (y + height > BOTTOM) nextPage();
   };
 
+  const paintPage = () => {
+    if (brand.id !== 'ms_global') return;
+    doc.save();
+    doc.rect(0, 0, doc.page.width, doc.page.height).fill(brand.pageBg);
+    doc.restore();
+  };
+
+  paintPage();
   drawFooter();
 
-  // Logo: no border box. MS mark is white-on-dark, so only that brand keeps a navy plate.
-  const logoBoxW = 168;
-  const logoBoxH = 86;
-  if (brand.id === 'ms_global') {
-    doc.roundedRect(LEFT, y, logoBoxW, logoBoxH, 2).fill(brand.primaryDark);
-  }
+  // MSG Build's wordmark is wide and dark, so it sits on the cream page. Cultivate's mark is squarer.
+  const wideMark = brand.id === 'ms_global';
   let drewLogo = false;
   if (input.logo) {
     try {
-      doc.image(input.logo, LEFT + 10, y + 14, { fit: [148, 58] });
+      doc.image(input.logo, LEFT, wideMark ? y + 6 : y + 14, {
+        fit: wideMark ? [250, 40] : [148, 58],
+      });
       drewLogo = true;
     } catch {
       drewLogo = false;
@@ -167,7 +174,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     doc
       .font('Helvetica-Bold')
       .fontSize(11)
-      .fillColor(brand.id === 'ms_global' ? '#ffffff' : brand.primary)
+      .fillColor(brand.primary)
       .text(input.companyName, LEFT + 12, y + 32, {
         width: 144,
         align: 'center',
@@ -195,8 +202,8 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
     metaY += 14;
   }
 
-  y = Math.max(y + 98, metaY + 8);
-  doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(brand.primary).lineWidth(2).stroke();
+  y = Math.max(y + (wideMark ? 58 : 98), metaY + 8);
+  doc.moveTo(LEFT, y).lineTo(RIGHT, y).strokeColor(brand.accentBar).lineWidth(2).stroke();
   y += 16;
 
   const leftX = LEFT;
@@ -205,7 +212,7 @@ export function renderClientQuotePdf(input: ClientQuotePdfInput): Promise<Buffer
   let leftY = y;
   let rightY = y;
 
-  // Match MS Global party block: brand-colored label, ink name, muted detail lines.
+  // Party block: brand-colored label, ink name, muted detail lines.
   const writeParty = (
     label: string,
     name: string,
@@ -390,7 +397,7 @@ export class QuotePdfService {
       (line): line is string => Boolean(line?.trim()),
     );
 
-    // FROM mirrors MS Global: location, short descriptor, email, website.
+    // FROM uses the branch address for Cultivate, and the MSG Build public lines otherwise.
     const companyLines =
       brand.id === 'cultivate'
         ? [

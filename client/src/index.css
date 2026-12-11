@@ -547,6 +547,20 @@
     flex: 0 0 auto;
   }
 
+  /* Drawings filters stay one short row, aligned to the right. */
+  .cultivate-filters.drawings-filters {
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+
+  .cultivate-filters.drawings-filters > :first-child,
+  .cultivate-filters.drawings-filters > :not(:first-child) {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    flex: 0 0 auto;
+  }
+
   .cultivate-auth-shell {
     background-image:
       radial-gradient(ellipse 50% 40% at 15% 20%, rgba(157, 127, 48, 0.28), transparent 60%),

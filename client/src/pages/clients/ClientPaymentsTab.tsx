@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import {
   Alert,
   Badge,
+  EmptyState,
+  ListSkeleton,
   PageKpis,
   ProgressBar,
   Stack,
@@ -70,10 +72,12 @@ export function ClientPaymentsTab({
 
       {payments.error ? <Alert variant="error">{payments.error}</Alert> : null}
 
-      {!payments.initialLoading && cards.length === 0 ? (
-        <p className="text-sm text-muted">
+      {payments.initialLoading ? (
+        <ListSkeleton rows={2} />
+      ) : cards.length === 0 ? (
+        <EmptyState compact>
           Payments appear after this client has a signed, active, or closed contract.
-        </p>
+        </EmptyState>
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">

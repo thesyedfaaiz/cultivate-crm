@@ -3,12 +3,17 @@ import {
   AlertTriangle,
   Building2,
   CalendarDays,
+  ChartColumn,
   CheckCircle2,
   Clock3,
+  FolderKanban,
   Home,
   HardHat,
+  Layers,
   LayoutDashboard,
+  Map,
   MapPin,
+  PieChart,
   TriangleAlert,
   Users,
 } from 'lucide-react'
@@ -17,13 +22,15 @@ import {
   Badge,
   BarChart,
   Button,
-  ChartFrame,
   Alert,
   DataTable,
   DonutChart,
+  EmptyState,
   MarkerMap,
   PageHeader,
   PageKpis,
+  SectionCard,
+  Tooltip,
   PanelSkeleton,
   PhaseStepper,
   ProgressBar,
@@ -54,14 +61,14 @@ import {
   daysRemaining,
   isWorkCategory,
   OPEN_QUOTE_STATUSES,
-  pipelineValue,
   portfolioFromProjects,
   portfolioStats,
+  profitCostAnalysis,
   recordsForWorkCategory,
   stageStepperSteps,
   workDistribution,
-  type PipelineStage,
   type PortfolioHealth,
+  type ProfitCostAnalysis,
   type PortfolioItem,
   type WorkCategory,
 } from '../lib/commandCenter'
@@ -218,16 +225,9 @@ export function DashboardPage() {
   }, [analyticalRecords, canViewClients, scoped, view])
   const stats = useMemo(() => portfolioStats(portfolio), [portfolio])
   const locationBars = useMemo(() => clientsByLocation(portfolio), [portfolio])
-  const pipeline = useMemo(
-    () =>
-      canPipeline
-        ? pipelineValue({
-            quotes: analyticalRecords.quotes,
-            contracts: analyticalRecords.contracts,
-            projects: analyticalRecords.projects,
-          })
-        : null,
-    [analyticalRecords, canPipeline],
+  const profitCost = useMemo(
+    () => (canPipeline ? profitCostAnalysis(analyticalRecords.projects) : null),
+    [analyticalRecords.projects, canPipeline],
   )
   const workLabel =
     WORK_CATALOG.find((option) => option.id === workCategory)?.label ?? 'All work'
@@ -413,7 +413,7 @@ export function DashboardPage() {
           workLabel={workCategory === 'all' ? undefined : workLabel}
           workMix={workMix}
           locationBars={locationBars}
-          pipeline={pipeline}
+          profitCost={profitCost}
           showProjectsLink={canViewProjects}
           columns={recentColumns}
           onRowClick={(item) => navigate(`/app/clients/${item.id}`)}
@@ -449,17 +449,18 @@ function GridView({
   return (
     <Stack className="gap-5">
       {items.length === 0 ? (
-        <ChartFrame
+        <SectionCard
+          icon={<LayoutDashboard />}
           title="Portfolio grid"
           description={
             workLabel ? `No ${workLabel.toLowerCase()} work in the portfolio.` : 'No clients in the portfolio yet.'
           }
         >
-          <p className="text-sm text-muted">
+          <EmptyState compact className="px-0 py-2">
             {workLabel
               ? `Quotes, contracts, and projects tagged ${workLabel.toLowerCase()} show up here.`
               : 'Add clients and start projects from signed contracts to populate the command center.'}
-          </p>
+          </EmptyState>
           {showClientsLink ? (
             <div className="mt-4">
               <Link
@@ -470,7 +471,7 @@ function GridView({
               </Link>
             </div>
           ) : null}
-        </ChartFrame>
+        </SectionCard>
       ) : (
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8">
           {items.map((item) => {
@@ -665,13 +666,183 @@ function SelectedPortfolioCard({
   )
 }
 
+function percentLabel(value: number) {
+  return `${value.toFixed(1)}%`
+}
+
+function shareWidth(value: number, scale: number) {
+  if (scale <= 0 || value <= 0) return 0
+  return Math.min(100, (value / scale) * 100)
+}
+
+function CostMeter({
+  label,
+  hint,
+  amount,
+  width,
+  barClass,
+  marker,
+}: {
+  label: string
+  hint?: string
+  amount: string
+  width: number
+  barClass: string
+  marker?: boolean
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink">{label}</p>
+          {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+        </div>
+        <p className="shrink-0 text-sm font-bold text-ink tabular-nums">{amount}</p>
+      </div>
+      <div className="relative mt-2 h-2.5">
+        <div className="absolute inset-0 overflow-hidden rounded-full bg-stone-200/90 dark:bg-white/10">
+          <div className={cn('h-full rounded-full', barClass)} style={{ width: `${width}%` }} />
+        </div>
+        {marker && width > 0 ? (
+          <span
+            aria-hidden
+            className="absolute top-1/2 z-10 h-4 w-px -translate-y-1/2 bg-ink"
+            style={{ left: `${width}%` }}
+          />
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function ProfitCostCard({
+  analysis,
+  workLabel,
+}: {
+  analysis: ProfitCostAnalysis
+  workLabel?: string
+}) {
+  const scale = Math.max(analysis.revenue, analysis.expectedCost, analysis.actualCost)
+  const marginPct = analysis.revenue !== 0 ? (analysis.expectedProfit / analysis.revenue) * 100 : null
+  const onCostPct =
+    analysis.expectedCost !== 0 ? (analysis.expectedProfit / analysis.expectedCost) * 100 : null
+  const actualShare =
+    analysis.expectedCost > 0 ? (analysis.actualCost / analysis.expectedCost) * 100 : null
+  const profitTone = (value: number) =>
+    value < 0 ? 'text-danger' : 'text-green-600 dark:text-green-400'
+
+  return (
+    <SectionCard bodyClassName="px-5 py-4">
+      {analysis.projectCount === 0 ? (
+        <>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex shrink-0 text-forest-600 dark:text-forest-300 [&_svg]:size-5">
+              <ChartColumn />
+            </span>
+            <h2 className="min-w-0 text-lg leading-none font-bold text-ink">Profit & cost analysis</h2>
+          </div>
+          <p className="mt-1 pl-7 text-sm text-muted">
+            {workLabel
+              ? `${workLabel} projects still open`
+              : 'Expected vs actual across active projects'}
+          </p>
+          <EmptyState compact className="px-0 py-6">
+            {workLabel
+              ? `No open ${workLabel.toLowerCase()} projects with a quote.`
+              : 'No open projects with a quote yet.'}
+          </EmptyState>
+        </>
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-[minmax(0,1.25fr)_minmax(9.5rem,0.85fr)]">
+          <div>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex shrink-0 text-forest-600 dark:text-forest-300 [&_svg]:size-5">
+                <ChartColumn />
+              </span>
+              <h2 className="min-w-0 text-lg leading-none font-bold text-ink">Profit & cost analysis</h2>
+            </div>
+            <p className="mt-1 pl-7 text-sm text-muted">
+              {workLabel
+                ? `${workLabel} projects still open`
+                : 'Expected vs actual across active projects'}
+            </p>
+            <div className="mt-4 space-y-4">
+              <CostMeter
+                label="Revenue"
+                amount={money(analysis.revenue)}
+                width={shareWidth(analysis.revenue, scale)}
+                barClass="bg-green-500"
+              />
+              <CostMeter
+                label="Expected cost"
+                amount={money(analysis.expectedCost)}
+                width={shareWidth(analysis.expectedCost, scale)}
+                barClass="bg-sky-500"
+              />
+              <CostMeter
+                label="Actual cost so far"
+                hint={actualShare === null ? undefined : `${percentLabel(actualShare)} of expected`}
+                amount={money(analysis.actualCost)}
+                width={shareWidth(analysis.actualCost, scale)}
+                barClass="bg-emerald-400"
+                marker
+              />
+            </div>
+            <p className="mt-4 text-xs text-muted">Actual profit is final when the project closes.</p>
+          </div>
+          <div className="space-y-6 sm:pt-0.5">
+            <div>
+              <p className="text-sm font-semibold text-ink">Expected profit</p>
+              <p className={cn('mt-1 text-2xl font-bold tracking-tight tabular-nums', profitTone(analysis.expectedProfit))}>
+                {money(analysis.expectedProfit)}
+              </p>
+              {marginPct !== null || onCostPct !== null ? (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {marginPct !== null ? (
+                    <span className="rounded-full bg-forest-100 px-2 py-0.5 text-[11px] font-semibold text-forest-800 dark:bg-forest-500/15 dark:text-forest-200">
+                      {percentLabel(marginPct)} margin
+                    </span>
+                  ) : null}
+                  {onCostPct !== null ? (
+                    <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:bg-sky-500/15 dark:text-sky-200">
+                      {percentLabel(onCostPct)} on cost
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+            <div>
+              <p className="inline-flex items-center gap-1 text-sm font-semibold text-ink">
+                Profit so far
+                <Tooltip content="Only projects where every staged service has an actual cost. A partial actual is not counted as profit." />
+              </p>
+              {analysis.profitSoFar === null ? (
+                <p className="mt-1 text-lg font-semibold text-muted">Not available yet</p>
+              ) : (
+                <p className={cn('mt-1 text-2xl font-bold tracking-tight tabular-nums', profitTone(analysis.profitSoFar))}>
+                  {money(analysis.profitSoFar)}
+                </p>
+              )}
+              <p className="mt-1 text-xs text-muted">
+                {analysis.profitSoFar === null
+                  ? 'Every staged service needs an actual cost first.'
+                  : 'On costs recorded so far'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </SectionCard>
+  )
+}
+
 function AnalyticalView({
   stats,
   items,
   workLabel,
   workMix,
   locationBars,
-  pipeline,
+  profitCost,
   showProjectsLink,
   columns,
   onRowClick,
@@ -681,13 +852,11 @@ function AnalyticalView({
   workLabel?: string
   workMix: ReturnType<typeof workDistribution>
   locationBars: Array<{ id: string; label: string; value: number }>
-  pipeline: PipelineStage[] | null
+  profitCost: ProfitCostAnalysis | null
   showProjectsLink: boolean
   columns: Array<DataTableColumn<PortfolioItem>>
   onRowClick: (item: PortfolioItem) => void
 }) {
-  const pipelineMax = Math.max(...(pipeline ?? []).map((stage) => stage.value), 0)
-
   const mapMarkers: MapMarker[] = items
     .filter((item) => item.coordinates)
     .map((item) => ({
@@ -711,7 +880,8 @@ function AnalyticalView({
   return (
     <Stack className="gap-5">
       <div className="grid w-full min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
-        <ChartFrame
+        <SectionCard
+          icon={<PieChart />}
           title="Status distribution"
           description={
             workLabel ? `${workLabel} clients by health` : 'Portfolio health from live CRM data'
@@ -741,15 +911,15 @@ function AnalyticalView({
             centerLabel="Total"
             emptyMessage={workLabel ? `No ${workLabel.toLowerCase()} clients` : 'No residences yet'}
           />
-        </ChartFrame>
+        </SectionCard>
 
-        <ChartFrame
+        <SectionCard
+          icon={<Layers />}
           title="Project types"
           description={
-            workLabel
-              ? `${workLabel} jobs by project type`
-              : 'Subtypes, plus work types that have none. A job with two subtypes counts in both.'
+            workLabel ? `${workLabel} jobs by project type` : 'Subtypes, plus work types that have none.'
           }
+          info="A job with two subtypes counts in both."
         >
           <DonutChart
             slices={workMix.slices}
@@ -757,40 +927,13 @@ function AnalyticalView({
             centerValue={workMix.jobs}
             emptyMessage="No jobs in this view"
           />
-        </ChartFrame>
+        </SectionCard>
 
-        {pipeline ? (
-        <ChartFrame
-          title="Pipeline value"
-          description={
-            workLabel ? `${workLabel} quotes, contracts, and projects` : 'Quoted, signed, and in delivery'
-          }
-        >
-          {pipelineMax === 0 ? (
-            <p className="text-sm text-muted">
-              {workLabel ? `No ${workLabel.toLowerCase()} money in the pipeline.` : 'No quoted work yet.'}
-            </p>
-          ) : (
-            <ul className="flex flex-1 flex-col justify-center gap-5">
-              {pipeline.map((stage) => (
-                <li key={stage.id}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-sm font-semibold text-ink">{stage.label}</span>
-                    <span className="shrink-0 text-sm font-bold text-ink">
-                      {money(stage.value)}
-                    </span>
-                  </div>
-                  <div className="mt-2">
-                    <ProgressBar value={stage.value} max={pipelineMax} tone={stage.tone} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </ChartFrame>
+        {profitCost ? (
+          <ProfitCostCard analysis={profitCost} workLabel={workLabel} />
         ) : null}
 
-        <ChartFrame title="Clients by location" description="Distribution across operating locations">
+        <SectionCard icon={<MapPin />} title="Clients by location" description="Distribution across operating locations">
           <BarChart
             items={locationBars.map((item) => ({
               id: item.id,
@@ -800,11 +943,12 @@ function AnalyticalView({
             }))}
             emptyMessage="No location data yet"
           />
-        </ChartFrame>
+        </SectionCard>
       </div>
 
       <div className="grid w-full min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <ChartFrame
+        <SectionCard
+          icon={<Map />}
           title="Project locations"
           description={
             unmappedCount > 0
@@ -829,9 +973,10 @@ function AnalyticalView({
               emptyMessage="No client addresses are pinned yet. Add a map location on a client to see it here."
             />
           </Suspense>
-        </ChartFrame>
+        </SectionCard>
 
-        <ChartFrame
+        <SectionCard
+          icon={<FolderKanban />}
           title="Recent portfolio"
           description="Progress comes from each client’s active project stages"
           actions={
@@ -853,7 +998,7 @@ function AnalyticalView({
             emptyMessage="No clients in the portfolio yet."
             onRowClick={onRowClick}
           />
-        </ChartFrame>
+        </SectionCard>
       </div>
     </Stack>
   )

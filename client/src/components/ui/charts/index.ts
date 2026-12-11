@@ -1,5 +1,4 @@
 export * from './chartTheme'
-export * from './ChartFrame'
 export * from './ChartLegend'
 export * from './ChartTooltip'
 export * from './ProgressBar'

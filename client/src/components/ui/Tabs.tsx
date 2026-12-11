@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { DisabledHint } from './Tooltip'
 
 export interface TabItem {
   id: string
@@ -62,7 +63,7 @@ export function SegmentedControl({
   className,
   size = 'md',
 }: {
-  items: Array<{ id: string; label: string; icon?: ReactNode }>
+  items: Array<{ id: string; label: string; icon?: ReactNode; disabled?: boolean; disabledReason?: string }>
   value: string
   onChange: (id: string) => void
   className?: string
@@ -79,24 +80,37 @@ export function SegmentedControl({
     >
       {items.map((item) => {
         const active = item.id === value
-        return (
+        const button = (
           <button
-            key={item.id}
             type="button"
-            onClick={() => onChange(item.id)}
+            disabled={item.disabled}
+            aria-disabled={item.disabled || undefined}
+            onClick={() => {
+              if (!item.disabled) onChange(item.id)
+            }}
             className={cn(
-              'inline-flex cursor-pointer items-center justify-center rounded-full font-semibold transition',
+              'inline-flex items-center justify-center rounded-full font-semibold transition',
               compact
                 ? 'px-2.5 py-1 text-xs'
                 : 'flex-1 gap-2 px-4 py-2 text-sm sm:flex-none',
-              active
-                ? 'bg-brand text-white shadow-[0_1px_2px_rgba(16,24,40,0.08),0_4px_10px_rgba(0,100,28,0.28)]'
-                : 'text-muted hover:text-ink',
+              item.disabled
+                ? 'cursor-not-allowed text-muted opacity-45'
+                : 'cursor-pointer',
+              !item.disabled &&
+                (active
+                  ? 'bg-brand text-white shadow-[0_1px_2px_rgba(16,24,40,0.08),0_4px_10px_rgba(0,100,28,0.28)]'
+                  : 'text-muted hover:text-ink'),
             )}
           >
             {item.icon}
             {item.label}
           </button>
+        )
+        if (!item.disabled || !item.disabledReason) return <span key={item.id}>{button}</span>
+        return (
+          <DisabledHint key={item.id} reason={item.disabledReason}>
+            {button}
+          </DisabledHint>
         )
       })}
     </div>

@@ -186,7 +186,7 @@ export function VendorsPage() {
             ? 'No vendors supply this location.'
             : 'No vendors yet. Add a supplier and their material rates.'
         }
-        onRowClick={canManage ? (vendor) => navigate(`/app/vendors/${vendor._id}`) : undefined}
+        onRowClick={canView || canManage ? (vendor) => navigate(`/app/vendors/${vendor._id}`) : undefined}
       />
     </Stack>
   )

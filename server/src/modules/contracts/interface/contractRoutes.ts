@@ -9,7 +9,7 @@ import {
 import type { AuthenticatedRequest } from '../../../shared/http/requestContext.js';
 import { paramId } from '../../../shared/http/params.js';
 import { readPageQuery } from '../../../shared/http/pagination.js';
-import { readRawUpload } from '../../../shared/http/rawUpload.js';
+import { isUploadBody, readRawUpload } from '../../../shared/http/rawUpload.js';
 
 export function createContractRoutes(container: AppContainer) {
   const router = Router();
@@ -77,10 +77,7 @@ export function createContractRoutes(container: AppContainer) {
 
   router.post(
     '/:contractId/files',
-    express.raw({
-      type: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
-      limit: '12mb',
-    }),
+    express.raw({ type: isUploadBody, limit: '12mb' }),
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const contract = await container.contractService.addFile(
         req.tenant!,

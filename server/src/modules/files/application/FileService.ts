@@ -16,6 +16,7 @@ import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocument
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { clientLocationIdList } from '../../clients/domain/clientLocations.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
+import { assertDrawingFileAccess } from '../../drawings/domain/drawingAccess.js';
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const MAX_STAGE_MEDIA_BYTES = 40 * 1024 * 1024;
@@ -55,14 +56,12 @@ export class FileService {
           : 'File must be 12 MB or smaller',
       );
     }
+    // The browser labels a file from its extension. A ".jpg" is often WebP bytes,
+    // and some systems send image/jpg instead of image/jpeg. The bytes decide.
+    void declaredType;
     const sniffed = sniffedType(buffer);
-    // Browsers often send video/mp4 for QuickTime; accept either when bytes are ftyp.
-    const typeMatches =
-      sniffed === declaredType ||
-      (sniffed === 'video/mp4' && declaredType === 'video/quicktime') ||
-      (sniffed === 'video/quicktime' && declaredType === 'video/mp4');
     const extension = sniffed ? extensionFor(purpose, sniffed) : null;
-    if (!sniffed || !typeMatches || !extension) {
+    if (!sniffed || !extension) {
       throw AppError.badRequest(
         purpose === 'stage_photo'
           ? 'Upload a PNG, JPEG, WebP photo or an MP4 / WebM / MOV video'
@@ -112,7 +111,9 @@ export class FileService {
         deletedAt: null,
         'services.stages.photos.fileId': fileId,
       })
-        .select('locationId siteSupervisorUserId projectManagerUserId fieldStaffUserIds createdByUserId')
+        .select(
+          'locationId siteSupervisorUserId projectManagerUserId fieldStaffUserIds designerUserIds createdByUserId',
+        )
         .lean();
       if (!project) throw AppError.notFound('File not found');
       // Stage managers already have stages.manage; allow open without projects.view edge cases.
@@ -127,6 +128,7 @@ export class FileService {
         project.projectManagerUserId,
         project.createdByUserId,
         ...(project.fieldStaffUserIds ?? []),
+        ...(project.designerUserIds ?? []),
       ]
         .filter(Boolean)
         .map((id) => String(id));
@@ -155,6 +157,11 @@ export class FileService {
       this.permissionResolver.assertResourceAccess(actor, 'clients.view', {
         locationIds: clientLocationIdList(client),
       });
+      return;
+    }
+
+    if (purpose === 'drawing') {
+      await assertDrawingFileAccess(actor, fileId, this.permissionResolver);
       return;
     }
 

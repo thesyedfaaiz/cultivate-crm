@@ -10,13 +10,16 @@ import { AuditService } from '../../audit/application/AuditService.js';
 import { FileService } from '../../files/application/FileService.js';
 import type { CommunicationService } from '../../communications/application/CommunicationService.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
+import { documentBrandIdForWorkType } from '../../../shared/documentBrand.js';
+import { assertDesignServicePresent } from '../../quotes/domain/designWork.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import {
   CONTRACT_STATUSES,
   ContractModel,
 } from '../infrastructure/ContractModel.js';
 
-const CONVERTIBLE_QUOTE_STATUSES = new Set(['approved', 'sent', 'accepted']);
+/** Draft is included so a quote can become a contract without an email to the client. */
+const CONVERTIBLE_QUOTE_STATUSES = new Set(['draft', 'approved', 'sent', 'accepted']);
 
 export const createFromQuoteSchema = z.object({
   quoteId: z.string().min(1),
@@ -190,10 +193,22 @@ export class ContractService {
       deletedAt: null,
     });
     if (!quote) throw AppError.notFound('Quote not found');
+    if (quote.status === 'declined' || quote.status === 'expired') {
+      throw AppError.badRequest('Declined or expired quotes cannot become contracts');
+    }
+    if (quote.status === 'pending_approval' || (quote.status === 'draft' && quote.needsApproval)) {
+      throw AppError.badRequest('Quote needs approval before it can become a contract.');
+    }
     if (!CONVERTIBLE_QUOTE_STATUSES.has(quote.status)) {
+      throw AppError.badRequest('This quote cannot become a contract');
+    }
+    if (!quote.title?.trim() || !quote.lines?.length || !quote.clientId || !quote.locationId) {
       throw AppError.badRequest(
-        'Only approved, sent, or accepted quotes can become contracts',
+        'Add a client, branch, project name, and at least one service line.',
       );
+    }
+    if (quote.designAvailable === false) {
+      await assertDesignServicePresent(actor.organizationId, quote.lines);
     }
 
     this.permissionResolver.assertResourceAccess(actor, 'contracts.manage', {
@@ -372,12 +387,14 @@ export class ContractService {
       if (this.communicationService) {
         try {
           const client = await ClientModel.findById(contract.clientId).select('name').lean();
+          const sourceQuote = await QuoteModel.findById(contract.quoteId).select('workType').lean();
           await this.communicationService.notifyStaff('staff-approval-required', {
             organizationId: actor.organizationId,
             recipientMode: 'approval',
             projectName: contract.title || contract.contractNumber,
             clientId: String(contract.clientId),
             clientName: client?.name || 'Client',
+            brandId: documentBrandIdForWorkType(sourceQuote?.workType),
             status: `Change order on ${contract.contractNumber}: ${input.description}`,
             amount: `$${Math.abs(input.value).toLocaleString('en-US', {
               minimumFractionDigits: 2,

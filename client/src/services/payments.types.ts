@@ -4,6 +4,11 @@ import type { Page, PageParams } from './pagination'
 export interface PaymentListParams extends PageParams {
   clientId?: string
   projectId?: string
+  direction?: 'client' | 'partner'
+  method?: string
+  partnerType?: string
+  trade?: string
+  q?: string
 }
 
 export interface PaymentPage extends Page<PaymentRecord> {

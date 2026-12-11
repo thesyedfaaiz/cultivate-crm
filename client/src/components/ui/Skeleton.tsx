@@ -21,6 +21,36 @@ export function KpiCardSkeleton() {
   )
 }
 
+/** A few text lines while a list inside a panel is loading. */
+export function ListSkeleton({ rows = 3, className }: { rows?: number; className?: string }) {
+  return (
+    <div className={cn('space-y-3', className)} aria-busy="true" aria-hidden>
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="space-y-2">
+          <Skeleton className="h-3.5 w-2/5" />
+          <Skeleton className={index % 2 === 0 ? 'h-3 w-full' : 'h-3 w-4/5'} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Matches a summary card: icon circle, label, then the number. */
+export function StatSkeleton() {
+  return (
+    <div
+      className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 dark:border-white/10 dark:bg-white/5"
+      aria-hidden
+    >
+      <Skeleton className="size-11 shrink-0 rounded-full" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <Skeleton className="h-3.5 w-28" />
+        <Skeleton className="h-7 w-8" />
+      </div>
+    </div>
+  )
+}
+
 /** A panel-shaped placeholder for a form, chart, or detail card. */
 export function PanelSkeleton({ lines = 5 }: { lines?: number }) {
   return (
