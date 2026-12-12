@@ -833,7 +833,16 @@ export class CatalogService {
 
   async listPartners(
     actor: TenantContext,
-    query: { q?: string; activeOnly?: boolean; serviceId?: string; role?: string } & PageQuery,
+    query: {
+      q?: string;
+      activeOnly?: boolean;
+      serviceId?: string;
+      role?: string;
+      type?: string;
+      specialty?: string;
+      status?: string;
+      locationId?: string;
+    } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'partners.view');
     const filter: Record<string, unknown> = {
@@ -843,7 +852,23 @@ export class CatalogService {
     if (query.activeOnly !== false) filter.isActive = true;
     if (query.q?.trim()) filter.name = { $regex: query.q.trim(), $options: 'i' };
     if (query.serviceId) filter['services.serviceId'] = toObjectId(query.serviceId, 'serviceId');
-    if (query.role === 'subcontractor' || query.role === 'designer') filter.roles = query.role;
+    if (query.locationId) filter.locationIds = toObjectId(query.locationId, 'locationId');
+    const specialty = query.specialty?.trim();
+    if (specialty) filter.specialty = specialty;
+    if (query.status === 'active' || query.status === 'prospect' || query.status === 'inactive') {
+      filter.status = query.status;
+    }
+    // Type matches the badge on the list. `role` still means "has this role",
+    // so a partner who is both still appears when a quote asks for a designer.
+    if (query.type === 'subcontractor') {
+      filter.roles = { $all: ['subcontractor'], $nin: ['designer'] };
+    } else if (query.type === 'designer') {
+      filter.roles = { $all: ['designer'], $nin: ['subcontractor'] };
+    } else if (query.type === 'both') {
+      filter.roles = { $all: ['subcontractor', 'designer'] };
+    } else if (query.role === 'subcontractor' || query.role === 'designer') {
+      filter.roles = query.role;
+    }
     const [page, active, withServices] = await Promise.all([
       paginate(
         PartnerModel.find(filter).populate('locationIds', 'name').sort({ createdAt: -1, _id: -1 }).lean(),

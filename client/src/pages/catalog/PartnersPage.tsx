@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Handshake, Plus, ToggleLeft, Wrench } from 'lucide-react'
+import { Handshake, MapPin, Plus, Tag, ToggleLeft, Users, Wrench } from 'lucide-react'
 import {
   Alert,
   Badge,
@@ -9,13 +9,14 @@ import {
   PageHeader,
   PageKpis,
   SearchInput,
+  Select,
   Stack,
   TableName,
   crumb,
   type DataTableColumn,
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
-import { catalogStatusLabel } from '../../lib/catalogLabels'
+import { CATALOG_STATUSES, PARTNER_SPECIALTIES, catalogStatusLabel } from '../../lib/catalogLabels'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { partnerTradeLabel, partnerTypeFromRoles } from '../../lib/partnerTrades'
 import { formatPhone } from '../../lib/phone'
@@ -35,11 +36,28 @@ export function PartnersPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canManage = hasPermission('partners.manage')
   const canView = hasPermission('partners.view')
+  const locations = useAuthStore((state) => state.locations)
   const [query, setQuery] = useState('')
+  const [locationFilter, setLocationFilter] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
+  const [specialtyFilter, setSpecialtyFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const narrowed = Boolean(
+    query.trim() || locationFilter || typeFilter || specialtyFilter || statusFilter,
+  )
   const partners = usePagedList<PartnerRecord>({
     enabled: canView,
-    filters: query,
-    load: (paging) => catalogService.listPartners({ activeOnly: false, q: query, ...paging }),
+    filters: { query, locationFilter, typeFilter, specialtyFilter, statusFilter },
+    load: (paging) =>
+      catalogService.listPartners({
+        activeOnly: false,
+        q: query,
+        locationId: locationFilter,
+        type: typeFilter,
+        specialty: specialtyFilter,
+        status: statusFilter,
+        ...paging,
+      }),
   })
 
   const kpis = useMemo(
@@ -158,6 +176,60 @@ export function PartnersPage() {
           placeholder="Search partners"
           className="min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1"
         />
+        <Select
+          leadingIcon={<MapPin className="size-4" />}
+          className="w-full lg:w-auto lg:min-w-40"
+          value={locationFilter}
+          onChange={(event) => setLocationFilter(event.target.value)}
+          aria-label="Filter by location"
+        >
+          <option value="">All locations</option>
+          {locations.map((location) => (
+            <option key={location.id} value={location.id}>
+              {location.name}
+            </option>
+          ))}
+        </Select>
+        <Select
+          leadingIcon={<Users className="size-4" />}
+          className="w-full lg:w-auto lg:min-w-40"
+          value={typeFilter}
+          onChange={(event) => setTypeFilter(event.target.value)}
+          aria-label="Filter by type"
+        >
+          <option value="">All types</option>
+          <option value="subcontractor">Subcontractor</option>
+          <option value="designer">Designer</option>
+          <option value="both">Subcontractor · Designer</option>
+        </Select>
+        <Select
+          leadingIcon={<Wrench className="size-4" />}
+          className="w-full lg:w-auto lg:min-w-40"
+          value={specialtyFilter}
+          onChange={(event) => setSpecialtyFilter(event.target.value)}
+          aria-label="Filter by specialty"
+        >
+          <option value="">All specialties</option>
+          {PARTNER_SPECIALTIES.map((specialty) => (
+            <option key={specialty} value={specialty}>
+              {specialty}
+            </option>
+          ))}
+        </Select>
+        <Select
+          leadingIcon={<Tag className="size-4" />}
+          className="w-full lg:w-auto lg:min-w-36"
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+          aria-label="Filter by status"
+        >
+          <option value="">All statuses</option>
+          {CATALOG_STATUSES.map((status) => (
+            <option key={status.value} value={status.value}>
+              {status.label}
+            </option>
+          ))}
+        </Select>
       </div>
       {partners.error ? <Alert variant="error">{partners.error}</Alert> : null}
       <DataTable
@@ -167,7 +239,11 @@ export function PartnersPage() {
         loading={partners.loading}
         pagination={partners.pagination}
         emptyIcon={<Handshake className="size-5" />}
-        emptyMessage="No partners yet. Add a subcontractor or designer and the services they perform."
+        emptyMessage={
+          narrowed
+            ? 'No partners match these filters.'
+            : 'No partners yet. Add a subcontractor or designer and the services they perform.'
+        }
         onRowClick={canManage ? (partner) => navigate(`/app/partners/${partner._id}`) : undefined}
       />
     </Stack>

@@ -183,6 +183,10 @@ export function createCatalogRoutes(container: AppContainer) {
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
         serviceId: typeof req.query.serviceId === 'string' ? req.query.serviceId : undefined,
         role: typeof req.query.role === 'string' ? req.query.role : undefined,
+        type: typeof req.query.type === 'string' ? req.query.type : undefined,
+        specialty: typeof req.query.specialty === 'string' ? req.query.specialty : undefined,
+        status: typeof req.query.status === 'string' ? req.query.status : undefined,
+        locationId: typeof req.query.locationId === 'string' ? req.query.locationId : undefined,
         activeOnly: req.query.activeOnly !== 'false',
         ...readPageQuery(req.query),
       });

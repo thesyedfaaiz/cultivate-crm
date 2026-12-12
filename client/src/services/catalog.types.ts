@@ -39,7 +39,17 @@ export interface CatalogService {
   getVendor(vendorId: string): Promise<VendorRecord>
   createVendor(payload: VendorPayload): Promise<VendorRecord>
   updateVendor(vendorId: string, payload: VendorPayload): Promise<VendorRecord>
-  listPartners(options?: CatalogListParams & PageParams & { serviceId?: string; role?: string }): Promise<Page<PartnerRecord>>
+  listPartners(
+    options?: CatalogListParams &
+      PageParams & {
+        serviceId?: string
+        role?: string
+        type?: string
+        specialty?: string
+        status?: string
+        locationId?: string
+      },
+  ): Promise<Page<PartnerRecord>>
   getPartner(partnerId: string): Promise<PartnerRecord>
   createPartner(payload: PartnerPayload): Promise<PartnerRecord>
   updatePartner(partnerId: string, payload: PartnerPayload): Promise<PartnerRecord>
