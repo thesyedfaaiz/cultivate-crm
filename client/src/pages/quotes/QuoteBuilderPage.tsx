@@ -34,6 +34,7 @@ import {
   DataTable,
   DecimalInput,
   DisabledHint,
+  EmptyState,
   Field,
   IconButton,
   Input,
@@ -73,6 +74,7 @@ import {
   QUOTE_NOT_READY_REASON,
   quoteContractReasons,
   quoteSendReasons,
+  uniqueReasons,
 } from '../../lib/quoteSend'
 import {
   WORK_CATALOG,
@@ -428,6 +430,9 @@ export function QuoteBuilderPage() {
   const [previewing, setPreviewing] = useState(false)
   const [previewFailed, setPreviewFailed] = useState(false)
 
+  const [phoneLayout, setPhoneLayout] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
+  )
   const [expandedLineKey, setExpandedLineKey] = useState<string | null>(null)
   const [pendingLine, setPendingLine] = useState<BuilderLine | null>(null)
   const [lineDrawerTab, setLineDrawerTab] = useState<'details' | 'materials' | 'extras'>(
@@ -439,6 +444,14 @@ export function QuoteBuilderPage() {
   const [lineModalError, setLineModalError] = useState('')
 
   const isEdit = Boolean(quoteId)
+
+  useLayoutEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)')
+    const apply = () => setPhoneLayout(media.matches)
+    apply()
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [])
 
   useEffect(() => {
     async function boot() {
@@ -1302,6 +1315,9 @@ export function QuoteBuilderPage() {
     !canShowProceed || linkedContractId || contractReasons.length === 0
       ? null
       : contractReasons.join(' ')
+  const actionNotes = formReady
+    ? uniqueReasons(...sendReasons, ...(linkedContractId ? [] : contractReasons))
+    : []
   const busy = saving || sending || proceeding
 
   async function openPreview() {
@@ -1844,6 +1860,11 @@ export function QuoteBuilderPage() {
             </Alert>
           ) : null}
           {error ? <Alert variant="error">{error}</Alert> : null}
+          {actionNotes.length ? (
+            <Alert variant="warning" persistent>
+              {actionNotes.join(' ')}
+            </Alert>
+          ) : null}
 
           <div className="grid w-full min-w-0 grid-cols-1 items-start gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_18rem] xl:grid-rows-[minmax(0,1fr)] xl:overflow-hidden">
           <div className="flex min-w-0 flex-col gap-2 xl:h-full xl:min-h-0">
@@ -2031,6 +2052,88 @@ export function QuoteBuilderPage() {
                 </div>
               ) : null}
             </div>
+            {phoneLayout ? (
+              tableLines.length === 0 ? (
+                <div className="cultivate-table-shell">
+                  <EmptyState compact icon={<FileText className="size-5" />} className="py-10">
+                    No services yet. Search for a service or add a custom service.
+                  </EmptyState>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {tableLines.map((line) => {
+                    const shown = line.key === expandedLineKey ? draftLine : line
+                    const figures = shownLineFigures(line)
+                    const open = expandedLineKey === line.key
+                    const lowMargin = line.lowMargin || previewByKey.get(line.key)?.lowMargin
+                    return (
+                      <article key={line.key} className="cultivate-glass rounded-[18px] p-3">
+                        <div className="flex items-start gap-2">
+                          <button
+                            type="button"
+                            className="min-w-0 flex-1 rounded-lg py-0.5 text-left"
+                            onClick={() => {
+                              if (open) {
+                                closeLineModal()
+                                return
+                              }
+                              if (pendingLine && line.key === pendingLine.key) {
+                                setExpandedLineKey(line.key)
+                                return
+                              }
+                              openEditLine(line)
+                            }}
+                          >
+                            <p className="text-sm font-semibold text-ink">
+                              {shown.name || 'Untitled line'}
+                            </p>
+                            <p className="mt-0.5 text-xs text-muted">
+                              {lumpQuote && line.kind !== 'custom' ? 'Lump sum' : lineKindLabel(line.kind)}
+                              {' · '}
+                              {figures.quantity} {figures.unit}
+                            </p>
+                          </button>
+                          {lowMargin ? <Badge variant="warning">Low</Badge> : null}
+                          <IconButton
+                            className="size-10"
+                            aria-label="Remove line"
+                            tone="danger"
+                            disabled={fieldsDisabled || busy}
+                            onClick={(event) => {
+                              event.preventDefault()
+                              event.stopPropagation()
+                              if (pendingLine?.key === line.key) closeLineModal()
+                              else removeLine(line.key)
+                            }}
+                          >
+                            <Trash2 className="size-4" />
+                          </IconButton>
+                        </div>
+                        <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                          <div>
+                            <dt className="text-muted">Cost</dt>
+                            <dd className="font-semibold tabular-nums">{money(figures.cost)}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted">Sell</dt>
+                            <dd className="font-semibold tabular-nums">{money(figures.sell)}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-muted">Profit</dt>
+                            <dd className="font-semibold tabular-nums">
+                              {(figures.profit || 0).toFixed(1)}%
+                            </dd>
+                          </div>
+                        </dl>
+                        {open ? (
+                          <div className="mt-3 border-t border-line pt-3">{quoteLineEditor()}</div>
+                        ) : null}
+                      </article>
+                    )
+                  })}
+                </div>
+              )
+            ) : (
             <DataTable
               fit
               compact
@@ -2055,6 +2158,7 @@ export function QuoteBuilderPage() {
               emptyIcon={<FileText className="size-5" />}
               emptyMessage="No services yet. Search for a service or add a custom service."
             />
+            )}
           </div>
           </div>
 
@@ -2262,6 +2366,9 @@ export function QuoteBuilderPage() {
                     label="About design on this quote"
                   />
                 </div>
+                {designChoiceSet && !designAvailable && !hasDesignLine ? (
+                  <div className="text-xs text-muted">{DESIGN_SEND_REASON}</div>
+                ) : null}
                 <div className="flex items-baseline justify-between gap-3 pt-1">
                   <dt className="text-sm font-semibold">Total</dt>
                   <dd className="text-lg font-extrabold text-[#128a22] tabular-nums dark:text-forest-300">
@@ -2779,7 +2886,7 @@ export function QuoteBuilderPage() {
 
               {outdoorPrice && priced ? (
                 <div
-                  className={`grid grid-cols-2 gap-2.5 sm:col-span-2 md:grid-cols-3 lg:col-span-4 ${showMaterialTabs ? 'lg:grid-cols-7' : 'lg:grid-cols-6'}`}
+                  className={`grid grid-cols-1 gap-2.5 sm:col-span-2 sm:grid-cols-2 md:grid-cols-3 lg:col-span-4 ${showMaterialTabs ? 'lg:grid-cols-7' : 'lg:grid-cols-6'}`}
                 >
                   <LinePriceBar
                     cost={editor.cost}
@@ -2959,7 +3066,7 @@ export function QuoteBuilderPage() {
               ) : (
                 <div className="overflow-hidden rounded-lg border border-line">
                   <div className="max-h-48 overflow-auto">
-                    <table className="w-full border-collapse text-xs">
+                    <table className="w-full min-w-[36rem] border-collapse text-xs md:min-w-full">
                       <thead>
                         <tr className="cultivate-table-head text-left text-xs text-white">
                           <th className="px-2.5 py-1 font-semibold">Material</th>
@@ -3110,7 +3217,7 @@ export function QuoteBuilderPage() {
                               <td className="px-1.5 py-1 align-middle">
                                 {material.added ? (
                                   <IconButton
-                                    className="size-7"
+                                    className="size-7 max-md:size-10"
                                     aria-label={`Remove ${material.materialName}`}
                                     tone="danger"
                                     onClick={() => {

@@ -4,6 +4,7 @@ import { ArrowRight, Building2, Lock, Mail, MapPin, Phone, User } from 'lucide-r
 import { useNavigate } from 'react-router-dom'
 import { Alert, Button, Field, Input, Row, Stack } from '../../components/ui'
 import { AuthFooterLink, AuthLayout } from '../../layouts/AuthLayout'
+import { storedPhone, formatPhone } from '../../lib/phone'
 import { useAuthStore } from '../../store/authStore'
 
 export function SignupPage() {
@@ -35,7 +36,7 @@ export function SignupPage() {
       lastName: form.lastName,
       email: form.email,
       password: form.password,
-      phone: form.phone || undefined,
+      phone: storedPhone(form.phone),
       companyName: form.companyName,
       locations: [
         {
@@ -97,6 +98,7 @@ export function SignupPage() {
                 type="tel"
                 value={form.phone}
                 onChange={(event) => update('phone', event.target.value)}
+                onBlur={() => update('phone', formatPhone(form.phone))}
                 leadingIcon={<Phone className="size-4" />}
               />
             </Field>

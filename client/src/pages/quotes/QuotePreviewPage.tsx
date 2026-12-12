@@ -12,7 +12,7 @@ import {
   crumb,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
-import { quoteContractReasons, quoteSendReasons } from '../../lib/quoteSend'
+import { quoteContractReasons, quoteSendReasons, uniqueReasons } from '../../lib/quoteSend'
 import { collectPages } from '../../services/pagination'
 import { catalogService, contractsService, quotesService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
@@ -293,6 +293,11 @@ export function QuotePreviewPage() {
       : contractReasons.length
         ? contractReasons.join(' ')
         : null
+  const actionNotes = uniqueReasons(
+    designCheckPending ? 'Checking the design service on this quote.' : null,
+    ...sendReasons,
+    ...(linkedContractId ? [] : contractReasons),
+  )
   const sendBusy = sending || proceeding || downloading || pdfLoading
   const downloadReason = pdfLoading ? 'The client PDF is still loading.' : null
 
@@ -380,6 +385,11 @@ export function QuotePreviewPage() {
         </Alert>
       ) : null}
       {error ? <Alert variant="error">{error}</Alert> : null}
+      {actionNotes.length ? (
+        <Alert variant="warning" persistent>
+          {actionNotes.join(' ')}
+        </Alert>
+      ) : null}
 
       <div className="mx-auto w-full max-w-[920px] overflow-hidden rounded-2xl border border-forest-700/10 bg-cream-100 shadow-[0_18px_50px_rgba(18,39,16,0.12)] dark:border-white/10 dark:bg-cream-200">
         {pdfLoading ? (

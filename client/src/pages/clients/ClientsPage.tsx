@@ -22,6 +22,7 @@ import {
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { createdAtColumn } from '../../lib/createdAtColumn'
+import { formatPhone } from '../../lib/phone'
 import { clientsService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import {
@@ -138,7 +139,10 @@ export function ClientsPage() {
         header: 'Client',
         className: 'w-[26%]',
         cell: (client) => (
-          <TableName name={client.name} description={client.email || client.phone || 'No contact yet'} />
+          <TableName
+            name={client.name}
+            description={client.email || formatPhone(client.phone) || 'No contact yet'}
+          />
         ),
       },
       {
@@ -259,7 +263,6 @@ export function ClientsPage() {
       <DataTable
         toolbar={
           <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <strong className="text-sm font-bold text-ink">Directory</strong>
             <div className="cultivate-filters">
               <div className="relative min-w-0 sm:col-span-2 lg:min-w-[220px] lg:flex-1">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />

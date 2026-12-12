@@ -4,6 +4,7 @@ import { addressInputSchema, type StoredAddress } from '../../../shared/domain/g
 import { paginate, readPageQuery } from '../../../shared/http/pagination.js';
 import { resolveAddress } from '../../../shared/domain/resolveAddress.js';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { phoneDigitPattern, storedPhone } from '../../../shared/phone.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import { AuditService } from '../../audit/application/AuditService.js';
@@ -140,11 +141,19 @@ export class ClientService {
     if (query.source) filter.source = query.source;
     if (query.q?.trim()) {
       const term = query.q.trim();
+      const phonePattern = phoneDigitPattern(term);
       clauses.push({
         $or: [
           { name: { $regex: term, $options: 'i' } },
           { email: { $regex: term, $options: 'i' } },
           { phone: { $regex: term, $options: 'i' } },
+          { secondaryPhone: { $regex: term, $options: 'i' } },
+          ...(phonePattern
+            ? [
+                { phone: { $regex: phonePattern } },
+                { secondaryPhone: { $regex: phonePattern } },
+              ]
+            : []),
           { 'address.city': { $regex: term, $options: 'i' } },
           { 'address.line1': { $regex: term, $options: 'i' } },
         ],
@@ -206,11 +215,11 @@ export class ClientService {
       locationIds,
       name: input.name,
       type: input.type ?? 'residential',
-      source: input.source ?? 'other',
+      source: input.source ?? 'referral',
       status: input.status ?? 'active',
       email: input.email || undefined,
-      phone: input.phone || undefined,
-      secondaryPhone: input.secondaryPhone || undefined,
+      phone: storedPhone(input.phone),
+      secondaryPhone: storedPhone(input.secondaryPhone),
       address: address ?? {},
       billingAddress,
       notes: input.notes || undefined,
@@ -265,8 +274,8 @@ export class ClientService {
     if (input.source !== undefined) existing.source = input.source;
     if (input.status !== undefined) existing.status = input.status;
     if (input.email !== undefined) existing.email = input.email || undefined;
-    if (input.phone !== undefined) existing.phone = input.phone || undefined;
-    if (input.secondaryPhone !== undefined) existing.secondaryPhone = input.secondaryPhone || undefined;
+    if (input.phone !== undefined) existing.phone = storedPhone(input.phone);
+    if (input.secondaryPhone !== undefined) existing.secondaryPhone = storedPhone(input.secondaryPhone);
     if (input.address !== undefined) {
       existing.address = await resolveAddress(
         input.address,

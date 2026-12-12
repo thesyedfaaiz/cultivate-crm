@@ -1256,7 +1256,7 @@ export function ProjectDetailPage() {
             {scheduleStatusLabel(project.scheduleStatus)}
           </Badge>
           <Badge variant="forest">{project.projectNumber}</Badge>
-          {canViewCosts ? <Badge variant="gold">Budget {money(project.budget)}</Badge> : null}
+          {canViewCosts ? <Badge variant="gold">Expected cost {money(project.budget)}</Badge> : null}
           {canViewCosts && costSummary.recordedCount > 0 ? (
             <Badge variant={costSummary.variance > 0.005 ? 'warning' : 'success'}>
               Actual {money(costSummary.actual)}
@@ -1771,13 +1771,14 @@ export function ProjectDetailPage() {
                       </div>
                     ) : null}
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs text-muted">
-                        Weights on this service must add up to 100
-                        {rows.length
-                          ? ` · now ${rows.reduce((sum, stage) => sum + (stage.weight || 0), 0)}`
-                          : ''}
-                        .
-                      </p>
+                      {rows.length === 0 ? null : rows.reduce((sum, stage) => sum + (stage.weight || 0), 0) === 100 ? (
+                        <p className="text-xs text-muted">Weights total 100.</p>
+                      ) : (
+                        <p className="text-xs font-medium text-danger">
+                          Weights on this service must add up to 100 · now{' '}
+                          {rows.reduce((sum, stage) => sum + (stage.weight || 0), 0)}.
+                        </p>
+                      )}
                       {stageEditable && !hasActual ? (
                         <Button
                           type="button"

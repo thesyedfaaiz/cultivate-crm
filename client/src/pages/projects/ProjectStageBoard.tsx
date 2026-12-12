@@ -202,7 +202,7 @@ export function ProjectStageBoard({
           aria-label="Filter by service"
           value={serviceId}
           onChange={(event) => setServiceId(event.target.value)}
-          className="h-9 rounded-lg border border-line bg-white px-3 text-sm text-ink shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:border-white/15 dark:bg-[#142016]"
+          className="h-9 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:w-auto dark:border-white/15 dark:bg-[#142016]"
         >
           <option value="">All services</option>
           {services.map((service) => (
@@ -215,7 +215,7 @@ export function ProjectStageBoard({
           aria-label="Filter by assignee"
           value={assigneeId}
           onChange={(event) => setAssigneeId(event.target.value)}
-          className="h-9 rounded-lg border border-line bg-white px-3 text-sm text-ink shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:border-white/15 dark:bg-[#142016]"
+          className="h-9 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:w-auto dark:border-white/15 dark:bg-[#142016]"
         >
           <option value="">All assignees</option>
           {people.map((person) => (
@@ -226,9 +226,9 @@ export function ProjectStageBoard({
         </select>
       </div>
 
-      <div className="overflow-x-auto pb-1">
-        <div className="min-w-[760px] space-y-1">
-          <div className="grid grid-cols-4 gap-3 px-0.5">
+      <div className="md:overflow-x-auto md:pb-1">
+        <div className="space-y-1 md:min-w-[760px]">
+          <div className="hidden gap-3 px-0.5 md:grid md:grid-cols-4">
             {COLUMNS.map((column) => (
               <div
                 key={column.status}
@@ -280,7 +280,7 @@ export function ProjectStageBoard({
                     </span>
                   </button>
                   {closed ? null : (
-                    <div className="mt-1 grid grid-cols-4 gap-3">
+                    <div className="mt-1 grid grid-cols-1 gap-3 md:grid-cols-4">
                       {COLUMNS.map((column) => {
                         const cards = stages.filter((stage) => stage.status === column.status)
                         const target = stageKey(service._id, column.status)
@@ -312,6 +312,14 @@ export function ProjectStageBoard({
                             }}
                             onDrop={(event) => dropOn(event, service, column.status)}
                           >
+                            <div className="flex items-center justify-between rounded-lg bg-[#e7f6e3] px-3 py-2 md:hidden dark:bg-forest-500/15">
+                              <span className="text-sm font-semibold text-forest-800 dark:text-forest-100">
+                                {column.label}
+                              </span>
+                              <span className="inline-flex size-6 items-center justify-center rounded-full bg-white text-xs font-bold tabular-nums text-forest-700 shadow-sm dark:bg-forest-950 dark:text-forest-100">
+                                {cards.length}
+                              </span>
+                            </div>
                             {cards.map((stage) => {
                               const busy =
                                 (pending?.stageId === stage._id && pending.status === stage.status) ||

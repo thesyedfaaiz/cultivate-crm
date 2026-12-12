@@ -17,6 +17,7 @@ import {
   type ClientFormValues,
 } from '../../types/client'
 import type { AuthLocation } from '../../types/auth'
+import { formatPhone } from '../../lib/phone'
 
 export function ClientFormFields({
   form,
@@ -175,6 +176,7 @@ export function ClientFormFields({
             id="client-phone"
             value={form.phone}
             onChange={(event) => update('phone', event.target.value)}
+            onBlur={() => update('phone', formatPhone(form.phone))}
             placeholder="+1 …"
           />
         </Field>
@@ -188,6 +190,7 @@ export function ClientFormFields({
             id="client-secondary-phone"
             value={form.secondaryPhone}
             onChange={(event) => update('secondaryPhone', event.target.value)}
+            onBlur={() => update('secondaryPhone', formatPhone(form.secondaryPhone))}
           />
         </Field>
       </Row>

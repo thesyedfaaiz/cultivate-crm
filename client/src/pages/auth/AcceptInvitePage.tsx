@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Button, Field, Input, Row, Stack } from '../../components/ui'
 import { AuthFooterLink, AuthLayout } from '../../layouts/AuthLayout'
 import { api, getErrorMessage } from '../../lib/api'
+import { formatPhone, storedPhone } from '../../lib/phone'
 import { useAuthStore } from '../../store/authStore'
 import type { SessionPayload } from '../../types/auth'
 
@@ -29,7 +30,7 @@ export function AcceptInvitePage() {
     try {
       const { data } = await api.post<{ success: boolean; data: SessionPayload }>(
         '/auth/accept-invite',
-        { token, ...form },
+        { token, ...form, phone: storedPhone(form.phone) },
       )
       applySession(data.data)
       navigate('/app')
@@ -92,6 +93,9 @@ export function AcceptInvitePage() {
               value={form.phone}
               onChange={(event) =>
                 setForm((current) => ({ ...current, phone: event.target.value }))
+              }
+              onBlur={() =>
+                setForm((current) => ({ ...current, phone: formatPhone(current.phone) }))
               }
               leadingIcon={<Phone className="size-4" />}
             />

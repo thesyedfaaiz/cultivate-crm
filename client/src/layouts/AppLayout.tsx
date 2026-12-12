@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CompanyNameMark } from '../components/brand/CompanyNameMark'
+import { formatPhone } from '../lib/phone'
 import { CultivateLogo } from '../components/brand/CultivateLogo'
 import { useCompanyFavicon } from '../components/brand/useCompanyFavicon'
 import { ThemeToggle } from '../components/theme/ThemeToggle'
@@ -186,11 +187,11 @@ export function AppLayout() {
           )}
           <button
             type="button"
-            className="cultivate-glass-soft cursor-pointer rounded-full p-2 text-muted hover:text-ink lg:hidden"
+            className="cultivate-glass-soft inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-muted hover:text-ink lg:hidden"
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </button>
         </div>
 
@@ -313,7 +314,7 @@ export function AppLayout() {
                     {user?.phone ? (
                       <div className="flex items-start justify-between gap-3">
                         <span className="text-muted">Phone</span>
-                        <span className="font-semibold text-ink">{user.phone}</span>
+                        <span className="font-semibold text-ink">{formatPhone(user.phone)}</span>
                       </div>
                     ) : null}
                   </div>
@@ -353,11 +354,11 @@ export function AppLayout() {
         <div className="px-4 pt-4 lg:hidden">
           <button
             type="button"
-            className="inline-flex cursor-pointer rounded-full p-2 text-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/8"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/8"
             aria-label="Open menu"
             onClick={() => setMobileOpen(true)}
           >
-            <Menu className="size-4" />
+            <Menu className="size-5" />
           </button>
         </div>
         <main className="flex-1 px-4 pt-3 pb-6 sm:px-5 lg:px-7 lg:py-6">

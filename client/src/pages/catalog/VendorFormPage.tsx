@@ -44,6 +44,7 @@ import {
 import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
 import { formatDate } from '../../lib/formatDate'
+import { formatPhone, storedPhone } from '../../lib/phone'
 import { newId } from '../../lib/id'
 import { isRateStale } from '../../lib/vendorRates'
 import { catalogService, organizationService } from '../../services'
@@ -206,7 +207,7 @@ export function VendorFormPage() {
           setForm({
             name: vendor.name,
             contactName: vendor.contactName ?? '',
-            phone: vendor.phone ?? '',
+            phone: formatPhone(vendor.phone),
             email: vendor.email ?? '',
             locationIds,
             categories: vendor.categories ?? [],
@@ -454,7 +455,7 @@ export function VendorFormPage() {
       const payload = {
         name: form.name.trim(),
         contactName: form.contactName.trim() || undefined,
-        phone: form.phone.trim() || undefined,
+        phone: storedPhone(form.phone),
         email: form.email.trim(),
         locationIds: form.locationIds,
         categories: form.categories,
@@ -633,6 +634,7 @@ export function VendorFormPage() {
                 value={form.phone}
                 placeholder="Enter phone number"
                 onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                onBlur={() => setForm((current) => ({ ...current, phone: formatPhone(current.phone) }))}
               />
             </Field>
             <Field label="Email" htmlFor="vendor-email">

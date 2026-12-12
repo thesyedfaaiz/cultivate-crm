@@ -199,7 +199,7 @@ function ToolbarButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-cream-200 hover:text-ink dark:hover:bg-white/10"
+      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-cream-200 hover:text-ink max-md:size-10 dark:hover:bg-white/10"
     >
       {children}
     </button>
@@ -229,7 +229,7 @@ function ViewerBar({
 }) {
   const zoomLabel = zoom === 'fit' ? 'Fit' : `${Math.round(zoom * 100)}%`
   return (
-    <div className="flex shrink-0 items-center gap-0.5 self-start rounded-lg border border-line bg-cream-100 px-1 py-0.5 text-ink dark:border-white/15 dark:bg-white/10">
+    <div className="flex max-w-full shrink-0 flex-wrap items-center gap-0.5 self-start rounded-lg border border-line bg-cream-100 px-1 py-0.5 text-ink dark:border-white/15 dark:bg-white/10">
       <ToolbarButton label="Download" onClick={onDownload}>
         <Download className="size-3.5" />
       </ToolbarButton>
@@ -242,9 +242,9 @@ function ViewerBar({
         aria-label="Zoom out"
         title="Zoom out"
         onClick={onZoomOut}
-        className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-line text-muted hover:bg-cream-200 hover:text-ink dark:border-white/15 dark:hover:bg-white/10"
+        className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-line text-muted hover:bg-cream-200 hover:text-ink max-md:size-10 dark:border-white/15 dark:hover:bg-white/10"
       >
-        <Minus className="size-3" />
+        <Minus className="size-3.5 max-md:size-4" />
       </button>
       <span
         className="min-w-12 px-1.5 text-center text-[13px] font-medium text-ink tabular-nums"
@@ -257,9 +257,9 @@ function ViewerBar({
         aria-label="Zoom in"
         title="Zoom in"
         onClick={onZoomIn}
-        className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-line text-muted hover:bg-cream-200 hover:text-ink dark:border-white/15 dark:hover:bg-white/10"
+        className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full border border-line text-muted hover:bg-cream-200 hover:text-ink max-md:size-10 dark:border-white/15 dark:hover:bg-white/10"
       >
-        <Plus className="size-3" />
+        <Plus className="size-3.5 max-md:size-4" />
       </button>
       <label className="relative ml-1 inline-flex items-center">
         <span className="sr-only">Zoom</span>
@@ -270,7 +270,7 @@ function ViewerBar({
             const value = event.target.value
             onZoom(value === 'fit' ? 'fit' : Number(value))
           }}
-          className="h-7 cursor-pointer appearance-none rounded-md bg-transparent pr-5 pl-1.5 text-[13px] font-medium text-ink"
+          className="h-7 cursor-pointer appearance-none rounded-md bg-transparent pr-5 pl-1.5 text-[13px] font-medium text-ink max-md:h-10"
         >
           <option value="fit">Fit</option>
           {ZOOM_PRESETS.map((preset) => (
@@ -880,7 +880,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
                   <h2 className="truncate text-base font-bold leading-tight">{detail.name}</h2>
                   {canComment ? (
                     <IconButton
-                      className="size-6"
+                      className="size-6 max-md:size-10"
                       aria-label="Edit details"
                       title="Edit details"
                       onClick={openDetails}
@@ -1208,7 +1208,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
           ))}
         </Select>
         {!canUpload && !canApprove ? null : designerChips ? (
-          <div className="flex shrink-0 flex-nowrap gap-1" role="group" aria-label="Status">
+          <div className="flex flex-nowrap gap-1 max-md:flex-wrap" role="group" aria-label="Status">
             {[
               { id: '', label: 'All' },
               { id: 'revision_requested', label: `Needs your action (${counts.revision_requested ?? 0})` },
@@ -1219,7 +1219,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
                 type="button"
                 aria-pressed={status === chip.id}
                 className={cn(
-                  'cursor-pointer whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold',
+                  'cursor-pointer whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold max-md:min-h-10 max-md:px-3.5',
                   status === chip.id ? 'bg-brand text-white' : 'bg-cream-200 text-muted dark:bg-white/10',
                 )}
                 onClick={() => {

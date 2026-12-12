@@ -1,3 +1,5 @@
+import { formatPhone, storedPhone } from '../lib/phone'
+
 export type ClientType = 'residential' | 'commercial' | 'hoa' | 'estate'
 export type ClientSource = 'referral' | 'web' | 'ad' | 'walk_in' | 'partner' | 'other'
 export type ClientStatus = 'active' | 'inactive' | 'prospect'
@@ -114,7 +116,7 @@ export function emptyClientForm(locationId = ''): ClientFormValues {
     name: '',
     locationIds: locationId ? [locationId] : [],
     type: 'residential',
-    source: 'other',
+    source: 'referral',
     status: 'active',
     email: '',
     phone: '',
@@ -156,8 +158,8 @@ export function clientToForm(client: ClientRecord): ClientFormValues {
     source: client.source,
     status: client.status,
     email: client.email ?? '',
-    phone: client.phone ?? '',
-    secondaryPhone: client.secondaryPhone ?? '',
+    phone: formatPhone(client.phone),
+    secondaryPhone: formatPhone(client.secondaryPhone),
     addressLine1: client.address?.line1 ?? '',
     addressLine2: client.address?.line2 ?? '',
     city: client.address?.city ?? '',
@@ -177,8 +179,8 @@ export function formToPayload(form: ClientFormValues) {
     source: form.source,
     status: form.status,
     email: form.email || undefined,
-    phone: form.phone || undefined,
-    secondaryPhone: form.secondaryPhone || undefined,
+    phone: storedPhone(form.phone),
+    secondaryPhone: storedPhone(form.secondaryPhone),
     notes: form.notes || undefined,
     address: {
       line1: form.addressLine1 || undefined,

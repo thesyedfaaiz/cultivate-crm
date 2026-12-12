@@ -9,6 +9,7 @@ import {
   DISTRIBUTION_TONE,
   distributionLeaves,
   isWorkTypeId,
+  formatWorkLabel,
   recordLeaves,
   type WorkFilter,
   type WorkTypeId,
@@ -44,6 +45,8 @@ export type PortfolioItem = {
   contractNumber?: string
   contractStatus?: string
   quoteCount: number
+  /** True when the visible work is a quote and no project has been started. */
+  quoteOnly?: boolean
   contractValue: number
   createdAt?: string
   /** Null until the client's address has been pinned or geocoded. */
@@ -255,13 +258,21 @@ export function buildPortfolio(input: {
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
       .map(serviceStep)
     const progressPercent = activeProject ? projectProgress(activeProject) : 0
+    const openQuote = clientQuotes.find((item) =>
+      ['draft', 'pending_approval', 'approved', 'sent', 'accepted'].includes(item.status),
+    )
+    const workSource = activeProject ?? openQuote ?? clientQuotes[0]
+    const workLabel = workSource
+      ? formatWorkLabel(workSource.workType, workSource.projectTypes)
+      : ''
 
     return {
       id: client._id,
       index: index + 1,
       name: client.name,
       address: formatClientAddress(client.address) || 'Address not set',
-      typeLabel: typeLabel(client.type),
+      typeLabel: workLabel && workLabel !== 'Work' ? workLabel : typeLabel(client.type),
+      quoteOnly: !activeProject && Boolean(workSource),
       locationName: locationName(client),
       locationId: locationId(client),
       health,
@@ -304,7 +315,7 @@ export function portfolioFromProjects(projects: ProjectRecord[]): PortfolioItem[
       index: index + 1,
       name: project.title,
       address: client ? formatClientAddress(client.address) || 'Address not set' : 'Address not set',
-      typeLabel: project.projectNumber,
+      typeLabel: formatWorkLabel(project.workType, project.projectTypes),
       locationName: location?.name ?? 'Unassigned',
       locationId: location?._id ?? 'unassigned',
       health,

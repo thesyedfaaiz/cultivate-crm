@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Clock3,
   FolderKanban,
-  Home,
   HardHat,
   Layers,
   LayoutDashboard,
@@ -82,6 +81,7 @@ import type { QuoteRecord } from '../types/quote'
 type ViewMode = 'grid' | 'analytical'
 
 function selectedCardTitle(item: PortfolioItem) {
+  if (item.quoteOnly) return item.name
   if (item.projectTitle) return item.projectTitle
   if (item.projectNumber) return `${item.typeLabel} ${item.projectNumber}`
   return item.name
@@ -108,10 +108,10 @@ function PortfolioThumb({ item, large = false }: { item: PortfolioItem; large?: 
           </span>
           <div>
             <div className="text-lg font-extrabold tracking-tight">
-              {item.projectNumber ?? item.name}
+              {item.quoteOnly ? item.name : (item.projectNumber ?? item.name)}
             </div>
             <div className="text-sm text-forest-700/75 dark:text-forest-100/70">
-              {item.typeLabel}
+              {item.quoteOnly ? `${item.typeLabel} quote` : item.typeLabel}
             </div>
           </div>
         </>
@@ -272,7 +272,13 @@ export function DashboardPage() {
       cell: (item) => (
         <TableName
           name={item.name}
-          description={item.projectNumber ? `${item.projectNumber} · ${item.typeLabel}` : item.typeLabel}
+          description={
+            item.projectNumber
+              ? `${item.projectNumber} · ${item.typeLabel}`
+              : item.quoteOnly
+                ? `${item.typeLabel} quote`
+                : item.typeLabel
+          }
         />
       ),
     },
@@ -358,11 +364,11 @@ export function DashboardPage() {
         loading={!ready}
         items={[
           {
-            id: 'residences',
-            label: 'Residences',
+            id: 'clients',
+            label: 'Clients',
             value: stats.total,
             hint: workCategory === 'all' ? 'Clients in portfolio' : `${workLabel} clients`,
-            icon: <Home className="size-5" />,
+            icon: <Users className="size-5" />,
             tone: 'forest',
           },
           {
@@ -559,11 +565,11 @@ function SelectedPortfolioCard({
                 </Badge>
                 {healthBadge(selected.health)}
               </div>
-              <div className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted">
+              <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
                 <MapPin className="size-3.5 shrink-0" />
-                <span>{selected.locationName}</span>
+                <span className="min-w-0">{selected.locationName}</span>
                 {selected.projectNumber ? (
-                  <span className="text-muted/70">· {selected.projectNumber}</span>
+                  <span className="whitespace-nowrap text-muted/70">· {selected.projectNumber}</span>
                 ) : null}
               </div>
             </div>
@@ -594,7 +600,7 @@ function SelectedPortfolioCard({
           <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] md:items-end">
             <div>
               <div className="text-xs font-semibold tracking-wide text-muted uppercase">
-                Project Progress
+                {selected.quoteOnly ? 'Quote' : 'Project Progress'}
               </div>
               <div className="mt-1 text-3xl font-extrabold tracking-tight text-ink">
                 {selected.hasProgress ? `${selected.progressPercent}%` : '—'}
@@ -656,7 +662,11 @@ function SelectedPortfolioCard({
               <PhaseStepper steps={stageStepperSteps(selected.services)} />
             ) : (
               <p className="cultivate-glass-soft rounded-2xl border-dashed px-4 py-5 text-sm text-muted">
-                No services on this project yet.
+                {selected.projectId
+                  ? 'No services on this project yet.'
+                  : selected.quoteOnly
+                    ? `This ${selected.typeLabel} work is still a quote. No project has been started.`
+                    : 'No project yet.'}
               </p>
             )}
           </div>
@@ -870,7 +880,7 @@ function AnalyticalView({
           <span className="block text-xs text-muted">{item.address}</span>
           <span className="mt-1 block text-xs text-muted">
             {HEALTH_META[item.health].label}
-            {item.projectNumber ? ` · ${item.projectNumber}` : ''}
+            {item.quoteOnly ? ' · Quote' : item.projectNumber ? ` · ${item.projectNumber}` : ''}
           </span>
         </div>
       ),
@@ -909,7 +919,7 @@ function AnalyticalView({
               },
             ]}
             centerLabel="Total"
-            emptyMessage={workLabel ? `No ${workLabel.toLowerCase()} clients` : 'No residences yet'}
+            emptyMessage={workLabel ? `No ${workLabel.toLowerCase()} clients` : 'No clients yet'}
           />
         </SectionCard>
 

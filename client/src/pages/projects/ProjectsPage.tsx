@@ -45,6 +45,7 @@ export function ProjectsPage() {
   const navigate = useNavigate()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('projects.view')
+  const canViewCosts = hasPermission('costs.view') || hasPermission('costs.manage')
   const designOnly = isDesignOnlyProject(hasPermission)
   const projects = usePagedList<ProjectRecord>({
     enabled: canView,
@@ -115,7 +116,7 @@ export function ProjectsPage() {
     },
     {
       id: 'budget',
-      header: 'Budget',
+      header: 'Expected cost',
       className: 'w-24 whitespace-nowrap',
       cell: (project) => money(project.budget),
     },
@@ -169,7 +170,11 @@ export function ProjectsPage() {
       {projects.error ? <Alert variant="error">{projects.error}</Alert> : null}
 
       <DataTable
-        columns={columns.filter((column) => !designOnly || (column.id !== 'budget' && column.id !== 'progress'))}
+        columns={columns.filter((column) => {
+          if (column.id === 'budget' && !canViewCosts) return false
+          if (designOnly && (column.id === 'budget' || column.id === 'progress')) return false
+          return true
+        })}
         data={projects.items}
         getRowId={(project) => project._id}
         loading={projects.loading}

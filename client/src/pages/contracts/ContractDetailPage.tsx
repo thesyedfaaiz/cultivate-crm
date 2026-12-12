@@ -19,6 +19,7 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
+  DisabledHint,
   Field,
   FormErrorAlert,
   IconButton,
@@ -107,6 +108,7 @@ export function ContractDetailPage() {
   const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null)
   const [designAvailable, setDesignAvailable] = useState<boolean | null>(null)
   const [designFileCount, setDesignFileCount] = useState<number | null>(null)
+  const [designFilesChecked, setDesignFilesChecked] = useState(false)
   const [designFilesTick, setDesignFilesTick] = useState(0)
   const contractClientId = !contract
     ? ''
@@ -205,12 +207,14 @@ export function ContractDetailPage() {
   useEffect(() => {
     setTab('overview')
     setDesignFileCount(null)
+    setDesignFilesChecked(false)
     void load()
   }, [contractId])
 
   useEffect(() => {
     if (!contract || contract._id !== contractId || !contractClientId || designAvailable !== true) return
     let cancelled = false
+    setDesignFilesChecked(false)
     void clientsService
       .listDocuments(contractClientId, {
         contractId,
@@ -219,10 +223,14 @@ export function ContractDetailPage() {
         pageSize: 1,
       })
       .then((page) => {
-        if (!cancelled) setDesignFileCount(page.total)
+        if (cancelled) return
+        setDesignFileCount(page.total)
+        setDesignFilesChecked(true)
       })
       .catch(() => {
-        if (!cancelled) setDesignFileCount(null)
+        if (cancelled) return
+        setDesignFileCount(null)
+        setDesignFilesChecked(true)
       })
     return () => {
       cancelled = true
@@ -365,6 +373,12 @@ export function ContractDetailPage() {
   }
 
   const quoteId = typeof contract.quoteId === 'string' ? contract.quoteId : contract.quoteId._id
+  const startReason =
+    designAvailable === true && !designFilesChecked
+      ? 'Checking the design file on this contract.'
+      : designAvailable === true && designFileCount === 0
+        ? DESIGN_FILE_REQUIRED
+        : null
 
   return (
     <Stack className="cultivate-reveal gap-5">
@@ -392,9 +406,16 @@ export function ContractDetailPage() {
                 </Button>
               ) : canStartProject &&
                 (contract.status === 'signed' || contract.status === 'active') ? (
-                <Button type="button" variant="secondary" disabled={saving} onClick={() => void startProject()}>
-                  Start project
-                </Button>
+                <DisabledHint reason={saving ? null : startReason}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={saving || Boolean(startReason)}
+                    onClick={() => void startProject()}
+                  >
+                    Start project
+                  </Button>
+                </DisabledHint>
               ) : null}
             </>
           }
@@ -410,16 +431,14 @@ export function ContractDetailPage() {
       </div>
 
       <FormErrorAlert message={formErrors.formError} />
-      {designAvailable === true && designFileCount !== null ? (
-        designFileCount > 0 ? (
-          <Alert variant="success" persistent>
-            A design file is on this contract. Starting the project carries it onto the project.
-          </Alert>
-        ) : (
-          <Alert variant="warning" persistent>
-            Upload a design file on the Files tab before starting this project. The file stays with the contract and moves onto the project.
-          </Alert>
-        )
+      {startReason ? (
+        <Alert variant="warning" persistent>
+          {startReason}
+        </Alert>
+      ) : designAvailable === true && (designFileCount ?? 0) > 0 ? (
+        <Alert variant="success" persistent>
+          A design file is on this contract. Starting the project carries it onto the project.
+        </Alert>
       ) : designAvailable === false ? (
         <Alert persistent>
           This quote prices new design work. The project starts with that design stage.

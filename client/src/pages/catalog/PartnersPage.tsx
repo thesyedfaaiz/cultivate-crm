@@ -18,6 +18,7 @@ import { usePagedList } from '../../hooks/usePagedList'
 import { catalogStatusLabel } from '../../lib/catalogLabels'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { partnerTradeLabel, partnerTypeFromRoles } from '../../lib/partnerTrades'
+import { formatPhone } from '../../lib/phone'
 import { catalogService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
 import type { PartnerRecord } from '../../types/catalog'
@@ -79,7 +80,7 @@ export function PartnersPage() {
           description={
             (partner.locations ?? []).map((office) => office.name).filter(Boolean).join(', ') ||
             partner.contactName ||
-            partner.phone ||
+            formatPhone(partner.phone) ||
             '—'
           }
         />

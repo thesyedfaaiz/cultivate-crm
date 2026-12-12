@@ -17,6 +17,7 @@ import {
 } from '../../components/ui'
 import { useFormDirty } from '../../hooks/useFormDirty'
 import { getErrorMessage } from '../../lib/api'
+import { formatPhone, storedPhone } from '../../lib/phone'
 import { CATALOG_STATUSES, PARTNER_SPECIALTIES } from '../../lib/catalogLabels'
 import { newId } from '../../lib/id'
 import {
@@ -129,7 +130,7 @@ export function PartnerFormPage() {
           trade: partner.trade ?? '',
           specialty: partner.specialty ?? '',
           contactName: partner.contactName ?? '',
-          phone: partner.phone ?? '',
+          phone: formatPhone(partner.phone),
           email: partner.email ?? '',
           locationIds: partner.locationIds ?? [],
           status: partner.status ?? (partner.isActive ? 'active' : 'inactive'),
@@ -181,7 +182,7 @@ export function PartnerFormPage() {
         ...(needsTrade ? { trade: form.trade } : {}),
         specialty: form.specialty.trim(),
         contactName: form.contactName.trim() || undefined,
-        phone: form.phone.trim() || undefined,
+        phone: storedPhone(form.phone),
         email: form.email.trim(),
         locationIds: form.locationIds,
         status: form.status,
@@ -287,6 +288,7 @@ export function PartnerFormPage() {
               id="partner-phone"
               value={form.phone}
               onChange={(event) => setForm({ ...form, phone: event.target.value })}
+              onBlur={() => setForm((current) => ({ ...current, phone: formatPhone(current.phone) }))}
             />
           </Field>
           <Field label="Email" htmlFor="partner-email" className="sm:col-span-2">

@@ -115,15 +115,35 @@ function formatWhen(value: string) {
   return formatDateTime(value)
 }
 
+function skippedLog(row: MessageLogRecord) {
+  return row.outcome === 'skipped' || row.delivery === 'skipped'
+}
+
+function recipientLabel(row: MessageLogRecord) {
+  if (skippedLog(row) && (!row.clientName || row.clientName === 'No recipient')) return 'Nobody to email'
+  return row.clientName || '—'
+}
+
+function destinationLabel(row: MessageLogRecord) {
+  if (row.to && row.to !== 'No recipient') return row.to
+  const reason = row.attempts?.find((attempt) => attempt.error)?.error
+  if (reason) return reason
+  return skippedLog(row) ? 'Nobody to email' : '—'
+}
+
 function legacyAttempts(row: MessageLogRecord): MessageChannelAttempt[] {
-  if (row.attempts && row.attempts.length > 0) return row.attempts
-  const channels = row.channels ?? []
-  return channels.map((channel) => ({
-    channel,
-    to: row.to,
-    mode: row.delivery === 'smtp' ? 'smtp' : 'console',
-    status: row.delivery === 'smtp' ? 'sent' : 'logged',
-  }))
+  const attempts =
+    row.attempts && row.attempts.length > 0
+      ? row.attempts
+      : (row.channels ?? []).map((channel) => ({
+          channel,
+          to: row.to,
+          mode: row.delivery === 'smtp' ? 'smtp' : 'console',
+          status: row.delivery === 'smtp' ? 'sent' : 'logged',
+        }))
+  return attempts.map((attempt) =>
+    attempt.to === 'No recipient' ? { ...attempt, to: 'Nobody to email' } : attempt,
+  )
 }
 
 export function MessagesPage() {
@@ -323,7 +343,7 @@ export function MessagesPage() {
     {
       id: 'client',
       header: audienceTab === 'staff' ? 'Recipient' : 'Client',
-      cell: (row) => row.clientName,
+      cell: (row) => recipientLabel(row),
     },
     {
       id: 'template',
@@ -343,7 +363,7 @@ export function MessagesPage() {
         />
       ),
     },
-    { id: 'to', header: 'To', cell: (row) => row.to },
+    { id: 'to', header: 'To', cell: (row) => destinationLabel(row) },
     {
       id: 'channels',
       header: 'How',

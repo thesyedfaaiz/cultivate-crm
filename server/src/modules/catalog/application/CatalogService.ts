@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { storedPhone } from '../../../shared/phone.js';
 import { paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
@@ -738,7 +739,7 @@ export class CatalogService {
       organizationId: actor.organizationId,
       name: input.name.trim(),
       contactName: input.contactName,
-      phone: input.phone,
+      phone: storedPhone(input.phone),
       email: input.email || undefined,
       locationIds,
       categories: input.categories,
@@ -773,7 +774,7 @@ export class CatalogService {
       vendor.name = input.name.trim();
     }
     if (input.contactName !== undefined) vendor.contactName = input.contactName;
-    if (input.phone !== undefined) vendor.phone = input.phone;
+    if (input.phone !== undefined) vendor.phone = storedPhone(input.phone);
     if (input.email !== undefined) vendor.email = input.email || undefined;
     if (input.locationIds !== undefined) {
       vendor.locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
@@ -887,7 +888,7 @@ export class CatalogService {
       trade: identity.trade,
       specialty: input.specialty,
       contactName: input.contactName,
-      phone: input.phone,
+      phone: storedPhone(input.phone),
       email: input.email || undefined,
       locationIds,
       status: flags.status,
@@ -921,7 +922,7 @@ export class CatalogService {
     partner.roles = identity.roles;
     partner.set('trade', identity.trade);
     partner.contactName = input.contactName;
-    partner.phone = input.phone;
+    partner.phone = storedPhone(input.phone);
     partner.email = input.email || undefined;
     partner.specialty = input.specialty;
     partner.locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);

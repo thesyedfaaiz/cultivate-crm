@@ -21,6 +21,7 @@ import {
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
+import { formatPhone, storedPhone } from '../../lib/phone'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { formatDateTime } from '../../lib/formatDate'
 import { accessService, organizationService } from '../../services'
@@ -141,7 +142,7 @@ export function UsersPage() {
         email: form.email,
         firstName: form.firstName || undefined,
         lastName: form.lastName || undefined,
-        phone: form.phone || undefined,
+        phone: storedPhone(form.phone),
         roleIds: [form.roleId],
         locationIds: form.locationIds,
       })
@@ -386,6 +387,7 @@ export function UsersPage() {
                 type="tel"
                 value={form.phone}
                 onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                onBlur={() => setForm((current) => ({ ...current, phone: formatPhone(current.phone) }))}
               />
             </Field>
           </Row>

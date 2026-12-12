@@ -13,6 +13,7 @@ import { PermissionResolver } from '../../access/application/PermissionResolver.
 import { AuditService } from '../../audit/application/AuditService.js';
 import { addressInputSchema, type StoredAddress } from '../../../shared/domain/geo.js';
 import { resolveAddress } from '../../../shared/domain/resolveAddress.js';
+import { storedPhone } from '../../../shared/phone.js';
 import { AppError } from '../../../shared/errors/AppError.js';
 import type { StoragePort } from '../../../infrastructure/storage/StoragePort.js';
 
@@ -106,6 +107,9 @@ export class OrganizationService {
     }
     const { settings, address, ...profile } = input;
     const $set: Record<string, unknown> = { ...profile };
+    if (typeof profile.primaryPhone === 'string') {
+      $set.primaryPhone = storedPhone(profile.primaryPhone) ?? '';
+    }
     if (address) {
       $set.address = await resolveAddress(
         address,

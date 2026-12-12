@@ -16,6 +16,7 @@ import {
   escapeHtml,
 } from '../../../infrastructure/notifications/emailLayout.js';
 import { hashPassword, verifyPassword } from '../../../infrastructure/security/password.js';
+import { storedPhone } from '../../../shared/phone.js';
 import {
   createAuthTokens,
   hashToken,
@@ -220,7 +221,7 @@ export class AuthService {
       passwordHash,
       firstName: input.firstName.trim(),
       lastName: input.lastName.trim(),
-      phone: input.phone,
+      phone: storedPhone(input.phone),
       status: 'active',
       emailVerifiedAt: new Date(),
       lastLoginAt: new Date(),
@@ -440,7 +441,7 @@ export class AuthService {
         passwordHash: await hashPassword(input.password),
         firstName: input.firstName.trim(),
         lastName: input.lastName.trim(),
-        phone: input.phone?.trim() || invite.phone || undefined,
+        phone: storedPhone(input.phone) || storedPhone(invite.phone),
         status: 'active',
         emailVerifiedAt: new Date(),
       });

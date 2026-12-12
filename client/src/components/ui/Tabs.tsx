@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { DisabledHint } from './Tooltip'
 
@@ -20,10 +20,61 @@ export function Tabs({
   onChange: (id: string) => void
   className?: string
 }) {
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ left: false, right: false })
+  const itemKey = items.map((item) => item.id).join('|')
+
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const active = el.querySelector<HTMLElement>('[data-tab-active="true"]')
+    if (active) {
+      const left = active.offsetLeft
+      const right = left + active.offsetWidth
+      const viewRight = el.scrollLeft + el.clientWidth
+      if (left < el.scrollLeft || right > viewRight + 1) {
+        const target = left - (el.clientWidth - active.offsetWidth) / 2
+        const max = Math.max(0, el.scrollWidth - el.clientWidth)
+        el.scrollTo({ left: Math.max(0, Math.min(max, target)) })
+      }
+    }
+    const max = Math.max(0, el.scrollWidth - el.clientWidth)
+    setEdges({
+      left: el.scrollLeft > 8,
+      right: max - el.scrollLeft > 8,
+    })
+  }, [value, itemKey])
+
+  useEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    function updateEdges() {
+      const scroller = scrollerRef.current
+      if (!scroller) return
+      const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth)
+      setEdges({
+        left: scroller.scrollLeft > 8,
+        right: max - scroller.scrollLeft > 8,
+      })
+    }
+    updateEdges()
+    el.addEventListener('scroll', updateEdges, { passive: true })
+    const observer = new ResizeObserver(updateEdges)
+    observer.observe(el)
+    return () => {
+      el.removeEventListener('scroll', updateEdges)
+      observer.disconnect()
+    }
+  }, [itemKey])
+
   return (
     <div
+      ref={scrollerRef}
       className={cn(
-        'flex gap-1 overflow-x-auto border-b border-line',
+        'flex min-w-0 max-w-full gap-1 overflow-x-auto border-b border-line',
+        edges.left && edges.right && 'cultivate-tabs-fade-both',
+        edges.left && !edges.right && 'cultivate-tabs-fade-left',
+        !edges.left && edges.right && 'cultivate-tabs-fade-right',
         className,
       )}
     >
@@ -33,9 +84,10 @@ export function Tabs({
           <button
             key={item.id}
             type="button"
+            data-tab-active={active ? 'true' : undefined}
             onClick={() => onChange(item.id)}
             className={cn(
-              'relative inline-flex cursor-pointer items-center gap-2 px-4 py-3 text-sm font-semibold transition',
+              'relative inline-flex shrink-0 cursor-pointer items-center gap-2 px-4 py-3 text-sm font-semibold whitespace-nowrap transition',
               active ? 'text-forest-700 dark:text-forest-300' : 'text-muted hover:text-ink',
             )}
           >

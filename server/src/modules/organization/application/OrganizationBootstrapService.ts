@@ -7,6 +7,7 @@ import { MembershipModel } from '../../access/infrastructure/MembershipModel.js'
 import { ApprovalLimitModel } from '../../access/infrastructure/ApprovalLimitModel.js';
 import { SYSTEM_ROLE_DEFINITIONS } from '../../access/domain/permissionRegistry.js';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { storedPhone } from '../../../shared/phone.js';
 
 function slugify(value: string) {
   return value
@@ -60,7 +61,7 @@ export class OrganizationBootstrapService {
       currency: input.currency ?? 'USD',
       timezone: input.timezone ?? 'America/Chicago',
       primaryEmail: input.primaryEmail,
-      primaryPhone: input.primaryPhone,
+      primaryPhone: storedPhone(input.primaryPhone),
       createdByUserId: new Types.ObjectId(input.createdByUserId),
     });
 

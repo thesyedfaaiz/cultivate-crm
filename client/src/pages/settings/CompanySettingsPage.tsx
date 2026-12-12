@@ -34,6 +34,7 @@ import {
   crumb,
 } from '../../components/ui'
 import { getErrorMessage } from '../../lib/api'
+import { formatPhone, storedPhone } from '../../lib/phone'
 import { mediaUrl } from '../../lib/media'
 import { organizationService } from '../../services'
 import type { GeocodeHit } from '../../services/organization.types'
@@ -84,7 +85,10 @@ export function CompanySettingsPage() {
   }
 
   function adopt(next: OrganizationDetails) {
-    setOrg(next)
+    setOrg({
+      ...next,
+      primaryPhone: next.primaryPhone ? formatPhone(next.primaryPhone) : next.primaryPhone,
+    })
     setPin(addressLatLng(next.address))
     setPinCleared(false)
     patchOrganization({ name: next.name, logoUrl: next.logoUrl ?? null })
@@ -108,7 +112,7 @@ export function CompanySettingsPage() {
         timezone: org.timezone,
         currency: org.currency,
         primaryEmail: org.primaryEmail,
-        primaryPhone: org.primaryPhone,
+        primaryPhone: org.primaryPhone != null ? (storedPhone(org.primaryPhone) ?? '') : undefined,
         website: org.website || '',
         address: {
           line1: org.address?.line1,
@@ -311,6 +315,13 @@ export function CompanySettingsPage() {
                       value={org.primaryPhone ?? ''}
                       disabled={!canUpdate}
                       onChange={(event) => setOrg({ ...org, primaryPhone: event.target.value })}
+                      onBlur={() =>
+                        setOrg((current) =>
+                          current
+                            ? { ...current, primaryPhone: formatPhone(current.primaryPhone) }
+                            : current,
+                        )
+                      }
                     />
                   </Field>
                   <Field label="Website" htmlFor="website">

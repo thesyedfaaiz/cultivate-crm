@@ -116,9 +116,11 @@ export function PageHeader({
               </h1>
               {meta}
             </div>
-            {/* Single line by contract — keep copy short; long strings ellipsize. */}
             {description ? (
-              <p className="mt-0.5 max-w-[72ch] truncate text-sm text-muted" title={description}>
+              <p
+                className="cultivate-page-description mt-0.5 max-w-[72ch] text-sm text-muted"
+                title={description}
+              >
                 {description}
               </p>
             ) : null}

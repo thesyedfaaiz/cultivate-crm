@@ -41,6 +41,11 @@ export function quoteSendReasons(input: {
   return reasons
 }
 
+/** Drop empty and repeated sentences so the builder and preview show one list. */
+export function uniqueReasons(...groups: Array<string | null | undefined>) {
+  return [...new Set(groups.filter((reason): reason is string => Boolean(reason)))]
+}
+
 const CONTRACT_WITHOUT_APPROVAL = new Set(['approved', 'sent', 'accepted'])
 
 /** A quote can become a contract without emailing the client. */

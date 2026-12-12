@@ -32,6 +32,7 @@ import {
   type DataTableColumn,
 } from '../../components/ui'
 import { useFormDirty } from '../../hooks/useFormDirty'
+import { formatPhone } from '../../lib/phone'
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
@@ -58,6 +59,31 @@ import {
 import { money as projectMoney, type ProjectRecord } from '../../types/project'
 import { money, quoteStatusLabel, quoteStatusVariant, type QuoteRecord } from '../../types/quote'
 import { ClientFormFields } from './ClientFormFields'
+
+function unassignedQuoteCopy(allTotal: number | null, showing: number) {
+  if (allTotal === 0) {
+    return {
+      description: 'Create a quote to price work for this client.',
+      empty: 'No quotes yet.',
+    }
+  }
+  if (allTotal != null && allTotal > 0 && showing === 0) {
+    return {
+      description: 'Open a project to see the quote it was built from.',
+      empty: 'Every quote for this client is already on a project.',
+    }
+  }
+  if (showing > 0) {
+    return {
+      description: 'These quotes are not on a project yet.',
+      empty: 'No quotes yet.',
+    }
+  }
+  return {
+    description: 'Quotes that are not on a project yet.',
+    empty: 'No quotes yet.',
+  }
+}
 
 function typeBadgeVariant(type: ClientRecord['type']) {
   switch (type) {
@@ -95,6 +121,7 @@ export function ClientDetailPage() {
   const canViewQuotes = hasPermission('quotes.view')
   const canEditQuote = hasPermission('quotes.update')
   const canViewProjects = hasPermission('projects.view')
+  const canViewCosts = hasPermission('costs.view') || hasPermission('costs.manage')
 
   const [client, setClient] = useState<ClientRecord | null>(null)
   const [loading, setLoading] = useState(true)
@@ -133,6 +160,38 @@ export function ClientDetailPage() {
     filters: { clientId, unassigned: true },
     load: (paging) => clientsService.listDocuments(clientId, { ...paging, unassigned: true }),
   })
+  const [quoteTotal, setQuoteTotal] = useState<number | null>(null)
+  const [fileTotal, setFileTotal] = useState<number | null>(null)
+  useEffect(() => {
+    if (!clientId || !canViewQuotes) return
+    let cancelled = false
+    void quotesService
+      .list({ clientId, page: 1, pageSize: 1 })
+      .then((page) => {
+        if (!cancelled) setQuoteTotal(page.total)
+      })
+      .catch(() => {
+        if (!cancelled) setQuoteTotal(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [clientId, canViewQuotes, quotes.total])
+  useEffect(() => {
+    if (!clientId) return
+    let cancelled = false
+    void clientsService
+      .listDocuments(clientId, { page: 1, pageSize: 1 })
+      .then((page) => {
+        if (!cancelled) setFileTotal(page.total)
+      })
+      .catch(() => {
+        if (!cancelled) setFileTotal(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [clientId, documents.total])
   async function load() {
     setLoading(true)
     try {
@@ -189,12 +248,16 @@ export function ClientDetailPage() {
       header: 'Project',
       cell: (project) => <TableName name={project.projectNumber} description={project.title} />,
     },
-    {
-      id: 'budget',
-      header: 'Budget',
-      cell: (project) => projectMoney(project.budget),
-      className: 'w-28',
-    },
+    ...(canViewCosts
+      ? [
+          {
+            id: 'budget',
+            header: 'Expected cost',
+            cell: (project: ProjectRecord) => projectMoney(project.budget),
+            className: 'w-32',
+          },
+        ]
+      : []),
     {
       id: 'status',
       header: 'Status',
@@ -319,14 +382,14 @@ export function ClientDetailPage() {
                 <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Phone</dt>
                 <dd className="mt-1 flex items-center gap-2 text-sm text-ink">
                   <Phone className="size-4 text-muted" />
-                  {client.phone || '—'}
+                  {formatPhone(client.phone) || '—'}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold tracking-wide text-muted uppercase">
                   Secondary phone
                 </dt>
-                <dd className="mt-1 text-sm text-ink">{client.secondaryPhone || '—'}</dd>
+                <dd className="mt-1 text-sm text-ink">{formatPhone(client.secondaryPhone) || '—'}</dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Branches</dt>
@@ -353,7 +416,7 @@ export function ClientDetailPage() {
                 <FileText className="size-5" />
                 <div>
                   <h3 className="text-base font-bold text-ink">Quotes not on a project</h3>
-                  <p className="text-sm text-muted">Open a project to see the quote it was built from.</p>
+                  <p className="text-sm text-muted">{unassignedQuoteCopy(quoteTotal, quotes.items.length).description}</p>
                 </div>
               </div>
               {canCreateQuote ? (
@@ -373,7 +436,7 @@ export function ClientDetailPage() {
               getRowId={(quote) => quote._id}
               loading={quotes.loading}
               pagination={quotes.pagination}
-              emptyMessage="Every quote for this client is already on a project."
+              emptyMessage={unassignedQuoteCopy(quoteTotal, quotes.items.length).empty}
               onRowClick={
                 canCreateQuote || canEditQuote
                   ? (quote) => navigate(`/app/quotes/${quote._id}`)
@@ -388,7 +451,11 @@ export function ClientDetailPage() {
               clientId={clientId}
               canUpdate={canUpdate}
               documents={documents}
-              emptyMessage="Files move onto a project once that project starts."
+              emptyMessage={
+                fileTotal != null && fileTotal > 0
+                  ? 'Files move onto a project once that project starts.'
+                  : 'No files yet.'
+              }
             />
           </Stack>
         </div>

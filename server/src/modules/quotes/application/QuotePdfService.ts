@@ -4,6 +4,7 @@ import { OrganizationModel } from '../../organization/infrastructure/Organizatio
 import { clientFacingScope } from '../domain/clientFacingScope.js';
 import { QuoteService } from './QuoteService.js';
 import { formatWorkLabel } from '../../../shared/workCatalog.js';
+import { formatPhone } from '../../../shared/phone.js';
 import {
   getDocumentBrand,
   readBrandLogo,
@@ -393,7 +394,11 @@ export class QuotePdfService {
           })
         : null;
 
-    const clientLines = [...addressLines(client?.address), client?.phone, client?.email].filter(
+    const clientLines = [
+      ...addressLines(client?.address),
+      formatPhone(client?.phone),
+      client?.email,
+    ].filter(
       (line): line is string => Boolean(line?.trim()),
     );
 

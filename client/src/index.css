@@ -469,6 +469,65 @@
   }
 
   /*
+    A fixed table collapses the first columns on a phone, and the page itself
+    cannot scroll sideways. Below the desktop breakpoint the same table scrolls
+    inside the card. The name column stays put. At 768px and up the fitted
+    layout above is unchanged.
+  */
+  @media (max-width: 767px) {
+    .cultivate-table-scroll.cultivate-table-fit {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table {
+      width: max-content;
+      min-width: 100%;
+      table-layout: auto;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table :is(th, td) {
+      width: auto;
+      max-width: none;
+      overflow: visible;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table th {
+      min-width: max-content;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table td :is(input, select, textarea) {
+      min-width: 6.5rem;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table :is(th, td).cultivate-table-lead {
+      min-width: 10rem;
+      max-width: 16rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table :is(th, td).cultivate-table-pin {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table thead .cultivate-table-pin {
+      z-index: 2;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table tbody td.cultivate-table-pin {
+      background: var(--glass-fill-strong);
+      box-shadow: 1px 0 0 var(--glass-border);
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table tbody tr:hover > td.cultivate-table-pin {
+      background: color-mix(in srgb, var(--color-forest-500) 8%, var(--glass-fill-strong));
+    }
+  }
+
+  /*
     Action cluster shared by page headers, section bars, and dialog footers.
     Controls share the row and wrap when they no longer fit. From sm they sit
     inline at their natural width.
@@ -559,6 +618,77 @@
     min-width: 0;
     max-width: none;
     flex: 0 0 auto;
+  }
+
+  /* On a phone the drawings row is right-aligned and nowrap, so the project
+     select is pushed off the left edge. Wrap it and let each control fill the row. */
+  @media (max-width: 767px) {
+    .cultivate-filters.drawings-filters {
+      justify-content: stretch;
+      flex-wrap: wrap;
+    }
+
+    .cultivate-filters.drawings-filters > :first-child,
+    .cultivate-filters.drawings-filters > :not(:first-child) {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 100%;
+    }
+
+    .cultivate-filters.drawings-filters select,
+    .cultivate-filters.drawings-filters > :not(:first-child) select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      field-sizing: fixed;
+    }
+  }
+
+  /* Page subtitles stay one line on a wide header and wrap to two on a phone. */
+  .cultivate-page-description {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  @media (min-width: 768px) {
+    .cultivate-page-description {
+      display: block;
+      -webkit-line-clamp: unset;
+      -webkit-box-orient: unset;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .cultivate-tabs-fade-left {
+    box-shadow: inset 16px 0 12px -12px rgba(16, 24, 40, 0.38);
+  }
+
+  .cultivate-tabs-fade-right {
+    box-shadow: inset -16px 0 12px -12px rgba(16, 24, 40, 0.38);
+  }
+
+  .cultivate-tabs-fade-both {
+    box-shadow:
+      inset 16px 0 12px -12px rgba(16, 24, 40, 0.38),
+      inset -16px 0 12px -12px rgba(16, 24, 40, 0.38);
+  }
+
+  .dark .cultivate-tabs-fade-left {
+    box-shadow: inset 16px 0 12px -12px rgba(0, 0, 0, 0.72);
+  }
+
+  .dark .cultivate-tabs-fade-right {
+    box-shadow: inset -16px 0 12px -12px rgba(0, 0, 0, 0.72);
+  }
+
+  .dark .cultivate-tabs-fade-both {
+    box-shadow:
+      inset 16px 0 12px -12px rgba(0, 0, 0, 0.72),
+      inset -16px 0 12px -12px rgba(0, 0, 0, 0.72);
   }
 
   .cultivate-auth-shell {

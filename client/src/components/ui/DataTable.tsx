@@ -14,6 +14,15 @@ export interface DataTableColumn<T> {
   headerClassName?: string
 }
 
+/** First real name column. A "#" or blank header is not the row's identity. */
+function leadColumnIndex<T>(columns: Array<DataTableColumn<T>>) {
+  return columns.findIndex((column) => {
+    if (typeof column.header !== 'string') return false
+    const label = column.header.trim()
+    return label.length > 1 && label !== '#'
+  })
+}
+
 export function DataTable<T>({
   columns,
   data,
@@ -77,6 +86,7 @@ export function DataTable<T>({
   }
   const showSkeleton = loading && data.length === 0
   const skeletonRows = 6
+  const leadIndex = leadColumnIndex(columns)
   // Fit still needs roomy left/right padding so edge columns aren't flush to the shell.
   const cellPad = compact ? 'px-2.5 py-1' : fit ? 'px-5 py-3.5' : 'px-4 py-3.5'
   const columnCount = columns.length
@@ -146,6 +156,8 @@ export function DataTable<T>({
                       cellPad,
                       'font-semibold whitespace-nowrap',
                       edgeClass(index),
+                      leadIndex === index && 'cultivate-table-lead',
+                      leadIndex === 0 && index === 0 && 'cultivate-table-pin',
                       column.headerClassName,
                       column.className,
                     )}
@@ -170,7 +182,15 @@ export function DataTable<T>({
                       </td>
                     ) : null}
                     {columns.map((column, index) => (
-                      <td key={column.id} className={cn(cellPad, edgeClass(index))}>
+                      <td
+                        key={column.id}
+                        className={cn(
+                          cellPad,
+                          edgeClass(index),
+                          leadIndex === index && 'cultivate-table-lead',
+                          leadIndex === 0 && index === 0 && 'cultivate-table-pin',
+                        )}
+                      >
                         <Skeleton className="h-4 w-3/4 max-w-48" />
                       </td>
                     ))}
@@ -256,6 +276,8 @@ export function DataTable<T>({
                               // Last column is usually actions; keep it visible inside the clipped shell.
                               fit && index < columnCount - 1 && 'overflow-hidden',
                               edgeClass(index),
+                              leadIndex === index && 'cultivate-table-lead',
+                              leadIndex === 0 && index === 0 && 'cultivate-table-pin',
                               column.className,
                             )}
                           >

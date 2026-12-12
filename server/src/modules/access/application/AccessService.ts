@@ -18,6 +18,7 @@ import { AuditService } from '../../audit/application/AuditService.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
 import { emailCtaButton } from '../../../infrastructure/notifications/emailLayout.js';
 import { AppError } from '../../../shared/errors/AppError.js';
+import { storedPhone } from '../../../shared/phone.js';
 import { paginate, type PageQuery } from '../../../shared/http/pagination.js';
 import { env } from '../../../config/env.js';
 import type { PermissionScope } from '../../../shared/domain/types.js';
@@ -309,7 +310,7 @@ export class AccessService {
       email,
       firstName: input.firstName,
       lastName: input.lastName,
-      phone: input.phone?.trim() || undefined,
+      phone: storedPhone(input.phone),
       roleIds: input.roleIds.map((id) => new Types.ObjectId(id)),
       locationIds: input.locationIds.map((id) => new Types.ObjectId(id)),
       tokenHash: sha256(token),
