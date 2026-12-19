@@ -82,7 +82,7 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
           wrap.append(canvas)
           pagesHost.append(wrap)
 
-          await page.render({ canvasContext: context, viewport, canvas }).promise
+          await page.render({ canvasContext: context, viewport }).promise
           if (pageNumber === 1 && !cancelled) setLoading(false)
         }
 

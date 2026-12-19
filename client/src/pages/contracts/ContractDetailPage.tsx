@@ -887,7 +887,7 @@ export function ContractDetailPage() {
             void confirmStartProject()
           }}
         >
-          {startPmError ? <Alert variant="danger">{startPmError}</Alert> : null}
+          {startPmError ? <Alert variant="error">{startPmError}</Alert> : null}
           <Field
             label="Project manager"
             htmlFor="start-project-manager"

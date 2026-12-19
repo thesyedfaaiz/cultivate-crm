@@ -90,7 +90,7 @@ import {
   type WorkTypeId,
 } from '../../lib/workCatalog'
 import { materialPickerOption } from '../../lib/catalogLabels'
-import { partnerTradeLabel, partnerTradesLabel } from '../../lib/partnerTrades'
+import { partnerTradesLabel } from '../../lib/partnerTrades'
 import { decimalFieldText } from '../../lib/decimalField'
 import { alignLineVendorRates, isRateStale, offersForBranch, withVendorFreight } from '../../lib/vendorRates'
 import { collectPages } from '../../services/pagination'
