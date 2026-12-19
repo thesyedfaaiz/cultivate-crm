@@ -139,7 +139,7 @@ export class PaymentReminderWorker {
           contractId: contract._id,
           deletedAt: null,
         })
-          .select('_id title projectManagerUserId siteSupervisorUserId')
+          .select('_id title projectManagerUserId')
           .lean();
 
         const overdue = dueDate < today;
@@ -172,9 +172,6 @@ export class PaymentReminderWorker {
             date,
             projectManagerUserId: project?.projectManagerUserId
               ? String(project.projectManagerUserId)
-              : null,
-            siteSupervisorUserId: project?.siteSupervisorUserId
-              ? String(project.siteSupervisorUserId)
               : null,
           });
         } catch (error) {

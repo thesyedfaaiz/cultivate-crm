@@ -90,7 +90,7 @@ import {
   type WorkTypeId,
 } from '../../lib/workCatalog'
 import { materialPickerOption } from '../../lib/catalogLabels'
-import { partnerTradeLabel } from '../../lib/partnerTrades'
+import { partnerTradeLabel, partnerTradesLabel } from '../../lib/partnerTrades'
 import { decimalFieldText } from '../../lib/decimalField'
 import { alignLineVendorRates, isRateStale, offersForBranch, withVendorFreight } from '../../lib/vendorRates'
 import { collectPages } from '../../services/pagination'
@@ -388,6 +388,8 @@ export function QuoteBuilderPage() {
   const [notice, setNotice] = useState('')
   const [sending, setSending] = useState(false)
   const [proceeding, setProceeding] = useState(false)
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const [quoteNumber, setQuoteNumber] = useState<string | null>(null)
   const [status, setStatus] = useState<QuoteStatus>('draft')
   const [needsApproval, setNeedsApproval] = useState(false)
@@ -1385,6 +1387,21 @@ export function QuoteBuilderPage() {
     }
   }
 
+  async function removeQuote() {
+    if (!quoteId) return
+    setRemoving(true)
+    setError('')
+    try {
+      await quotesService.delete(quoteId)
+      navigate('/app/quotes', { state: { notice: 'Quote removed.' } })
+    } catch (err) {
+      setError(getErrorMessage(err))
+      setRemoveOpen(false)
+    } finally {
+      setRemoving(false)
+    }
+  }
+
   async function convertToContract() {
     if (linkedContractId) {
       navigate(`/app/contracts/${linkedContractId}`)
@@ -1839,6 +1856,18 @@ export function QuoteBuilderPage() {
                               : 'Save draft'}
                       </Button>
                     </DisabledHint>
+                  ) : null}
+                  {quoteId && canUpdate && status !== 'accepted' ? (
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="ghost"
+                      disabled={busy || removing}
+                      onClick={() => setRemoveOpen(true)}
+                    >
+                      <Trash2 className="size-3.5" />
+                      Remove
+                    </Button>
                   ) : null}
                 </>
               }
@@ -2431,6 +2460,29 @@ export function QuoteBuilderPage() {
         confirmLabel="Replace lines"
         tone="danger"
       />
+      <ConfirmDialog
+        open={removeOpen}
+        onClose={() => {
+          if (!removing) setRemoveOpen(false)
+        }}
+        onConfirm={() => void removeQuote()}
+        icon={<Trash2 className="size-5" />}
+        title="Remove quote?"
+        description={
+          quoteNumber
+            ? `${quoteNumber}${title.trim() ? ` · ${title.trim()}` : ''}`
+            : 'This quote will disappear from the list.'
+        }
+        confirmLabel="Remove quote"
+        busyLabel="Removing…"
+        busy={removing}
+      >
+        <p className="text-sm text-muted">
+          {linkedContractId
+            ? 'This quote has a linked contract and cannot be removed until that is handled.'
+            : 'The quote is soft-deleted. Removal is blocked when a contract or project already uses it.'}
+        </p>
+      </ConfirmDialog>
       <Modal
         open={scopeProposal !== null}
         onClose={dismissScopeProposal}
@@ -2614,7 +2666,7 @@ export function QuoteBuilderPage() {
           .map((partner) => ({
             value: partner._id,
             label: partner.name,
-            description: partner.specialty || partnerTradeLabel(partner.trade) || undefined,
+            description: partner.specialty || partnerTradesLabel(partner) || undefined,
           }))
       : lineService
         ? partners
@@ -2626,7 +2678,7 @@ export function QuoteBuilderPage() {
             )
             .map((partner) => {
               const offer = partner.services.find((item) => item.serviceId === lineService._id)
-              const trade = partner.roles.includes('subcontractor') ? partnerTradeLabel(partner.trade) : ''
+              const trade = partner.roles.includes('subcontractor') ? partnerTradesLabel(partner) : ''
               const price = offer ? partnerRateLabel(offer.rate, lineService.unit) : ''
               return {
                 value: partner._id,

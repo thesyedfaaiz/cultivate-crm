@@ -13,6 +13,8 @@ import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
 import { documentBrandIdForWorkType } from '../../../shared/documentBrand.js';
 import { assertDesignServicePresent } from '../../quotes/domain/designWork.js';
 import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
+import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import {
   CONTRACT_STATUSES,
   ContractModel,
@@ -181,7 +183,78 @@ export class ContractService {
     this.permissionResolver.assertResourceAccess(actor, 'contracts.view', {
       locationId: String(contract.locationId?._id ?? contract.locationId),
     });
+    // Older uploads lived only on the contract. Mirror them into Documents once.
+    await this.syncContractFileDocuments(actor, {
+      _id: contract._id,
+      organizationId: contract.organizationId,
+      clientId:
+        typeof contract.clientId === 'object' && contract.clientId && '_id' in contract.clientId
+          ? (contract.clientId as { _id: Types.ObjectId })._id
+          : (contract.clientId as Types.ObjectId),
+      files: contract.files as Array<{ fileId: Types.ObjectId; name: string }>,
+      createdByUserId: contract.createdByUserId as Types.ObjectId | undefined,
+    });
     return contract;
+  }
+
+  /** Contract attachments also appear as Documents with segment Contract. */
+  private async syncContractFileDocuments(
+    actor: TenantContext,
+    contract: {
+      _id: Types.ObjectId;
+      organizationId: Types.ObjectId;
+      clientId: Types.ObjectId;
+      files?: Array<{ fileId: Types.ObjectId; name: string }>;
+      createdByUserId?: Types.ObjectId | null;
+    },
+  ) {
+    const files = contract.files ?? [];
+    if (files.length === 0) return;
+    const project = await ProjectModel.findOne({
+      organizationId: contract.organizationId,
+      contractId: contract._id,
+      deletedAt: null,
+    })
+      .select('_id')
+      .lean();
+    for (const file of files) {
+      const existing = await ClientDocumentModel.findOne({
+        organizationId: contract.organizationId,
+        contractId: contract._id,
+        fileId: file.fileId,
+        deletedAt: null,
+      })
+        .select('_id')
+        .lean();
+      if (existing) continue;
+      await ClientDocumentModel.create({
+        organizationId: contract.organizationId,
+        clientId: contract.clientId,
+        contractId: contract._id,
+        projectId: project?._id,
+        category: 'contract',
+        name: String(file.name || 'Contract file').slice(0, 160),
+        fileId: file.fileId,
+        addedByUserId: contract.createdByUserId ?? actor.userId,
+      });
+    }
+  }
+
+  private async softDeleteMirroredDocuments(
+    organizationId: Types.ObjectId,
+    contractId: Types.ObjectId,
+    storedFileId: string,
+  ) {
+    await ClientDocumentModel.updateMany(
+      {
+        organizationId,
+        contractId,
+        fileId: toObjectId(storedFileId, 'fileId'),
+        category: 'contract',
+        deletedAt: null,
+      },
+      { $set: { deletedAt: new Date() } },
+    );
   }
 
   async createFromQuote(actor: TenantContext, raw: unknown) {
@@ -319,7 +392,7 @@ export class ContractService {
       locationId: String(contract.locationId),
     });
     if (contract.status === 'closed') {
-      throw AppError.badRequest('Closed contracts cannot take change orders');
+      throw AppError.badRequest('Completed contracts cannot take change orders');
     }
 
     const absCents = Math.round(Math.abs(input.value) * 100);
@@ -492,6 +565,7 @@ export class ContractService {
     );
     contract.files.push({ fileId: stored._id, name: stored.originalName } as never);
     await contract.save();
+    await this.syncContractFileDocuments(actor, contract);
     await this.auditService.record({
       organizationId: actor.organizationId,
       actorUserId: actor.userId,
@@ -517,6 +591,7 @@ export class ContractService {
     const entry = contract.files.id(toObjectId(fileId, 'fileId'));
     if (!entry) throw AppError.notFound('File not found');
     const storedId = String(entry.fileId);
+    await this.softDeleteMirroredDocuments(contract.organizationId as Types.ObjectId, contract._id, storedId);
     entry.deleteOne();
     await contract.save();
     await this.fileService.discard(actor, storedId);

@@ -2,12 +2,12 @@ import { Types } from 'mongoose';
 import { AppError } from '../../../shared/errors/AppError.js';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
+import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
 import { DrawingModel } from '../infrastructure/DrawingModel.js';
 
 type AccessProject = {
   locationId?: Types.ObjectId | null;
-  siteSupervisorUserId?: Types.ObjectId | null;
   projectManagerUserId?: Types.ObjectId | null;
   fieldStaffUserIds?: Types.ObjectId[] | null;
   designerUserIds?: Array<Types.ObjectId | { _id?: Types.ObjectId }> | null;
@@ -15,7 +15,7 @@ type AccessProject = {
   services?: Array<{ stages?: Array<{ assignedUserIds?: Types.ObjectId[] | null }> }> | null;
 };
 
-/** Field staff and site supervisors can open approved files only. */
+/** Field staff with drawings.view only can open approved files. */
 export function seesApprovedDrawingsOnly(actor: TenantContext, resolver: PermissionResolver) {
   return (
     resolver.hasPermission(actor, 'drawings.view') &&
@@ -50,7 +50,6 @@ export function drawingProjectFilter(actor: TenantContext): Record<string, unkno
   if (designerUploadOnly(actor)) return { designerUserIds: userId };
   return {
     $or: [
-      { siteSupervisorUserId: userId },
       { projectManagerUserId: userId },
       { fieldStaffUserIds: userId },
       { designerUserIds: userId },
@@ -77,7 +76,6 @@ export function assertDrawingProject(
   const assigned = designerUploadOnly(actor)
     ? (project.designerUserIds ?? [])
     : [
-        project.siteSupervisorUserId,
         project.projectManagerUserId,
         project.createdByUserId,
         ...(project.fieldStaffUserIds ?? []),
@@ -96,6 +94,22 @@ export function assertDrawingProject(
   });
 }
 
+type AccessContract = {
+  locationId?: Types.ObjectId | null;
+};
+
+export function assertContractDesignAccess(
+  actor: TenantContext,
+  contract: AccessContract,
+  resolver: PermissionResolver,
+  mode: 'view' | 'upload',
+) {
+  const permission = mode === 'upload' ? 'drawings.upload' : 'drawings.view';
+  resolver.requirePermission(actor, permission);
+  const locationId = contract.locationId ? String(contract.locationId) : '';
+  resolver.assertResourceAccess(actor, permission, { locationId });
+}
+
 export async function assertDrawingFileAccess(
   actor: TenantContext,
   fileId: string,
@@ -106,21 +120,35 @@ export async function assertDrawingFileAccess(
     deletedAt: null,
     'versions.fileId': new Types.ObjectId(fileId),
   })
-    .select('projectId versions.fileId versions.status')
+    .select('projectId contractId versions.fileId versions.status')
     .lean();
   if (!drawing) throw AppError.notFound('File not found');
 
-  const project = await ProjectModel.findOne({
-    _id: drawing.projectId,
-    organizationId: actor.organizationId,
-    deletedAt: null,
-  })
-    .select(
-      'locationId siteSupervisorUserId projectManagerUserId fieldStaffUserIds designerUserIds createdByUserId services.stages.assignedUserIds',
-    )
-    .lean();
-  if (!project) throw AppError.notFound('File not found');
-  assertDrawingProject(actor, project, resolver);
+  if (drawing.projectId) {
+    const project = await ProjectModel.findOne({
+      _id: drawing.projectId,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    })
+      .select(
+        'locationId projectManagerUserId fieldStaffUserIds designerUserIds createdByUserId services.stages.assignedUserIds',
+      )
+      .lean();
+    if (!project) throw AppError.notFound('File not found');
+    assertDrawingProject(actor, project, resolver);
+  } else if (drawing.contractId) {
+    const contract = await ContractModel.findOne({
+      _id: drawing.contractId,
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    })
+      .select('locationId')
+      .lean();
+    if (!contract) throw AppError.notFound('File not found');
+    assertContractDesignAccess(actor, contract, resolver, 'view');
+  } else {
+    throw AppError.notFound('File not found');
+  }
 
   if (seesApprovedDrawingsOnly(actor, resolver)) {
     const version = (drawing.versions ?? []).find((item) => String(item.fileId) === fileId);

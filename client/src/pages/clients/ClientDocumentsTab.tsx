@@ -23,6 +23,7 @@ import { createdAtColumn } from '../../lib/createdAtColumn'
 import { clientsService } from '../../services'
 import {
   DOCUMENT_CATEGORY_OPTIONS,
+  DOCUMENT_SEGMENT_CHOICES,
   type ClientDocumentRecord,
   type DocumentCategory,
 } from '../../types/document'
@@ -64,7 +65,8 @@ export function ClientDocumentsTab({
 
   function openCreate() {
     setEditingId(null)
-    setForm(emptyForm(defaultCategory))
+    const category = defaultCategory === 'contract' ? 'general' : defaultCategory
+    setForm(emptyForm(category))
     setFile(null)
     setEditingFile(false)
     resetFileInput()
@@ -87,6 +89,9 @@ export function ClientDocumentsTab({
     setOpen(true)
   }
 
+  const editing = documents.items.find((item) => item._id === editingId)
+  const contractSegmentLocked = editing?.category === 'contract'
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     const name = form.name.trim()
@@ -95,10 +100,13 @@ export function ClientDocumentsTab({
       setFormError('Name is required')
       return
     }
+    if ((!editingId && form.category === 'contract') || (file && contractSegmentLocked)) {
+      setFormError('Contract files are uploaded from the contract form.')
+      return
+    }
     const note = form.note.trim() || undefined
-    const editing = documents.items.find((item) => item._id === editingId)
     const attachment = {
-      category: form.category,
+      category: contractSegmentLocked ? ('contract' as const) : form.category,
       contractId: contractId || editing?.contractId,
       projectId: projectId || editing?.projectId,
     }
@@ -282,22 +290,33 @@ export function ClientDocumentsTab({
               placeholder="Survey, drawing, permit"
             />
           </Field>
-          <Field label="Segment" htmlFor="document-category">
-            <Select
-              id="document-category"
-              value={form.category}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, category: event.target.value as DocumentCategory }))
-              }
-            >
-              {DOCUMENT_CATEGORY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {editingFile ? (
+          {contractSegmentLocked ? (
+            <Field label="Segment" htmlFor="document-category">
+              <Input id="document-category" value="Contract" disabled />
+              <p className="mt-1 text-xs text-muted">
+                Contract files are managed from the contract form. You can rename or remove this copy here.
+              </p>
+            </Field>
+          ) : (
+            <Field label="Segment" htmlFor="document-category">
+              <Select
+                id="document-category"
+                value={form.category === 'contract' ? 'general' : form.category}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, category: event.target.value as DocumentCategory }))
+                }
+              >
+                {DOCUMENT_SEGMENT_CHOICES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+          {contractSegmentLocked ? (
+            <p className="text-sm text-muted">Replace the file from Contract details → Contract files.</p>
+          ) : editingFile ? (
             <p className="text-sm text-muted">This document is a stored file. The name, segment, and note can change.</p>
           ) : (
             <>

@@ -53,6 +53,21 @@ function toObjectId(id: string, label: string) {
   return new Types.ObjectId(id);
 }
 
+/** Contract segment is only set when uploading from the contract form. */
+function assertCategoryAllowed(category: string | undefined, existing?: string | null) {
+  if (category === 'contract' && existing !== 'contract') {
+    throw AppError.badRequest(
+      'Contract files are uploaded from the contract form, not from Documents.',
+    );
+  }
+  if (category === 'design') {
+    throw AppError.badRequest('Design files belong on the Design tab, not in Documents.');
+  }
+  if (existing === 'design') {
+    throw AppError.badRequest('Legacy design documents cannot be edited here.');
+  }
+}
+
 export class ClientDocumentService {
   constructor(
     private readonly permissionResolver: PermissionResolver,
@@ -71,6 +86,11 @@ export class ClientDocumentService {
     },
   ) {
     await this.authorizeDocumentRead(actor, clientId, paging.projectId);
+    // Older contract uploads only lived on the contract. Mirror them before listing.
+    await this.ensureContractFileDocuments(actor, clientId, {
+      projectId: paging.projectId,
+      contractId: paging.contractId,
+    });
     // The client id is checked above. The query uses that same id.
     const filter: Record<string, unknown> = {
       organizationId: actor.organizationId,
@@ -91,8 +111,86 @@ export class ClientDocumentService {
     return page;
   }
 
+  private async ensureContractFileDocuments(
+    actor: TenantContext,
+    clientId: string,
+    links: { projectId?: string; contractId?: string },
+  ) {
+    const clientObjectId = toObjectId(clientId, 'clientId');
+    let contractId: Types.ObjectId | undefined;
+    let projectId: Types.ObjectId | undefined;
+    if (links.contractId) {
+      contractId = toObjectId(links.contractId, 'contractId');
+    } else if (links.projectId) {
+      const project = await ProjectModel.findOne({
+        _id: toObjectId(links.projectId, 'projectId'),
+        organizationId: actor.organizationId,
+        clientId: clientObjectId,
+        deletedAt: null,
+      })
+        .select('_id contractId')
+        .lean();
+      if (!project?.contractId) return;
+      projectId = project._id;
+      contractId = project.contractId as Types.ObjectId;
+    } else {
+      return;
+    }
+
+    const contract = await ContractModel.findOne({
+      _id: contractId,
+      organizationId: actor.organizationId,
+      clientId: clientObjectId,
+      deletedAt: null,
+    })
+      .select('_id organizationId clientId files createdByUserId')
+      .lean();
+    if (!contract) return;
+    if (!projectId) {
+      const project = await ProjectModel.findOne({
+        organizationId: actor.organizationId,
+        contractId: contract._id,
+        deletedAt: null,
+      })
+        .select('_id')
+        .lean();
+      projectId = project?._id;
+    }
+
+    for (const file of contract.files ?? []) {
+      const existing = await ClientDocumentModel.findOne({
+        organizationId: actor.organizationId,
+        contractId: contract._id,
+        fileId: file.fileId,
+        deletedAt: null,
+      })
+        .select('_id')
+        .lean();
+      if (existing) {
+        if (projectId) {
+          await ClientDocumentModel.updateOne(
+            { _id: existing._id, projectId: null },
+            { $set: { projectId } },
+          );
+        }
+        continue;
+      }
+      await ClientDocumentModel.create({
+        organizationId: actor.organizationId,
+        clientId: contract.clientId,
+        contractId: contract._id,
+        projectId,
+        category: 'contract',
+        name: String(file.name || 'Contract file').slice(0, 160),
+        fileId: file.fileId,
+        addedByUserId: contract.createdByUserId ?? actor.userId,
+      });
+    }
+  }
+
   async create(actor: TenantContext, clientId: string, raw: unknown) {
     const input = linkDocumentSchema.parse(raw);
+    assertCategoryAllowed(input.category);
     const client = await this.authorizeDocumentWrite(actor, clientId, input.projectId);
     const links = await this.resolveLinks(actor, client._id, input);
     const document = await ClientDocumentModel.create({
@@ -126,6 +224,7 @@ export class ClientDocumentService {
     rawOptions: unknown,
   ) {
     const options = uploadDocumentSchema.parse(rawOptions ?? {});
+    assertCategoryAllowed(options.category);
     const client = await this.authorizeDocumentWrite(actor, clientId, options.projectId);
     const links = await this.resolveLinks(actor, client._id, options);
     const stored = await this.fileService.store(
@@ -172,6 +271,10 @@ export class ClientDocumentService {
       deletedAt: null,
     });
     if (!existing) throw AppError.notFound('Document not found');
+    if (existing.category === 'contract') {
+      throw AppError.badRequest('Replace contract files from the contract form.');
+    }
+    assertCategoryAllowed(options.category, existing.category);
     const client = await this.authorizeDocumentWrite(
       actor,
       clientId,
@@ -236,6 +339,7 @@ export class ClientDocumentService {
       deletedAt: null,
     });
     if (!document) throw AppError.notFound('Document not found');
+    assertCategoryAllowed(input.category, document.category);
     const client = await this.authorizeDocumentWrite(
       actor,
       clientId,
@@ -248,7 +352,8 @@ export class ClientDocumentService {
       document.url = input.url;
     }
     document.note = input.note || undefined;
-    if (input.category) document.category = input.category;
+    // Contract segment stays locked; only the contract form creates that segment.
+    if (input.category && document.category !== 'contract') document.category = input.category;
     if (input.contractId !== undefined || input.projectId !== undefined) {
       const links = await this.resolveLinks(actor, client._id, {
         contractId: input.contractId ?? (document.contractId ? String(document.contractId) : ''),
@@ -288,7 +393,18 @@ export class ClientDocumentService {
 
     document.deletedAt = new Date();
     await document.save();
-    if (document.fileId) await this.fileService.discard(actor, String(document.fileId));
+    const storedFileId = document.fileId ? String(document.fileId) : undefined;
+    if (document.category === 'contract' && document.contractId && document.fileId) {
+      await ContractModel.updateOne(
+        {
+          _id: document.contractId,
+          organizationId: actor.organizationId,
+          deletedAt: null,
+        },
+        { $pull: { files: { fileId: document.fileId } } },
+      );
+    }
+    if (storedFileId) await this.fileService.discard(actor, storedFileId);
 
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -349,7 +465,6 @@ export class ClientDocumentService {
     this.permissionResolver.assertResourceAccess(actor, 'projects.view', {
       locationId: String(project.locationId),
       assignedUserIds: [
-        project.siteSupervisorUserId,
         project.projectManagerUserId,
         project.createdByUserId,
         ...(project.fieldStaffUserIds ?? []),

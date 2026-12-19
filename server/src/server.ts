@@ -4,6 +4,7 @@ import { connectDatabase, disconnectDatabase } from './infrastructure/database/m
 import { container } from './container.js';
 import { migrateWorkTypes } from './shared/migrateWorkTypes.js';
 import { migrateDesignRoles } from './shared/migrateDesignRoles.js';
+import { migrateDesignDocumentsToDrawings } from './shared/migrateDesignDocuments.js';
 
 async function connectUntilReady() {
   for (;;) {
@@ -25,6 +26,10 @@ async function bootstrap() {
   await connectUntilReady();
   await migrateWorkTypes();
   await migrateDesignRoles();
+  const designDocMigration = await migrateDesignDocumentsToDrawings();
+  if (designDocMigration.created > 0 || designDocMigration.archivedDocuments > 0) {
+    console.log('[migrate] design documents → design module', designDocMigration);
+  }
   await container.accessService.syncSystemGrants();
   // Upsert client + staff message templates for existing orgs (no full reseed).
   {
@@ -45,6 +50,7 @@ async function bootstrap() {
     console.log(`Cultivate CRM API listening on http://localhost:${env.PORT}`);
     container.paymentReminderWorker.start();
     container.projectRiskAlertWorker.start();
+    container.clientBirthdayWorker.start();
   });
 }
 

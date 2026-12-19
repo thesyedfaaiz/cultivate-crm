@@ -1,6 +1,6 @@
 import type { PartnerRole } from '../types/catalog'
 
-/** Same list as the server catalog. A subcontractor has one trade. */
+/** Same list as the server catalog. Subcontractors can have several trades. */
 export const PARTNER_TRADES = [
   { id: 'cabinetry', label: 'Cabinetry' },
   { id: 'carpentry', label: 'Carpentry' },
@@ -38,6 +38,11 @@ const labels = new Map(PARTNER_TRADES.map((trade) => [trade.id, trade.label]))
 export function partnerTradeLabel(id: string | undefined | null) {
   if (!id) return ''
   return labels.get(id as PartnerTradeId) ?? id
+}
+
+export function partnerTradesLabel(partner: { trades?: string[]; trade?: string | null }) {
+  const ids = partner.trades?.length ? partner.trades : partner.trade ? [partner.trade] : []
+  return ids.map((id) => partnerTradeLabel(id)).filter(Boolean).join(', ')
 }
 
 export function rolesForPartnerType(type: PartnerType): PartnerRole[] {

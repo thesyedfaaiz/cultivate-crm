@@ -39,6 +39,7 @@ import {
   crumb,
   pageCrumbs,
 } from '../../components/ui'
+import { PdfScrollViewer } from '../../components/files/PdfScrollViewer'
 import { StoredImage } from '../../components/files/StoredFile'
 import { getErrorMessage } from '../../lib/api'
 import { cn } from '../../lib/cn'
@@ -307,6 +308,8 @@ function DrawingFrame({
   zoom: number | 'fit'
 }) {
   const [src, setSrc] = useState('')
+  const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null)
+  const [resolvedType, setResolvedType] = useState(contentType)
   const [failed, setFailed] = useState(false)
   const [naturalWidth, setNaturalWidth] = useState(0)
 
@@ -314,12 +317,20 @@ function DrawingFrame({
     let objectUrl = ''
     let cancelled = false
     setSrc('')
+    setPdfData(null)
+    setResolvedType(contentType)
     setFailed(false)
     setNaturalWidth(0)
     void filesService
       .open(fileId)
-      .then((blob) => {
+      .then(async (blob) => {
         if (cancelled) return
+        const type = blob.type || contentType
+        setResolvedType(type)
+        if (type === 'application/pdf' || contentType === 'application/pdf') {
+          setPdfData(await blob.arrayBuffer())
+          return
+        }
         objectUrl = URL.createObjectURL(blob)
         setSrc(objectUrl)
       })
@@ -330,7 +341,7 @@ function DrawingFrame({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [fileId])
+  }, [fileId, contentType])
 
   const shell =
     'min-h-0 flex-1 overflow-auto rounded-xl border border-line bg-cream-100 dark:border-white/10 dark:bg-black/20'
@@ -341,44 +352,47 @@ function DrawingFrame({
       </div>
     )
   }
-  if (!src) return <div className={cn(shell, 'animate-pulse bg-cream-200 dark:bg-white/10')} />
-  if (contentType.startsWith('image/')) {
+  const isPdf =
+    resolvedType === 'application/pdf' ||
+    contentType === 'application/pdf' ||
+    name.toLowerCase().endsWith('.pdf')
+  if (isPdf) {
+    if (!pdfData) return <div className={cn(shell, 'animate-pulse bg-cream-200 dark:bg-white/10')} />
     return (
-      <div className={shell}>
-        <img
-          src={src}
-          alt={name}
-          onLoad={(event) => setNaturalWidth(event.currentTarget.naturalWidth)}
-          className={cn(
-            'mx-auto block',
-            zoom === 'fit' ? 'h-full max-h-full w-full object-contain' : 'max-w-none',
-          )}
-          style={
-            zoom === 'fit' || !naturalWidth
-              ? undefined
-              : { width: Math.round(naturalWidth * zoom) }
-          }
-        />
-      </div>
+      <PdfScrollViewer data={pdfData} zoom={zoom} name={name} className={cn(shell, 'px-2 py-2')} />
     )
   }
+  if (!src) return <div className={cn(shell, 'animate-pulse bg-cream-200 dark:bg-white/10')} />
   return (
     <div className={shell}>
-      <iframe
-        title={name}
+      <img
         src={src}
-        className="block border-0 bg-white"
+        alt={name}
+        onLoad={(event) => setNaturalWidth(event.currentTarget.naturalWidth)}
+        className={cn(
+          'mx-auto block',
+          zoom === 'fit' ? 'h-full max-h-full w-full object-contain' : 'max-w-none',
+        )}
         style={
-          zoom === 'fit'
-            ? { width: '100%', height: '100%' }
-            : { width: `${zoom * 100}%`, height: `${zoom * 100}%` }
+          zoom === 'fit' || !naturalWidth
+            ? undefined
+            : { width: Math.round(naturalWidth * zoom) }
         }
       />
     </div>
   )
 }
 
-export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
+export function DrawingsPage({
+  fixedProjectId,
+  fixedContractId,
+  onListChange,
+}: {
+  fixedProjectId?: string
+  fixedContractId?: string
+  onListChange?: () => void
+}) {
+  const embedded = Boolean(fixedProjectId || fixedContractId)
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canUpload = hasPermission('drawings.upload')
   const canApprove = hasPermission('drawings.approve')
@@ -442,6 +456,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
       setProjectId(fixedProjectId)
       return
     }
+    if (fixedContractId) return
     let cancelled = false
     void projectsService
       .list({ page: 1, pageSize: 100 })
@@ -454,7 +469,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
     return () => {
       cancelled = true
     }
-  }, [fixedProjectId])
+  }, [fixedProjectId, fixedContractId])
 
   useEffect(() => {
     let cancelled = false
@@ -463,7 +478,8 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
       .list({
         page,
         pageSize: DEFAULT_PAGE_SIZE,
-        projectId: projectId || undefined,
+        projectId: fixedContractId ? undefined : projectId || undefined,
+        contractId: fixedContractId || undefined,
         type: type || undefined,
         status: status || undefined,
       })
@@ -493,7 +509,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
     return () => {
       cancelled = true
     }
-  }, [page, projectId, type, status])
+  }, [page, projectId, type, status, fixedContractId])
 
   useEffect(() => {
     if (!selectedId) {
@@ -558,7 +574,8 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
       .list({
         page: 1,
         pageSize: DEFAULT_PAGE_SIZE,
-        projectId: projectId || undefined,
+        projectId: fixedContractId ? undefined : projectId || undefined,
+        contractId: fixedContractId || undefined,
         type: type || undefined,
         status: status || undefined,
       })
@@ -568,6 +585,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
         setPageCount(result.pageCount)
         setCounts(result.counts ?? {})
         setListError('')
+        onListChange?.()
       })
       .catch((error) => setListError(getErrorMessage(error)))
       .finally(() => setListLoading(false))
@@ -594,10 +612,12 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
     setFormError('')
     try {
       const next = await drawingsService.create(createForm.file, {
-        projectId: fixedProjectId || createForm.projectId,
+        ...(fixedContractId
+          ? { contractId: fixedContractId }
+          : { projectId: fixedProjectId || createForm.projectId }),
         type: createForm.type,
         name: createForm.name.trim(),
-        dueDate: createForm.dueDate || undefined,
+        dueDate: fixedContractId ? undefined : createForm.dueDate || undefined,
         note: createForm.note.trim() || undefined,
       })
       setCreateOpen(false)
@@ -749,7 +769,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
     setCreateOpen(true)
   }
 
-  const listFiltered = Boolean(type || status || (!fixedProjectId && projectId))
+  const listFiltered = Boolean(type || status || (!embedded && projectId))
   const awaitingList = listLoading && items.length === 0
   const detailReady = Boolean(detail && selectedId && detail._id === selectedId)
   // A selected drawing stays on the skeleton until its file arrives. The empty
@@ -767,11 +787,11 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
       <SectionCard
         density="compact"
         icon={<FileText />}
-        title="Drawings"
+        title="Design"
         className="h-80 xl:h-full"
         bodyClassName="gap-2 overflow-hidden pt-0"
         actions={
-          canUpload && fixedProjectId ? (
+          canUpload && embedded ? (
             <Button type="button" size="sm" icon={<Upload className="size-3.5" />} onClick={openCreate}>
               Upload
             </Button>
@@ -785,13 +805,13 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
             <EmptyState
               className="h-full min-h-0 flex-1 px-4 py-6"
               icon={<FileText className="size-5" />}
-              title={listFiltered ? 'No drawings match' : 'No drawings yet'}
+              title={listFiltered ? 'No design files match' : 'No design yet'}
             >
               {listFiltered
                 ? 'Try another project, type, or status.'
                 : canUpload
-                  ? 'Upload a drawing to start a review.'
-                  : 'Drawings for your projects will show up here.'}
+                  ? 'Upload a design file to start a review.'
+                  : 'Design for your projects will show up here.'}
             </EmptyState>
           ) : null}
           <div>
@@ -1143,29 +1163,29 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
     <Stack
       className={cn(
         'overflow-hidden',
-        fixedProjectId
+        embedded
           ? 'h-[calc(100dvh-18rem)] lg:h-[calc(100dvh-16rem)]'
           : 'h-[calc(100dvh-5.75rem)] lg:h-[calc(100dvh-3rem)]',
       )}
     >
-      {fixedProjectId ? null : (
+      {embedded ? null : (
         <PageHeader
           className="shrink-0"
-          breadcrumbs={pageCrumbs(crumb.crm, crumb.drawings)}
+          breadcrumbs={pageCrumbs(crumb.crm, crumb.design)}
           icon={<Eye className="size-5" />}
-          title="Drawings & Approval"
-          description="Upload drawing versions, review them, and keep every older version."
+          title="Design & approval"
+          description="Upload design versions, review them, and keep every older version."
           actions={
             canUpload ? (
               <Button type="button" icon={<Upload className="size-4" />} onClick={openCreate}>
-                Upload drawing
+                Upload design
               </Button>
             ) : null
           }
         />
       )}
       <div className="cultivate-filters drawings-filters shrink-0">
-        {fixedProjectId ? null : (
+        {embedded ? null : (
           <Select
             aria-label="Project"
             className="w-52"
@@ -1274,7 +1294,7 @@ export function DrawingsPage({ fixedProjectId }: { fixedProjectId?: string }) {
       >
         <form id="upload-drawing" className="space-y-3" onSubmit={(event) => void submitCreate(event)}>
           {formError ? <Alert variant="error">{formError}</Alert> : null}
-          {fixedProjectId ? null : (
+          {embedded ? null : (
             <Field label="Project" htmlFor="new-drawing-project">
               <Select
                 id="new-drawing-project"

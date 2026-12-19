@@ -114,7 +114,12 @@ export function PartnersPage() {
       id: 'specialty',
       header: 'Specialty',
       className: 'w-[18%]',
-      cell: (partner) => partner.specialty || partnerTradeLabel(partner.trade) || '—',
+      cell: (partner) =>
+        partner.specialty ||
+        (partner.trades?.length
+          ? partner.trades.map((id) => partnerTradeLabel(id)).join(', ')
+          : partnerTradeLabel(partner.trade)) ||
+        '—',
     },
     {
       id: 'services',

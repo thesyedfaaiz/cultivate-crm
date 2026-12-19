@@ -1,7 +1,7 @@
 import { api } from '../lib/api'
 import type { QuotePreview, QuoteRecord, QuoteSettings } from '../types/quote'
 import type { Page } from './pagination'
-import { get, patch, post, query } from './http'
+import { del, get, patch, post, query } from './http'
 import type {
   QuoteDecision,
   QuoteListParams,
@@ -39,6 +39,9 @@ export const quotesApi: QuotesService = {
   },
   send(quoteId: string) {
     return post<QuoteSendResult>(`/quotes/${quoteId}/send`)
+  },
+  delete(quoteId: string) {
+    return del<{ id: string; deleted: boolean }>(`/quotes/${quoteId}`)
   },
   async downloadPdf(quoteId: string) {
     const response = await api.get<Blob>(`/quotes/${quoteId}/pdf`, { responseType: 'blob' })

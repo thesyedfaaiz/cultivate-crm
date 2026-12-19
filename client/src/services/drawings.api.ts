@@ -5,6 +5,7 @@ import { get, patch, post, query } from './http'
 
 export interface DrawingListParams extends PageParams {
   projectId?: string
+  contractId?: string
   type?: string
   status?: string
   q?: string
@@ -26,10 +27,18 @@ export const drawingsApi = {
   },
   create(
     file: File,
-    fields: { projectId: string; type: DrawingType; name: string; dueDate?: string; note?: string },
+    fields: {
+      projectId?: string
+      contractId?: string
+      type: DrawingType
+      name: string
+      dueDate?: string
+      note?: string
+    },
   ) {
     return postFile<DrawingDetail>(`/drawings`, file, {
-      'x-project-id': encoded(fields.projectId),
+      ...(fields.projectId ? { 'x-project-id': encoded(fields.projectId) } : {}),
+      ...(fields.contractId ? { 'x-contract-id': encoded(fields.contractId) } : {}),
       'x-drawing-type': encoded(fields.type),
       'x-drawing-name': encoded(fields.name),
       ...(fields.dueDate ? { 'x-due-date': encoded(fields.dueDate) } : {}),

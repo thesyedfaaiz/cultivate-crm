@@ -12,6 +12,8 @@ export interface DataTableColumn<T> {
   cell: (row: T) => ReactNode
   className?: string
   headerClassName?: string
+  /** When the table uses `fit`, cells clip overflow by default — set for chips and pills. */
+  noClip?: boolean
 }
 
 /** First real name column. A "#" or blank header is not the row's identity. */
@@ -274,7 +276,7 @@ export function DataTable<T>({
                               cellPad,
                               'align-middle',
                               // Last column is usually actions; keep it visible inside the clipped shell.
-                              fit && index < columnCount - 1 && 'overflow-hidden',
+                              fit && index < columnCount - 1 && !column.noClip && 'overflow-hidden',
                               edgeClass(index),
                               leadIndex === index && 'cultivate-table-lead',
                               leadIndex === 0 && index === 0 && 'cultivate-table-pin',

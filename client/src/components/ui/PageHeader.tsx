@@ -17,7 +17,9 @@ export const crumb = {
   quotes: { label: 'Quotes', href: '/app/quotes' } satisfies BreadcrumbItem,
   contracts: { label: 'Contracts', href: '/app/contracts' } satisfies BreadcrumbItem,
   projects: { label: 'Projects', href: '/app/projects' } satisfies BreadcrumbItem,
-  drawings: { label: 'Drawings & Approval', href: '/app/drawings' } satisfies BreadcrumbItem,
+  design: { label: 'Design & approval', href: '/app/design' } satisfies BreadcrumbItem,
+  /** @deprecated use crumb.design */
+  drawings: { label: 'Design & approval', href: '/app/design' } satisfies BreadcrumbItem,
   services: { label: 'Services', href: '/app/services' } satisfies BreadcrumbItem,
   vendors: { label: 'Vendors', href: '/app/vendors' } satisfies BreadcrumbItem,
   partners: { label: 'Partners', href: '/app/partners' } satisfies BreadcrumbItem,

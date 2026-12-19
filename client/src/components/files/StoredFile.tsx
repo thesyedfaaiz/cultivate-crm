@@ -20,10 +20,13 @@ export function StoredMedia({
   fileId,
   alt,
   className,
+  preview = false,
 }: {
   fileId: string
   alt: string
   className?: string
+  /** Thumbnail tile — no video controls (use with a click-to-expand viewer). */
+  preview?: boolean
 }) {
   const [src, setSrc] = useState('')
   const [kind, setKind] = useState<'image' | 'video'>('image')
@@ -58,7 +61,8 @@ export function StoredMedia({
       <video
         src={src}
         className={className}
-        controls
+        controls={!preview}
+        muted={preview}
         playsInline
         preload="metadata"
         aria-label={alt}

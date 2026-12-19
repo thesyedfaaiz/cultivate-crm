@@ -20,10 +20,12 @@ const partnerSchema = new Schema(
     organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     name: { type: String, required: true, trim: true },
     roles: { type: [{ type: String, enum: PARTNER_ROLES }], required: true },
-    /** Set for subcontractors, including a partner who is also a designer. */
+    /** Primary trade (first of `trades`). Kept for payments and legacy rows. */
     trade: { type: String, enum: PARTNER_TRADE_IDS },
-    /** The client's own label. Trade stays the system grouping. */
-    specialty: { type: String, trim: true, maxlength: 120 },
+    trades: { type: [{ type: String, enum: PARTNER_TRADE_IDS }], default: [] },
+    /** Display label (joined specialties). Kept for list filters and legacy rows. */
+    specialty: { type: String, trim: true, maxlength: 400 },
+    specialties: { type: [{ type: String, trim: true, maxlength: 120 }], default: [] },
     contactName: { type: String, trim: true },
     phone: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },

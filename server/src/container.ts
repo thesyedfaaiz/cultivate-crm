@@ -14,6 +14,7 @@ import { ClientService } from './modules/clients/application/ClientService.js';
 import { ClientDocumentService } from './modules/clients/application/ClientDocumentService.js';
 import { PaymentService } from './modules/payments/application/PaymentService.js';
 import { VendorPaymentService } from './modules/payments/application/VendorPaymentService.js';
+import { FinanceService } from './modules/payments/application/FinanceService.js';
 import { CatalogService } from './modules/catalog/application/CatalogService.js';
 import { SuggestServiceRecipe } from './modules/catalog/application/SuggestServiceRecipe.js';
 import { OpenAiLanguageModel } from './modules/ai/infrastructure/OpenAiLanguageModel.js';
@@ -29,6 +30,7 @@ import { FileService } from './modules/files/application/FileService.js';
 import { CommunicationService } from './modules/communications/application/CommunicationService.js';
 import { createPaymentReminderWorker } from './modules/payments/application/PaymentReminderWorker.js';
 import { createProjectRiskAlertWorker } from './modules/projects/application/ProjectRiskAlertWorker.js';
+import { createClientBirthdayWorker } from './modules/clients/application/ClientBirthdayWorker.js';
 
 const emailNotifications =
   env.SMTP_USER && env.SMTP_PASS ? new SmtpNotificationAdapter() : new ConsoleNotificationAdapter();
@@ -65,6 +67,7 @@ const communicationService = new CommunicationService(
 );
 const paymentService = new PaymentService(permissionResolver, auditService, communicationService);
 const vendorPaymentService = new VendorPaymentService(permissionResolver, auditService);
+const financeService = new FinanceService(permissionResolver);
 const quoteService = new QuoteService(
   permissionResolver,
   auditService,
@@ -95,6 +98,7 @@ const drawingService = new DrawingService(
 );
 const paymentReminderWorker = createPaymentReminderWorker(communicationService);
 const projectRiskAlertWorker = createProjectRiskAlertWorker(communicationService);
+const clientBirthdayWorker = createClientBirthdayWorker(communicationService);
 
 accessService.setDecisionHandler(async (organizationId, resourceType, resourceId, decision, actorUserId) => {
   if (resourceType !== 'contract_change_order') return null;
@@ -118,6 +122,7 @@ export const container = {
   clientDocumentService,
   paymentService,
   vendorPaymentService,
+  financeService,
   catalogService,
   languageModel,
   suggestServiceRecipe,
@@ -131,6 +136,7 @@ export const container = {
   communicationService,
   paymentReminderWorker,
   projectRiskAlertWorker,
+  clientBirthdayWorker,
 };
 
 export type AppContainer = typeof container;

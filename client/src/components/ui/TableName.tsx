@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { Tooltip } from './Tooltip'
 
 function clean(text?: string | null) {
   return text?.replace(/\s+/g, ' ').trim() ?? ''
@@ -7,7 +8,8 @@ function clean(text?: string | null) {
 
 /**
  * One-line trimmed text. Width follows the parent (table cell / card).
- * On hover, overflow slides so the full value can be read.
+ * When the line is clipped, hover shows the full value in a portaled tooltip
+ * (avoids marquee inside overflow-hidden table shells).
  */
 export function TrimmedDescription({
   text,
@@ -18,54 +20,41 @@ export function TrimmedDescription({
 }) {
   const value = clean(text)
   const boxRef = useRef<HTMLDivElement>(null)
-  const probeRef = useRef<HTMLSpanElement>(null)
-  const [shift, setShift] = useState(0)
+  const [overflows, setOverflows] = useState(false)
+
+  useLayoutEffect(() => {
+    const el = boxRef.current
+    if (!el) return
+
+    function measure() {
+      if (!boxRef.current) return
+      const el = boxRef.current
+      setOverflows(el.scrollWidth > el.clientWidth + 1)
+    }
+
+    measure()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    observer?.observe(el)
+    return () => observer?.disconnect()
+  }, [value])
 
   if (!value) return null
 
-  function play() {
-    const box = boxRef.current
-    const probe = probeRef.current
-    if (!box || !probe) return
-    const extra = probe.scrollWidth - box.clientWidth
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    setShift(!reduce && extra > 4 ? extra : 0)
-  }
-
-  const seconds = Math.min(7, Math.max(1.6, shift / 48))
-
-  return (
+  const line = (
     <div
       ref={boxRef}
-      className={cn('relative mt-0.5 w-full min-w-0 overflow-hidden text-sm text-muted', className)}
-      onMouseEnter={play}
-      onMouseLeave={() => setShift(0)}
-      title={value}
+      className={cn('mt-0.5 w-full min-w-0 truncate text-sm text-muted', className)}
     >
-      <span
-        ref={probeRef}
-        className="pointer-events-none absolute top-0 left-0 w-max whitespace-nowrap opacity-0"
-        aria-hidden
-      >
-        {value}
-      </span>
-      <span
-        className={cn(
-          'whitespace-nowrap',
-          shift > 0 ? 'inline-block w-max cultivate-trim-scroll' : 'block truncate',
-        )}
-        style={
-          shift > 0
-            ? {
-                animationDuration: `${seconds}s`,
-                ['--trim-shift' as string]: `-${shift}px`,
-              }
-            : undefined
-        }
-      >
-        {value}
-      </span>
+      {value}
     </div>
+  )
+
+  if (!overflows) return line
+
+  return (
+    <Tooltip content={value} label={value} className="block w-full min-w-0">
+      {line}
+    </Tooltip>
   )
 }
 

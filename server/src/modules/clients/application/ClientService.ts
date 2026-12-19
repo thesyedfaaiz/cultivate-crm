@@ -16,6 +16,7 @@ import {
   CLIENT_TYPES,
   ClientModel,
 } from '../infrastructure/ClientModel.js';
+import { parseBirthdayInput, serializeBirthday } from '../domain/birthday.js';
 
 const addressSchema = addressInputSchema.optional();
 
@@ -32,6 +33,9 @@ export const createClientSchema = z.object({
   address: addressSchema,
   billingAddress: addressSchema,
   notes: z.string().max(4000).optional(),
+  birthday: z
+    .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal(''), z.null()])
+    .optional(),
   tags: z.array(z.string().max(40)).max(20).optional(),
 });
 
@@ -57,7 +61,9 @@ function chosenLocationIds(input: { locationId?: string; locationIds?: string[] 
   return [...new Set(raw.map((id) => id.trim()).filter(Boolean))];
 }
 
-function presentClient<T extends { locationId?: unknown; locationIds?: unknown[] | null }>(client: T) {
+function presentClient<
+  T extends { locationId?: unknown; locationIds?: unknown[] | null; birthday?: Date | null },
+>(client: T) {
   const locationIds =
     Array.isArray(client.locationIds) && client.locationIds.length
       ? client.locationIds
@@ -68,6 +74,7 @@ function presentClient<T extends { locationId?: unknown; locationIds?: unknown[]
     ...client,
     locationId: locationIds[0] ?? client.locationId,
     locationIds,
+    birthday: serializeBirthday(client.birthday ?? undefined),
   };
 }
 
@@ -223,6 +230,7 @@ export class ClientService {
       address: address ?? {},
       billingAddress,
       notes: input.notes || undefined,
+      birthday: input.birthday ? parseBirthdayInput(input.birthday) : undefined,
       tags: input.tags ?? [],
       createdByUserId: actor.userId,
     });
@@ -289,6 +297,13 @@ export class ClientService {
       );
     }
     if (input.notes !== undefined) existing.notes = input.notes || undefined;
+    if (input.birthday !== undefined) {
+      if (input.birthday) {
+        existing.birthday = parseBirthdayInput(input.birthday);
+      } else {
+        existing.set('birthday', undefined);
+      }
+    }
     if (input.tags !== undefined) existing.tags = input.tags;
 
     await existing.save();

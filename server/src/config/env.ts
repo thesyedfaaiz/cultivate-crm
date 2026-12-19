@@ -8,6 +8,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   MONGODB_URI: z.string().min(1),
   CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
+  /** Public base URL for API links in email (stage photo full-resolution). */
+  API_PUBLIC_URL: z.string().url().default('http://localhost:5000'),
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_REFRESH_SECRET: z.string().min(32),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),

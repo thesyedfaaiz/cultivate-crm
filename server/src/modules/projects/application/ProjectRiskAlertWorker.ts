@@ -95,7 +95,7 @@ export class ProjectRiskAlertWorker {
         status: { $ne: 'done' },
       })
         .select(
-          'title clientId contractId projectManagerUserId siteSupervisorUserId budget services',
+          'title clientId contractId projectManagerUserId budget services',
         )
         .lean()) as Array<{
         _id: { toString(): string };
@@ -103,7 +103,6 @@ export class ProjectRiskAlertWorker {
         clientId: { toString(): string };
         contractId: { toString(): string };
         projectManagerUserId?: { toString(): string } | null;
-        siteSupervisorUserId?: { toString(): string } | null;
         budget?: number;
         services?: Array<{
           stages?: Array<{
@@ -128,9 +127,6 @@ export class ProjectRiskAlertWorker {
           clientName,
           projectManagerUserId: project.projectManagerUserId
             ? String(project.projectManagerUserId)
-            : null,
-          siteSupervisorUserId: project.siteSupervisorUserId
-            ? String(project.siteSupervisorUserId)
             : null,
         };
 

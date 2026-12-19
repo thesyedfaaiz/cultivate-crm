@@ -12,6 +12,7 @@ import {
   Columns3,
   Eye,
   List,
+  ListOrdered,
   DollarSign,
   Droplets,
   FileSignature,
@@ -82,7 +83,7 @@ import { ProjectPaymentsTab, type PaymentQuery, type PaymentSide } from './Proje
 import { ProjectSummary } from './ProjectSummary'
 import { ProjectStageBoard } from './ProjectStageBoard'
 import { DrawingsPage } from '../drawings/DrawingsPage'
-import { StoredImage } from '../../components/files/StoredFile'
+import { StoredImage, StoredMedia } from '../../components/files/StoredFile'
 import { useAuthStore } from '../../store/authStore'
 import type { MemberRecord } from '../../types/auth'
 import {
@@ -254,6 +255,11 @@ export function ProjectDetailPage() {
   const [project, setProject] = useState<ProjectRecord | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [photoUploading, setPhotoUploading] = useState(false)
+  const [expandedStageMedia, setExpandedStageMedia] = useState<{
+    fileId: string
+    name: string
+  } | null>(null)
   const [error, setError] = useState('')
   const [modalError, setModalError] = useState('')
   const [actualCostDrafts, setActualCostDrafts] = useState<Record<string, string>>({})
@@ -264,13 +270,13 @@ export function ProjectDetailPage() {
   const [notes, setNotes] = useState('')
   const [startDate, setStartDate] = useState('')
   const [targetCompletionDate, setTargetCompletionDate] = useState('')
-  const [supervisorId, setSupervisorId] = useState('')
+  const [managerId, setManagerId] = useState('')
   const [designerIds, setDesignerIds] = useState<string[]>([])
   const [people, setPeople] = useState<MemberRecord[]>([])
   const [peopleReady, setPeopleReady] = useState(false)
   const projectForm = useMemo(
-    () => ({ title, status, notes, startDate, targetCompletionDate, supervisorId, designerIds }),
-    [title, status, notes, startDate, targetCompletionDate, supervisorId, designerIds],
+    () => ({ title, status, notes, startDate, targetCompletionDate, managerId, designerIds }),
+    [title, status, notes, startDate, targetCompletionDate, managerId, designerIds],
   )
   const { dirty: projectDirty, syncBaseline: syncProjectBaseline } = useFormDirty(projectForm)
 
@@ -291,6 +297,8 @@ export function ProjectDetailPage() {
     dueDate: '',
     notes: '',
     assignedUserIds: [] as string[],
+    /** `end` = omit afterStageId; `start` or stage id otherwise */
+    insertAfter: 'end' as 'start' | 'end' | string,
   })
   const [deleteStageTarget, setDeleteStageTarget] = useState<{
     serviceId: string
@@ -321,7 +329,10 @@ export function ProjectDetailPage() {
   const [completeUploading, setCompleteUploading] = useState(false)
   const [punchOpen, setPunchOpen] = useState(false)
   const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
-  const [tab, setTab] = useState(() => searchParams.get('tab') || 'overview')
+  const [tab, setTab] = useState(() => {
+    const raw = searchParams.get('tab') || 'overview'
+    return raw === 'drawings' ? 'design' : raw
+  })
   const [openServiceIds, setOpenServiceIds] = useState<string[] | null>(null)
   const [stageView, setStageView] = useState<'list' | 'kanban'>('list')
   const [paymentSide, setPaymentSide] = useState<PaymentSide>(() =>
@@ -361,7 +372,7 @@ export function ProjectDetailPage() {
       const nextNotes = next.notes ?? ''
       const nextStart = next.startDate ? next.startDate.slice(0, 10) : ''
       const nextTarget = next.targetCompletionDate ? next.targetCompletionDate.slice(0, 10) : ''
-      const nextSupervisor = userIdOf(next.siteSupervisorUserId)
+      const nextManager = userIdOf(next.projectManagerUserId)
       const nextDesigners = (next.designerUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean)
       setProject(next)
       setDesignerIds(nextDesigners)
@@ -370,14 +381,14 @@ export function ProjectDetailPage() {
       setNotes(nextNotes)
       setStartDate(nextStart)
       setTargetCompletionDate(nextTarget)
-      setSupervisorId(nextSupervisor)
+      setManagerId(nextManager)
       syncProjectBaseline({
         title: next.title,
         status: nextStatus,
         notes: nextNotes,
         startDate: nextStart,
         targetCompletionDate: nextTarget,
-        supervisorId: nextSupervisor,
+        managerId: nextManager,
         designerIds: nextDesigners,
       })
       setError('')
@@ -395,7 +406,8 @@ export function ProjectDetailPage() {
   }, [projectId])
 
   useEffect(() => {
-    setTab(searchParams.get('tab') || 'overview')
+    const raw = searchParams.get('tab') || 'overview'
+    setTab(raw === 'drawings' ? 'design' : raw)
   }, [searchParams])
 
   function onTabChange(next: string) {
@@ -432,10 +444,25 @@ export function ProjectDetailPage() {
     }
   }, [canPickPeople])
 
+  const projectManagerOptions = useMemo(
+    () =>
+      people.filter((member) =>
+        member.roleIds.some((role) => role.systemKey === 'project_manager'),
+      ),
+    [people],
+  )
+
   const sortedServices = useMemo(() => {
     if (!project) return []
     return [...project.services].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
   }, [project])
+
+  const addStageExistingStages = useMemo(() => {
+    if (!project || !addStageForServiceId) return []
+    const service = project.services.find((item) => item._id === addStageForServiceId)
+    if (!service) return []
+    return [...service.stages].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+  }, [project, addStageForServiceId])
 
   function serviceIsOpen(serviceId: string) {
     if (openServiceIds) return openServiceIds.includes(serviceId)
@@ -501,13 +528,15 @@ export function ProjectDetailPage() {
         notes,
         startDate: startDate || null,
         targetCompletionDate: targetCompletionDate || null,
-          ...(canAssign && supervisorId !== userIdOf(project.siteSupervisorUserId)
-            ? { siteSupervisorUserId: supervisorId }
+          ...(canAssign &&
+          managerId &&
+          managerId !== userIdOf(project.projectManagerUserId)
+            ? { projectManagerUserId: managerId }
             : {}),
         ...(canAssign ? { designerUserIds: designerIds } : {}),
       })
       setDesignerIds((saved.designerUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean))
-      const nextSupervisor = userIdOf(saved.siteSupervisorUserId)
+      const nextManager = userIdOf(saved.projectManagerUserId)
       setProject(saved)
       setTitle(saved.title)
       setStatus(saved.status === 'done' ? 'done' : saved.status)
@@ -516,7 +545,7 @@ export function ProjectDetailPage() {
       setTargetCompletionDate(
         saved.targetCompletionDate ? saved.targetCompletionDate.slice(0, 10) : '',
       )
-      setSupervisorId(nextSupervisor)
+      setManagerId(nextManager)
       syncProjectBaseline({
         title: saved.title,
         status: saved.status === 'done' ? 'done' : saved.status,
@@ -525,7 +554,7 @@ export function ProjectDetailPage() {
         targetCompletionDate: saved.targetCompletionDate
           ? saved.targetCompletionDate.slice(0, 10)
           : '',
-        supervisorId: nextSupervisor,
+        managerId: nextManager,
         designerIds: (saved.designerUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean),
       })
     } catch (err) {
@@ -564,6 +593,7 @@ export function ProjectDetailPage() {
       dueDate: '',
       notes: '',
       assignedUserIds: [],
+      insertAfter: 'end',
     })
     setModalError('')
   }
@@ -621,12 +651,19 @@ export function ProjectDetailPage() {
     setModalError('')
     setSaving(true)
     try {
+      const afterStageId =
+        addStageForm.insertAfter === 'end'
+          ? undefined
+          : addStageForm.insertAfter === 'start'
+            ? 'start'
+            : addStageForm.insertAfter
       const next = await projectsService.addStage(projectId, addStageForServiceId, {
         name,
         weight,
         status: addStageForm.status,
         dueDate: addStageForm.dueDate || null,
         notes: addStageForm.notes,
+        ...(afterStageId !== undefined ? { afterStageId } : {}),
         ...(canPickPeople ? { assignedUserIds: addStageForm.assignedUserIds } : {}),
       })
       setProject(next)
@@ -718,29 +755,44 @@ export function ProjectDetailPage() {
     }
   }
 
+  async function uploadStagePhotoFiles(
+    serviceId: string,
+    stageId: string,
+    files: File[],
+  ): Promise<ProjectRecord> {
+    let next = project!
+    for (const file of files) {
+      next = await projectsService.addStagePhoto(projectId, serviceId, stageId, file)
+    }
+    return next
+  }
+
   async function onCompleteModalUpload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
+    const files = event.target.files ? [...event.target.files] : []
     event.target.value = ''
-    if (!file || !completeTarget) return
+    if (files.length === 0 || !completeTarget) return
     setCompleteUploading(true)
     setModalError('')
+    const existingFileIds = new Set(
+      (completeTarget.stage.photos ?? []).map((photo) => photo.fileId),
+    )
     try {
-      const next = await projectsService.addStagePhoto(
-        projectId,
+      const next = await uploadStagePhotoFiles(
         completeTarget.serviceId,
         completeTarget.stage._id,
-        file,
+        files,
       )
       setProject(next)
       const service = next.services.find((item) => item._id === completeTarget.serviceId)
       const stage = service?.stages.find((item) => item._id === completeTarget.stage._id)
       if (stage) {
         setCompleteTarget({ serviceId: completeTarget.serviceId, stage })
-        const newest = [...(stage.photos ?? [])].at(-1)
-        if (newest) {
-          setCompleteSelectedIds((current) =>
-            current.includes(newest.fileId) ? current : [...current, newest.fileId],
-          )
+        const addedIds = (stage.photos ?? [])
+          .filter((photo) => !existingFileIds.has(photo.fileId))
+          .filter((photo) => !/\.(mp4|webm|mov)$/i.test(photo.name))
+          .map((photo) => photo.fileId)
+        if (addedIds.length > 0) {
+          setCompleteSelectedIds((current) => [...new Set([...current, ...addedIds])])
         }
       }
     } catch (err) {
@@ -751,20 +803,21 @@ export function ProjectDetailPage() {
   }
 
   async function onPhotoPicked(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
+    const files = event.target.files ? [...event.target.files] : []
     const target = photoTarget.current
     event.target.value = ''
-    if (!file || !target) return
-    setSaving(true)
+    if (files.length === 0 || !target) return
+    setPhotoUploading(true)
     setError('')
+    setModalError('')
     try {
-      setProject(await projectsService.addStagePhoto(projectId, target.serviceId, target.stageId, file))
+      setProject(await uploadStagePhotoFiles(target.serviceId, target.stageId, files))
     } catch (err) {
       const message = getErrorMessage(err)
       if (stageTarget) setModalError(message)
       else setError(message)
     } finally {
-      setSaving(false)
+      setPhotoUploading(false)
     }
   }
 
@@ -1209,6 +1262,7 @@ export function ProjectDetailPage() {
       <input
         ref={photoInput}
         type="file"
+        multiple
         accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
         className="hidden"
         onChange={(event) => void onPhotoPicked(event)}
@@ -1302,7 +1356,7 @@ export function ProjectDetailPage() {
             ? []
             : [{ id: 'punch', label: 'Punch list', count: project.punchList?.length ?? 0, icon: <ClipboardList className="size-4" /> }]),
           ...(canDrawings
-            ? [{ id: 'drawings', label: 'Drawings', icon: <Eye className="size-4" /> }]
+            ? [{ id: 'design', label: 'Design', icon: <Eye className="size-4" /> }]
             : []),
           { id: 'documents', label: 'Documents', count: projectDocuments.total, icon: <ScrollText className="size-4" /> },
         ]}
@@ -1369,7 +1423,7 @@ export function ProjectDetailPage() {
               </div>
             </dl>
           )}
-          <p className="text-sm text-muted">Contract and design files are on the Documents tab.</p>
+          <p className="text-sm text-muted">Contract paperwork is under Documents; design uses the Design tab.</p>
         </SectionCard>
       ) : null}
 
@@ -1490,16 +1544,25 @@ export function ProjectDetailPage() {
                 />
               </Field>
               {canAssign && canPickPeople ? (
-              <Field label="Site supervisor" htmlFor="project-supervisor">
+              <Field
+                label="Project manager"
+                htmlFor="project-manager"
+                hint={
+                  peopleReady &&
+                  projectManagerOptions.length === 0
+                    ? 'Invite a teammate with the Project Manager role.'
+                    : undefined
+                }
+              >
                 <Select
                   leadingIcon={<Users className="size-4" />}
-                  id="project-supervisor"
-                  value={supervisorId}
-                  disabled={!canManage || project.status === 'done'}
-                  onChange={(event) => setSupervisorId(event.target.value)}
+                  id="project-manager"
+                  value={managerId}
+                  disabled={!canManage || project.status === 'done' || projectManagerOptions.length === 0}
+                  onChange={(event) => setManagerId(event.target.value)}
                 >
-                  <option value="">Unassigned</option>
-                  {people.map((member) => (
+                  <option value="">Select project manager</option>
+                  {projectManagerOptions.map((member) => (
                     <option key={member.userId._id} value={member.userId._id}>
                       {memberLabel(member)}
                     </option>
@@ -1597,7 +1660,6 @@ export function ProjectDetailPage() {
             canSeeContracts={canSeeContracts}
             clientName={projectClientName(project)}
             contract={typeof project.contractId === 'object' ? project.contractId : null}
-            supervisor={projectUserName(project.siteSupervisorUserId)}
             manager={projectUserName(project.projectManagerUserId)}
             designers={peopleLabel(project.designerUserIds)}
             progress={progress}
@@ -1624,7 +1686,7 @@ export function ProjectDetailPage() {
       </div>
       ) : null}
 
-      {tab === 'drawings' && canDrawings ? <DrawingsPage fixedProjectId={projectId} /> : null}
+      {tab === 'design' && canDrawings ? <DrawingsPage fixedProjectId={projectId} /> : null}
 
       {tab === 'stages' ? (
       <Stack className="gap-3">
@@ -1974,11 +2036,11 @@ export function ProjectDetailPage() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={saving}
+                    disabled={saving || photoUploading}
                     icon={<Video className="size-4" />}
                     onClick={() => stageTarget && pickPhoto(stageTarget.serviceId, selectedStage._id)}
                   >
-                    Add photo or video
+                    {photoUploading ? 'Uploading…' : 'Add photo or video'}
                   </Button>
                 ) : null}
               </div>
@@ -1988,16 +2050,33 @@ export function ProjectDetailPage() {
                 <div className="grid grid-cols-3 gap-2">
                   {(selectedStage.photos ?? []).map((photo) => (
                     <div key={photo._id} className="relative">
-                      <StoredImage
-                        fileId={photo.fileId}
-                        alt={photo.name}
-                        className="aspect-square w-full rounded-xl object-cover"
-                      />
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        className="block w-full cursor-pointer overflow-hidden rounded-xl ring-offset-2 transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500"
+                        aria-label={`View ${photo.name}`}
+                        onClick={() =>
+                          setExpandedStageMedia({ fileId: photo.fileId, name: photo.name })
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            setExpandedStageMedia({ fileId: photo.fileId, name: photo.name })
+                          }
+                        }}
+                      >
+                        <StoredMedia
+                          fileId={photo.fileId}
+                          alt={photo.name}
+                          preview
+                          className="aspect-square w-full object-cover"
+                        />
+                      </div>
                       {canPhotos && project.status !== 'done' ? (
                         <button
                           type="button"
                           aria-label={`Remove ${photo.name}`}
-                          className="absolute top-1 right-1 rounded-full bg-ink/80 p-1 text-white"
+                          className="absolute top-1 right-1 z-10 rounded-full bg-ink/80 p-1 text-white"
                           onClick={() =>
                             stageTarget &&
                             setMediaTarget({
@@ -2140,7 +2219,7 @@ export function ProjectDetailPage() {
         width="lg"
         icon={<Plus className="size-5" />}
         title="Add stage"
-        description="Same fields as edit. Other stage weights rebalance to keep the total at 100. Photos can be added right after save."
+        description="Same fields as edit. Choose where the stage sits in the sequence; other stage weights rebalance to 100. Photos can be added right after save."
         footer={
           <>
             <Button
@@ -2223,6 +2302,30 @@ export function ProjectDetailPage() {
               />
             </Field>
           </div>
+          {addStageExistingStages.length > 0 ? (
+            <Field
+              label="Insert after"
+              htmlFor="add-stage-insert-after"
+              hint="Later stages move down one slot. Default is the end of the list."
+            >
+              <Select
+                leadingIcon={<ListOrdered className="size-4" />}
+                id="add-stage-insert-after"
+                value={addStageForm.insertAfter}
+                onChange={(event) =>
+                  setAddStageForm((current) => ({ ...current, insertAfter: event.target.value }))
+                }
+              >
+                <option value="start">At the beginning</option>
+                {addStageExistingStages.map((stage, index) => (
+                  <option key={stage._id} value={stage._id}>
+                    After {index + 1}. {stage.name}
+                  </option>
+                ))}
+                <option value="end">At the end</option>
+              </Select>
+            </Field>
+          ) : null}
           <Field label="Notes" htmlFor="add-stage-notes">
             <Textarea
               leadingIcon={<FileText className="size-4" />}
@@ -2349,6 +2452,7 @@ export function ProjectDetailPage() {
               <input
                 ref={completeFileInput}
                 type="file"
+                multiple
                 accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime"
                 className="hidden"
                 onChange={(event) => void onCompleteModalUpload(event)}
@@ -2398,6 +2502,24 @@ export function ProjectDetailPage() {
               </ul>
             )}
           </Stack>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={Boolean(expandedStageMedia)}
+        onClose={() => setExpandedStageMedia(null)}
+        title={expandedStageMedia?.name ?? 'Media'}
+        size="xl"
+        icon={<Eye className="size-5" />}
+      >
+        {expandedStageMedia ? (
+          <div className="flex min-h-[200px] items-center justify-center">
+            <StoredMedia
+              fileId={expandedStageMedia.fileId}
+              alt={expandedStageMedia.name}
+              className="max-h-[min(70vh,720px)] max-w-full rounded-lg object-contain"
+            />
+          </div>
         ) : null}
       </Modal>
 

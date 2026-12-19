@@ -1,5 +1,5 @@
 import { Suspense, useRef } from 'react'
-import { FileText, Hash, Mail, MapPin, Phone, Tag, User, Users } from 'lucide-react'
+import { Cake, FileText, Hash, Mail, MapPin, Phone, Tag, User, Users } from 'lucide-react'
 import {
   Field,
   Input,
@@ -158,6 +158,21 @@ export function ClientFormFields({
           />
         </Field>
       </Row>
+
+      <Field
+        label="Birthday"
+        htmlFor="client-birthday"
+        hint="An SMS can be sent on this day when Messages → Client birthday is on and a phone number is saved."
+        error={err('birthday')}
+      >
+        <Input
+          leadingIcon={<Cake className="size-4" />}
+          id="client-birthday"
+          type="date"
+          value={form.birthday}
+          onChange={(event) => update('birthday', event.target.value)}
+        />
+      </Field>
 
       <Row className="sm:grid-cols-3">
         <Field label="Email" htmlFor="client-email" error={err('email')}>

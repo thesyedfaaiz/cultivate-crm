@@ -52,5 +52,6 @@ export interface QuotesService {
   update(quoteId: string, payload: QuotePayload): Promise<QuoteRecord>
   decide(quoteId: string, payload: QuoteDecision): Promise<QuoteRecord>
   send(quoteId: string): Promise<QuoteSendResult>
+  delete(quoteId: string): Promise<{ id: string; deleted: boolean }>
   downloadPdf(quoteId: string): Promise<Blob>
 }

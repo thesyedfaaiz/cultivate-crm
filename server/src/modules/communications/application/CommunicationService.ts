@@ -75,6 +75,16 @@ const DEFAULT_TEMPLATES: Array<{
     body: 'Hi {clientName}, a payment of {amount} for {project} is {status}. The due date is {date}.',
   },
   {
+    key: 'client-birthday',
+    name: 'Client birthday',
+    when: 'A client birthday is today (organization timezone)',
+    audience: 'client',
+    sms: true,
+    email: false,
+    enabled: true,
+    body: 'Happy birthday, {clientName}! Wishing you a wonderful day from everyone at {project}.',
+  },
+  {
     key: 'staff-approval-required',
     name: 'Approval required',
     when: 'A quote or change order needs approval',
@@ -191,7 +201,6 @@ export type StaffNotifyContext = {
   /** approval | project | users — how to resolve recipients */
   recipientMode: 'approval' | 'project' | 'users';
   projectManagerUserId?: string | null;
-  siteSupervisorUserId?: string | null;
   userIds?: string[];
   /** Outdoor stays Cultivate. Inspection and construction use MSG Build. */
   brandId?: DocumentBrandId;
@@ -645,10 +654,9 @@ export class CommunicationService {
       return this.usersWithPermission(context.organizationId, 'approvals.decide', true);
     }
 
-    const assignedIds = [
-      context.projectManagerUserId,
-      context.siteSupervisorUserId,
-    ].filter((id): id is string => Boolean(id && Types.ObjectId.isValid(id)));
+    const assignedIds = [context.projectManagerUserId].filter((id): id is string =>
+      Boolean(id && Types.ObjectId.isValid(id)),
+    );
 
     if (assignedIds.length > 0) {
       const users = await UserModel.find({

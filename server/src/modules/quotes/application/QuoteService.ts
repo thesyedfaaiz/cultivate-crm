@@ -18,6 +18,7 @@ import {
 } from '../domain/quoteMath.js';
 import { QUOTE_STATUSES, QuoteModel } from '../infrastructure/QuoteModel.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
+import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { assertDesignServicePresent } from '../domain/designWork.js';
 import type { NotificationPort } from '../../../infrastructure/notifications/NotificationPort.js';
 import { AccessService } from '../../access/application/AccessService.js';
@@ -955,8 +956,46 @@ export class QuoteService {
     this.permissionResolver.assertResourceAccess(actor, 'quotes.update', {
       locationId: String(quote.locationId),
     });
+    if (quote.status === 'accepted') {
+      throw AppError.badRequest(
+        'Accepted quotes cannot be removed. They are part of the sales record.',
+      );
+    }
+    const contract = await ContractModel.findOne({
+      organizationId: actor.organizationId,
+      quoteId: quote._id,
+      deletedAt: null,
+    })
+      .select('contractNumber')
+      .lean();
+    if (contract) {
+      throw AppError.badRequest(
+        `This quote has contract ${contract.contractNumber}. Handle the contract before removing the quote.`,
+      );
+    }
+    const project = await ProjectModel.findOne({
+      organizationId: actor.organizationId,
+      quoteId: quote._id,
+      deletedAt: null,
+    })
+      .select('projectNumber')
+      .lean();
+    if (project) {
+      throw AppError.badRequest(
+        `This quote is on project ${project.projectNumber} and cannot be removed.`,
+      );
+    }
     quote.deletedAt = new Date();
     await quote.save();
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'quotes.delete',
+      resourceType: 'quote',
+      resourceId: String(quote._id),
+      summary: `Removed quote ${quote.quoteNumber}`,
+      metadata: { quoteNumber: quote.quoteNumber, status: quote.status },
+    });
     return { id: String(quote._id), deleted: true };
   }
 

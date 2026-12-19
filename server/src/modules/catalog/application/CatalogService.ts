@@ -64,10 +64,12 @@ const partnerSchema = z.object({
   type: z.enum(['subcontractor', 'designer', 'both']).optional(),
   roles: z.array(z.enum(['subcontractor', 'designer'])).min(1).optional(),
   trade: z.enum(PARTNER_TRADE_IDS).optional(),
+  trades: z.array(z.enum(PARTNER_TRADE_IDS)).min(1).max(24).optional(),
   contactName: z.string().max(120).optional(),
   phone: z.string().max(40).optional(),
   email: z.string().email().optional().or(z.literal('')),
-  specialty: z.string().trim().min(1).max(120),
+  specialty: z.string().trim().min(1).max(120).optional(),
+  specialties: z.array(z.string().trim().min(1).max(120)).min(1).max(24).optional(),
   locationIds: z.array(z.string().min(1)).min(1),
   status: catalogStatusSchema.optional(),
   notes: z.string().max(2000).optional(),
@@ -416,14 +418,43 @@ export class CatalogService {
     });
   }
 
+  private partnerTaxonomy(input: z.infer<typeof partnerSchema>) {
+    const trades = [
+      ...new Set(
+        (input.trades?.length ? input.trades : input.trade ? [input.trade] : []).filter(Boolean),
+      ),
+    ];
+    const specialties = [
+      ...new Set(
+        (input.specialties?.length
+          ? input.specialties.map((row) => row.trim()).filter(Boolean)
+          : input.specialty?.trim()
+            ? [input.specialty.trim()]
+            : []
+        ).filter(Boolean),
+      ),
+    ];
+    return { trades, specialties };
+  }
+
   private partnerIdentity(input: z.infer<typeof partnerSchema>) {
     const roles = partnerRoles(input);
     if (!roles.length) throw AppError.badRequest('Choose a partner type');
     const isSubcontractor = roles.includes('subcontractor');
-    if (isSubcontractor && !input.trade) {
-      throw AppError.badRequest('Choose a trade for this subcontractor');
+    const { trades, specialties } = this.partnerTaxonomy(input);
+    if (isSubcontractor && trades.length === 0) {
+      throw AppError.badRequest('Choose at least one trade for this subcontractor');
     }
-    return { roles: [...roles], trade: isSubcontractor ? input.trade : undefined };
+    if (specialties.length === 0) {
+      throw AppError.badRequest('Choose at least one specialty');
+    }
+    return {
+      roles: [...roles],
+      trades: isSubcontractor ? trades : [],
+      specialties,
+      trade: isSubcontractor ? trades[0] : undefined,
+      specialty: specialties.join(' · '),
+    };
   }
 
   private presentPartner(partner: {
@@ -431,10 +462,12 @@ export class CatalogService {
     name: string;
     roles?: string[] | null;
     trade?: string | null;
+    trades?: string[] | null;
     contactName?: string | null;
     phone?: string | null;
     email?: string | null;
     specialty?: string | null;
+    specialties?: string[] | null;
     locationIds?: Array<Types.ObjectId | { _id?: Types.ObjectId; name?: string } | null> | null;
     status?: 'active' | 'prospect' | 'inactive' | null;
     notes?: string | null;
@@ -455,12 +488,26 @@ export class CatalogService {
       if (!id) return [];
       return [{ _id: id, name: item.name ?? '' }];
     });
+    const isSubcontractor = (partner.roles ?? []).includes('subcontractor');
+    const trades =
+      (partner.trades?.length ? partner.trades : partner.trade ? [partner.trade] : []).filter(
+        Boolean,
+      ) as string[];
+    const specialties = (
+      partner.specialties?.length
+        ? partner.specialties
+        : partner.specialty
+          ? [partner.specialty]
+          : []
+    ).filter(Boolean) as string[];
     return {
       _id: String(partner._id),
       name: partner.name,
       roles: partner.roles ?? [],
-      trade: (partner.roles ?? []).includes('subcontractor') ? partner.trade ?? undefined : undefined,
-      specialty: partner.specialty || undefined,
+      trades: isSubcontractor ? trades : [],
+      trade: isSubcontractor ? trades[0] ?? partner.trade ?? undefined : undefined,
+      specialties,
+      specialty: specialties.length ? specialties.join(' · ') : partner.specialty || undefined,
       contactName: partner.contactName,
       phone: partner.phone,
       email: partner.email,
@@ -854,7 +901,9 @@ export class CatalogService {
     if (query.serviceId) filter['services.serviceId'] = toObjectId(query.serviceId, 'serviceId');
     if (query.locationId) filter.locationIds = toObjectId(query.locationId, 'locationId');
     const specialty = query.specialty?.trim();
-    if (specialty) filter.specialty = specialty;
+    if (specialty) {
+      filter.$or = [{ specialty }, { specialties: specialty }];
+    }
     if (query.status === 'active' || query.status === 'prospect' || query.status === 'inactive') {
       filter.status = query.status;
     }
@@ -911,7 +960,9 @@ export class CatalogService {
       name: input.name.trim(),
       roles: identity.roles,
       trade: identity.trade,
-      specialty: input.specialty,
+      trades: identity.trades,
+      specialty: identity.specialty,
+      specialties: identity.specialties,
       contactName: input.contactName,
       phone: storedPhone(input.phone),
       email: input.email || undefined,
@@ -946,10 +997,12 @@ export class CatalogService {
     partner.name = input.name.trim();
     partner.roles = identity.roles;
     partner.set('trade', identity.trade);
+    partner.trades = identity.trades;
     partner.contactName = input.contactName;
     partner.phone = storedPhone(input.phone);
     partner.email = input.email || undefined;
-    partner.specialty = input.specialty;
+    partner.specialty = identity.specialty;
+    partner.specialties = identity.specialties;
     partner.locationIds = await this.assertVendorLocations(actor.organizationId, input.locationIds);
     const flags = recordStatus(input.status, input.isActive);
     partner.status = flags.status;

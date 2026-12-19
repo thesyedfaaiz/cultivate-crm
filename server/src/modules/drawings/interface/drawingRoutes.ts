@@ -35,6 +35,7 @@ export function createDrawingRoutes(container: AppContainer) {
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const drawings = await container.drawingService.list(req.tenant!, {
         projectId: typeof req.query.projectId === 'string' ? req.query.projectId : undefined,
+        contractId: typeof req.query.contractId === 'string' ? req.query.contractId : undefined,
         type: typeof req.query.type === 'string' ? req.query.type : undefined,
         status: typeof req.query.status === 'string' ? req.query.status : undefined,
         q: typeof req.query.q === 'string' ? req.query.q : undefined,
@@ -50,7 +51,10 @@ export function createDrawingRoutes(container: AppContainer) {
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const drawing = await container.drawingService.create(
         req.tenant!,
-        headerValue(req, 'x-project-id'),
+        {
+          projectId: headerValue(req, 'x-project-id') || undefined,
+          contractId: headerValue(req, 'x-contract-id') || undefined,
+        },
         {
           type: headerValue(req, 'x-drawing-type'),
           name: headerValue(req, 'x-drawing-name'),

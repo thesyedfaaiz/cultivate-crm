@@ -143,7 +143,7 @@ export function SegmentedControl({
             className={cn(
               'inline-flex items-center justify-center rounded-full font-semibold transition',
               compact
-                ? 'px-2.5 py-1 text-xs'
+                ? 'gap-1.5 px-2.5 py-1 text-xs'
                 : 'flex-1 gap-2 px-4 py-2 text-sm sm:flex-none',
               item.disabled
                 ? 'cursor-not-allowed text-muted opacity-45'

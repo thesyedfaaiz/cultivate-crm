@@ -23,6 +23,7 @@ import {
   Shovel,
   Store,
   Users,
+  Wallet,
   X,
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -44,12 +45,13 @@ const links = [
   { to: '/app/quotes', label: 'Quotes', icon: FileText, permission: 'quotes.view' },
   { to: '/app/contracts', label: 'Contracts', icon: FileSignature, permission: 'contracts.view' },
   { to: '/app/projects', label: 'Projects', icon: FolderKanban, permission: 'projects.view' },
-  { to: '/app/drawings', label: 'Drawings & Approval', icon: DraftingCompass, permission: 'drawings.view' },
+  { to: '/app/design', label: 'Design & approval', icon: DraftingCompass, permission: 'drawings.view' },
   { to: '/app/messages', label: 'Messages', icon: MessageSquare, permission: 'communications.view' },
   { to: '/app/services', label: 'Services', icon: Shovel, permission: 'catalog.view' },
   { to: '/app/materials', label: 'Materials', icon: Package, permission: 'catalog.view' },
   { to: '/app/vendors', label: 'Vendors', icon: Store, permission: 'vendors.view' },
   { to: '/app/partners', label: 'Partners', icon: Handshake, permission: 'partners.view' },
+  { to: '/app/finance', label: 'Finance', icon: Wallet, permission: 'payments.view' },
   { to: '/app/settings/company', label: 'Company', icon: Building2, permission: 'settings.view' },
   { to: '/app/settings/locations', label: 'Office locations', icon: MapPin, permission: 'locations.manage' },
   { to: '/app/settings/users', label: 'Users', icon: Users, permission: 'users.view' },

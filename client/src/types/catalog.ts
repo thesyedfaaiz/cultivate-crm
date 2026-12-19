@@ -60,7 +60,9 @@ export interface PartnerRecord {
   name: string
   roles: PartnerRole[]
   trade?: string
+  trades?: string[]
   specialty?: string
+  specialties?: string[]
   contactName?: string
   phone?: string
   email?: string

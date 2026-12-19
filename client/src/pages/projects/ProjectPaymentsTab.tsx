@@ -583,7 +583,7 @@ export function ProjectPaymentsTab({
               : 'Choose a subcontractor or designer on a quote line before recording a partner payment.'
             : contract
               ? 'This project contract is paid in full.'
-              : 'Payments can be recorded once the linked contract is signed, active, or closed.'}
+              : 'Payments can be recorded once the linked contract is signed, active, or completed.'}
         </p>
       ) : null}
       {payments.error ? <Alert variant="error">{payments.error}</Alert> : null}

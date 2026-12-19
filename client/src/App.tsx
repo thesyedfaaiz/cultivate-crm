@@ -26,6 +26,7 @@ import { ContractsPage } from './pages/contracts/ContractsPage'
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage'
 import { MessagesPage } from './pages/messages/MessagesPage'
 import { ProjectsPage } from './pages/projects/ProjectsPage'
+import { FinancePage } from './pages/finance/FinancePage'
 import { QuoteBuilderPage } from './pages/quotes/QuoteBuilderPage'
 import { QuotePreviewPage } from './pages/quotes/QuotePreviewPage'
 import { QuotesPage } from './pages/quotes/QuotesPage'
@@ -173,6 +174,14 @@ export default function App() {
                 }
               />
               <Route
+                path="finance"
+                element={
+                  <RequireAccess permission="payments.view" title="Finance">
+                    <FinancePage />
+                  </RequireAccess>
+                }
+              />
+              <Route
                 path="quotes"
                 element={
                   <RequireAccess permission="quotes.view" title="Quotes">
@@ -221,13 +230,14 @@ export default function App() {
                 }
               />
               <Route
-                path="drawings"
+                path="design"
                 element={
-                  <RequireAccess permission="drawings.view" title="Drawings & Approval">
+                  <RequireAccess permission="drawings.view" title="Design & approval">
                     <DrawingsPage />
                   </RequireAccess>
                 }
               />
+              <Route path="drawings" element={<Navigate to="/app/design" replace />} />
               <Route
                 path="projects"
                 element={

@@ -18,6 +18,13 @@ export interface InvitePayload {
   locationIds: string[]
 }
 
+export interface UpdateMembershipPayload {
+  roleIds?: string[]
+  locationIds?: string[]
+  status?: 'active' | 'disabled'
+  title?: string
+}
+
 export interface RolePayload {
   name?: string
   description?: string
@@ -47,6 +54,7 @@ export interface AccessService {
   listAssignees(): Promise<MemberRecord[]>
   listInvites(params?: PageParams): Promise<Page<InviteRecord>>
   createInvite(payload: InvitePayload): Promise<InviteRecord>
+  updateMembership(membershipId: string, payload: UpdateMembershipPayload): Promise<MemberRecord>
   listRoles(): Promise<RoleRecord[]>
   listPermissions(): Promise<PermissionDefinition[]>
   createRole(payload: RolePayload): Promise<RoleRecord>

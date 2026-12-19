@@ -393,6 +393,13 @@ export class AccessService {
       throw AppError.notFound('Membership not found');
     }
 
+    if (
+      input.status === 'disabled' &&
+      String(membership.userId) === actor.userId
+    ) {
+      throw AppError.badRequest('You cannot deactivate your own account');
+    }
+
     if (membership.isOwner && input.status === 'disabled') {
       const owners = await this.permissionResolver.countOwners(actor.organizationId);
       if (owners <= 1) {

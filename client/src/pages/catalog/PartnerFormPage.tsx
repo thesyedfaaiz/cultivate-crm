@@ -42,8 +42,8 @@ type ServiceRow = {
 type PartnerForm = {
   name: string
   type: PartnerType
-  trade: string
-  specialty: string
+  trades: string[]
+  specialties: string[]
   contactName: string
   phone: string
   email: string
@@ -56,8 +56,8 @@ type PartnerForm = {
 const emptyForm: PartnerForm = {
   name: '',
   type: 'subcontractor',
-  trade: '',
-  specialty: '',
+  trades: [],
+  specialties: [],
   contactName: '',
   phone: '',
   email: '',
@@ -127,8 +127,14 @@ export function PartnerFormPage() {
         const next: PartnerForm = {
           name: partner.name ?? '',
           type: partnerTypeFromRoles(partner.roles),
-          trade: partner.trade ?? '',
-          specialty: partner.specialty ?? '',
+          trades:
+            partner.trades?.length ? partner.trades : partner.trade ? [partner.trade] : [],
+          specialties:
+            partner.specialties?.length
+              ? partner.specialties
+              : partner.specialty
+                ? partner.specialty.split(' · ').map((row) => row.trim()).filter(Boolean)
+                : [],
           contactName: partner.contactName ?? '',
           phone: formatPhone(partner.phone),
           email: partner.email ?? '',
@@ -161,12 +167,12 @@ export function PartnerFormPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (needsTrade && !form.trade) {
-      setError('Choose a trade for this subcontractor.')
+    if (needsTrade && form.trades.length === 0) {
+      setError('Choose at least one trade for this subcontractor.')
       return
     }
-    if (!form.specialty.trim()) {
-      setError('Choose a specialty.')
+    if (form.specialties.length === 0) {
+      setError('Choose at least one specialty.')
       return
     }
     if (form.locationIds.length === 0) {
@@ -179,8 +185,8 @@ export function PartnerFormPage() {
       const payload = {
         name: form.name.trim(),
         type: form.type,
-        ...(needsTrade ? { trade: form.trade } : {}),
-        specialty: form.specialty.trim(),
+        ...(needsTrade ? { trades: form.trades } : {}),
+        specialties: form.specialties,
         contactName: form.contactName.trim() || undefined,
         phone: storedPhone(form.phone),
         email: form.email.trim(),
@@ -215,11 +221,15 @@ export function PartnerFormPage() {
     ]
   }, [offices, form.locationIds])
   const specialtyOptions = useMemo(() => {
-    const extra = form.specialty && !PARTNER_SPECIALTIES.includes(form.specialty as (typeof PARTNER_SPECIALTIES)[number])
-      ? [form.specialty]
-      : []
+    const extra = form.specialties.filter(
+      (specialty) => !PARTNER_SPECIALTIES.includes(specialty as (typeof PARTNER_SPECIALTIES)[number]),
+    )
     return [...PARTNER_SPECIALTIES, ...extra].map((specialty) => ({ value: specialty, label: specialty }))
-  }, [form.specialty])
+  }, [form.specialties])
+  const tradeOptions = useMemo(
+    () => PARTNER_TRADES.map((trade) => ({ value: trade.id, label: trade.label })),
+    [],
+  )
   const serviceOptions = [
     ...services.map((service) => ({
       value: service._id,
@@ -306,7 +316,11 @@ export function PartnerFormPage() {
               value={form.type}
               onChange={(event) => {
                 const type = event.target.value as PartnerType
-                setForm({ ...form, type, trade: type === 'designer' ? '' : form.trade })
+                setForm({
+                  ...form,
+                  type,
+                  trades: type === 'designer' ? [] : form.trades,
+                })
               }}
             >
               <option value="subcontractor">Subcontractor</option>
@@ -315,27 +329,30 @@ export function PartnerFormPage() {
             </Select>
           </Field>
           {needsTrade ? (
-            <Field label="Trade" htmlFor="partner-trade" requiredMark>
-              <SearchableSelect
-                id="partner-trade"
-                value={form.trade}
-                placeholder="Select trade"
-                searchPlaceholder="Search trades"
-                options={PARTNER_TRADES.map((trade) => ({ value: trade.id, label: trade.label }))}
-                onChange={(trade) => setForm({ ...form, trade })}
+            <Field label="Trades" htmlFor="partner-trades" requiredMark className="sm:col-span-2">
+              <MultiSelect
+                id="partner-trades"
+                minSelected={1}
+                placeholder="Select trades"
+                value={form.trades}
+                options={tradeOptions}
+                onChange={(trades) => setForm({ ...form, trades })}
               />
             </Field>
-          ) : (
-            <div />
-          )}
-          <Field label="Specialty" htmlFor="partner-specialty" requiredMark>
-            <SearchableSelect
-              id="partner-specialty"
-              value={form.specialty}
-              placeholder="Select specialty"
-              searchPlaceholder="Search specialties"
+          ) : null}
+          <Field
+            label="Specialties"
+            htmlFor="partner-specialties"
+            requiredMark
+            className={needsTrade ? 'sm:col-span-2' : 'sm:col-span-2 lg:col-span-4'}
+          >
+            <MultiSelect
+              id="partner-specialties"
+              minSelected={1}
+              placeholder="Select specialties"
+              value={form.specialties}
               options={specialtyOptions}
-              onChange={(specialty) => setForm({ ...form, specialty })}
+              onChange={(specialties) => setForm({ ...form, specialties })}
             />
           </Field>
           <Field label="Status" htmlFor="partner-status">

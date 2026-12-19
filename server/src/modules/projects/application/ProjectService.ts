@@ -20,12 +20,14 @@ import {
 } from '../domain/serviceProgress.js';
 import { applyTimelineSlip } from '../domain/timelineSlip.js';
 import {
-  assertDesignFileOnContract,
+  assertDesignOnContract,
   assertDesignServicePresent,
   partitionDesignLines,
 } from '../../quotes/domain/designWork.js';
 import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
+import { DrawingModel } from '../../drawings/infrastructure/DrawingModel.js';
 import { CommunicationService } from '../../communications/application/CommunicationService.js';
+import { buildStageDoneNotifyOptions as buildStageDoneEmailMedia } from '../../files/application/stageEmailMedia.js';
 import {
   PROJECT_STATUSES,
   ProjectModel,
@@ -40,7 +42,6 @@ const objectIdString = z.string().min(1);
 export const createFromContractSchema = z.object({
   contractId: objectIdString,
   title: z.string().min(1).max(200).optional(),
-  siteSupervisorUserId: objectIdString.optional().or(z.literal('')),
   projectManagerUserId: objectIdString.optional().or(z.literal('')),
   startDate: z.string().optional(),
   targetCompletionDate: z.string().optional(),
@@ -59,7 +60,6 @@ export const createFromContractSchema = z.object({
 export const updateProjectSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   status: z.enum(['active', 'on_hold']).optional(),
-  siteSupervisorUserId: objectIdString.nullable().optional().or(z.literal('')),
   projectManagerUserId: objectIdString.nullable().optional().or(z.literal('')),
   fieldStaffUserIds: z.array(objectIdString).optional(),
   designerUserIds: z.array(objectIdString).optional(),
@@ -95,7 +95,26 @@ export const addStageSchema = z.object({
   dueDate: z.string().nullable().optional(),
   assignedUserIds: z.array(objectIdString).optional(),
   notes: z.string().max(2000).optional(),
+  /** Omit or undefined = end. `start` = first; otherwise insert after this stage id. */
+  afterStageId: z.union([z.literal('start'), objectIdString]).optional(),
 });
+
+function sortedStageIds(stages: Array<{ _id?: Types.ObjectId; sortOrder?: number | null }>): string[] {
+  return [...stages]
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map((stage) => String(stage._id));
+}
+
+function applyStageSortSequence(
+  stages: Array<{ _id?: Types.ObjectId; sortOrder?: number | null }>,
+  sequence: string[],
+) {
+  const byId = new Map(stages.map((stage) => [String(stage._id), stage]));
+  sequence.forEach((id, index) => {
+    const stage = byId.get(id);
+    if (stage) stage.sortOrder = index;
+  });
+}
 
 export const updateServiceActualCostSchema = z.object({
   actualCost: z.number().min(0).finite(),
@@ -138,7 +157,6 @@ function optionalUserId(value?: string | null) {
 }
 
 function projectAssignedUserIds(project: {
-  siteSupervisorUserId?: Types.ObjectId | null;
   projectManagerUserId?: Types.ObjectId | null;
   fieldStaffUserIds?: Types.ObjectId[] | null;
   designerUserIds?: Types.ObjectId[] | null;
@@ -149,7 +167,6 @@ function projectAssignedUserIds(project: {
     (service.stages ?? []).flatMap((stage) => stage.assignedUserIds ?? []),
   );
   return [
-    project.siteSupervisorUserId,
     project.projectManagerUserId,
     project.createdByUserId,
     ...(project.fieldStaffUserIds ?? []),
@@ -178,62 +195,6 @@ export class ProjectService {
     } catch (error) {
       console.error(`[messages] ${templateKey} failed`, error);
     }
-  }
-
-  private async buildStageDoneNotifyOptions(
-    actor: TenantContext,
-    stage: { photos?: Array<{ fileId?: Types.ObjectId; name?: string }> },
-    notifyMediaFileIds?: string[],
-  ): Promise<Parameters<CommunicationService['notifyClient']>[2] | undefined> {
-    if (!notifyMediaFileIds || notifyMediaFileIds.length === 0) return undefined;
-
-    const allowed = new Set(
-      (stage.photos ?? []).map((photo) => String(photo.fileId)).filter(Boolean),
-    );
-    const selected = notifyMediaFileIds.filter((id) => allowed.has(id));
-    if (selected.length === 0) return undefined;
-
-    const attachments: Array<{ filename: string; content: Buffer; contentType: string }> = [];
-    const videoLines: string[] = [];
-    const skippedLines: string[] = [];
-    let attachmentBytes = 0;
-    const maxPerFile = 3 * 1024 * 1024;
-    const maxTotal = 8 * 1024 * 1024;
-
-    for (const fileId of selected) {
-      try {
-        const opened = await this.fileService.open(actor, fileId);
-        const type = opened.file.contentType || 'application/octet-stream';
-        const name = opened.file.originalName || 'file';
-        if (type.startsWith('video/')) {
-          videoLines.push(`Video: ${name} (available in the project)`);
-          continue;
-        }
-        if (!type.startsWith('image/')) {
-          skippedLines.push(name);
-          continue;
-        }
-        if (opened.buffer.length > maxPerFile || attachmentBytes + opened.buffer.length > maxTotal) {
-          skippedLines.push(`${name} (too large to attach)`);
-          continue;
-        }
-        attachments.push({
-          filename: name,
-          content: opened.buffer,
-          contentType: type,
-        });
-        attachmentBytes += opened.buffer.length;
-      } catch (error) {
-        console.error('[messages] stage media attach skipped', fileId, error);
-      }
-    }
-
-    const extras = [...videoLines, ...skippedLines.map((line) => `Media: ${line}`)];
-    if (attachments.length === 0 && extras.length === 0) return undefined;
-    return {
-      attachments: attachments.length > 0 ? attachments : undefined,
-      bodyExtra: extras.length > 0 ? extras.join('\n') : undefined,
-    };
   }
 
   private locationFilter(actor: TenantContext, permissionKey: string, requestedLocationId?: string) {
@@ -266,7 +227,6 @@ export class ProjectService {
     const userId = toObjectId(actor.userId, 'userId');
     return {
       $or: [
-        { siteSupervisorUserId: userId },
         { projectManagerUserId: userId },
         { fieldStaffUserIds: userId },
         { designerUserIds: userId },
@@ -281,7 +241,6 @@ export class ProjectService {
     permissionKey: string,
     project: {
       locationId: Types.ObjectId | { _id?: Types.ObjectId };
-      siteSupervisorUserId?: Types.ObjectId | null;
       projectManagerUserId?: Types.ObjectId | null;
       fieldStaffUserIds?: Types.ObjectId[] | null;
       designerUserIds?: Types.ObjectId[] | null;
@@ -345,7 +304,6 @@ export class ProjectService {
         path: 'quoteId',
         select: 'quoteNumber title subtotal totalDiscount totalCost totalMargin grandTotal status workType projectTypes',
       },
-      { path: 'siteSupervisorUserId', select: 'firstName lastName email' },
       { path: 'projectManagerUserId', select: 'firstName lastName email' },
       { path: 'designerUserIds', select: 'firstName lastName email' },
       { path: 'services.stages.assignedUserIds', select: 'firstName lastName email' },
@@ -353,6 +311,7 @@ export class ProjectService {
       { path: 'punchList.assignedToUserId', select: 'firstName lastName email' },
     ]);
     const plain = project.toObject();
+    delete (plain as { siteSupervisorUserId?: unknown }).siteSupervisorUserId;
     await this.attachServicePartners(plain);
     return plain;
   }
@@ -471,7 +430,6 @@ export class ProjectService {
             'quoteId',
             'quoteNumber title subtotal totalDiscount totalCost totalMargin grandTotal status workType projectTypes',
           )
-          .populate('siteSupervisorUserId', 'firstName lastName email')
           .populate('projectManagerUserId', 'firstName lastName email')
           .populate('designerUserIds', 'firstName lastName email')
           .populate('services.stages.assignedUserIds', 'firstName lastName email')
@@ -487,7 +445,11 @@ export class ProjectService {
     const flags = this.pricingFlags(actor);
     return {
       ...page,
-      items: page.items.map((item) => this.redactPricing(item, flags)),
+      items: page.items.map((item) => {
+        const redacted = this.redactPricing(item, flags);
+        delete (redacted as { siteSupervisorUserId?: unknown }).siteSupervisorUserId;
+        return redacted;
+      }),
       counts,
     };
   }
@@ -544,7 +506,7 @@ export class ProjectService {
       partnerName: line.partnerName || undefined,
     }));
     if (quote.designAvailable === true) {
-      await assertDesignFileOnContract(actor.organizationId, contract.clientId, contract._id);
+      await assertDesignOnContract(actor.organizationId, contract.clientId, contract._id);
     } else if (quote.designAvailable === false) {
       await assertDesignServicePresent(actor.organizationId, quoteLines);
     }
@@ -575,6 +537,10 @@ export class ProjectService {
     });
 
     const recurringEnabled = Boolean(input.recurringBilling?.enabled);
+    const projectManagerUserId = await this.resolveProjectManagerForCreate(
+      actor,
+      input.projectManagerUserId,
+    );
     const project = await ProjectModel.create({
       organizationId: actor.organizationId,
       locationId: contract.locationId,
@@ -587,10 +553,7 @@ export class ProjectService {
       projectTypes,
       status: 'active',
       budget,
-      siteSupervisorUserId:
-        optionalUserId(input.siteSupervisorUserId) ?? new Types.ObjectId(actor.userId),
-      projectManagerUserId:
-        optionalUserId(input.projectManagerUserId) ?? new Types.ObjectId(actor.userId),
+      projectManagerUserId,
       fieldStaffUserIds: [],
       designerUserIds: [],
       startDate: parseDate(input.startDate) ?? contract.startDate ?? new Date(),
@@ -616,6 +579,15 @@ export class ProjectService {
       {
         organizationId: actor.organizationId,
         clientId: contract.clientId,
+        contractId: contract._id,
+        deletedAt: null,
+      },
+      { $set: { projectId: project._id } },
+    );
+
+    await DrawingModel.updateMany(
+      {
+        organizationId: actor.organizationId,
         contractId: contract._id,
         deletedAt: null,
       },
@@ -657,16 +629,14 @@ export class ProjectService {
 
     if (input.title !== undefined) project.title = input.title;
     if (input.status !== undefined) project.status = input.status;
-    if (input.siteSupervisorUserId !== undefined) {
-      this.permissionResolver.requirePermission(actor, 'projects.assign');
-      const supervisorId = optionalUserId(input.siteSupervisorUserId);
-      if (supervisorId) {
-        await this.assertActiveMembers(actor.organizationId, [String(supervisorId)]);
-      }
-      project.siteSupervisorUserId = (supervisorId ?? null) as never;
-    }
     if (input.projectManagerUserId !== undefined) {
-      project.projectManagerUserId = optionalUserId(input.projectManagerUserId) as never;
+      this.permissionResolver.requirePermission(actor, 'projects.assign');
+      const managerId = optionalUserId(input.projectManagerUserId);
+      if (!managerId) {
+        throw AppError.badRequest('Choose a project manager');
+      }
+      await this.assertProjectManagers(actor.organizationId, [String(managerId)]);
+      project.projectManagerUserId = managerId as never;
     }
     if (input.fieldStaffUserIds !== undefined) {
       this.permissionResolver.requirePermission(actor, 'projects.assign');
@@ -718,6 +688,59 @@ export class ProjectService {
     });
 
     return this.getById(actor, String(project._id));
+  }
+
+  private async actorHasSystemRole(actor: TenantContext, systemKey: string) {
+    if (actor.roleIds.length === 0) return false;
+    const match = await RoleModel.findOne({
+      organizationId: actor.organizationId,
+      systemKey,
+      deletedAt: null,
+      _id: { $in: actor.roleIds.map((id) => toObjectId(id, 'roleId')) },
+    })
+      .select('_id')
+      .lean();
+    return Boolean(match);
+  }
+
+  private async resolveProjectManagerForCreate(actor: TenantContext, raw?: string) {
+    const fromInput = optionalUserId(raw);
+    if (fromInput) {
+      await this.assertProjectManagers(actor.organizationId, [String(fromInput)]);
+      return fromInput;
+    }
+    if (await this.actorHasSystemRole(actor, 'project_manager')) {
+      await this.assertProjectManagers(actor.organizationId, [actor.userId]);
+      return new Types.ObjectId(actor.userId);
+    }
+    throw AppError.badRequest('Choose a project manager');
+  }
+
+  private async assertProjectManagers(organizationId: string, userIds: string[]) {
+    if (userIds.length === 0) return;
+    await this.assertActiveMembers(organizationId, userIds);
+    const pmRoles = await RoleModel.find({
+      organizationId,
+      systemKey: 'project_manager',
+      deletedAt: null,
+    })
+      .select('_id')
+      .lean();
+    const roleIds = new Set(pmRoles.map((role) => String(role._id)));
+    const memberships = await MembershipModel.find({
+      organizationId,
+      status: 'active',
+      userId: { $in: userIds.map((id) => toObjectId(id, 'userId')) },
+    })
+      .select('userId roleIds')
+      .lean();
+    const byUser = new Map(memberships.map((row) => [String(row.userId), row]));
+    for (const userId of userIds) {
+      const roles = (byUser.get(userId)?.roleIds ?? []).map(String);
+      if (!roles.some((roleId) => roleIds.has(roleId))) {
+        throw AppError.badRequest('Choose a project manager');
+      }
+    }
   }
 
   private async assertDesigners(organizationId: string, userIds: string[]) {
@@ -957,7 +980,12 @@ export class ProjectService {
       if (notifyKey) {
         const options =
           notifyKey === 'stage-done'
-            ? await this.buildStageDoneNotifyOptions(actor, stage, input.notifyMediaFileIds)
+            ? await buildStageDoneEmailMedia(
+                this.fileService,
+                actor,
+                stage,
+                input.notifyMediaFileIds,
+              )
             : undefined;
         await this.notifyClientSafe(
           notifyKey,
@@ -1017,8 +1045,20 @@ export class ProjectService {
       await this.assertActiveMembers(actor.organizationId, input.assignedUserIds);
     }
 
-    const maxSort = service.stages.reduce((max, stage) => Math.max(max, Number(stage.sortOrder ?? 0)), -1);
     const dueDate = input.dueDate !== undefined ? parseDate(input.dueDate) : undefined;
+    const existingIds = sortedStageIds([...service.stages]);
+    let insertAt = existingIds.length;
+    if (stageCount > 0 && input.afterStageId !== undefined) {
+      if (input.afterStageId === 'start') {
+        insertAt = 0;
+      } else {
+        const afterIndex = existingIds.indexOf(input.afterStageId);
+        if (afterIndex === -1) {
+          throw AppError.badRequest('Stage to insert after was not found on this service.');
+        }
+        insertAt = afterIndex + 1;
+      }
+    }
     service.stages.push({
       name,
       weight: stageCount === 0 ? 100 : weight,
@@ -1031,14 +1071,18 @@ export class ProjectService {
           ? (input.assignedUserIds.map((id) => toObjectId(id, 'userId')) as never)
           : undefined,
       completedAt: status === 'done' ? new Date() : undefined,
-      sortOrder: maxSort + 1,
+      sortOrder: insertAt,
     } as never);
+    const createdStage = service.stages[service.stages.length - 1];
+    const sequence = [...existingIds];
+    sequence.splice(insertAt, 0, String(createdStage._id));
+    applyStageSortSequence(service.stages, sequence);
 
     this.validateServiceStageWeights(service);
     this.refreshProgress(project);
     await project.save();
 
-    const created = service.stages[service.stages.length - 1];
+    const created = createdStage;
     if (status === 'in_progress' || status === 'done') {
       await this.notifyClientSafe(status === 'in_progress' ? 'stage-started' : 'stage-done', {
         organizationId: actor.organizationId,
@@ -1199,11 +1243,11 @@ export class ProjectService {
     );
 
     if (input.description !== undefined) {
-      if (!canManage) throw AppError.forbidden('Only supervisors can edit punch descriptions');
+      if (!canManage) throw AppError.forbidden('Only project managers can edit punch descriptions');
       item.description = input.description;
     }
     if (input.assignedToUserId !== undefined) {
-      if (!canManage) throw AppError.forbidden('Only supervisors can reassign punch items');
+      if (!canManage) throw AppError.forbidden('Only project managers can reassign punch items');
       const assigneeId = optionalUserId(input.assignedToUserId);
       if (assigneeId) await this.assertActiveMembers(actor.organizationId, [String(assigneeId)]);
       item.assignedToUserId = (assigneeId ?? null) as never;

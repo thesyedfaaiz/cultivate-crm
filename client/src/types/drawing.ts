@@ -52,9 +52,11 @@ export interface DrawingSummary {
   status: DrawingStatus
   dueDate?: string
   overdue: boolean
-  projectId: string
-  projectNumber: string
-  projectTitle: string
+  contractId?: string
+  contractNumber?: string
+  projectId?: string
+  projectNumber?: string
+  projectTitle?: string
   clientName: string
   currentVersionNumber: number
   contentType: string

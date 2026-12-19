@@ -16,6 +16,7 @@ import type {
   ApprovalListParams,
   InvitePayload,
   RolePayload,
+  UpdateMembershipPayload,
 } from './access.types'
 
 export const accessApi: AccessService = {
@@ -30,6 +31,9 @@ export const accessApi: AccessService = {
   },
   createInvite(payload: InvitePayload) {
     return post<InviteRecord>('/access/invites', payload)
+  },
+  updateMembership(membershipId: string, payload: UpdateMembershipPayload) {
+    return patch<MemberRecord>(`/access/members/${membershipId}`, payload)
   },
   listRoles() {
     return get<RoleRecord[]>('/access/roles')

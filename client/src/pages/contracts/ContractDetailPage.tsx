@@ -5,12 +5,14 @@ import {
   Check,
   DollarSign,
   FileSignature,
+  DraftingCompass,
   FileText,
   Link2,
   Plus,
   Tag,
   Trash2,
   Upload,
+  Users,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -42,11 +44,20 @@ import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { createdAtColumn } from '../../lib/createdAtColumn'
-import { clientsService, contractsService, projectsService, quotesService } from '../../services'
+import {
+  accessService,
+  clientsService,
+  contractsService,
+  drawingsService,
+  projectsService,
+  quotesService,
+} from '../../services'
 import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
+import { DrawingsPage } from '../drawings/DrawingsPage'
 import { formatDate } from '../../lib/formatDate'
 import type { ClientDocumentRecord } from '../../types/document'
 import { useAuthStore } from '../../store/authStore'
+import type { MemberRecord } from '../../types/auth'
 import {
   CONTRACT_STATUS_OPTIONS,
   contractClientName,
@@ -57,7 +68,14 @@ import {
   type ContractStatus,
 } from '../../types/contract'
 
-const DESIGN_FILE_REQUIRED = 'Upload the design file on this contract before starting the project.'
+const DESIGN_REQUIRED =
+  'Add at least one design on this contract before starting the project.'
+
+function memberLabel(member: MemberRecord) {
+  const person = member.userId
+  const name = [person.firstName, person.lastName].filter(Boolean).join(' ')
+  return name || person.email
+}
 
 function statusVariant(status: ContractRecord['status']) {
   switch (status) {
@@ -86,11 +104,14 @@ function changeOrderVariant(status: ChangeOrderRecord['status']) {
 export function ContractDetailPage() {
   const { contractId = '' } = useParams()
   const navigate = useNavigate()
+  const user = useAuthStore((state) => state.user)
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canManage = hasPermission('contracts.manage')
   const canChangeOrders = hasPermission('change_orders.manage')
   const canStartProject = hasPermission('projects.manage')
+  const canPickPeople = hasPermission('projects.assign') || hasPermission('users.view')
   const canEditDocuments = hasPermission('clients.update')
+  const canDesign = hasPermission('drawings.view')
 
   const [contract, setContract] = useState<ContractRecord | null>(null)
   const [loading, setLoading] = useState(true)
@@ -106,10 +127,15 @@ export function ContractDetailPage() {
   const [coOpen, setCoOpen] = useState(false)
   const [fileTarget, setFileTarget] = useState<{ id: string; name: string } | null>(null)
   const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null)
+  const [startPmOpen, setStartPmOpen] = useState(false)
+  const [startPmId, setStartPmId] = useState('')
+  const [startPmError, setStartPmError] = useState('')
+  const [people, setPeople] = useState<MemberRecord[]>([])
+  const [peopleReady, setPeopleReady] = useState(false)
   const [designAvailable, setDesignAvailable] = useState<boolean | null>(null)
-  const [designFileCount, setDesignFileCount] = useState<number | null>(null)
-  const [designFilesChecked, setDesignFilesChecked] = useState(false)
-  const [designFilesTick, setDesignFilesTick] = useState(0)
+  const [designCount, setDesignCount] = useState<number | null>(null)
+  const [designChecked, setDesignChecked] = useState(false)
+  const [designTick, setDesignTick] = useState(0)
   const contractClientId = !contract
     ? ''
     : typeof contract.clientId === 'string'
@@ -183,9 +209,58 @@ export function ContractDetailPage() {
     }
   }
 
-  async function startProject() {
+  const projectManagerOptions = useMemo(
+    () =>
+      people.filter((member) =>
+        member.roleIds.some((role) => role.systemKey === 'project_manager'),
+      ),
+    [people],
+  )
+
+  useEffect(() => {
+    if (!canStartProject || !canPickPeople) return
+    let cancelled = false
+    void accessService
+      .listAssignees()
+      .then((rows) => {
+        if (cancelled) return
+        setPeople(
+          rows
+            .filter((member) => member.status === 'active' && member.userId.status === 'active')
+            .sort((a, b) => memberLabel(a).localeCompare(memberLabel(b))),
+        )
+        setPeopleReady(true)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setPeople([])
+        setPeopleReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [canStartProject, canPickPeople])
+
+  function openStartProject() {
+    if (!canStartProject || startReason) return
+    const pms = people.filter((member) =>
+      member.roleIds.some((role) => role.systemKey === 'project_manager'),
+    )
+    const defaultPm =
+      user && pms.some((member) => member.userId._id === user.id) ? user.id : ''
+    setStartPmId(defaultPm)
+    setStartPmError('')
+    setStartPmOpen(true)
+  }
+
+  async function confirmStartProject() {
     if (!canStartProject) return
+    if (!startPmId) {
+      setStartPmError('Choose a project manager')
+      return
+    }
     setSaving(true)
+    setStartPmError('')
     formErrors.clear()
     try {
       const today = new Date()
@@ -195,10 +270,13 @@ export function ContractDetailPage() {
       const created = await projectsService.createFromContract({
         contractId,
         startDate: start,
+        projectManagerUserId: startPmId,
       })
+      setStartPmOpen(false)
       navigate(`/app/projects/${created._id}`)
     } catch (err) {
       formErrors.capture(err)
+      setStartPmError(getErrorMessage(err))
     } finally {
       setSaving(false)
     }
@@ -206,40 +284,35 @@ export function ContractDetailPage() {
 
   useEffect(() => {
     setTab('overview')
-    setDesignFileCount(null)
-    setDesignFilesChecked(false)
+    setDesignCount(null)
+    setDesignChecked(false)
     void load()
   }, [contractId])
 
   useEffect(() => {
     if (!contract || contract._id !== contractId || !contractClientId || designAvailable !== true) return
     let cancelled = false
-    setDesignFilesChecked(false)
-    void clientsService
-      .listDocuments(contractClientId, {
-        contractId,
-        category: 'design',
-        page: 1,
-        pageSize: 1,
-      })
+    setDesignChecked(false)
+    void drawingsService
+      .list({ contractId, page: 1, pageSize: 1 })
       .then((page) => {
         if (cancelled) return
-        setDesignFileCount(page.total)
-        setDesignFilesChecked(true)
+        setDesignCount(page.total)
+        setDesignChecked(true)
       })
       .catch(() => {
         if (cancelled) return
-        setDesignFileCount(null)
-        setDesignFilesChecked(true)
+        setDesignCount(null)
+        setDesignChecked(true)
       })
     return () => {
       cancelled = true
     }
-  }, [contract, contractId, contractClientId, designAvailable, designFilesTick])
+  }, [contract, contractId, designAvailable, designTick])
 
   useEffect(() => {
-    if ((designFileCount ?? 0) > 0 && formErrors.formError === DESIGN_FILE_REQUIRED) formErrors.clear()
-  }, [designFileCount, formErrors.formError, formErrors.clear])
+    if ((designCount ?? 0) > 0 && formErrors.formError === DESIGN_REQUIRED) formErrors.clear()
+  }, [designCount, formErrors.formError, formErrors.clear])
 
   const changeOrderColumns: Array<DataTableColumn<ChangeOrderRecord>> = useMemo(
     () => [
@@ -308,6 +381,7 @@ export function ContractDetailPage() {
     formErrors.clear()
     try {
       setContract(await contractsService.addFile(contractId, file))
+      contractDocuments.reload()
     } catch (err) {
       formErrors.capture(err)
     } finally {
@@ -321,6 +395,7 @@ export function ContractDetailPage() {
     formErrors.clear()
     try {
       setContract(await contractsService.removeFile(contractId, fileId))
+      contractDocuments.reload()
     } catch (err) {
       formErrors.capture(err)
     } finally {
@@ -374,10 +449,10 @@ export function ContractDetailPage() {
 
   const quoteId = typeof contract.quoteId === 'string' ? contract.quoteId : contract.quoteId._id
   const startReason =
-    designAvailable === true && !designFilesChecked
-      ? 'Checking the design file on this contract.'
-      : designAvailable === true && designFileCount === 0
-        ? DESIGN_FILE_REQUIRED
+    designAvailable === true && !designChecked
+      ? 'Checking design on this contract.'
+      : designAvailable === true && designCount === 0
+        ? DESIGN_REQUIRED
         : null
 
   return (
@@ -391,7 +466,7 @@ export function ContractDetailPage() {
           onRefresh={() => {
             void load()
             contractDocuments.reload()
-            setDesignFilesTick((value) => value + 1)
+            setDesignTick((value) => value + 1)
           }}
           refreshing={loading}
           actions={
@@ -411,7 +486,7 @@ export function ContractDetailPage() {
                     type="button"
                     variant="secondary"
                     disabled={saving || Boolean(startReason)}
-                    onClick={() => void startProject()}
+                    onClick={() => openStartProject()}
                   >
                     Start project
                   </Button>
@@ -435,9 +510,9 @@ export function ContractDetailPage() {
         <Alert variant="warning" persistent>
           {startReason}
         </Alert>
-      ) : designAvailable === true && (designFileCount ?? 0) > 0 ? (
+      ) : designAvailable === true && (designCount ?? 0) > 0 ? (
         <Alert variant="success" persistent>
-          A design file is on this contract. Starting the project carries it onto the project.
+          Design is on this contract. Starting the project keeps it on the project design tab.
         </Alert>
       ) : designAvailable === false ? (
         <Alert persistent>
@@ -454,9 +529,19 @@ export function ContractDetailPage() {
             count: contract.changeOrders?.length ?? 0,
             icon: <ArrowLeftRight className="size-4" />,
           },
+          ...(canDesign
+            ? [
+                {
+                  id: 'design',
+                  label: 'Design',
+                  count: designAvailable === true ? (designCount ?? undefined) : undefined,
+                  icon: <DraftingCompass className="size-4" />,
+                },
+              ]
+            : []),
           {
             id: 'files',
-            label: 'Files',
+            label: 'Documents',
             count: contractDocuments.total,
             icon: <Upload className="size-4" />,
           },
@@ -699,15 +784,18 @@ export function ContractDetailPage() {
       </Stack>
       ) : null}
 
+      {tab === 'design' && canDesign ? (
+        <DrawingsPage fixedContractId={contractId} onListChange={() => setDesignTick((v) => v + 1)} />
+      ) : null}
+
       {tab === 'files' && contractClientId ? (
         <ClientDocumentsTab
           clientId={contractClientId}
           canUpdate={canEditDocuments}
           documents={contractDocuments}
           contractId={contractId}
-          defaultCategory="design"
-          onChanged={() => setDesignFilesTick((value) => value + 1)}
-          emptyMessage="Add the contract and the design file here. A design file is required when the quote says the design already exists."
+          defaultCategory="general"
+          emptyMessage="General notes and links for this contract. Signed contract files are on the overview."
         />
       ) : null}
 
@@ -779,6 +867,70 @@ export function ContractDetailPage() {
               }}
             />
           </Field>
+        </form>
+      </Drawer>
+
+      <Drawer
+        open={startPmOpen}
+        onClose={() => {
+          if (saving) return
+          setStartPmOpen(false)
+          setStartPmError('')
+        }}
+        title="Start project"
+        description="Choose who will run this project."
+      >
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void confirmStartProject()
+          }}
+        >
+          {startPmError ? <Alert variant="danger">{startPmError}</Alert> : null}
+          <Field
+            label="Project manager"
+            htmlFor="start-project-manager"
+            hint={
+              peopleReady && projectManagerOptions.length === 0
+                ? 'Invite a teammate with the Project Manager role before starting.'
+                : undefined
+            }
+          >
+            <Select
+              leadingIcon={<Users className="size-4" />}
+              id="start-project-manager"
+              value={startPmId}
+              disabled={saving || projectManagerOptions.length === 0}
+              onChange={(event) => {
+                setStartPmId(event.target.value)
+                setStartPmError('')
+              }}
+            >
+              <option value="">Select project manager</option>
+              {projectManagerOptions.map((member) => (
+                <option key={member.userId._id} value={member.userId._id}>
+                  {memberLabel(member)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={saving}
+              onClick={() => setStartPmOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={saving || !startPmId || projectManagerOptions.length === 0}
+            >
+              {saving ? 'Starting…' : 'Start project'}
+            </Button>
+          </div>
         </form>
       </Drawer>
 

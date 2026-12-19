@@ -36,6 +36,7 @@ const clientSchema = new Schema(
     address: { type: addressSchema, default: () => ({}) },
     billingAddress: { type: addressSchema },
     notes: { type: String, trim: true, maxlength: 4000 },
+    birthday: { type: Date },
     tags: [{ type: String, trim: true }],
     createdByUserId: { type: Schema.Types.ObjectId, ref: 'User' },
     deletedAt: { type: Date },

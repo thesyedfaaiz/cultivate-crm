@@ -88,6 +88,31 @@ export class FileService {
     return file.toObject();
   }
 
+  /** Full-resolution stage photo for signed email links (no staff session). */
+  async openSharedEmailMedia(organizationId: string, fileId: string) {
+    if (!Types.ObjectId.isValid(fileId)) throw AppError.badRequest('Invalid file');
+    const file = await FileModel.findOne({
+      _id: fileId,
+      organizationId,
+      deletedAt: null,
+      purpose: 'stage_photo',
+    }).lean();
+    if (!file) throw AppError.notFound('File not found');
+
+    const linked = await ProjectModel.findOne({
+      organizationId,
+      deletedAt: null,
+      'services.stages.photos.fileId': fileId,
+    })
+      .select('_id')
+      .lean();
+    if (!linked) throw AppError.notFound('File not found');
+
+    const buffer = await this.storage.read(file.key);
+    if (!buffer) throw AppError.notFound('File not found');
+    return { file, buffer };
+  }
+
   async open(actor: TenantContext, fileId: string) {
     if (!Types.ObjectId.isValid(fileId)) throw AppError.badRequest('Invalid file');
     const file = await FileModel.findOne({
@@ -112,7 +137,7 @@ export class FileService {
         'services.stages.photos.fileId': fileId,
       })
         .select(
-          'locationId siteSupervisorUserId projectManagerUserId fieldStaffUserIds designerUserIds createdByUserId',
+          'locationId projectManagerUserId fieldStaffUserIds designerUserIds createdByUserId',
         )
         .lean();
       if (!project) throw AppError.notFound('File not found');
@@ -124,7 +149,6 @@ export class FileService {
         return;
       }
       const assignedUserIds = [
-        project.siteSupervisorUserId,
         project.projectManagerUserId,
         project.createdByUserId,
         ...(project.fieldStaffUserIds ?? []),

@@ -10,7 +10,9 @@ import { AuditService } from '../../audit/application/AuditService.js';
 import { CommunicationService } from '../../communications/application/CommunicationService.js';
 import { FileService } from '../../files/application/FileService.js';
 import { ProjectModel } from '../../projects/infrastructure/ProjectModel.js';
+import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import {
+  assertContractDesignAccess,
   assertDrawingProject,
   canCommentOnDrawings,
   drawingProjectFilter,
@@ -73,7 +75,8 @@ type PopProject = {
 
 type DrawingRow = {
   _id: Types.ObjectId;
-  projectId: Types.ObjectId | PopProject;
+  projectId?: Types.ObjectId | PopProject | null;
+  contractId?: Types.ObjectId | (PopProject & { contractNumber?: string }) | null;
   type: DrawingType;
   name: string;
   dueDate?: Date | null;
@@ -94,10 +97,26 @@ type StoredProject = {
   title: string;
   projectManagerUserId?: Types.ObjectId | null;
   designerUserIds?: Array<Types.ObjectId | PopUser> | null;
-  siteSupervisorUserId?: Types.ObjectId | null;
   fieldStaffUserIds?: Types.ObjectId[] | null;
   createdByUserId?: Types.ObjectId | null;
   services?: Array<{ stages?: Array<{ assignedUserIds?: Types.ObjectId[] | null }> }> | null;
+};
+
+type StoredContract = {
+  _id: Types.ObjectId;
+  locationId: Types.ObjectId;
+  clientId: Types.ObjectId | { _id?: Types.ObjectId; name?: string };
+  contractNumber: string;
+  title: string;
+};
+
+type DesignMailContext = {
+  locationId: Types.ObjectId;
+  clientId: StoredProject['clientId'];
+  projectId?: string;
+  label: string;
+  designerUserIds?: Array<Types.ObjectId | PopUser> | null;
+  projectManagerUserId?: Types.ObjectId | null;
 };
 
 function toObjectId(id: string, label: string) {
@@ -177,21 +196,29 @@ export class DrawingService {
 
   async list(
     actor: TenantContext,
-    query: { projectId?: string; type?: string; status?: string; q?: string } & PageQuery,
+    query: { projectId?: string; contractId?: string; type?: string; status?: string; q?: string } & PageQuery,
   ) {
     this.permissionResolver.requirePermission(actor, 'drawings.view');
     const approvedOnly = seesApprovedDrawingsOnly(actor, this.permissionResolver);
-    const projectIds = await this.accessibleProjectIds(actor);
-    const base: Record<string, unknown> = {
+  const base: Record<string, unknown> = {
       organizationId: actor.organizationId,
       deletedAt: null,
-      projectId: { $in: projectIds },
     };
-    if (query.projectId) {
-      if (!projectIds.some((id) => String(id) === query.projectId)) {
-        throw AppError.notFound('Project not found');
+    if (query.contractId) {
+      const contract = await this.loadContract(actor, query.contractId, 'view');
+      base.contractId = contract._id;
+      if (query.projectId) {
+        base.projectId = toObjectId(query.projectId, 'projectId');
       }
-      base.projectId = toObjectId(query.projectId, 'projectId');
+    } else {
+      const projectIds = await this.accessibleProjectIds(actor);
+      base.projectId = { $in: projectIds };
+      if (query.projectId) {
+        if (!projectIds.some((id) => String(id) === query.projectId)) {
+          throw AppError.notFound('Project not found');
+        }
+        base.projectId = toObjectId(query.projectId, 'projectId');
+      }
     }
     if (query.type && (DRAWING_TYPES as readonly string[]).includes(query.type)) base.type = query.type;
     if (query.q?.trim()) base.name = { $regex: escapeRegex(query.q.trim()), $options: 'i' };
@@ -237,7 +264,7 @@ export class DrawingService {
 
   async create(
     actor: TenantContext,
-    projectId: string,
+    anchor: { projectId?: string; contractId?: string },
     fields: { type: string; name: string; dueDate?: string; note?: string },
     file: { buffer: Buffer; type: string; name: string },
   ) {
@@ -246,22 +273,39 @@ export class DrawingService {
     const name = z.string().trim().min(1).max(160).parse(fields.name);
     const note = fields.note?.trim() ? z.string().trim().max(2000).parse(fields.note.trim()) : undefined;
     const dueDate = parseDay(fields.dueDate);
-    const project = await this.loadProject(actor, projectId);
-    assertDrawingProject(actor, project, this.permissionResolver);
+
+    const onContract = Boolean(anchor.contractId?.trim());
+    const onProject = Boolean(anchor.projectId?.trim());
+    if (onContract === onProject) {
+      throw AppError.badRequest('Link the upload to a contract or a project');
+    }
+
+    let project: StoredProject | undefined;
+    let contract: StoredContract | undefined;
+    if (onProject) {
+      project = await this.loadProject(actor, anchor.projectId!);
+    } else {
+      contract = await this.loadContract(actor, anchor.contractId!, 'upload');
+    }
 
     const stored = await this.fileService.store(actor, 'drawing', file.type, file.name, file.buffer);
     try {
       const now = new Date();
+      const clientSuppliedOnContract = Boolean(contract);
+      const versionStatus: DrawingStatus = clientSuppliedOnContract ? 'approved' : 'pending_approval';
       const created = await DrawingModel.create({
         organizationId: actor.organizationId,
-        projectId: project._id,
-        clientId: this.clientId(project),
-        locationId: project.locationId,
+        projectId: project?._id,
+        contractId: contract?._id,
+        clientId: project ? this.clientId(project) : this.clientId(contract!),
+        locationId: (project ?? contract)!.locationId,
         type,
         name,
-        dueDate,
-        status: 'pending_approval',
+        dueDate: clientSuppliedOnContract ? undefined : dueDate,
+        status: versionStatus,
         currentVersionNumber: 1,
+        latestApprovedVersionNumber: clientSuppliedOnContract ? 1 : undefined,
+        lastApprovedAt: clientSuppliedOnContract ? now : undefined,
         versions: [
           {
             number: 1,
@@ -269,24 +313,37 @@ export class DrawingService {
             fileName: stored.originalName,
             contentType: stored.contentType,
             note,
-            status: 'pending_approval',
+            status: versionStatus,
             uploadedByUserId: actor.userId,
             uploadedAt: now,
+            ...(clientSuppliedOnContract
+              ? {
+                  decidedByUserId: actor.userId,
+                  decidedAt: now,
+                }
+              : {}),
           },
         ],
         comments: [],
         createdByUserId: actor.userId,
       });
+      const mailContext = this.mailContextFromAnchor(project, contract);
       await this.auditService.record({
         organizationId: actor.organizationId,
         actorUserId: actor.userId,
         action: 'drawings.upload',
         resourceType: 'drawing',
         resourceId: String(created._id),
-        summary: `Uploaded ${name} v1 on ${project.projectNumber}`,
-        metadata: { projectId: String(project._id), version: 1 },
+        summary: `Uploaded ${name} v1 on ${mailContext.label}`,
+        metadata: {
+          projectId: project ? String(project._id) : undefined,
+          contractId: contract ? String(contract._id) : undefined,
+          version: 1,
+        },
       });
-      await this.mailUploaded(actor, project, name, 1);
+      if (!clientSuppliedOnContract) {
+        await this.mailUploaded(actor, mailContext, name, 1);
+      }
       return this.getById(actor, String(created._id));
     } catch (error) {
       await this.fileService.discard(actor, String(stored._id));
@@ -303,7 +360,7 @@ export class DrawingService {
     this.permissionResolver.requirePermission(actor, 'drawings.upload');
     const change = z.string().trim().min(1).max(2000).parse(note);
     const drawing = await this.loadOwned(actor, drawingId);
-    const project = await this.loadProject(actor, String(drawing.projectId));
+    const mailContext = await this.mailContextForDrawing(actor, drawing);
     const nextNumber = (drawing.currentVersionNumber ?? drawing.versions.length) + 1;
     const stored = await this.fileService.store(actor, 'drawing', file.type, file.name, file.buffer);
     const now = new Date();
@@ -332,17 +389,20 @@ export class DrawingService {
       action: 'drawings.version',
       resourceType: 'drawing',
       resourceId: String(drawing._id),
-      summary: `Uploaded ${drawing.name} v${nextNumber} on ${project.projectNumber}`,
-      metadata: { projectId: String(project._id), version: nextNumber },
+      summary: `Uploaded ${drawing.name} v${nextNumber} on ${mailContext.label}`,
+      metadata: {
+        projectId: mailContext.projectId,
+        version: nextNumber,
+      },
     });
-    await this.mailUploaded(actor, project, drawing.name, nextNumber);
+    await this.mailUploaded(actor, mailContext, drawing.name, nextNumber);
     return this.getById(actor, String(drawing._id));
   }
 
   async approve(actor: TenantContext, drawingId: string) {
     this.permissionResolver.requirePermission(actor, 'drawings.approve');
     const drawing = await this.loadOwned(actor, drawingId);
-    const project = await this.loadProject(actor, String(drawing.projectId));
+    const mailContext = await this.mailContextForDrawing(actor, drawing);
     const latest = this.latest(drawing);
     if (latest.status !== 'pending_approval') {
       throw AppError.badRequest('Only a drawing that is pending approval can be approved');
@@ -362,10 +422,10 @@ export class DrawingService {
       action: 'drawings.approve',
       resourceType: 'drawing',
       resourceId: String(drawing._id),
-      summary: `Approved ${drawing.name} v${latest.number} on ${project.projectNumber}`,
-      metadata: { projectId: String(project._id), version: latest.number },
+      summary: `Approved ${drawing.name} v${latest.number} on ${mailContext.label}`,
+      metadata: { projectId: mailContext.projectId, version: latest.number },
     });
-    await this.mailDecision(actor, project, drawing.name, latest.number, 'staff-drawing-approved', latest);
+    await this.mailDecision(actor, mailContext, drawing.name, latest.number, 'staff-drawing-approved', latest);
     return this.getById(actor, String(drawing._id));
   }
 
@@ -373,7 +433,7 @@ export class DrawingService {
     this.permissionResolver.requirePermission(actor, 'drawings.approve');
     const input = revisionSchema.parse(raw);
     const drawing = await this.loadOwned(actor, drawingId);
-    const project = await this.loadProject(actor, String(drawing.projectId));
+    const mailContext = await this.mailContextForDrawing(actor, drawing);
     const latest = this.latest(drawing);
     if (latest.status !== 'pending_approval') {
       throw AppError.badRequest('Only a drawing that is pending approval can be sent back');
@@ -392,12 +452,12 @@ export class DrawingService {
       action: 'drawings.revision',
       resourceType: 'drawing',
       resourceId: String(drawing._id),
-      summary: `Requested a revision of ${drawing.name} v${latest.number} on ${project.projectNumber}`,
-      metadata: { projectId: String(project._id), version: latest.number },
+      summary: `Requested a revision of ${drawing.name} v${latest.number} on ${mailContext.label}`,
+      metadata: { projectId: mailContext.projectId, version: latest.number },
     });
     await this.mailDecision(
       actor,
-      project,
+      mailContext,
       drawing.name,
       latest.number,
       'staff-drawing-revision',
@@ -499,11 +559,17 @@ export class DrawingService {
   }
 
   private populateList<T extends { populate(path: string | object, select?: string): T }>(query: T) {
-    return query.populate({
-      path: 'projectId',
-      select: 'projectNumber title clientId',
-      populate: { path: 'clientId', select: 'name' },
-    })
+    return query
+      .populate({
+        path: 'projectId',
+        select: 'projectNumber title clientId',
+        populate: { path: 'clientId', select: 'name' },
+      })
+      .populate({
+        path: 'contractId',
+        select: 'contractNumber title clientId',
+        populate: { path: 'clientId', select: 'name' },
+      });
   }
 
   private populateDrawing<T extends { populate(path: string | object, select?: string): T }>(query: T) {
@@ -511,6 +577,11 @@ export class DrawingService {
       .populate({
         path: 'projectId',
         select: 'projectNumber title clientId',
+        populate: { path: 'clientId', select: 'name' },
+      })
+      .populate({
+        path: 'contractId',
+        select: 'contractNumber title clientId',
         populate: { path: 'clientId', select: 'name' },
       })
       .populate('versions.uploadedByUserId', 'firstName lastName')
@@ -525,7 +596,7 @@ export class DrawingService {
       ...drawingProjectFilter(actor),
     })
       .select(
-        'projectNumber title clientId locationId projectManagerUserId designerUserIds siteSupervisorUserId fieldStaffUserIds createdByUserId services.stages.assignedUserIds',
+        'projectNumber title clientId locationId projectManagerUserId designerUserIds fieldStaffUserIds createdByUserId services.stages.assignedUserIds',
       )
       .populate('clientId', 'name')
       .populate('designerUserIds', 'firstName lastName')
@@ -541,6 +612,52 @@ export class DrawingService {
       .select('_id')
       .lean();
     return projects.map((project) => project._id);
+  }
+
+  private mailContextFromAnchor(project?: StoredProject, contract?: StoredContract): DesignMailContext {
+    if (project) {
+      return {
+        locationId: project.locationId,
+        clientId: project.clientId,
+        projectId: String(project._id),
+        label: project.projectNumber || project.title || 'Project',
+        designerUserIds: project.designerUserIds,
+        projectManagerUserId: project.projectManagerUserId,
+      };
+    }
+    return {
+      locationId: contract!.locationId,
+      clientId: contract!.clientId,
+      label: contract!.contractNumber || contract!.title || 'Contract',
+    };
+  }
+
+  private async mailContextForDrawing(
+    actor: TenantContext,
+    drawing: { projectId?: Types.ObjectId | null; contractId?: Types.ObjectId | null },
+  ) {
+    if (drawing.projectId) {
+      const project = await this.loadProject(actor, String(drawing.projectId));
+      return this.mailContextFromAnchor(project, undefined);
+    }
+    if (drawing.contractId) {
+      const contract = await this.loadContract(actor, String(drawing.contractId), 'view');
+      return this.mailContextFromAnchor(undefined, contract);
+    }
+    throw AppError.notFound('Design not found');
+  }
+
+  private async loadContract(actor: TenantContext, contractId: string, mode: 'view' | 'upload') {
+    const contract = await ContractModel.findOne({
+      _id: toObjectId(contractId, 'contractId'),
+      organizationId: actor.organizationId,
+      deletedAt: null,
+    })
+      .populate('clientId', 'name')
+      .lean();
+    if (!contract) throw AppError.notFound('Contract not found');
+    assertContractDesignAccess(actor, contract, this.permissionResolver, mode);
+    return contract as unknown as StoredContract;
   }
 
   private async loadProject(actor: TenantContext, projectId: string) {
@@ -564,17 +681,7 @@ export class DrawingService {
       deletedAt: null,
     });
     if (!drawing) throw AppError.notFound('Drawing not found');
-    const project = await ProjectModel.findOne({
-      _id: drawing.projectId,
-      organizationId: actor.organizationId,
-      deletedAt: null,
-    })
-      .select(
-        'locationId siteSupervisorUserId projectManagerUserId fieldStaffUserIds designerUserIds createdByUserId services.stages.assignedUserIds',
-      )
-      .lean();
-    if (!project) throw AppError.notFound('Drawing not found');
-    assertDrawingProject(actor, project, this.permissionResolver);
+    await this.mailContextForDrawing(actor, drawing);
     return drawing;
   }
 
@@ -590,11 +697,9 @@ export class DrawingService {
       }),
     ).lean()) as unknown as DrawingRow | null;
     if (!drawing) throw AppError.notFound('Drawing not found');
-    const projectId =
-      drawing.projectId && typeof drawing.projectId === 'object'
-        ? String(drawing.projectId._id)
-        : String(drawing.projectId);
-    await this.loadProject(actor, projectId);
+    const drawingDoc = await DrawingModel.findById(drawing._id).select('projectId contractId').lean();
+    if (!drawingDoc) throw AppError.notFound('Drawing not found');
+    await this.mailContextForDrawing(actor, drawingDoc);
     if (approvedOnly && !drawing.versions.some((version) => version.status === 'approved')) {
       throw AppError.notFound('Drawing not found');
     }
@@ -612,7 +717,7 @@ export class DrawingService {
     return [...versions].sort((a, b) => b.number - a.number);
   }
 
-  private clientId(project: StoredProject) {
+  private clientId(project: StoredProject | StoredContract) {
     if (project.clientId && typeof project.clientId === 'object' && '_id' in project.clientId && project.clientId._id) {
       return project.clientId._id;
     }
@@ -623,6 +728,10 @@ export class DrawingService {
     const versions = this.visibleVersions(row, approvedOnly);
     const current = versions[0];
     const project = projectOf(row);
+    const contract =
+      row.contractId && typeof row.contractId === 'object' && '_id' in row.contractId
+        ? (row.contractId as PopProject & { contractNumber?: string })
+        : null;
     const status: DrawingStatus = approvedOnly ? 'approved' : row.status;
     const remark =
       !approvedOnly && row.status === 'revision_requested' ? current?.revisionRemark?.trim() || undefined : undefined;
@@ -633,10 +742,12 @@ export class DrawingService {
       status,
       dueDate: dayString(row.dueDate),
       overdue: isOverdue(row.dueDate, status),
-      projectId: project ? String(project._id) : String(row.projectId),
+      contractId: contract ? String(contract._id) : row.contractId ? String(row.contractId) : undefined,
+      contractNumber: contract && 'contractNumber' in contract ? String(contract.contractNumber ?? '') : '',
+      projectId: project ? String(project._id) : row.projectId ? String(row.projectId) : '',
       projectNumber: project?.projectNumber ?? '',
-      projectTitle: project?.title ?? '',
-      clientName: clientNameOf(project?.clientId),
+      projectTitle: project?.title ?? (contract?.title ?? ''),
+      clientName: clientNameOf(project?.clientId ?? contract?.clientId),
       currentVersionNumber: current?.number ?? row.currentVersionNumber,
       contentType: current?.contentType ?? '',
       fileId: current ? String(current.fileId) : '',
@@ -803,34 +914,34 @@ export class DrawingService {
       .slice(0, 8);
   }
 
-  private async mailUploaded(actor: TenantContext, project: StoredProject, name: string, version: number) {
+  private async mailUploaded(actor: TenantContext, context: DesignMailContext, name: string, version: number) {
     const ids = new Set<string>();
-    if (project.projectManagerUserId) ids.add(String(project.projectManagerUserId));
-    for (const userId of await this.designManagerIds(actor.organizationId, String(project.locationId))) {
+    if (context.projectManagerUserId) ids.add(String(context.projectManagerUserId));
+    for (const userId of await this.designManagerIds(actor.organizationId, String(context.locationId))) {
       ids.add(userId);
     }
     ids.delete(actor.userId);
-    await this.sendMail(actor, project, 'staff-drawing-uploaded', `${name} v${version}`, [...ids]);
+    await this.sendMail(actor, context, 'staff-drawing-uploaded', `${name} v${version}`, [...ids]);
   }
 
   private async mailDecision(
     actor: TenantContext,
-    project: StoredProject,
+    context: DesignMailContext,
     name: string,
     version: number,
     templateKey: string,
     latest: VersionRow,
     remark?: string,
   ) {
-    const designers = (project.designerUserIds ?? []).map((id) => String(id));
+    const designers = (context.designerUserIds ?? []).map((id) => String(id));
     const uploaded = latest.uploadedByUserId ? userDto(latest.uploadedByUserId)._id : '';
     const ids = (designers.length > 0 ? designers : uploaded ? [uploaded] : []).filter((id) => id !== actor.userId);
-    await this.sendMail(actor, project, templateKey, `${name} v${version}`, ids, remark);
+    await this.sendMail(actor, context, templateKey, `${name} v${version}`, ids, remark);
   }
 
   private async sendMail(
     actor: TenantContext,
-    project: StoredProject,
+    context: DesignMailContext,
     templateKey: string,
     stageName: string,
     userIds: string[],
@@ -841,9 +952,9 @@ export class DrawingService {
         await this.communicationService.recordStaffWithNoRecipient({
           organizationId: actor.organizationId,
           templateKey,
-          projectId: String(project._id),
-          projectName: project.title || project.projectNumber,
-          clientName: clientNameOf(project.clientId),
+          projectId: context.projectId,
+          projectName: context.label,
+          clientName: clientNameOf(context.clientId),
           stageName,
           status: remark || '',
           reason:
@@ -857,9 +968,9 @@ export class DrawingService {
     try {
       await this.communicationService.notifyStaff(templateKey, {
         organizationId: actor.organizationId,
-        projectId: String(project._id),
-        projectName: project.title || project.projectNumber,
-        clientName: clientNameOf(project.clientId),
+        projectId: context.projectId,
+        projectName: context.label,
+        clientName: clientNameOf(context.clientId),
         stageName,
         status: remark || '',
         recipientMode: 'users',

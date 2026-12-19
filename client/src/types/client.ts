@@ -58,6 +58,8 @@ export interface ClientRecord {
   address?: ClientAddress
   billingAddress?: ClientAddress
   notes?: string
+  /** ISO date YYYY-MM-DD */
+  birthday?: string
   tags?: string[]
   createdAt?: string
   updatedAt?: string
@@ -84,6 +86,7 @@ export interface ClientFormValues {
   state: string
   postalCode: string
   notes: string
+  birthday: string
   /** Set by the map picker; null means "let the server geocode the text". */
   lat: number | null
   lng: number | null
@@ -127,9 +130,23 @@ export function emptyClientForm(locationId = ''): ClientFormValues {
     state: '',
     postalCode: '',
     notes: '',
+    birthday: '',
     lat: null,
     lng: null,
   }
+}
+
+export function formatClientBirthday(value?: string) {
+  if (!value) return '—'
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return value
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12))
+  return date.toLocaleDateString(undefined, {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 export function clientLocationRefs(client: {
@@ -166,6 +183,7 @@ export function clientToForm(client: ClientRecord): ClientFormValues {
     state: client.address?.state ?? '',
     postalCode: client.address?.postalCode ?? '',
     notes: client.notes ?? '',
+    birthday: client.birthday ?? '',
     lat: addressLatLng(client.address)?.lat ?? null,
     lng: addressLatLng(client.address)?.lng ?? null,
   }
@@ -182,6 +200,7 @@ export function formToPayload(form: ClientFormValues) {
     phone: storedPhone(form.phone),
     secondaryPhone: storedPhone(form.secondaryPhone),
     notes: form.notes || undefined,
+    birthday: form.birthday || null,
     address: {
       line1: form.addressLine1 || undefined,
       line2: form.addressLine2 || undefined,

@@ -1,12 +1,12 @@
 import { Types } from 'mongoose';
 import { AppError } from '../../../shared/errors/AppError.js';
 import { ServiceModel } from '../../catalog/infrastructure/ServiceModel.js';
-import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
+import { DrawingModel } from '../../drawings/infrastructure/DrawingModel.js';
 
 export const DESIGN_LINE_REQUIRED =
   'Add a design service, or turn on Design already available.';
 export const DESIGN_FILE_REQUIRED =
-  'Upload the design file on this contract before starting the project.';
+  'Add at least one design on this contract before starting the project.';
 
 type DesignLine = {
   serviceId?: { toString(): string } | string | null;
@@ -47,17 +47,16 @@ export async function assertDesignServicePresent(organizationId: string, lines: 
   if (!design.length) throw AppError.badRequest(DESIGN_LINE_REQUIRED);
 }
 
-export async function assertDesignFileOnContract(
+export async function assertDesignOnContract(
   organizationId: string,
   clientId: Types.ObjectId | string,
   contractId: Types.ObjectId | string,
 ) {
-  const designFile = await ClientDocumentModel.findOne({
+  const design = await DrawingModel.findOne({
     organizationId,
     clientId,
     contractId,
-    category: 'design',
     deletedAt: null,
   }).lean();
-  if (!designFile) throw AppError.badRequest(DESIGN_FILE_REQUIRED);
+  if (!design) throw AppError.badRequest(DESIGN_FILE_REQUIRED);
 }

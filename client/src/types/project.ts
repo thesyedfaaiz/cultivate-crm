@@ -93,7 +93,6 @@ export interface ProjectRecord {
   progressPercent: number
   services: ProjectServiceItem[]
   punchList: PunchItem[]
-  siteSupervisorUserId?: ProjectUserRef | string | null
   projectManagerUserId?: ProjectUserRef | string | null
   fieldStaffUserIds?: string[]
   designerUserIds?: Array<string | ProjectUserRef>

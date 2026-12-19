@@ -1,11 +1,13 @@
-import { useMemo } from 'react'
-import { CheckCircle2, FileText, Plus, Send, Timer } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { CheckCircle2, FileText, Plus, Send, Timer, Trash2 } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
+  IconButton,
   PageHeader,
   PageKpis,
   Stack,
@@ -17,6 +19,7 @@ import {
 } from '../../components/ui'
 import { usePagedList } from '../../hooks/usePagedList'
 import { createdAtColumn } from '../../lib/createdAtColumn'
+import { getErrorMessage } from '../../lib/api'
 import { formatWorkLabel } from '../../lib/workCatalog'
 import { quotesService } from '../../services'
 import { useAuthStore } from '../../store/authStore'
@@ -29,16 +32,33 @@ import {
   type QuoteRecord,
 } from '../../types/quote'
 
+function quoteCanRemove(quote: QuoteRecord) {
+  return quote.status !== 'accepted'
+}
+
 export function QuotesPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('quotes.view')
   const canCreate = hasPermission('quotes.create')
   const canEdit = hasPermission('quotes.update')
+  const [removeTarget, setRemoveTarget] = useState<QuoteRecord | null>(null)
+  const [removing, setRemoving] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
   const quotes = usePagedList<QuoteRecord>({
     enabled: canView,
     load: (paging) => quotesService.list(paging),
   })
+
+  useEffect(() => {
+    const state = location.state as { notice?: string } | null
+    if (state?.notice) {
+      setNotice(state.notice)
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
 
   const kpis = useMemo(() => {
     const draft = quotes.counts.draft ?? 0
@@ -78,6 +98,23 @@ export function QuotesPage() {
       },
     ]
   }, [quotes.counts, quotes.total])
+
+  async function confirmRemove() {
+    if (!removeTarget) return
+    setRemoving(true)
+    setActionError('')
+    try {
+      await quotesService.delete(removeTarget._id)
+      const label = removeTarget.quoteNumber
+      setRemoveTarget(null)
+      setNotice(`${label} removed.`)
+      quotes.reload()
+    } catch (err) {
+      setActionError(getErrorMessage(err))
+    } finally {
+      setRemoving(false)
+    }
+  }
 
   const columns: Array<DataTableColumn<QuoteRecord>> = [
     {
@@ -144,6 +181,34 @@ export function QuotesPage() {
       ...createdAtColumn<QuoteRecord>(),
       className: 'w-[7.5rem] whitespace-nowrap',
     },
+    ...(canEdit
+      ? [
+          {
+            id: 'actions',
+            header: '',
+            className: 'w-12',
+            cell: (quote: QuoteRecord) =>
+              quoteCanRemove(quote) ? (
+                <div className="flex justify-end" onClick={(event) => event.stopPropagation()}>
+                  <IconButton
+                    aria-label={`Remove ${quote.quoteNumber}`}
+                    tone="danger"
+                    onClick={() => {
+                      setActionError('')
+                      setRemoveTarget(quote)
+                    }}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </IconButton>
+                </div>
+              ) : (
+                <Tooltip content="Accepted quotes cannot be removed." label="Cannot remove">
+                  <span className="inline-block size-8" aria-hidden />
+                </Tooltip>
+              ),
+          },
+        ]
+      : []),
   ]
 
   if (!canView) {
@@ -173,7 +238,13 @@ export function QuotesPage() {
 
       <PageKpis loading={quotes.initialLoading} items={kpis} />
 
+      {notice ? (
+        <Alert variant="success" onClose={() => setNotice('')}>
+          {notice}
+        </Alert>
+      ) : null}
       {quotes.error ? <Alert variant="error">{quotes.error}</Alert> : null}
+      {actionError && !removeTarget ? <Alert variant="error">{actionError}</Alert> : null}
 
       <DataTable
         columns={columns}
@@ -187,6 +258,31 @@ export function QuotesPage() {
           canCreate || canEdit ? (quote) => navigate(`/app/quotes/${quote._id}`) : undefined
         }
       />
+
+      <ConfirmDialog
+        open={Boolean(removeTarget)}
+        onClose={() => {
+          if (!removing) setRemoveTarget(null)
+        }}
+        onConfirm={() => void confirmRemove()}
+        icon={<Trash2 className="size-5" />}
+        title="Remove quote?"
+        description={
+          removeTarget
+            ? `${removeTarget.quoteNumber} · ${quoteClientName(removeTarget)} · ${money(removeTarget.grandTotal)}`
+            : undefined
+        }
+        confirmLabel="Remove quote"
+        busyLabel="Removing…"
+        busy={removing}
+      >
+        {actionError && removeTarget ? <Alert variant="error">{actionError}</Alert> : null}
+        <p className="text-sm text-muted">
+          {removeTarget && ['sent', 'approved', 'pending_approval'].includes(removeTarget.status)
+            ? 'This quote was already in the approval or client flow. It will disappear from the list but stay in the database for audit.'
+            : 'The quote will disappear from lists. It cannot be removed if a contract or project already uses it.'}
+        </p>
+      </ConfirmDialog>
     </Stack>
   )
 }

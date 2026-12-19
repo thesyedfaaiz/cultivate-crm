@@ -75,7 +75,7 @@ export function ContractsPage() {
       },
       {
         id: 'closed',
-        label: 'Closed',
+        label: 'Completed',
         value: closed,
         icon: <Lock className="size-5" />,
         tone: 'blue' as const,

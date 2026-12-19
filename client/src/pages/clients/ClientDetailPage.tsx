@@ -52,6 +52,7 @@ import {
   clientLocationRefs,
   clientToForm,
   formatClientAddress,
+  formatClientBirthday,
   formToPayload,
   type ClientFormValues,
   type ClientRecord,
@@ -384,6 +385,10 @@ export function ClientDetailPage() {
                   <Phone className="size-4 text-muted" />
                   {formatPhone(client.phone) || '—'}
                 </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Birthday</dt>
+                <dd className="mt-1 text-sm text-ink">{formatClientBirthday(client.birthday)}</dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold tracking-wide text-muted uppercase">

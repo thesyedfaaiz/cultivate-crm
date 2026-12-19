@@ -8,6 +8,11 @@ export const DOCUMENT_CATEGORY_OPTIONS: Array<{ value: DocumentCategory; label: 
   { value: 'design', label: 'Design' },
 ]
 
+/** Segments users can pick in Documents. Contract files come from the contract form only. */
+export const DOCUMENT_SEGMENT_CHOICES: Array<{ value: Exclude<DocumentCategory, 'contract' | 'design'>; label: string }> = [
+  { value: 'general', label: 'General' },
+]
+
 export interface ClientDocumentRecord {
   _id: string
   name: string

@@ -1,9 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Mail, Phone, Plus, Send, Shield, ShieldCheck, User, UserCheck, Users } from 'lucide-react'
+import {
+  Mail,
+  Pencil,
+  Phone,
+  Plus,
+  Send,
+  Shield,
+  ShieldCheck,
+  User,
+  UserCheck,
+  UserX,
+  Users,
+} from 'lucide-react'
 import {
   Alert,
+  Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   Field,
   Input,
@@ -33,9 +47,18 @@ import type {
   RoleRecord,
 } from '../../types/auth'
 
+function memberStatusLabel(status: string) {
+  if (status === 'disabled') return 'Inactive'
+  if (status === 'active') return 'Active'
+  return status
+}
+
 export function UsersPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
+  const isOwner = useAuthStore((state) => state.membership?.isOwner)
+  const currentMembershipId = useAuthStore((state) => state.membership?.id)
   const canInvite = hasPermission('users.invite')
+  const canManage = hasPermission('users.manage')
   const members = usePagedList<MemberRecord>({
     load: (paging) => accessService.listMembers(paging),
   })
@@ -50,6 +73,15 @@ export function UsersPage() {
   const [inviteUrl, setInviteUrl] = useState('')
   const [inviteDismissed, setInviteDismissed] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [editMember, setEditMember] = useState<MemberRecord | null>(null)
+  const [editError, setEditError] = useState('')
+  const [editForm, setEditForm] = useState({
+    roleId: '',
+    locationIds: [] as string[],
+    active: true,
+  })
+  const [deactivateTarget, setDeactivateTarget] = useState<MemberRecord | null>(null)
   const [form, setForm] = useState({
     email: '',
     firstName: '',
@@ -116,6 +148,21 @@ export function UsersPage() {
     ]
   }, [members.counts, members.total, invites.counts])
 
+  const assignableRoles = useMemo(
+    () => roles.filter((role) => isOwner || role.systemKey !== 'owner'),
+    [roles, isOwner],
+  )
+  const assignableLocations = useMemo(
+    () => locations.filter((location) => location.isActive !== false),
+    [locations],
+  )
+  const allLocationIds = useMemo(
+    () => assignableLocations.map((location) => location._id),
+    [assignableLocations],
+  )
+  const allLocationsSelected =
+    allLocationIds.length > 0 && allLocationIds.every((id) => form.locationIds.includes(id))
+
   function openInviteModal() {
     setForm((current) => ({
       email: '',
@@ -170,6 +217,84 @@ export function UsersPage() {
     }))
   }
 
+  function setAllLocations(selected: boolean) {
+    setForm((current) => ({
+      ...current,
+      locationIds: selected ? [...allLocationIds] : [],
+    }))
+  }
+
+  const editAllLocationsSelected =
+    allLocationIds.length > 0 && allLocationIds.every((id) => editForm.locationIds.includes(id))
+
+  function toggleEditLocation(id: string) {
+    setEditForm((current) => ({
+      ...current,
+      locationIds: current.locationIds.includes(id)
+        ? current.locationIds.filter((item) => item !== id)
+        : [...current.locationIds, id],
+    }))
+  }
+
+  function setEditAllLocations(selected: boolean) {
+    setEditForm((current) => ({
+      ...current,
+      locationIds: selected ? [...allLocationIds] : [],
+    }))
+  }
+
+  function openEditMember(member: MemberRecord) {
+    setEditMember(member)
+    setEditForm({
+      roleId: member.roleIds[0]?._id || roles[0]?._id || '',
+      locationIds: member.locationIds.map((location) => location._id),
+      active: member.status !== 'disabled',
+    })
+    setEditError('')
+    setEditOpen(true)
+  }
+
+  async function saveMemberEdit(event: FormEvent) {
+    event.preventDefault()
+    if (!editMember) return
+    setSaving(true)
+    setEditError('')
+    try {
+      await accessService.updateMembership(editMember._id, {
+        roleIds: [editForm.roleId],
+        locationIds: editForm.locationIds,
+        status: editForm.active ? 'active' : 'disabled',
+      })
+      setEditOpen(false)
+      setEditMember(null)
+      members.reload()
+    } catch (err) {
+      setEditError(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function setMemberActive(member: MemberRecord, active: boolean) {
+    setSaving(true)
+    setError('')
+    try {
+      await accessService.updateMembership(member._id, {
+        status: active ? 'active' : 'disabled',
+      })
+      setDeactivateTarget(null)
+      members.reload()
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function canDeactivate(member: MemberRecord) {
+    return member._id !== currentMembershipId && member.status !== 'disabled'
+  }
+
   const memberColumns: Array<DataTableColumn<MemberRecord>> = [
     {
       id: 'person',
@@ -211,13 +336,65 @@ export function UsersPage() {
     {
       id: 'status',
       header: 'Status',
-      cell: (member) => `${member.status}${member.isOwner ? ' · Owner' : ''}`,
-      className: 'w-32 whitespace-nowrap',
+      cell: (member) => (
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <Badge variant={member.status === 'disabled' ? 'muted' : 'success'}>
+            {memberStatusLabel(member.status)}
+          </Badge>
+          {member.isOwner ? <Badge variant="gold">Owner</Badge> : null}
+        </span>
+      ),
+      className: 'w-36 whitespace-nowrap',
     },
     {
       ...createdAtColumn<MemberRecord>(),
       className: 'w-[7.5rem] whitespace-nowrap',
     },
+    ...(canManage
+      ? [
+          {
+            id: 'actions',
+            header: '',
+            className: 'w-44 text-right whitespace-nowrap',
+            cell: (member: MemberRecord) => (
+              <div className="flex justify-end gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => openEditMember(member)}
+                >
+                  <Pencil className="size-3.5" />
+                  Edit
+                </Button>
+                {member.status === 'disabled' ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={saving}
+                    onClick={() => void setMemberActive(member, true)}
+                  >
+                    <UserCheck className="size-3.5" />
+                    Activate
+                  </Button>
+                ) : canDeactivate(member) ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={saving}
+                    onClick={() => setDeactivateTarget(member)}
+                  >
+                    <UserX className="size-3.5" />
+                    Inactive
+                  </Button>
+                ) : null}
+              </div>
+            ),
+          } satisfies DataTableColumn<MemberRecord>,
+        ]
+      : []),
   ]
 
   const inviteColumns: Array<DataTableColumn<InviteRecord>> = [
@@ -355,7 +532,7 @@ export function UsersPage() {
                 value={form.roleId}
                 onChange={(event) => setForm({ ...form, roleId: event.target.value })}
               >
-                {roles.map((role) => (
+                {assignableRoles.map((role) => (
                   <option key={role._id} value={role._id}>
                     {role.name}
                   </option>
@@ -392,9 +569,18 @@ export function UsersPage() {
             </Field>
           </Row>
           <Stack>
-            <span className="text-sm text-muted">Assign locations</span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-sm text-muted">Assign locations</span>
+              {assignableLocations.length > 0 ? (
+                <Toggle
+                  label="All locations"
+                  checked={allLocationsSelected}
+                  onChange={setAllLocations}
+                />
+              ) : null}
+            </div>
             <Row>
-              {locations.map((location) => (
+              {assignableLocations.map((location) => (
                 <Toggle
                   key={location._id}
                   label={location.name}
@@ -406,6 +592,93 @@ export function UsersPage() {
           </Stack>
         </form>
       </Drawer>
+
+      <Drawer
+        open={editOpen}
+        onClose={() => !saving && setEditOpen(false)}
+        icon={<User className="size-5" />}
+        title="Edit member"
+        description={
+          editMember
+            ? `${editMember.userId.firstName} ${editMember.userId.lastName} · ${editMember.userId.email}`
+            : undefined
+        }
+        footer={
+          <>
+            <Button type="button" variant="ghost" disabled={saving} onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="edit-member-form" disabled={saving}>
+              {saving ? 'Saving…' : 'Save changes'}
+            </Button>
+          </>
+        }
+      >
+        <form id="edit-member-form" className="space-y-4" onSubmit={saveMemberEdit}>
+          {editError ? <Alert variant="error">{editError}</Alert> : null}
+          <Field label="Role" htmlFor="edit-roleId">
+            <Select
+              leadingIcon={<Shield className="size-4" />}
+              id="edit-roleId"
+              value={editForm.roleId}
+              onChange={(event) => setEditForm({ ...editForm, roleId: event.target.value })}
+            >
+              {assignableRoles.map((role) => (
+                <option key={role._id} value={role._id}>
+                  {role.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Stack>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-sm text-muted">Assign locations</span>
+              {assignableLocations.length > 0 ? (
+                <Toggle
+                  label="All locations"
+                  checked={editAllLocationsSelected}
+                  onChange={setEditAllLocations}
+                />
+              ) : null}
+            </div>
+            <Row>
+              {assignableLocations.map((location) => (
+                <Toggle
+                  key={location._id}
+                  label={location.name}
+                  checked={editForm.locationIds.includes(location._id)}
+                  onChange={() => toggleEditLocation(location._id)}
+                />
+              ))}
+            </Row>
+          </Stack>
+          {editMember && editMember._id === currentMembershipId ? (
+            <Alert persistent>You cannot deactivate your own account here.</Alert>
+          ) : (
+            <Toggle
+              label="Active member"
+              checked={editForm.active}
+              onChange={(checked) => setEditForm({ ...editForm, active: checked })}
+            />
+          )}
+        </form>
+      </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(deactivateTarget)}
+        onClose={() => !saving && setDeactivateTarget(null)}
+        onConfirm={() => deactivateTarget && void setMemberActive(deactivateTarget, false)}
+        icon={<UserX className="size-5" />}
+        title="Mark member inactive?"
+        description={
+          deactivateTarget
+            ? `${deactivateTarget.userId.firstName} ${deactivateTarget.userId.lastName} will lose access to this company. You can activate them again later.`
+            : undefined
+        }
+        confirmLabel="Mark inactive"
+        busyLabel="Updating…"
+        busy={saving}
+      />
     </Stack>
   )
 }

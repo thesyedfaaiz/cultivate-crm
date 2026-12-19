@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CalendarDays, CircleDot, ClipboardList, Coins, ExternalLink, FileSignature, HardHat, Info, Truck, User, Users } from 'lucide-react'
+import { CalendarDays, CircleDot, ClipboardList, Coins, ExternalLink, FileSignature, Info, Truck, User, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Alert, ProgressDonut, Skeleton } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -116,7 +116,6 @@ export function ProjectSummary({
   canSeeContracts,
   clientName,
   contract,
-  supervisor,
   manager,
   designers,
   progress,
@@ -138,7 +137,6 @@ export function ProjectSummary({
   canSeeContracts: boolean
   clientName: string
   contract: { _id: string; contractNumber: string } | null
-  supervisor: string
   manager: string
   designers: string
   progress: number
@@ -375,13 +373,6 @@ export function ProjectSummary({
             )}
           </li>
         )}
-        <li className="flex items-center justify-between gap-3 py-1.5">
-          <span className="inline-flex items-center gap-2 text-xs text-muted">
-            <HardHat className="size-3.5" />
-            Supervisor
-          </span>
-          <span className="text-right text-xs font-semibold text-ink">{supervisor}</span>
-        </li>
         <li className="flex items-center justify-between gap-3 py-1.5">
           <span className="inline-flex items-center gap-2 text-xs text-muted">
             <Users className="size-3.5" />

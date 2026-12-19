@@ -76,7 +76,7 @@ export function ClientPaymentsTab({
         <ListSkeleton rows={2} />
       ) : cards.length === 0 ? (
         <EmptyState compact>
-          Payments appear after this client has a signed, active, or closed contract.
+          Payments appear after this client has a signed, active, or completed contract.
         </EmptyState>
       ) : null}
 

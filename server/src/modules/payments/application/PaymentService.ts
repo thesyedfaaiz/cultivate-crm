@@ -413,7 +413,7 @@ export class PaymentService {
     });
     if (!contract) throw AppError.notFound('Contract not found for this client');
     if (!PAYABLE_STATUSES.includes(contract.status as (typeof PAYABLE_STATUSES)[number])) {
-      throw AppError.badRequest('Payments are recorded on signed, active, or closed contracts');
+      throw AppError.badRequest('Payments are recorded on signed, active, or completed contracts');
     }
 
     const amountCents = toCents(input.amount);
@@ -543,14 +543,14 @@ export class PaymentService {
       try {
         const project = projectId
           ? await ProjectModel.findById(projectId)
-              .select('_id title projectManagerUserId siteSupervisorUserId')
+              .select('_id title projectManagerUserId')
               .lean()
           : await ProjectModel.findOne({
               organizationId: actor.organizationId,
               contractId: contract._id,
               deletedAt: null,
             })
-              .select('_id title projectManagerUserId siteSupervisorUserId')
+              .select('_id title projectManagerUserId')
               .lean();
         await this.communicationService.notifyStaff('staff-payment-received', {
           organizationId: actor.organizationId,
@@ -565,9 +565,6 @@ export class PaymentService {
           })}`,
           projectManagerUserId: project?.projectManagerUserId
             ? String(project.projectManagerUserId)
-            : null,
-          siteSupervisorUserId: project?.siteSupervisorUserId
-            ? String(project.siteSupervisorUserId)
             : null,
         });
       } catch (error) {

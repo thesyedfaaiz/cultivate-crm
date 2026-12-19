@@ -58,8 +58,6 @@ import {
   type PricingMode,
   type ServiceUnit,
 } from '../../types/catalog'
-import { money } from '../../types/quote'
-
 interface RecipeRow {
   key: string
   materialId: string
@@ -130,13 +128,6 @@ function blankStage(existing: StageRow[]): StageRow {
     name: '',
     weight: remaining >= 1 && remaining <= 100 ? String(remaining) : '',
   }
-}
-
-function lineCost(row: RecipeRow) {
-  const qty = Number(row.qtyPerUnit || 0)
-  const wastage = Number(row.wastagePercent || 0)
-  const cost = Number(row.manualCost || 0)
-  return qty * (1 + wastage / 100) * cost
 }
 
 export function ServiceFormPage() {
@@ -430,7 +421,9 @@ export function ServiceFormPage() {
                 qtyPerUnit: Number(row.qtyPerUnit || 0),
                 materialUnit: row.materialUnit,
                 wastagePercent: Number(row.wastagePercent || 0),
-                manualCost: Number(row.manualCost || 0),
+                manualCost:
+                  materials.find((item) => item._id === row.materialId)?.manualCost ??
+                  Number(row.manualCost || 0),
               }))
             : [],
       }
@@ -515,12 +508,6 @@ export function ServiceFormPage() {
       header: 'Wastage %',
       className: 'w-[7rem] whitespace-nowrap',
       cell: (row) => `${row.wastagePercent || 0}%`,
-    },
-    {
-      id: 'cost',
-      header: 'Cost',
-      className: 'w-[7rem] whitespace-nowrap',
-      cell: (row) => money(lineCost(row)),
     },
     {
       id: 'actions',
@@ -1029,8 +1016,6 @@ export function ServiceFormPage() {
                 Using <span className="font-medium text-ink">{line.materialName || 'material'}</span>
                 {' · '}
                 unit <span className="font-medium text-ink">{line.materialUnit}</span>
-                {' · '}
-                cost <span className="font-medium text-ink">${Number(line.manualCost || 0).toFixed(2)}</span>
               </p>
             ) : null}
             {creatingMaterial ? (
@@ -1039,7 +1024,7 @@ export function ServiceFormPage() {
                 service uses.
               </Alert>
             ) : null}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field
                 label="Qty per service unit"
                 htmlFor="recipe-qty"
@@ -1067,23 +1052,6 @@ export function ServiceFormPage() {
                   onChange={(event) => setLine({ ...line, wastagePercent: event.target.value })}
                 />
               </Field>
-              {!creatingMaterial ? (
-                <Field
-                  label="Recipe cost override"
-                  htmlFor="recipe-cost"
-                  hint="Optional. Defaults from the material; used when the quote has no vendor rate."
-                >
-                  <Input
-                    leadingIcon={<DollarSign className="size-4" />}
-                    id="recipe-cost"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={line.manualCost}
-                    onChange={(event) => setLine({ ...line, manualCost: event.target.value })}
-                  />
-                </Field>
-              ) : null}
             </div>
           </div>
         </div>

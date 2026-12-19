@@ -41,7 +41,8 @@ const commentSchema = new Schema(
 const drawingSchema = new Schema(
   {
     organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
-    projectId: { type: Schema.Types.ObjectId, ref: 'Project', required: true, index: true },
+    projectId: { type: Schema.Types.ObjectId, ref: 'Project', index: true },
+    contractId: { type: Schema.Types.ObjectId, ref: 'Contract', index: true },
     clientId: { type: Schema.Types.ObjectId, ref: 'Client', required: true },
     locationId: { type: Schema.Types.ObjectId, ref: 'Location', required: true, index: true },
     type: { type: String, enum: DRAWING_TYPES, required: true },
@@ -60,6 +61,13 @@ const drawingSchema = new Schema(
 );
 
 drawingSchema.index({ organizationId: 1, projectId: 1, deletedAt: 1, updatedAt: -1 });
+drawingSchema.index({ organizationId: 1, contractId: 1, deletedAt: 1, updatedAt: -1 });
+
+drawingSchema.pre('validate', function validateAnchor() {
+  if (!this.projectId && !this.contractId) {
+    throw new Error('Design must be linked to a project or contract');
+  }
+});
 drawingSchema.index({ organizationId: 1, status: 1, deletedAt: 1 });
 drawingSchema.index({ organizationId: 1, 'versions.fileId': 1 });
 

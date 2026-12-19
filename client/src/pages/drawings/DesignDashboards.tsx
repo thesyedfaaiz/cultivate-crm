@@ -96,7 +96,7 @@ function DueList({ items, loading = false }: { items: DrawingSummary[]; loading?
             key={item._id}
             type="button"
             className="flex w-full cursor-pointer items-center gap-3 text-left"
-            onClick={() => navigate(`/app/drawings?projectId=${item.projectId}&drawingId=${item._id}`)}
+            onClick={() => navigate(`/app/design?projectId=${item.projectId}&drawingId=${item._id}`)}
           >
             <span
               className={cn(
@@ -220,7 +220,7 @@ export function DesignerDashboard() {
     { id: 'client', header: 'Client', cell: (row) => row.clientName || '—' },
     {
       id: 'drawings',
-      header: 'Drawings',
+      header: 'Design',
       className: 'w-28',
       cell: (row) => row.drawings,
     },
@@ -233,7 +233,7 @@ export function DesignerDashboard() {
         className="shrink-0"
         breadcrumbs={pageCrumbs(crumb.crm, crumb.here('Dashboard'))}
         title="Dashboard"
-        description="Your drawings and assigned projects."
+        description="Your design work and assigned projects."
       />
       {error ? <Alert variant="error" className="shrink-0">{error}</Alert> : null}
       {loading && !data ? (
@@ -278,7 +278,7 @@ export function DesignerDashboard() {
             {loading && !data ? (
               <ListSkeleton rows={2} />
             ) : (data?.needsAction.length ?? 0) === 0 ? (
-              <EmptyState compact>No drawings are waiting on a new version.</EmptyState>
+              <EmptyState compact>No design files are waiting on a new version.</EmptyState>
             ) : (
               data?.needsAction.map((item) => (
                 <div key={item._id} className="flex items-center gap-3 py-1">
@@ -302,7 +302,7 @@ export function DesignerDashboard() {
                     className="shrink-0 border-forest-500 text-forest-700 hover:bg-forest-500/10 dark:border-forest-400 dark:text-forest-300"
                     icon={<Upload className="size-3.5" />}
                     onClick={() =>
-                      navigate(`/app/drawings?projectId=${item.projectId}&drawingId=${item._id}&version=1`)
+                      navigate(`/app/design?projectId=${item.projectId}&drawingId=${item._id}&version=1`)
                     }
                   >
                     Upload new version
@@ -325,7 +325,7 @@ export function DesignerDashboard() {
               getRowId={(row) => row.projectId}
               loading={loading}
               emptyMessage="No assigned projects yet."
-              onRowClick={(row) => navigate(`/app/projects/${row.projectId}?tab=drawings`)}
+              onRowClick={(row) => navigate(`/app/projects/${row.projectId}?tab=design`)}
             />
           </SectionCard>
         </div>
@@ -357,7 +357,7 @@ export function ReviewerDashboard() {
   const { data, error, loading } = useDrawingDashboard()
   const workloadColumns: Array<DataTableColumn<DrawingWorkloadRow>> = [
     { id: 'name', header: 'Designer', cell: (row) => row.name },
-    { id: 'open', header: 'Open drawings', cell: (row) => row.open },
+    { id: 'open', header: 'Open design', cell: (row) => row.open },
     { id: 'pending', header: 'Pending approval', cell: (row) => row.pending },
     { id: 'revisions', header: 'Revisions requested', cell: (row) => row.revisions },
   ]
@@ -370,7 +370,7 @@ export function ReviewerDashboard() {
         className="shrink-0"
         breadcrumbs={pageCrumbs(crumb.crm, crumb.here('Dashboard'))}
         title="Dashboard"
-        description="Review and approve project drawings."
+        description="Review and approve project design."
       />
       {error ? <Alert variant="error" className="shrink-0">{error}</Alert> : null}
       {loading && !data ? (
@@ -398,7 +398,7 @@ export function ReviewerDashboard() {
             icon={<CheckCircle2 className="size-5" />}
           />
           <DesignerStat
-            label="Overdue drawings"
+            label="Overdue design"
             value={cards?.overdue ?? 0}
             icon={<AlertTriangle className="size-5" />}
             tone="danger"
@@ -442,7 +442,7 @@ export function ReviewerDashboard() {
                       variant="outline"
                       className="shrink-0 border-forest-500 text-forest-700 hover:bg-forest-500/10 dark:border-forest-400 dark:text-forest-300"
                       icon={<Eye className="size-3.5" />}
-                      onClick={() => navigate(`/app/drawings?projectId=${item.projectId}&drawingId=${item._id}`)}
+                      onClick={() => navigate(`/app/design?projectId=${item.projectId}&drawingId=${item._id}`)}
                     >
                       Review
                     </Button>

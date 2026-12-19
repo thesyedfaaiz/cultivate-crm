@@ -50,7 +50,7 @@ export const CONTRACT_STATUS_OPTIONS: Array<{ value: ContractStatus; label: stri
   { value: 'draft', label: 'Draft' },
   { value: 'signed', label: 'Signed' },
   { value: 'active', label: 'Active' },
-  { value: 'closed', label: 'Closed' },
+  { value: 'closed', label: 'Completed' },
 ]
 
 export function money(value: number, currency = 'USD') {

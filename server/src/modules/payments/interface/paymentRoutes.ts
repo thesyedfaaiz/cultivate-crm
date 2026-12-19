@@ -14,6 +14,40 @@ export function createPaymentRoutes(container: AppContainer) {
   router.use(auth, requireTenant);
 
   router.get(
+    '/finance/summary',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
+      const summary = await container.financeService.summary(req.tenant!, {
+        from: text(req.query.from),
+        to: text(req.query.to),
+        locationId: text(req.query.locationId),
+        kind: text(req.query.kind),
+        q: text(req.query.q),
+      });
+      return ok(res, summary);
+    }),
+  );
+
+  router.get(
+    '/finance/ledger',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
+      const ledger = await container.financeService.ledger(
+        req.tenant!,
+        {
+          from: text(req.query.from),
+          to: text(req.query.to),
+          locationId: text(req.query.locationId),
+          kind: text(req.query.kind),
+          q: text(req.query.q),
+        },
+        readPageQuery(req.query),
+      );
+      return ok(res, ledger);
+    }),
+  );
+
+  router.get(
     '/',
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);

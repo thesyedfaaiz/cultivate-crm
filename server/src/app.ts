@@ -17,6 +17,7 @@ import { createPaymentRoutes } from './modules/payments/interface/paymentRoutes.
 import { createProjectRoutes } from './modules/projects/interface/projectRoutes.js';
 import { createDrawingRoutes } from './modules/drawings/interface/drawingRoutes.js';
 import { createFileRoutes } from './modules/files/interface/fileRoutes.js';
+import { createPublicFileRoutes } from './modules/files/interface/publicFileRoutes.js';
 import { createCommunicationRoutes } from './modules/communications/interface/communicationRoutes.js';
 import { errorHandler, notFoundHandler } from './shared/http/errorHandler.js';
 
@@ -56,6 +57,7 @@ export function createApp() {
   app.use('/api/projects', createProjectRoutes(container));
   app.use('/api/drawings', createDrawingRoutes(container));
   app.use('/api/payments', createPaymentRoutes(container));
+  app.use('/api/public', createPublicFileRoutes(container));
   app.use('/api/files', createFileRoutes(container));
   app.use('/api/communications', createCommunicationRoutes(container));
 
