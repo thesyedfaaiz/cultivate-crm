@@ -7,7 +7,7 @@ import { PermissionResolver } from '../../access/application/PermissionResolver.
 import { AuditService } from '../../audit/application/AuditService.js';
 import { FileService } from '../../files/application/FileService.js';
 import { MembershipModel } from '../../access/infrastructure/MembershipModel.js';
-import { RoleModel } from '../../access/infrastructure/RoleModel.js';
+import { RoleModel, type RoleDocument } from '../../access/infrastructure/RoleModel.js';
 import { ContractModel } from '../../contracts/infrastructure/ContractModel.js';
 import { QuoteModel } from '../../quotes/infrastructure/QuoteModel.js';
 import { mergeQuotePartners, type ServicePartnerSource } from '../domain/servicePartners.js';
@@ -692,14 +692,13 @@ export class ProjectService {
 
   private async actorHasSystemRole(actor: TenantContext, systemKey: string) {
     if (actor.roleIds.length === 0) return false;
-    const match = await RoleModel.findOne({
-      organizationId: actor.organizationId,
-      systemKey,
+    const roleFilter = {
+      organizationId: new Types.ObjectId(actor.organizationId),
+      systemKey: systemKey as NonNullable<RoleDocument['systemKey']>,
       deletedAt: null,
       _id: { $in: actor.roleIds.map((id) => toObjectId(id, 'roleId')) },
-    })
-      .select('_id')
-      .lean();
+    };
+    const match = await RoleModel.findOne(roleFilter).select('_id').lean();
     return Boolean(match);
   }
 
@@ -1074,6 +1073,7 @@ export class ProjectService {
       sortOrder: insertAt,
     } as never);
     const createdStage = service.stages[service.stages.length - 1];
+    if (!createdStage) throw AppError.badRequest('Stage could not be created');
     const sequence = [...existingIds];
     sequence.splice(insertAt, 0, String(createdStage._id));
     applyStageSortSequence(service.stages, sequence);

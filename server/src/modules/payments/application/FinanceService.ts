@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { Types, type PipelineStage } from 'mongoose';
 import type { TenantContext } from '../../access/application/PermissionResolver.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import type { PageQuery } from '../../../shared/http/pagination.js';
@@ -175,7 +175,7 @@ export class FinanceService {
     const skip = (paging.page - 1) * paging.pageSize;
     const limit = paging.pageSize;
 
-    const paymentStages: object[] = [];
+    const paymentStages: PipelineStage[] = [];
     if (includeClient || includePartner) {
       const directionMatch =
         includeClient && includePartner
@@ -286,7 +286,7 @@ export class FinanceService {
       );
     }
 
-    const vendorUnionStages = [
+    const vendorUnionStages: PipelineStage[] = [
       { $match: { ...base, ...this.vendorSearch(query) } },
       {
         $addFields: {
@@ -326,7 +326,7 @@ export class FinanceService {
       },
     ];
 
-    const pipeline: object[] = [];
+    const pipeline: PipelineStage[] = [];
     const paymentsIncluded = includeClient || includePartner;
 
     if (paymentsIncluded) {
