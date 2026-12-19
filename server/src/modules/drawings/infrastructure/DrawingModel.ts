@@ -2,6 +2,7 @@ import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 
 export const DRAWING_TYPES = [
   'site',
+  'housing',
   'landscape',
   'grading',
   'irrigation',

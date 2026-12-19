@@ -192,6 +192,10 @@ export function FinancePage() {
     [],
   )
 
+  function onFlowChange(next: string) {
+    setFlowFilter(next as FinanceFlowFilter)
+  }
+
   const ledger = usePagedList<FinanceLedgerRow>({
     filters,
     load: (paging) => financeService.ledger({ ...filters, ...paging }),
@@ -425,7 +429,7 @@ export function FinancePage() {
             size="sm"
             items={flowSegments}
             value={flowFilter}
-            onChange={(id) => setFlowFilter(id as FinanceFlowFilter)}
+            onChange={onFlowChange}
           />
         </Field>
       </div>

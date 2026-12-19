@@ -1,5 +1,6 @@
 export const DRAWING_TYPES = [
   'site',
+  'housing',
   'landscape',
   'grading',
   'irrigation',
@@ -15,6 +16,7 @@ export type DrawingVersionStatus = DrawingStatus | 'replaced'
 
 export const DRAWING_TYPE_OPTIONS: Array<{ value: DrawingType; label: string }> = [
   { value: 'site', label: 'Site' },
+  { value: 'housing', label: 'Housing' },
   { value: 'landscape', label: 'Landscape' },
   { value: 'grading', label: 'Grading' },
   { value: 'irrigation', label: 'Irrigation' },
