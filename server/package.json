@@ -13,6 +13,8 @@
     "seed:company": "tsx src/scripts/seedCompany.ts",
     "migrate:design-docs": "tsx src/scripts/runMigrateDesignDocuments.ts",
     "migrate:design-docs:prod": "tsx src/scripts/runMigrateDesignDocuments.ts .env.prod",
+    "migrate:sync-drawing-links": "tsx src/scripts/runSyncDrawingLinks.ts",
+    "migrate:sync-drawing-links:prod": "tsx src/scripts/runSyncDrawingLinks.ts .env.prod",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "engines": {

@@ -200,26 +200,12 @@ export class DrawingService {
   ) {
     this.permissionResolver.requirePermission(actor, 'drawings.view');
     const approvedOnly = seesApprovedDrawingsOnly(actor, this.permissionResolver);
-  const base: Record<string, unknown> = {
+    await this.syncDrawingLinksForScope(actor, query);
+    const base: Record<string, unknown> = {
       organizationId: actor.organizationId,
       deletedAt: null,
+      ...(await this.drawingListAnchorFilter(actor, query)),
     };
-    if (query.contractId) {
-      const contract = await this.loadContract(actor, query.contractId, 'view');
-      base.contractId = contract._id;
-      if (query.projectId) {
-        base.projectId = toObjectId(query.projectId, 'projectId');
-      }
-    } else {
-      const projectIds = await this.accessibleProjectIds(actor);
-      base.projectId = { $in: projectIds };
-      if (query.projectId) {
-        if (!projectIds.some((id) => String(id) === query.projectId)) {
-          throw AppError.notFound('Project not found');
-        }
-        base.projectId = toObjectId(query.projectId, 'projectId');
-      }
-    }
     if (query.type && (DRAWING_TYPES as readonly string[]).includes(query.type)) base.type = query.type;
     if (query.q?.trim()) base.name = { $regex: escapeRegex(query.q.trim()), $options: 'i' };
     if (approvedOnly) base.latestApprovedVersionNumber = { $gte: 1 };
@@ -274,24 +260,15 @@ export class DrawingService {
     const note = fields.note?.trim() ? z.string().trim().max(2000).parse(fields.note.trim()) : undefined;
     const dueDate = parseDay(fields.dueDate);
 
-    const onContract = Boolean(anchor.contractId?.trim());
-    const onProject = Boolean(anchor.projectId?.trim());
-    if (onContract === onProject) {
+    const { project, contract, uploadedFromContract } = await this.resolveCreateAnchor(actor, anchor);
+    if (!project && !contract) {
       throw AppError.badRequest('Link the upload to a contract or a project');
-    }
-
-    let project: StoredProject | undefined;
-    let contract: StoredContract | undefined;
-    if (onProject) {
-      project = await this.loadProject(actor, anchor.projectId!);
-    } else {
-      contract = await this.loadContract(actor, anchor.contractId!, 'upload');
     }
 
     const stored = await this.fileService.store(actor, 'drawing', file.type, file.name, file.buffer);
     try {
       const now = new Date();
-      const clientSuppliedOnContract = Boolean(contract);
+      const clientSuppliedOnContract = uploadedFromContract;
       const versionStatus: DrawingStatus = clientSuppliedOnContract ? 'approved' : 'pending_approval';
       const created = await DrawingModel.create({
         organizationId: actor.organizationId,
@@ -645,6 +622,137 @@ export class DrawingService {
       return this.mailContextFromAnchor(undefined, contract);
     }
     throw AppError.notFound('Design not found');
+  }
+
+  private async drawingListAnchorFilter(
+    actor: TenantContext,
+    query: { projectId?: string; contractId?: string },
+  ) {
+    if (query.contractId) {
+      const contract = await this.loadContract(actor, query.contractId, 'view');
+      const projects = await ProjectModel.find({
+        organizationId: actor.organizationId,
+        contractId: contract._id,
+        deletedAt: null,
+      })
+        .select('_id')
+        .lean();
+      const or: Record<string, unknown>[] = [{ contractId: contract._id }];
+      const ids = projects.map((row) => row._id);
+      if (ids.length > 0) or.push({ projectId: { $in: ids } });
+      return { $or: or };
+    }
+    if (query.projectId) {
+      const project = await this.loadProject(actor, query.projectId);
+      const contractId = await ProjectModel.findById(project._id).select('contractId').lean();
+      const or: Record<string, unknown>[] = [{ projectId: project._id }];
+      if (contractId?.contractId) or.push({ contractId: contractId.contractId });
+      return { $or: or };
+    }
+    const projectIds = await this.accessibleProjectIds(actor);
+    return { projectId: { $in: projectIds } };
+  }
+
+  private async syncDrawingLinksForScope(
+    actor: TenantContext,
+    query: { projectId?: string; contractId?: string },
+  ) {
+    if (query.contractId) {
+      const contract = await ContractModel.findOne({
+        _id: toObjectId(query.contractId, 'contractId'),
+        organizationId: actor.organizationId,
+        deletedAt: null,
+      })
+        .select('_id')
+        .lean();
+      if (!contract) return;
+      const project = await ProjectModel.findOne({
+        organizationId: actor.organizationId,
+        contractId: contract._id,
+        deletedAt: null,
+      })
+        .select('_id')
+        .lean();
+      if (!project) return;
+      await DrawingModel.updateMany(
+        {
+          organizationId: actor.organizationId,
+          contractId: contract._id,
+          projectId: null,
+          deletedAt: null,
+        },
+        { $set: { projectId: project._id } },
+      );
+      return;
+    }
+    if (query.projectId) {
+      const project = await ProjectModel.findOne({
+        _id: toObjectId(query.projectId, 'projectId'),
+        organizationId: actor.organizationId,
+        deletedAt: null,
+      })
+        .select('contractId')
+        .lean();
+      if (!project?.contractId) return;
+      await DrawingModel.updateMany(
+        {
+          organizationId: actor.organizationId,
+          projectId: project._id,
+          contractId: null,
+          deletedAt: null,
+        },
+        { $set: { contractId: project.contractId } },
+      );
+    }
+  }
+
+  private async resolveCreateAnchor(
+    actor: TenantContext,
+    anchor: { projectId?: string; contractId?: string },
+  ) {
+    const uploadedFromContract = Boolean(anchor.contractId?.trim());
+    const uploadedFromProject = Boolean(anchor.projectId?.trim());
+    if (!uploadedFromContract && !uploadedFromProject) {
+      throw AppError.badRequest('Link the upload to a contract or a project');
+    }
+
+    let project: StoredProject | undefined;
+    let contract: StoredContract | undefined;
+
+    if (uploadedFromProject) {
+      project = await this.loadProject(actor, anchor.projectId!);
+    }
+    if (uploadedFromContract) {
+      contract = await this.loadContract(actor, anchor.contractId!, 'upload');
+    } else if (project) {
+      const link = await ProjectModel.findById(project._id).select('contractId').lean();
+      if (link?.contractId) {
+        contract = await this.loadContract(actor, String(link.contractId), 'upload');
+      }
+    }
+
+    if (contract && !project) {
+      const linked = await ProjectModel.findOne({
+        organizationId: actor.organizationId,
+        contractId: contract._id,
+        deletedAt: null,
+      })
+        .populate('clientId', 'name')
+        .lean();
+      if (linked) {
+        assertDrawingProject(actor, linked, this.permissionResolver);
+        project = linked as unknown as StoredProject;
+      }
+    }
+
+    if (project && contract) {
+      const link = await ProjectModel.findById(project._id).select('contractId').lean();
+      if (link?.contractId && String(link.contractId) !== String(contract._id)) {
+        throw AppError.badRequest('Project does not belong to that contract');
+      }
+    }
+
+    return { project, contract, uploadedFromContract };
   }
 
   private async loadContract(actor: TenantContext, contractId: string, mode: 'view' | 'upload') {
