@@ -5,6 +5,8 @@ export interface FinanceListParams extends PageParams {
   from?: string
   to?: string
   locationId?: string
+  clientId?: string
+  projectId?: string
   kind?: string
   q?: string
 }

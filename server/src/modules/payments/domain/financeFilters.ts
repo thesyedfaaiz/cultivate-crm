@@ -8,6 +8,8 @@ export type FinanceQuery = {
   from?: string;
   to?: string;
   locationId?: string;
+  clientId?: string;
+  projectId?: string;
   kind?: string;
   q?: string;
 };
@@ -48,6 +50,23 @@ export function financeLocationIds(actor: TenantContext, permissionKey: string, 
     };
   }
   return {};
+}
+
+export function financeEntityMatch(query: FinanceQuery) {
+  const match: { clientId?: Types.ObjectId; projectId?: Types.ObjectId } = {};
+  if (query.clientId) {
+    if (!Types.ObjectId.isValid(query.clientId)) {
+      throw AppError.badRequest('Client filter is invalid');
+    }
+    match.clientId = new Types.ObjectId(query.clientId);
+  }
+  if (query.projectId) {
+    if (!Types.ObjectId.isValid(query.projectId)) {
+      throw AppError.badRequest('Project filter is invalid');
+    }
+    match.projectId = new Types.ObjectId(query.projectId);
+  }
+  return match;
 }
 
 export function parseLedgerKindFilter(kind?: string): FinanceLedgerKind[] | null {

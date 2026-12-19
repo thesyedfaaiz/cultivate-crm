@@ -39,8 +39,11 @@ import {
   type FinanceFlowFilter,
   type FinanceSourceFilter,
 } from '../../lib/financeFilters'
-import { financeService } from '../../services'
+import { clientsService, financeService, projectsService } from '../../services'
 import { collectPages } from '../../services/pagination'
+import type { ClientRecord } from '../../types/client'
+import type { ProjectRecord } from '../../types/project'
+import { projectClientName } from '../../types/project'
 import { useAuthStore } from '../../store/authStore'
 import { money } from '../../types/contract'
 import {
@@ -104,6 +107,17 @@ function kindBadgeVariant(kind: FinanceLedgerRow['kind']) {
   return 'orange' as const
 }
 
+function projectClientId(project: ProjectRecord) {
+  return typeof project.clientId === 'string' ? project.clientId : project.clientId._id
+}
+
+function financeProjectLabel(project: ProjectRecord) {
+  const client = projectClientName(project)
+  return client !== '—'
+    ? `${project.projectNumber} — ${project.title} (${client})`
+    : `${project.projectNumber} — ${project.title}`
+}
+
 function kindIcon(kind: FinanceLedgerKind) {
   const className = 'size-3.5 shrink-0 opacity-90'
   if (kind === 'client_in') return <Users className={className} aria-hidden />
@@ -117,6 +131,11 @@ export function FinancePage() {
   const [from, setFrom] = useState(monthStartIso)
   const [to, setTo] = useState(todayIso)
   const [locationId, setLocationId] = useState('')
+  const [clientId, setClientId] = useState('')
+  const [projectId, setProjectId] = useState('')
+  const [clients, setClients] = useState<ClientRecord[]>([])
+  const [projects, setProjects] = useState<ProjectRecord[]>([])
+  const [filterOptionsError, setFilterOptionsError] = useState('')
   const [flowFilter, setFlowFilter] = useState<FinanceFlowFilter>('all')
   const [sourceFilter, setSourceFilter] = useState<FinanceSourceFilter>('all')
   const [search, setSearch] = useState('')
@@ -131,11 +150,46 @@ export function FinancePage() {
       from,
       to,
       locationId: locationId || undefined,
+      clientId: clientId || undefined,
+      projectId: projectId || undefined,
       kind: financeKindApiParam(flowFilter, sourceFilter),
       q: search.trim() || undefined,
     }),
-    [from, to, locationId, flowFilter, sourceFilter, search],
+    [from, to, locationId, clientId, projectId, flowFilter, sourceFilter, search],
   )
+
+  useEffect(() => {
+    let cancelled = false
+    setFilterOptionsError('')
+    void Promise.all([
+      collectPages((paging) => clientsService.list(paging)),
+      collectPages((paging) => projectsService.list(paging)),
+    ])
+      .then(([clientRows, projectRows]) => {
+        if (cancelled) return
+        setClients(clientRows)
+        setProjects(projectRows)
+      })
+      .catch((err) => {
+        if (!cancelled) setFilterOptionsError(getErrorMessage(err))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const projectOptions = useMemo(() => {
+    if (!clientId) return projects
+    return projects.filter((project) => projectClientId(project) === clientId)
+  }, [projects, clientId])
+
+  function onClientFilterChange(nextClientId: string) {
+    setClientId(nextClientId)
+    if (nextClientId && projectId) {
+      const project = projects.find((row) => row._id === projectId)
+      if (project && projectClientId(project) !== nextClientId) setProjectId('')
+    }
+  }
 
   const flowSegments = useMemo(
     () => [
@@ -402,6 +456,37 @@ export function FinancePage() {
         </Field>
       </div>
 
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label="Client" htmlFor="finance-client">
+          <Select
+            id="finance-client"
+            value={clientId}
+            onChange={(e) => onClientFilterChange(e.target.value)}
+          >
+            <option value="">All clients</option>
+            {clients.map((client) => (
+              <option key={client._id} value={client._id}>
+                {client.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Project" htmlFor="finance-project">
+          <Select
+            id="finance-project"
+            value={projectId}
+            onChange={(e) => setProjectId(e.target.value)}
+          >
+            <option value="">All projects</option>
+            {projectOptions.map((project) => (
+              <option key={project._id} value={project._id}>
+                {financeProjectLabel(project)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <Field label="Direction" htmlFor="finance-flow">
           <SegmentedControl
@@ -421,8 +506,10 @@ export function FinancePage() {
         </Field>
       </div>
 
-      {summaryError || ledger.error || exportError ? (
-        <Alert variant="error">{summaryError || ledger.error || exportError}</Alert>
+      {filterOptionsError || summaryError || ledger.error || exportError ? (
+        <Alert variant="error">
+          {filterOptionsError || summaryError || ledger.error || exportError}
+        </Alert>
       ) : null}
 
       <PageKpis loading={summaryLoading && !summary} items={kpis} />

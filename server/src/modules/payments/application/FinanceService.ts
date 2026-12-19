@@ -3,6 +3,7 @@ import type { TenantContext } from '../../access/application/PermissionResolver.
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
 import type { PageQuery } from '../../../shared/http/pagination.js';
 import {
+  financeEntityMatch,
   financeLocationIds,
   parseFinanceDateRange,
   parseLedgerKindFilter,
@@ -97,7 +98,9 @@ export class FinanceService {
 
     const includeClient = !kinds || kinds.includes('client_in');
     const includePartner = !kinds || kinds.includes('partner_out');
-    const includeVendor = !kinds || kinds.includes('vendor_out');
+    const entityMatch = financeEntityMatch(query);
+    const includeVendor =
+      (!kinds || kinds.includes('vendor_out')) && !query.clientId && !query.projectId;
 
     const [clientAgg, partnerAgg, vendorAgg] = await Promise.all([
       includeClient
@@ -105,6 +108,7 @@ export class FinanceService {
             {
               $match: {
                 ...base,
+                ...entityMatch,
                 ...this.paymentSearch(query),
                 direction: { $ne: 'partner' },
               },
@@ -117,6 +121,7 @@ export class FinanceService {
             {
               $match: {
                 ...base,
+                ...entityMatch,
                 ...this.paymentSearch(query),
                 direction: 'partner',
               },
@@ -170,7 +175,9 @@ export class FinanceService {
     const kinds = parseLedgerKindFilter(query.kind);
     const includeClient = !kinds || kinds.includes('client_in');
     const includePartner = !kinds || kinds.includes('partner_out');
-    const includeVendor = !kinds || kinds.includes('vendor_out');
+    const entityMatch = financeEntityMatch(query);
+    const includeVendor =
+      (!kinds || kinds.includes('vendor_out')) && !query.clientId && !query.projectId;
 
     const skip = (paging.page - 1) * paging.pageSize;
     const limit = paging.pageSize;
@@ -188,6 +195,7 @@ export class FinanceService {
         {
           $match: {
             ...base,
+            ...entityMatch,
             ...directionMatch,
             ...this.paymentSearch(query),
           },

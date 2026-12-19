@@ -21,6 +21,8 @@ export function createPaymentRoutes(container: AppContainer) {
         from: text(req.query.from),
         to: text(req.query.to),
         locationId: text(req.query.locationId),
+        clientId: text(req.query.clientId),
+        projectId: text(req.query.projectId),
         kind: text(req.query.kind),
         q: text(req.query.q),
       });
@@ -38,6 +40,8 @@ export function createPaymentRoutes(container: AppContainer) {
           from: text(req.query.from),
           to: text(req.query.to),
           locationId: text(req.query.locationId),
+          clientId: text(req.query.clientId),
+          projectId: text(req.query.projectId),
           kind: text(req.query.kind),
           q: text(req.query.q),
         },
