@@ -1,12 +1,32 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import type { TabCount } from '../../lib/tabCount'
 import { DisabledHint } from './Tooltip'
+import { Spinner } from './Spinner'
+
+export type { TabCount } from '../../lib/tabCount'
 
 export interface TabItem {
   id: string
   label: string
   icon?: ReactNode
-  count?: number
+  count?: TabCount
+}
+
+function TabCountBadge({ count }: { count: TabCount }) {
+  if (count === undefined) return null
+  return (
+    <span
+      className={cn(
+        'inline-flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-white/45 px-1.5 py-0.5 text-xs tabular-nums backdrop-blur-sm dark:bg-white/10',
+        count === null && 'px-1',
+      )}
+      aria-busy={count === null}
+      aria-label={count === null ? 'Loading count' : `${count} items`}
+    >
+      {count === null ? <Spinner className="size-2.5 border-[1.5px]" /> : count}
+    </span>
+  )
 }
 
 export function Tabs({
@@ -93,11 +113,7 @@ export function Tabs({
           >
             {item.icon}
             {item.label}
-            {typeof item.count === 'number' ? (
-              <span className="rounded-full bg-white/45 px-1.5 py-0.5 text-xs backdrop-blur-sm dark:bg-white/10">
-                {item.count}
-              </span>
-            ) : null}
+            <TabCountBadge count={item.count} />
             {active ? (
               <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-brand" />
             ) : null}

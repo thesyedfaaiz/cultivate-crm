@@ -73,7 +73,15 @@ import { createdAtColumn } from '../../lib/createdAtColumn'
 import { isDesignOnlyProject } from '../../lib/designAccess'
 import { formatDate } from '../../lib/formatDate'
 import { formatWorkLabel } from '../../lib/workCatalog'
-import { accessService, clientsService, paymentsService, projectsService, quotesService } from '../../services'
+import {
+  accessService,
+  clientsService,
+  drawingsService,
+  paymentsService,
+  projectsService,
+  quotesService,
+} from '../../services'
+import { tabCountAsync, tabCountFromPagedList, tabCountStatic } from '../../lib/tabCount'
 import type { PaymentPage } from '../../services/payments.types'
 import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
 import type { ClientDocumentRecord } from '../../types/document'
@@ -329,6 +337,9 @@ export function ProjectDetailPage() {
   const [completeUploading, setCompleteUploading] = useState(false)
   const [punchOpen, setPunchOpen] = useState(false)
   const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
+  const [designTabCount, setDesignTabCount] = useState<number | null>(null)
+  const [designTabCountReady, setDesignTabCountReady] = useState(false)
+  const [designTabTick, setDesignTabTick] = useState(0)
   const [tab, setTab] = useState(() => {
     const raw = searchParams.get('tab') || 'overview'
     return raw === 'drawings' ? 'design' : raw
@@ -402,8 +413,31 @@ export function ProjectDetailPage() {
 
   useEffect(() => {
     setOpenServiceIds(null)
+    setDesignTabCount(null)
+    setDesignTabCountReady(false)
     void load()
   }, [projectId])
+
+  useEffect(() => {
+    if (!projectId || !canDrawings) return
+    let cancelled = false
+    setDesignTabCountReady(false)
+    void drawingsService
+      .list({ projectId, page: 1, pageSize: 1 })
+      .then((page) => {
+        if (cancelled) return
+        setDesignTabCount(page.total)
+        setDesignTabCountReady(true)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setDesignTabCount(0)
+        setDesignTabCountReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [projectId, canDrawings, designTabTick])
 
   useEffect(() => {
     const raw = searchParams.get('tab') || 'overview'
@@ -1341,24 +1375,50 @@ export function ProjectDetailPage() {
             : [{ id: 'contract', label: 'Contract', icon: <FileSignature className="size-4" /> }]),
           ...(designOnly
             ? []
-            : [{ id: 'stages', label: 'Services', count: project.services.length, icon: <Layers3 className="size-4" /> }]),
+            : [
+                {
+                  id: 'stages',
+                  label: 'Services',
+                  count: tabCountStatic(project.services.length),
+                  icon: <Layers3 className="size-4" />,
+                },
+              ]),
           ...(designOnly || !canViewPayments
             ? []
             : [
                 {
                   id: 'payments',
                   label: 'Payments',
-                  count: payments.total,
+                  count: tabCountFromPagedList(payments),
                   icon: <Wallet className="size-4" />,
                 },
               ]),
           ...(designOnly
             ? []
-            : [{ id: 'punch', label: 'Punch list', count: project.punchList?.length ?? 0, icon: <ClipboardList className="size-4" /> }]),
+            : [
+                {
+                  id: 'punch',
+                  label: 'Punch list',
+                  count: tabCountStatic(project.punchList?.length ?? 0),
+                  icon: <ClipboardList className="size-4" />,
+                },
+              ]),
           ...(canDrawings
-            ? [{ id: 'design', label: 'Design', icon: <Eye className="size-4" /> }]
+            ? [
+                {
+                  id: 'design',
+                  label: 'Design',
+                  count: tabCountAsync(true, designTabCountReady, designTabCount),
+                  icon: <Eye className="size-4" />,
+                },
+              ]
             : []),
-          { id: 'documents', label: 'Documents', count: projectDocuments.total, icon: <ScrollText className="size-4" /> },
+          {
+            id: 'documents',
+            label: 'Documents',
+            count: tabCountFromPagedList(projectDocuments),
+            icon: <ScrollText className="size-4" />,
+          },
         ]}
         value={tab}
         onChange={onTabChange}
@@ -1686,7 +1746,12 @@ export function ProjectDetailPage() {
       </div>
       ) : null}
 
-      {tab === 'design' && canDrawings ? <DrawingsPage fixedProjectId={projectId} /> : null}
+      {tab === 'design' && canDrawings ? (
+        <DrawingsPage
+          fixedProjectId={projectId}
+          onListChange={() => setDesignTabTick((value) => value + 1)}
+        />
+      ) : null}
 
       {tab === 'stages' ? (
       <Stack className="gap-3">

@@ -35,6 +35,7 @@ import { useFormDirty } from '../../hooks/useFormDirty'
 import { formatPhone } from '../../lib/phone'
 import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
+import { tabCountFromPagedList } from '../../lib/tabCount'
 import { getErrorMessage } from '../../lib/api'
 import { createdAtColumn } from '../../lib/createdAtColumn'
 import { clientsService, paymentsService, projectsService, quotesService } from '../../services'
@@ -215,9 +216,21 @@ export function ClientDetailPage() {
   const hubTabs = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="size-4" /> },
     ...(canViewProjects
-      ? [{ id: 'projects', label: 'Projects', count: projects.total, icon: <FolderKanban className="size-4" /> }]
+      ? [
+          {
+            id: 'projects',
+            label: 'Projects',
+            count: tabCountFromPagedList(projects),
+            icon: <FolderKanban className="size-4" />,
+          },
+        ]
       : []),
-    { id: 'payments', label: 'Payments', count: canViewPayments ? payments.total : 0, icon: <Wallet className="size-4" /> },
+    {
+      id: 'payments',
+      label: 'Payments',
+      count: tabCountFromPagedList({ ...payments, enabled: canViewPayments }),
+      icon: <Wallet className="size-4" />,
+    },
   ]
 
   const quoteColumns: Array<DataTableColumn<QuoteRecord>> = [

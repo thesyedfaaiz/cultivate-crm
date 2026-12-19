@@ -44,6 +44,7 @@ import { useFormErrors } from '../../hooks/useFormErrors'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { createdAtColumn } from '../../lib/createdAtColumn'
+import { tabCountAsync, tabCountFromPagedList, tabCountStatic } from '../../lib/tabCount'
 import {
   accessService,
   clientsService,
@@ -302,7 +303,7 @@ export function ContractDetailPage() {
       })
       .catch(() => {
         if (cancelled) return
-        setDesignCount(null)
+        setDesignCount(0)
         setDesignChecked(true)
       })
     return () => {
@@ -526,7 +527,7 @@ export function ContractDetailPage() {
           {
             id: 'change-orders',
             label: 'Change orders',
-            count: contract.changeOrders?.length ?? 0,
+            count: tabCountStatic(contract.changeOrders?.length ?? 0),
             icon: <ArrowLeftRight className="size-4" />,
           },
           ...(canDesign
@@ -534,7 +535,11 @@ export function ContractDetailPage() {
                 {
                   id: 'design',
                   label: 'Design',
-                  count: designAvailable === true ? (designCount ?? undefined) : undefined,
+                  count: tabCountAsync(
+                    designAvailable === true,
+                    designChecked,
+                    designCount,
+                  ),
                   icon: <DraftingCompass className="size-4" />,
                 },
               ]
@@ -542,7 +547,7 @@ export function ContractDetailPage() {
           {
             id: 'files',
             label: 'Documents',
-            count: contractDocuments.total,
+            count: tabCountFromPagedList(contractDocuments),
             icon: <Upload className="size-4" />,
           },
         ]}
