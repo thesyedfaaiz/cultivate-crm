@@ -286,7 +286,7 @@ export class FinanceService {
       );
     }
 
-    const vendorUnionStages: PipelineStage[] = [
+    const vendorUnionStages: PipelineStage.UnionWithPipelineStage[] = [
       { $match: { ...base, ...this.vendorSearch(query) } },
       {
         $addFields: {
