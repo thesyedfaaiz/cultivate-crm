@@ -5,7 +5,6 @@ import {
   ArrowRightLeft,
   Download,
   HardHat,
-  Landmark,
   Search,
   Truck,
   Users,
@@ -32,13 +31,7 @@ import { PaymentMethodPill } from '../../components/payments/PaymentMethodPill'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { formatDate } from '../../lib/formatDate'
-import {
-  financeKindApiParam,
-  financeSourceAfterFlowChange,
-  financeSourceDisabled,
-  type FinanceFlowFilter,
-  type FinanceSourceFilter,
-} from '../../lib/financeFilters'
+import { financeKindApiParam, type FinanceFlowFilter } from '../../lib/financeFilters'
 import { clientsService, financeService, projectsService } from '../../services'
 import { collectPages } from '../../services/pagination'
 import type { ClientRecord } from '../../types/client'
@@ -137,7 +130,6 @@ export function FinancePage() {
   const [projects, setProjects] = useState<ProjectRecord[]>([])
   const [filterOptionsError, setFilterOptionsError] = useState('')
   const [flowFilter, setFlowFilter] = useState<FinanceFlowFilter>('all')
-  const [sourceFilter, setSourceFilter] = useState<FinanceSourceFilter>('all')
   const [search, setSearch] = useState('')
   const [summary, setSummary] = useState<FinanceSummary | null>(null)
   const [summaryLoading, setSummaryLoading] = useState(true)
@@ -152,10 +144,10 @@ export function FinancePage() {
       locationId: locationId || undefined,
       clientId: clientId || undefined,
       projectId: projectId || undefined,
-      kind: financeKindApiParam(flowFilter, sourceFilter),
+      kind: financeKindApiParam(flowFilter, 'all'),
       q: search.trim() || undefined,
     }),
-    [from, to, locationId, clientId, projectId, flowFilter, sourceFilter, search],
+    [from, to, locationId, clientId, projectId, flowFilter, search],
   )
 
   useEffect(() => {
@@ -199,49 +191,6 @@ export function FinancePage() {
     ],
     [],
   )
-
-  const sourceSegments = useMemo(
-    () =>
-      (
-        [
-          { id: 'all', label: 'All sources' },
-          { id: 'client_in', label: 'Clients' },
-          { id: 'partner_out', label: 'Partners' },
-          { id: 'vendor_out', label: 'Vendors' },
-        ] as const
-      ).map((item) => {
-        const id = item.id as FinanceSourceFilter
-        const disabled = financeSourceDisabled(id, flowFilter)
-        return {
-          id: item.id,
-          label: item.label,
-          icon:
-            id === 'client_in' ? (
-              <Users className="size-3.5" aria-hidden />
-            ) : id === 'partner_out' ? (
-              <HardHat className="size-3.5" aria-hidden />
-            ) : id === 'vendor_out' ? (
-              <Truck className="size-3.5" aria-hidden />
-            ) : (
-              <ArrowRightLeft className="size-3.5" aria-hidden />
-            ),
-          disabled,
-          disabledReason:
-            disabled && flowFilter === 'in'
-              ? 'Only client receipts are cash in.'
-              : disabled && flowFilter === 'out'
-                ? 'Client receipts are cash in, not out.'
-                : undefined,
-        }
-      }),
-    [flowFilter],
-  )
-
-  function onFlowChange(next: string) {
-    const flow = next as FinanceFlowFilter
-    setFlowFilter(flow)
-    setSourceFilter((current) => financeSourceAfterFlowChange(flow, current))
-  }
 
   const ledger = usePagedList<FinanceLedgerRow>({
     filters,
@@ -287,20 +236,6 @@ export function FinancePage() {
         value: cash ? money(cash.cashOut) : '—',
         icon: <ArrowUpRight className="size-5" />,
         tone: 'orange' as const,
-      },
-      {
-        id: 'net',
-        label: 'Net cash',
-        value: cash ? money(cash.netCash) : '—',
-        icon: <Wallet className="size-5" />,
-        tone: 'forest' as const,
-      },
-      {
-        id: 'movements',
-        label: 'Movements',
-        value: cash?.movementCount ?? '—',
-        icon: <Landmark className="size-5" />,
-        tone: 'blue' as const,
       },
     ]
   }, [summary])
@@ -485,24 +420,14 @@ export function FinancePage() {
           </Field>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end xl:flex-nowrap xl:gap-6">
-          <Field label="Direction" htmlFor="finance-flow">
-            <SegmentedControl
-              size="sm"
-              items={flowSegments}
-              value={flowFilter}
-              onChange={onFlowChange}
-            />
-          </Field>
-          <Field label="Source" htmlFor="finance-source">
-            <SegmentedControl
-              size="sm"
-              items={sourceSegments}
-              value={sourceFilter}
-              onChange={(id) => setSourceFilter(id as FinanceSourceFilter)}
-            />
-          </Field>
-        </div>
+        <Field label="Direction" htmlFor="finance-flow">
+          <SegmentedControl
+            size="sm"
+            items={flowSegments}
+            value={flowFilter}
+            onChange={(id) => setFlowFilter(id as FinanceFlowFilter)}
+          />
+        </Field>
       </div>
 
       {filterOptionsError || summaryError || ledger.error || exportError ? (
