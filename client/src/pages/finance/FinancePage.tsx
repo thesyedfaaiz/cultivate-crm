@@ -428,82 +428,81 @@ export function FinancePage() {
         }
       />
 
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-        <Field label="From" htmlFor="finance-from">
-          <Input id="finance-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </Field>
-        <Field label="To" htmlFor="finance-to">
-          <Input id="finance-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-        </Field>
-        <Field label="Office" htmlFor="finance-office">
-          <Select id="finance-office" value={locationId} onChange={(e) => setLocationId(e.target.value)}>
-            <option value="">All offices</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Search" htmlFor="finance-search">
-          <Input
-            id="finance-search"
-            leadingIcon={<Search className="size-4" />}
-            value={search}
-            placeholder="Name, note…"
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </Field>
-      </div>
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <Field label="From" htmlFor="finance-from">
+            <Input id="finance-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </Field>
+          <Field label="To" htmlFor="finance-to">
+            <Input id="finance-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          </Field>
+          <Field label="Office" htmlFor="finance-office">
+            <Select id="finance-office" value={locationId} onChange={(e) => setLocationId(e.target.value)}>
+              <option value="">All offices</option>
+              {locations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Client" htmlFor="finance-client">
+            <Select
+              id="finance-client"
+              value={clientId}
+              onChange={(e) => onClientFilterChange(e.target.value)}
+            >
+              <option value="">All clients</option>
+              {clients.map((client) => (
+                <option key={client._id} value={client._id}>
+                  {client.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Project" htmlFor="finance-project">
+            <Select
+              id="finance-project"
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+            >
+              <option value="">All projects</option>
+              {projectOptions.map((project) => (
+                <option key={project._id} value={project._id}>
+                  {financeProjectLabel(project)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Search" htmlFor="finance-search" className="sm:col-span-2 lg:col-span-3 xl:col-span-1">
+            <Input
+              id="finance-search"
+              leadingIcon={<Search className="size-4" />}
+              value={search}
+              placeholder="Name, note…"
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </Field>
+        </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Client" htmlFor="finance-client">
-          <Select
-            id="finance-client"
-            value={clientId}
-            onChange={(e) => onClientFilterChange(e.target.value)}
-          >
-            <option value="">All clients</option>
-            {clients.map((client) => (
-              <option key={client._id} value={client._id}>
-                {client.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Project" htmlFor="finance-project">
-          <Select
-            id="finance-project"
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value)}
-          >
-            <option value="">All projects</option>
-            {projectOptions.map((project) => (
-              <option key={project._id} value={project._id}>
-                {financeProjectLabel(project)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <Field label="Direction" htmlFor="finance-flow">
-          <SegmentedControl
-            size="sm"
-            items={flowSegments}
-            value={flowFilter}
-            onChange={onFlowChange}
-          />
-        </Field>
-        <Field label="Source" htmlFor="finance-source">
-          <SegmentedControl
-            size="sm"
-            items={sourceSegments}
-            value={sourceFilter}
-            onChange={(id) => setSourceFilter(id as FinanceSourceFilter)}
-          />
-        </Field>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end xl:flex-nowrap xl:gap-6">
+          <Field label="Direction" htmlFor="finance-flow">
+            <SegmentedControl
+              size="sm"
+              items={flowSegments}
+              value={flowFilter}
+              onChange={onFlowChange}
+            />
+          </Field>
+          <Field label="Source" htmlFor="finance-source">
+            <SegmentedControl
+              size="sm"
+              items={sourceSegments}
+              value={sourceFilter}
+              onChange={(id) => setSourceFilter(id as FinanceSourceFilter)}
+            />
+          </Field>
+        </div>
       </div>
 
       {filterOptionsError || summaryError || ledger.error || exportError ? (
