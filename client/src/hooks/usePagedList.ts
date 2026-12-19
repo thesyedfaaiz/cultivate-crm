@@ -92,6 +92,7 @@ export function usePagedList<T, TPage extends Page<T> = Page<T>>({
     total: result.total,
     counts: result.counts ?? EMPTY_COUNTS,
     loading,
+    hasLoaded,
     /** True only before the first response. Later reloads keep the current rows. */
     initialLoading: loading && !hasLoaded,
     error,

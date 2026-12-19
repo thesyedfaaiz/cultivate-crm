@@ -41,15 +41,15 @@ import {
 import { StoredFileLink } from '../../components/files/StoredFile'
 import { useFormDirty } from '../../hooks/useFormDirty'
 import { useFormErrors } from '../../hooks/useFormErrors'
+import { useDrawingTabCount } from '../../hooks/useDrawingTabCount'
 import { usePagedList } from '../../hooks/usePagedList'
 import { getErrorMessage } from '../../lib/api'
 import { createdAtColumn } from '../../lib/createdAtColumn'
-import { tabCountAsync, tabCountFromPagedList, tabCountStatic } from '../../lib/tabCount'
+import { tabCountFromPagedList, tabCountStatic } from '../../lib/tabCount'
 import {
   accessService,
   clientsService,
   contractsService,
-  drawingsService,
   projectsService,
   quotesService,
 } from '../../services'
@@ -134,8 +134,6 @@ export function ContractDetailPage() {
   const [people, setPeople] = useState<MemberRecord[]>([])
   const [peopleReady, setPeopleReady] = useState(false)
   const [designAvailable, setDesignAvailable] = useState<boolean | null>(null)
-  const [designCount, setDesignCount] = useState<number | null>(null)
-  const [designChecked, setDesignChecked] = useState(false)
   const [designTick, setDesignTick] = useState(0)
   const contractClientId = !contract
     ? ''
@@ -147,6 +145,13 @@ export function ContractDetailPage() {
     filters: { contractClientId, contractId },
     load: (paging) => clientsService.listDocuments(contractClientId, { ...paging, contractId }),
   })
+  const designTab = useDrawingTabCount({
+    enabled: Boolean(contractId) && canDesign,
+    contractId,
+    refreshKey: designTick,
+  })
+  const designCount = designTab.ready ? designTab.total : null
+  const designChecked = designAvailable !== true || designTab.ready
   const [status, setStatus] = useState<ContractStatus>('draft')
   const [tab, setTab] = useState('overview')
   const [startDate, setStartDate] = useState('')
@@ -285,31 +290,8 @@ export function ContractDetailPage() {
 
   useEffect(() => {
     setTab('overview')
-    setDesignCount(null)
-    setDesignChecked(false)
     void load()
   }, [contractId])
-
-  useEffect(() => {
-    if (!contract || contract._id !== contractId || !contractClientId || designAvailable !== true) return
-    let cancelled = false
-    setDesignChecked(false)
-    void drawingsService
-      .list({ contractId, page: 1, pageSize: 1 })
-      .then((page) => {
-        if (cancelled) return
-        setDesignCount(page.total)
-        setDesignChecked(true)
-      })
-      .catch(() => {
-        if (cancelled) return
-        setDesignCount(0)
-        setDesignChecked(true)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [contract, contractId, designAvailable, designTick])
 
   useEffect(() => {
     if ((designCount ?? 0) > 0 && formErrors.formError === DESIGN_REQUIRED) formErrors.clear()
@@ -535,11 +517,7 @@ export function ContractDetailPage() {
                 {
                   id: 'design',
                   label: 'Design',
-                  count: tabCountAsync(
-                    designAvailable === true,
-                    designChecked,
-                    designCount,
-                  ),
+                  count: designTab.tabCount,
                   icon: <DraftingCompass className="size-4" />,
                 },
               ]
@@ -790,7 +768,7 @@ export function ContractDetailPage() {
       ) : null}
 
       {tab === 'design' && canDesign ? (
-        <DrawingsPage fixedContractId={contractId} onListChange={() => setDesignTick((v) => v + 1)} />
+        <DrawingsPage fixedContractId={contractId} onListChange={() => designTab.list.reload()} />
       ) : null}
 
       {tab === 'files' && contractClientId ? (

@@ -73,15 +73,9 @@ import { createdAtColumn } from '../../lib/createdAtColumn'
 import { isDesignOnlyProject } from '../../lib/designAccess'
 import { formatDate } from '../../lib/formatDate'
 import { formatWorkLabel } from '../../lib/workCatalog'
-import {
-  accessService,
-  clientsService,
-  drawingsService,
-  paymentsService,
-  projectsService,
-  quotesService,
-} from '../../services'
-import { tabCountAsync, tabCountFromPagedList, tabCountStatic } from '../../lib/tabCount'
+import { accessService, clientsService, paymentsService, projectsService, quotesService } from '../../services'
+import { useDrawingTabCount } from '../../hooks/useDrawingTabCount'
+import { tabCountFromPagedList, tabCountStatic } from '../../lib/tabCount'
 import type { PaymentPage } from '../../services/payments.types'
 import { ClientDocumentsTab } from '../clients/ClientDocumentsTab'
 import type { ClientDocumentRecord } from '../../types/document'
@@ -337,9 +331,6 @@ export function ProjectDetailPage() {
   const [completeUploading, setCompleteUploading] = useState(false)
   const [punchOpen, setPunchOpen] = useState(false)
   const [punchForm, setPunchForm] = useState({ description: '', assignedToUserId: '' })
-  const [designTabCount, setDesignTabCount] = useState<number | null>(null)
-  const [designTabCountReady, setDesignTabCountReady] = useState(false)
-  const [designTabTick, setDesignTabTick] = useState(0)
   const [tab, setTab] = useState(() => {
     const raw = searchParams.get('tab') || 'overview'
     return raw === 'drawings' ? 'design' : raw
@@ -368,6 +359,10 @@ export function ProjectDetailPage() {
         q: paymentQuery.q || undefined,
         ...paging,
       }),
+  })
+  const designTab = useDrawingTabCount({
+    enabled: Boolean(projectId) && canDrawings,
+    projectId,
   })
 
   function changePaymentSide(next: PaymentSide) {
@@ -413,31 +408,8 @@ export function ProjectDetailPage() {
 
   useEffect(() => {
     setOpenServiceIds(null)
-    setDesignTabCount(null)
-    setDesignTabCountReady(false)
     void load()
   }, [projectId])
-
-  useEffect(() => {
-    if (!projectId || !canDrawings) return
-    let cancelled = false
-    setDesignTabCountReady(false)
-    void drawingsService
-      .list({ projectId, page: 1, pageSize: 1 })
-      .then((page) => {
-        if (cancelled) return
-        setDesignTabCount(page.total)
-        setDesignTabCountReady(true)
-      })
-      .catch(() => {
-        if (cancelled) return
-        setDesignTabCount(0)
-        setDesignTabCountReady(true)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [projectId, canDrawings, designTabTick])
 
   useEffect(() => {
     const raw = searchParams.get('tab') || 'overview'
@@ -1408,7 +1380,7 @@ export function ProjectDetailPage() {
                 {
                   id: 'design',
                   label: 'Design',
-                  count: tabCountAsync(true, designTabCountReady, designTabCount),
+                  count: designTab.tabCount,
                   icon: <Eye className="size-4" />,
                 },
               ]
@@ -1749,7 +1721,7 @@ export function ProjectDetailPage() {
       {tab === 'design' && canDrawings ? (
         <DrawingsPage
           fixedProjectId={projectId}
-          onListChange={() => setDesignTabTick((value) => value + 1)}
+          onListChange={() => designTab.list.reload()}
         />
       ) : null}
 

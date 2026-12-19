@@ -490,6 +490,7 @@ export function DrawingsPage({
         setPageCount(result.pageCount)
         setCounts(result.counts ?? {})
         setListError('')
+        onListChange?.()
         setSelectedId((current) => {
           if (current && result.items.some((item) => item._id === current)) return current
           if (current && searchParams.get('drawingId') === current) return current
