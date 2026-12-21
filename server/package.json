@@ -15,6 +15,8 @@
     "migrate:design-docs:prod": "tsx src/scripts/runMigrateDesignDocuments.ts .env.prod",
     "migrate:sync-drawing-links": "tsx src/scripts/runSyncDrawingLinks.ts",
     "migrate:sync-drawing-links:prod": "tsx src/scripts/runSyncDrawingLinks.ts .env.prod",
+    "migrate:project-journal-notes": "tsx src/scripts/runMigrateProjectJournalNotes.ts",
+    "migrate:project-journal-notes:prod": "tsx src/scripts/runMigrateProjectJournalNotes.ts .env.prod",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "engines": {

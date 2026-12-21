@@ -73,6 +73,13 @@ export interface RecurringBilling {
   scope?: string
 }
 
+export interface ProjectJournalNote {
+  _id?: string
+  body: string
+  noteDate: string
+  sortOrder?: number
+}
+
 export interface ProjectRecord {
   _id: string
   projectNumber: string
@@ -87,7 +94,9 @@ export interface ProjectRecord {
   scheduleStatus?: ScheduleStatus
   scheduleSlipDays?: number
   completedAt?: string
+  /** @deprecated Use journalNotes. */
   notes?: string
+  journalNotes?: ProjectJournalNote[]
   recurringBilling?: RecurringBilling
   /** Derived from service progress. Stored so lists and the project agree. */
   progressPercent: number

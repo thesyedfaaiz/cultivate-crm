@@ -69,6 +69,15 @@ const punchItemSchema = new Schema(
   { timestamps: true },
 );
 
+const projectJournalNoteSchema = new Schema(
+  {
+    body: { type: String, required: true, trim: true, maxlength: 500 },
+    noteDate: { type: Date, required: true },
+    sortOrder: { type: Number, default: 0 },
+  },
+  { timestamps: false },
+);
+
 const recurringBillingSchema = new Schema(
   {
     enabled: { type: Boolean, default: false },
@@ -111,7 +120,9 @@ const projectSchema = new Schema(
     /** Days the open timeline has slipped from planned dates. */
     scheduleSlipDays: { type: Number, default: 0, min: 0 },
     completedAt: { type: Date },
+    /** @deprecated Migrated into journalNotes. */
     notes: { type: String, trim: true, maxlength: 4000 },
+    journalNotes: { type: [projectJournalNoteSchema], default: [] },
     recurringBilling: { type: recurringBillingSchema, default: () => ({ enabled: false }) },
     progressPercent: { type: Number, default: 0, min: 0, max: 100 },
     services: { type: [projectServiceSchema], default: [] },

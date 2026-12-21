@@ -26,6 +26,10 @@ import {
 } from '../../quotes/domain/designWork.js';
 import { ClientDocumentModel } from '../../clients/infrastructure/ClientDocumentModel.js';
 import { DrawingModel } from '../../drawings/infrastructure/DrawingModel.js';
+import {
+  PROJECT_JOURNAL_NOTE_BODY_MAX,
+  PROJECT_JOURNAL_NOTE_MAX_COUNT,
+} from '../domain/projectJournalNotes.js';
 import { CommunicationService } from '../../communications/application/CommunicationService.js';
 import { buildStageDoneNotifyOptions as buildStageDoneEmailMedia } from '../../files/application/stageEmailMedia.js';
 import {
@@ -45,7 +49,16 @@ export const createFromContractSchema = z.object({
   projectManagerUserId: objectIdString.optional().or(z.literal('')),
   startDate: z.string().optional(),
   targetCompletionDate: z.string().optional(),
-  notes: z.string().max(4000).optional(),
+  journalNotes: z
+    .array(
+      z.object({
+        _id: objectIdString.optional(),
+        body: z.string().trim().min(1).max(PROJECT_JOURNAL_NOTE_BODY_MAX),
+        noteDate: z.string().min(1),
+      }),
+    )
+    .max(PROJECT_JOURNAL_NOTE_MAX_COUNT)
+    .optional(),
   recurringBilling: z
     .object({
       enabled: z.boolean().optional(),
@@ -65,7 +78,16 @@ export const updateProjectSchema = z.object({
   designerUserIds: z.array(objectIdString).optional(),
   startDate: z.string().nullable().optional(),
   targetCompletionDate: z.string().nullable().optional(),
-  notes: z.string().max(4000).optional(),
+  journalNotes: z
+    .array(
+      z.object({
+        _id: objectIdString.optional(),
+        body: z.string().trim().min(1).max(PROJECT_JOURNAL_NOTE_BODY_MAX),
+        noteDate: z.string().min(1),
+      }),
+    )
+    .max(PROJECT_JOURNAL_NOTE_MAX_COUNT)
+    .optional(),
   recurringBilling: z
     .object({
       enabled: z.boolean().optional(),
@@ -149,6 +171,12 @@ function parseDate(value?: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw AppError.badRequest('Invalid date');
   return date;
+}
+
+function parseNoteDate(value: string) {
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value.trim());
+  if (!match) throw AppError.badRequest('Invalid note date');
+  return new Date(`${match[1]}T12:00:00.000Z`);
 }
 
 function optionalUserId(value?: string | null) {
@@ -561,7 +589,7 @@ export class ProjectService {
       plannedTargetCompletionDate: parseDate(input.targetCompletionDate) ?? contract.endDate,
       scheduleStatus: 'on_track',
       scheduleSlipDays: 0,
-      notes: input.notes,
+      journalNotes: [],
       recurringBilling: {
         enabled: recurringEnabled,
         startDate: parseDate(input.recurringBilling?.startDate),
@@ -654,7 +682,16 @@ export class ProjectService {
       project.targetCompletionDate = nextTarget;
       project.plannedTargetCompletionDate = nextTarget;
     }
-    if (input.notes !== undefined) project.notes = input.notes;
+    if (input.journalNotes !== undefined) {
+      project.journalNotes = input.journalNotes.map((row, index) => ({
+        _id: row._id ? toObjectId(row._id, 'noteId') : new Types.ObjectId(),
+        body: row.body.trim(),
+        noteDate: parseNoteDate(row.noteDate),
+        sortOrder: index,
+      })) as never;
+      project.notes = undefined;
+      project.markModified('journalNotes');
+    }
     if (input.recurringBilling) {
       project.recurringBilling = {
         enabled: input.recurringBilling.enabled ?? project.recurringBilling?.enabled ?? false,

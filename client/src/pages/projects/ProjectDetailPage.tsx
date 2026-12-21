@@ -85,6 +85,9 @@ import { ProjectPaymentsTab, type PaymentQuery, type PaymentSide } from './Proje
 import { ProjectSummary } from './ProjectSummary'
 import { ProjectStageBoard } from './ProjectStageBoard'
 import { DrawingsPage } from '../drawings/DrawingsPage'
+import { ProjectJournalNotesEditor } from '../../components/projects/ProjectJournalNotesEditor'
+import { journalNotesForSave, journalNotesFromProject } from '../../lib/projectJournalNotes'
+import type { ProjectJournalNote } from '../../types/project'
 import { StoredImage, StoredMedia } from '../../components/files/StoredFile'
 import { useAuthStore } from '../../store/authStore'
 import type { MemberRecord } from '../../types/auth'
@@ -269,7 +272,7 @@ export function ProjectDetailPage() {
 
   const [title, setTitle] = useState('')
   const [status, setStatus] = useState<ProjectStatus>('active')
-  const [notes, setNotes] = useState('')
+  const [journalNotes, setJournalNotes] = useState<ProjectJournalNote[]>([])
   const [startDate, setStartDate] = useState('')
   const [targetCompletionDate, setTargetCompletionDate] = useState('')
   const [managerId, setManagerId] = useState('')
@@ -277,8 +280,16 @@ export function ProjectDetailPage() {
   const [people, setPeople] = useState<MemberRecord[]>([])
   const [peopleReady, setPeopleReady] = useState(false)
   const projectForm = useMemo(
-    () => ({ title, status, notes, startDate, targetCompletionDate, managerId, designerIds }),
-    [title, status, notes, startDate, targetCompletionDate, managerId, designerIds],
+    () => ({
+      title,
+      status,
+      journalNotes,
+      startDate,
+      targetCompletionDate,
+      managerId,
+      designerIds,
+    }),
+    [title, status, journalNotes, startDate, targetCompletionDate, managerId, designerIds],
   )
   const { dirty: projectDirty, syncBaseline: syncProjectBaseline } = useFormDirty(projectForm)
 
@@ -375,7 +386,7 @@ export function ProjectDetailPage() {
     try {
       const next = await projectsService.get(projectId)
       const nextStatus = next.status === 'done' ? 'done' : next.status
-      const nextNotes = next.notes ?? ''
+      const nextJournalNotes = journalNotesFromProject(next)
       const nextStart = next.startDate ? next.startDate.slice(0, 10) : ''
       const nextTarget = next.targetCompletionDate ? next.targetCompletionDate.slice(0, 10) : ''
       const nextManager = userIdOf(next.projectManagerUserId)
@@ -384,14 +395,14 @@ export function ProjectDetailPage() {
       setDesignerIds(nextDesigners)
       setTitle(next.title)
       setStatus(nextStatus)
-      setNotes(nextNotes)
+      setJournalNotes(nextJournalNotes)
       setStartDate(nextStart)
       setTargetCompletionDate(nextTarget)
       setManagerId(nextManager)
       syncProjectBaseline({
         title: next.title,
         status: nextStatus,
-        notes: nextNotes,
+        journalNotes: nextJournalNotes,
         startDate: nextStart,
         targetCompletionDate: nextTarget,
         managerId: nextManager,
@@ -531,7 +542,7 @@ export function ProjectDetailPage() {
       const saved = await projectsService.update(projectId, {
         title,
         status: status === 'done' ? undefined : status,
-        notes,
+        journalNotes: journalNotesForSave(journalNotes),
         startDate: startDate || null,
         targetCompletionDate: targetCompletionDate || null,
           ...(canAssign &&
@@ -546,7 +557,7 @@ export function ProjectDetailPage() {
       setProject(saved)
       setTitle(saved.title)
       setStatus(saved.status === 'done' ? 'done' : saved.status)
-      setNotes(saved.notes ?? '')
+      setJournalNotes(journalNotesFromProject(saved))
       setStartDate(saved.startDate ? saved.startDate.slice(0, 10) : '')
       setTargetCompletionDate(
         saved.targetCompletionDate ? saved.targetCompletionDate.slice(0, 10) : '',
@@ -555,7 +566,7 @@ export function ProjectDetailPage() {
       syncProjectBaseline({
         title: saved.title,
         status: saved.status === 'done' ? 'done' : saved.status,
-        notes: saved.notes ?? '',
+        journalNotes: journalNotesFromProject(saved),
         startDate: saved.startDate ? saved.startDate.slice(0, 10) : '',
         targetCompletionDate: saved.targetCompletionDate
           ? saved.targetCompletionDate.slice(0, 10)
@@ -1652,15 +1663,11 @@ export function ProjectDetailPage() {
                 Save designers
               </Button>
             ) : null}
-            <Field label="Notes" htmlFor="project-notes">
-              <Textarea
-                leadingIcon={<FileText className="size-4" />}
-                id="project-notes"
-                value={notes}
-                disabled={!canManage || project.status === 'done'}
-                onChange={(event) => setNotes(event.target.value)}
-              />
-            </Field>
+            <ProjectJournalNotesEditor
+              value={journalNotes}
+              onChange={setJournalNotes}
+              disabled={!canManage || project.status === 'done'}
+            />
             {canManage && project.status !== 'done' ? (
               <Button
                 type="submit"
