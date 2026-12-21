@@ -349,6 +349,9 @@
   }
 
   .cultivate-sidebar {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     background:
       linear-gradient(
         180deg,
@@ -524,6 +527,40 @@
 
     .cultivate-table-scroll.cultivate-table-fit > table tbody tr:hover > td.cultivate-table-pin {
       background: color-mix(in srgb, var(--color-forest-500) 8%, var(--glass-fill-strong));
+    }
+  }
+
+  /*
+    lg docked sidebar (1024–1279px): main column ~770px. Safari squashes
+    fixed-layout tables — scroll inside the card like on phones.
+  */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .cultivate-table-scroll.cultivate-table-fit {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table {
+      width: max-content;
+      min-width: 100%;
+      table-layout: auto;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table :is(th, td) {
+      width: auto;
+      max-width: none;
+      overflow: visible;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table th {
+      min-width: max-content;
+    }
+
+    .cultivate-table-scroll.cultivate-table-fit > table :is(th, td).cultivate-table-lead {
+      min-width: 10rem;
+      max-width: 16rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 

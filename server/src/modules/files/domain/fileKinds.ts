@@ -42,11 +42,8 @@ export function sniffedType(buffer: Buffer): string | null {
   if (buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-') {
     return 'application/pdf';
   }
-  if (buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp') {
-    const brand = buffer.subarray(8, 12).toString('ascii');
-    if (brand.startsWith('qt')) return 'video/quicktime';
-    return 'video/mp4';
-  }
+  const isoBmff = sniffIsoBmffVideo(buffer);
+  if (isoBmff) return isoBmff;
   if (
     buffer.length >= 4 &&
     buffer[0] === 0x1a &&
@@ -55,6 +52,18 @@ export function sniffedType(buffer: Buffer): string | null {
     buffer[3] === 0xa3
   ) {
     return 'video/webm';
+  }
+  return null;
+}
+
+/** MP4/MOV: `ftyp` is not always at byte offset 4 (leading `free` / `wide` boxes). */
+function sniffIsoBmffVideo(buffer: Buffer): 'video/mp4' | 'video/quicktime' | null {
+  const scanEnd = Math.min(buffer.length, 64 * 1024);
+  for (let offset = 0; offset + 12 <= scanEnd; offset += 1) {
+    if (buffer.subarray(offset, offset + 4).toString('ascii') !== 'ftyp') continue;
+    const brand = buffer.subarray(offset + 4, offset + 8).toString('ascii');
+    if (brand.startsWith('qt')) return 'video/quicktime';
+    return 'video/mp4';
   }
   return null;
 }

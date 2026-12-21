@@ -135,14 +135,7 @@ export function AppLayout() {
   }
 
   return (
-    <div
-      className={cn(
-        'cultivate-app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300',
-        collapsed
-          ? 'lg:grid-cols-[76px_minmax(0,1fr)]'
-          : 'lg:grid-cols-[248px_minmax(0,1fr)]',
-      )}
-    >
+    <div className="cultivate-app-shell min-h-screen w-full">
       {mobileOpen ? (
         <button
           type="button"
@@ -154,9 +147,9 @@ export function AppLayout() {
 
       <aside
         className={cn(
-          'cultivate-sidebar relative z-50 flex flex-col',
-          'fixed inset-y-0 left-0 h-dvh w-[248px] overflow-hidden transition-transform duration-300',
-          'lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-auto lg:self-start lg:overflow-visible',
+          'cultivate-sidebar relative z-50 flex h-dvh flex-col overflow-hidden',
+          'fixed inset-y-0 left-0 w-[248px] transition-[width,transform] duration-300 lg:z-30',
+          collapsed && 'lg:w-[76px]',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         )}
       >
@@ -352,7 +345,12 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col overflow-x-clip">
+      <div
+        className={cn(
+          'flex min-h-screen min-w-0 w-full flex-col overflow-x-clip transition-[padding] duration-300',
+          collapsed ? 'lg:pl-[76px]' : 'lg:pl-[248px]',
+        )}
+      >
         <div className="px-4 pt-4 lg:hidden">
           <button
             type="button"
@@ -382,10 +380,10 @@ export function AppLayout() {
         <p className="text-sm text-muted">
           Signed in as <span className="font-semibold text-ink">{fullName}</span>
           {organization?.name ? (
-            <>
-              {' '}
-              · <span className="font-medium text-ink">{organization.name}</span>
-            </>
+            <span>
+              {' · '}
+              <span className="font-medium text-ink">{organization.name}</span>
+            </span>
           ) : null}
           .
         </p>
