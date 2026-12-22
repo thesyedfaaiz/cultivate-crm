@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import {
   Check,
@@ -330,6 +330,16 @@ function DrawingFrame({
   const [resolvedType, setResolvedType] = useState(contentType)
   const [failed, setFailed] = useState(false)
   const [naturalWidth, setNaturalWidth] = useState(0)
+  const onPdfModeRef = useRef(onPdfRenderModeChange)
+
+  useEffect(() => {
+    onPdfModeRef.current = onPdfRenderModeChange
+  }, [onPdfRenderModeChange])
+
+  const handlePdfRenderModeChange = useCallback((mode: PdfRenderMode) => {
+    setPdfRenderMode(mode)
+    onPdfModeRef.current?.(mode)
+  }, [])
 
   useEffect(() => {
     let objectUrl = ''
@@ -341,7 +351,7 @@ function DrawingFrame({
     setFailed(false)
     setNaturalWidth(0)
     setPdfRenderMode('canvas')
-    onPdfRenderModeChange?.('canvas')
+    onPdfModeRef.current?.('canvas')
     void filesService
       .open(fileId)
       .then(async (blob) => {
@@ -371,7 +381,7 @@ function DrawingFrame({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [fileId, contentType, name, onPdfRenderModeChange])
+  }, [fileId, contentType, name])
 
   const shell =
     'min-h-0 flex-1 rounded-xl border border-line bg-cream-100 dark:border-white/10 dark:bg-black/20'
@@ -400,10 +410,7 @@ function DrawingFrame({
         zoom={zoom}
         name={name}
         className={pdfShell}
-        onRenderModeChange={(mode) => {
-          setPdfRenderMode(mode)
-          onPdfRenderModeChange?.(mode)
-        }}
+        onRenderModeChange={handlePdfRenderModeChange}
       />
     )
   }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { pdfDocumentOptions, pdfjs } from '../../lib/pdfjsConfig'
 import { cloneArrayBuffer } from '../../lib/pdfSniff'
 import { cn } from '../../lib/cn'
@@ -22,23 +22,38 @@ function PdfIframeFallback({
   name: string
   className?: string
 }) {
-  const url = useMemo(() => {
+  const urlRef = useRef<string | null>(null)
+  const [, setUrlReady] = useState(0)
+
+  useEffect(() => {
     const blob = new Blob([data.slice(0)], { type: 'application/pdf' })
-    return URL.createObjectURL(blob)
+    const url = URL.createObjectURL(blob)
+    urlRef.current = url
+    setUrlReady((n) => n + 1)
+    return () => {
+      URL.revokeObjectURL(url)
+      urlRef.current = null
+    }
   }, [data])
 
-  useEffect(() => () => URL.revokeObjectURL(url), [url])
+  const src = urlRef.current
+  if (!src) {
+    return (
+      <div className={cn(className, 'min-h-0 flex-1 animate-pulse rounded-xl bg-cream-200 dark:bg-white/10')} />
+    )
+  }
 
   return (
     <iframe
       title={name}
-      src={`${url}#toolbar=0&navpanes=0`}
+      src={`${src}#toolbar=0&navpanes=0`}
       className={cn(className, 'min-h-0 w-full flex-1 border-0 bg-white')}
     />
   )
 }
 
 const PDF_LOAD_TIMEOUT_MS = 25_000
+const LAYOUT_WIDTH_EPSILON = 4
 
 export function PdfScrollViewer({
   data,
@@ -51,21 +66,29 @@ export function PdfScrollViewer({
   const pagesHostRef = useRef<HTMLDivElement>(null)
   const pdfRef = useRef<pdfjs.PDFDocumentProxy | null>(null)
   const fileBytesRef = useRef(cloneArrayBuffer(data))
-
-  const [layoutKey, setLayoutKey] = useState(0)
+  const onModeRef = useRef(onRenderModeChange)
+  const lastLayoutWidthRef = useRef(0)
+  const [layoutWidth, setLayoutWidth] = useState(0)
   const [docEpoch, setDocEpoch] = useState(0)
   const [useIframeFallback, setUseIframeFallback] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [docLoading, setDocLoading] = useState(true)
+  const [painting, setPainting] = useState(false)
+  const [firstPaintDone, setFirstPaintDone] = useState(false)
+
+  useEffect(() => {
+    onModeRef.current = onRenderModeChange
+  }, [onRenderModeChange])
 
   useEffect(() => {
     fileBytesRef.current = cloneArrayBuffer(data)
+    setFirstPaintDone(false)
     setUseIframeFallback(false)
-    onRenderModeChange?.('canvas')
-  }, [data, onRenderModeChange])
+    onModeRef.current?.('canvas')
+  }, [data])
 
   useEffect(() => {
-    onRenderModeChange?.(useIframeFallback ? 'iframe' : 'canvas')
-  }, [useIframeFallback, onRenderModeChange])
+    onModeRef.current?.(useIframeFallback ? 'iframe' : 'canvas')
+  }, [useIframeFallback])
 
   useEffect(() => {
     const shell = shellRef.current
@@ -73,9 +96,19 @@ export function PdfScrollViewer({
     let frame = 0
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => setLayoutKey((current) => current + 1))
+      frame = requestAnimationFrame(() => {
+        const width = Math.max(shell.clientWidth - 16, 240)
+        const previous = lastLayoutWidthRef.current
+        if (previous === 0 || Math.abs(width - previous) >= LAYOUT_WIDTH_EPSILON) {
+          lastLayoutWidthRef.current = width
+          setLayoutWidth(width)
+        }
+      })
     })
     observer.observe(shell)
+    const initial = Math.max(shell.clientWidth - 16, 240)
+    lastLayoutWidthRef.current = initial
+    setLayoutWidth(initial)
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
@@ -86,7 +119,7 @@ export function PdfScrollViewer({
     if (useIframeFallback) return
 
     let cancelled = false
-    setLoading(true)
+    setDocLoading(true)
 
     void (async () => {
       try {
@@ -111,10 +144,11 @@ export function PdfScrollViewer({
         }
         pdfRef.current = pdf
         setDocEpoch((current) => current + 1)
+        setDocLoading(false)
       } catch {
         if (!cancelled) {
           setUseIframeFallback(true)
-          setLoading(false)
+          setDocLoading(false)
         }
       }
     })()
@@ -131,16 +165,15 @@ export function PdfScrollViewer({
     if (useIframeFallback) return
     const pdf = pdfRef.current
     const pagesHost = pagesHostRef.current
-    const shell = shellRef.current
-    if (!pdf || !pagesHost || !shell) return
+    if (!pdf || !pagesHost || layoutWidth <= 0) return
 
     let cancelled = false
-    setLoading(true)
+    setPainting(true)
     pagesHost.replaceChildren()
 
     void (async () => {
       try {
-        const containerWidth = Math.max(shell.clientWidth - 16, 240)
+        const containerWidth = layoutWidth
         const zoomFactor = zoom === 'fit' ? 1 : zoom
 
         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -168,14 +201,14 @@ export function PdfScrollViewer({
           pagesHost.append(wrap)
 
           await page.render({ canvasContext: context, viewport }).promise
-          if (pageNumber === 1 && !cancelled) setLoading(false)
+          if (pageNumber === 1 && !cancelled) setFirstPaintDone(true)
         }
 
-        if (!cancelled) setLoading(false)
+        if (!cancelled) setPainting(false)
       } catch {
         if (!cancelled) {
           setUseIframeFallback(true)
-          setLoading(false)
+          setPainting(false)
         }
       }
     })()
@@ -184,7 +217,9 @@ export function PdfScrollViewer({
       cancelled = true
       pagesHost.replaceChildren()
     }
-  }, [docEpoch, zoom, layoutKey, name, useIframeFallback])
+  }, [docEpoch, zoom, layoutWidth, name, useIframeFallback])
+
+  const showBlockingLoader = docLoading || (painting && !firstPaintDone)
 
   if (useIframeFallback) {
     return (
@@ -199,8 +234,8 @@ export function PdfScrollViewer({
   }
 
   return (
-    <div ref={shellRef} className={cn(className, 'relative')}>
-      {loading ? (
+    <div ref={shellRef} className={cn(className, 'relative min-h-[12rem]')}>
+      {showBlockingLoader ? (
         <div className="absolute inset-0 z-10 animate-pulse rounded-xl bg-cream-200 dark:bg-white/10" />
       ) : null}
       <div ref={pagesHostRef} data-pdf-pages className="space-y-0" />
