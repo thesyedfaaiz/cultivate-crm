@@ -39,7 +39,7 @@ import {
   crumb,
   pageCrumbs,
 } from '../../components/ui'
-import { PdfScrollViewer } from '../../components/files/PdfScrollViewer'
+import { PdfScrollViewer, type PdfRenderMode } from '../../components/files/PdfScrollViewer'
 import { cloneArrayBuffer, isPdfContent } from '../../lib/pdfSniff'
 import { StoredImage } from '../../components/files/StoredFile'
 import { getErrorMessage } from '../../lib/api'
@@ -213,6 +213,7 @@ const ZOOM_PRESETS = [0.5, 0.75, 1, 1.25, 1.5, 2]
 function ViewerBar({
   zoom,
   fullscreen,
+  pdfRenderMode,
   onZoomOut,
   onZoomIn,
   onZoom,
@@ -222,6 +223,7 @@ function ViewerBar({
 }: {
   zoom: number | 'fit'
   fullscreen: boolean
+  pdfRenderMode: PdfRenderMode | null
   onZoomOut: () => void
   onZoomIn: () => void
   onZoom: (zoom: number | 'fit') => void
@@ -230,14 +232,23 @@ function ViewerBar({
   onFullscreen: () => void
 }) {
   const zoomLabel = zoom === 'fit' ? 'Fit' : `${Math.round(zoom * 100)}%`
+  const embeddedViewer = pdfRenderMode === 'iframe'
   return (
-    <div className="flex max-w-full shrink-0 flex-wrap items-center gap-0.5 self-start rounded-lg border border-line bg-cream-100 px-1 py-0.5 text-ink dark:border-white/15 dark:bg-white/10">
+    <div className="flex max-w-full min-w-0 shrink-0 flex-wrap items-center gap-0.5 self-start rounded-lg border border-line bg-cream-100 px-1 py-0.5 text-ink dark:border-white/15 dark:bg-white/10">
       <ToolbarButton label="Download" onClick={onDownload}>
         <Download className="size-3.5" />
       </ToolbarButton>
-      <ToolbarButton label="Print" onClick={onPrint}>
-        <Printer className="size-3.5" />
-      </ToolbarButton>
+      {!embeddedViewer ? (
+        <ToolbarButton label="Print" onClick={onPrint}>
+          <Printer className="size-3.5" />
+        </ToolbarButton>
+      ) : null}
+      {embeddedViewer ? (
+        <span className="max-w-[14rem] px-1.5 text-xs leading-tight text-muted">
+          Zoom with the viewer below
+        </span>
+      ) : (
+        <>
       <span className="mx-1 h-4 w-px bg-line dark:bg-white/15" />
       <button
         type="button"
@@ -289,6 +300,8 @@ function ViewerBar({
       <ToolbarButton label="Fit" onClick={() => onZoom('fit')}>
         <Search className="size-3.5" />
       </ToolbarButton>
+        </>
+      )}
       <span className="mx-1 h-4 w-px bg-line dark:bg-white/15" />
       <ToolbarButton label={fullscreen ? 'Exit full screen' : 'Full screen'} onClick={onFullscreen}>
         {fullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
@@ -302,12 +315,15 @@ function DrawingFrame({
   contentType,
   name,
   zoom,
+  onPdfRenderModeChange,
 }: {
   fileId: string
   contentType: string
   name: string
   zoom: number | 'fit'
+  onPdfRenderModeChange?: (mode: PdfRenderMode) => void
 }) {
+  const [pdfRenderMode, setPdfRenderMode] = useState<PdfRenderMode>('canvas')
   const [src, setSrc] = useState('')
   const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null)
   const [mediaKind, setMediaKind] = useState<'pdf' | 'image' | null>(null)
@@ -324,6 +340,8 @@ function DrawingFrame({
     setResolvedType(contentType)
     setFailed(false)
     setNaturalWidth(0)
+    setPdfRenderMode('canvas')
+    onPdfRenderModeChange?.('canvas')
     void filesService
       .open(fileId)
       .then(async (blob) => {
@@ -353,10 +371,14 @@ function DrawingFrame({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [fileId, contentType, name])
+  }, [fileId, contentType, name, onPdfRenderModeChange])
 
   const shell =
-    'min-h-0 flex-1 overflow-auto rounded-xl border border-line bg-cream-100 dark:border-white/10 dark:bg-black/20'
+    'min-h-0 flex-1 rounded-xl border border-line bg-cream-100 dark:border-white/10 dark:bg-black/20'
+  const pdfShell =
+    pdfRenderMode === 'iframe'
+      ? cn(shell, 'flex min-h-0 flex-col overflow-hidden')
+      : cn(shell, 'overflow-auto px-2 py-2')
   if (failed) {
     return (
       <div className={cn(shell, 'flex items-center justify-center')}>
@@ -373,7 +395,16 @@ function DrawingFrame({
   if (isPdf) {
     if (!pdfData) return <div className={cn(shell, 'animate-pulse bg-cream-200 dark:bg-white/10')} />
     return (
-      <PdfScrollViewer data={pdfData} zoom={zoom} name={name} className={cn(shell, 'px-2 py-2')} />
+      <PdfScrollViewer
+        data={pdfData}
+        zoom={zoom}
+        name={name}
+        className={pdfShell}
+        onRenderModeChange={(mode) => {
+          setPdfRenderMode(mode)
+          onPdfRenderModeChange?.(mode)
+        }}
+      />
     )
   }
   if (!src) return <div className={cn(shell, 'animate-pulse bg-cream-200 dark:bg-white/10')} />
@@ -455,6 +486,7 @@ export function DrawingsPage({
   const loadedId = useRef('')
   const viewerRef = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
+  const [pdfRenderMode, setPdfRenderMode] = useState<PdfRenderMode | null>(null)
   const [hiddenRemarkKey, setHiddenRemarkKey] = useState('')
 
   useEffect(() => {
@@ -980,6 +1012,7 @@ export function DrawingsPage({
               <ViewerBar
                 zoom={zoom}
                 fullscreen={fullscreen}
+                pdfRenderMode={pdfRenderMode}
                 onZoomOut={() =>
                   setZoom((current) => {
                     const base = current === 'fit' ? 1 : current
@@ -1007,6 +1040,7 @@ export function DrawingsPage({
                 contentType={version.contentType}
                 name={version.fileName || detail.name}
                 zoom={zoom}
+                onPdfRenderModeChange={setPdfRenderMode}
               />
             </div>
             {version.note ? (

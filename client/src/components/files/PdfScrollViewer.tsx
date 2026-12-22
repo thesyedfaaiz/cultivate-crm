@@ -3,11 +3,14 @@ import { pdfDocumentOptions, pdfjs } from '../../lib/pdfjsConfig'
 import { cloneArrayBuffer } from '../../lib/pdfSniff'
 import { cn } from '../../lib/cn'
 
+export type PdfRenderMode = 'canvas' | 'iframe'
+
 type PdfScrollViewerProps = {
   data: ArrayBuffer
   zoom: number | 'fit'
   className?: string
   name: string
+  onRenderModeChange?: (mode: PdfRenderMode) => void
 }
 
 function PdfIframeFallback({
@@ -29,19 +32,26 @@ function PdfIframeFallback({
   return (
     <iframe
       title={name}
-      src={url}
-      className={cn(className, 'size-full min-h-[24rem] border-0 bg-white')}
+      src={`${url}#toolbar=0&navpanes=0`}
+      className={cn(className, 'min-h-0 w-full flex-1 border-0 bg-white')}
     />
   )
 }
 
-export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewerProps) {
+const PDF_LOAD_TIMEOUT_MS = 25_000
+
+export function PdfScrollViewer({
+  data,
+  zoom,
+  className,
+  name,
+  onRenderModeChange,
+}: PdfScrollViewerProps) {
   const shellRef = useRef<HTMLDivElement>(null)
   const pagesHostRef = useRef<HTMLDivElement>(null)
   const pdfRef = useRef<pdfjs.PDFDocumentProxy | null>(null)
   const fileBytesRef = useRef(cloneArrayBuffer(data))
 
-  const [pageCount, setPageCount] = useState(0)
   const [layoutKey, setLayoutKey] = useState(0)
   const [docEpoch, setDocEpoch] = useState(0)
   const [useIframeFallback, setUseIframeFallback] = useState(false)
@@ -50,7 +60,12 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
   useEffect(() => {
     fileBytesRef.current = cloneArrayBuffer(data)
     setUseIframeFallback(false)
-  }, [data])
+    onRenderModeChange?.('canvas')
+  }, [data, onRenderModeChange])
+
+  useEffect(() => {
+    onRenderModeChange?.(useIframeFallback ? 'iframe' : 'canvas')
+  }, [useIframeFallback, onRenderModeChange])
 
   useEffect(() => {
     const shell = shellRef.current
@@ -72,7 +87,6 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
 
     let cancelled = false
     setLoading(true)
-    setPageCount(0)
 
     void (async () => {
       try {
@@ -81,13 +95,21 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
         if (previous) void previous.destroy()
 
         const task = pdfjs.getDocument(pdfDocumentOptions(fileBytesRef.current))
-        const pdf = await task.promise
+        let loadTimeoutId = 0
+        const pdf = await Promise.race([
+          task.promise,
+          new Promise<never>((_, reject) => {
+            loadTimeoutId = window.setTimeout(
+              () => reject(new Error('PDF load timed out')),
+              PDF_LOAD_TIMEOUT_MS,
+            )
+          }),
+        ]).finally(() => window.clearTimeout(loadTimeoutId))
         if (cancelled) {
           void pdf.destroy()
           return
         }
         pdfRef.current = pdf
-        setPageCount(pdf.numPages)
         setDocEpoch((current) => current + 1)
       } catch {
         if (!cancelled) {
@@ -166,11 +188,13 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
 
   if (useIframeFallback) {
     return (
-      <PdfIframeFallback
-        data={fileBytesRef.current}
-        name={name}
-        className={className}
-      />
+      <div className={cn(className, 'flex min-h-0 flex-1 flex-col overflow-hidden')}>
+        <PdfIframeFallback
+          data={fileBytesRef.current}
+          name={name}
+          className="min-h-0 flex-1"
+        />
+      </div>
     )
   }
 
@@ -178,11 +202,6 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
     <div ref={shellRef} className={cn(className, 'relative')}>
       {loading ? (
         <div className="absolute inset-0 z-10 animate-pulse rounded-xl bg-cream-200 dark:bg-white/10" />
-      ) : null}
-      {pageCount > 1 ? (
-        <p className="sticky top-0 z-[1] mb-2 rounded-md bg-cream-100/95 px-2 py-1 text-center text-xs text-muted backdrop-blur-sm dark:bg-[#141c18]/95">
-          Scroll for all {pageCount} pages
-        </p>
       ) : null}
       <div ref={pagesHostRef} data-pdf-pages className="space-y-0" />
     </div>
