@@ -40,6 +40,7 @@ import {
   pageCrumbs,
 } from '../../components/ui'
 import { PdfScrollViewer } from '../../components/files/PdfScrollViewer'
+import { isPdfContent } from '../../lib/pdfSniff'
 import { StoredImage } from '../../components/files/StoredFile'
 import { getErrorMessage } from '../../lib/api'
 import { cn } from '../../lib/cn'
@@ -325,13 +326,19 @@ function DrawingFrame({
       .open(fileId)
       .then(async (blob) => {
         if (cancelled) return
-        const type = blob.type || contentType
+        const buffer = await blob.arrayBuffer()
+        const type =
+          blob.type && blob.type !== 'application/octet-stream'
+            ? blob.type
+            : isPdfContent(buffer, contentType, name)
+              ? 'application/pdf'
+              : contentType
         setResolvedType(type)
-        if (type === 'application/pdf' || contentType === 'application/pdf') {
-          setPdfData(await blob.arrayBuffer())
+        if (isPdfContent(buffer, type, name)) {
+          setPdfData(buffer)
           return
         }
-        objectUrl = URL.createObjectURL(blob)
+        objectUrl = URL.createObjectURL(new Blob([buffer], { type }))
         setSrc(objectUrl)
       })
       .catch(() => {
@@ -341,7 +348,7 @@ function DrawingFrame({
       cancelled = true
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [fileId, contentType])
+  }, [fileId, contentType, name])
 
   const shell =
     'min-h-0 flex-1 overflow-auto rounded-xl border border-line bg-cream-100 dark:border-white/10 dark:bg-black/20'
@@ -352,10 +359,11 @@ function DrawingFrame({
       </div>
     )
   }
-  const isPdf =
-    resolvedType === 'application/pdf' ||
-    contentType === 'application/pdf' ||
-    name.toLowerCase().endsWith('.pdf')
+  const isPdf = pdfData
+    ? isPdfContent(pdfData, resolvedType, name)
+    : resolvedType === 'application/pdf' ||
+      contentType === 'application/pdf' ||
+      name.toLowerCase().endsWith('.pdf')
   if (isPdf) {
     if (!pdfData) return <div className={cn(shell, 'animate-pulse bg-cream-200 dark:bg-white/10')} />
     return (
