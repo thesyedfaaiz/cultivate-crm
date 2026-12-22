@@ -179,6 +179,11 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
       {loading ? (
         <div className="absolute inset-0 z-10 animate-pulse rounded-xl bg-cream-200 dark:bg-white/10" />
       ) : null}
+      {pageCount > 1 ? (
+        <p className="sticky top-0 z-[1] mb-2 rounded-md bg-cream-100/95 px-2 py-1 text-center text-xs text-muted backdrop-blur-sm dark:bg-[#141c18]/95">
+          Scroll for all {pageCount} pages
+        </p>
+      ) : null}
       <div ref={pagesHostRef} data-pdf-pages className="space-y-0" />
     </div>
   )
