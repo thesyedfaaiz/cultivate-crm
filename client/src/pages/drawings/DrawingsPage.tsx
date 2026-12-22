@@ -40,7 +40,7 @@ import {
   pageCrumbs,
 } from '../../components/ui'
 import { PdfScrollViewer } from '../../components/files/PdfScrollViewer'
-import { isPdfContent } from '../../lib/pdfSniff'
+import { cloneArrayBuffer, isPdfContent } from '../../lib/pdfSniff'
 import { StoredImage } from '../../components/files/StoredFile'
 import { getErrorMessage } from '../../lib/api'
 import { cn } from '../../lib/cn'
@@ -310,6 +310,7 @@ function DrawingFrame({
 }) {
   const [src, setSrc] = useState('')
   const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null)
+  const [mediaKind, setMediaKind] = useState<'pdf' | 'image' | null>(null)
   const [resolvedType, setResolvedType] = useState(contentType)
   const [failed, setFailed] = useState(false)
   const [naturalWidth, setNaturalWidth] = useState(0)
@@ -319,6 +320,7 @@ function DrawingFrame({
     let cancelled = false
     setSrc('')
     setPdfData(null)
+    setMediaKind(null)
     setResolvedType(contentType)
     setFailed(false)
     setNaturalWidth(0)
@@ -327,18 +329,21 @@ function DrawingFrame({
       .then(async (blob) => {
         if (cancelled) return
         const buffer = await blob.arrayBuffer()
+        const fileCopy = cloneArrayBuffer(buffer)
         const type =
           blob.type && blob.type !== 'application/octet-stream'
             ? blob.type
-            : isPdfContent(buffer, contentType, name)
+            : isPdfContent(fileCopy, contentType, name)
               ? 'application/pdf'
               : contentType
         setResolvedType(type)
-        if (isPdfContent(buffer, type, name)) {
-          setPdfData(buffer)
+        if (isPdfContent(fileCopy, type, name)) {
+          setPdfData(fileCopy)
+          setMediaKind('pdf')
           return
         }
-        objectUrl = URL.createObjectURL(new Blob([buffer], { type }))
+        setMediaKind('image')
+        objectUrl = URL.createObjectURL(new Blob([fileCopy], { type }))
         setSrc(objectUrl)
       })
       .catch(() => {
@@ -359,11 +364,12 @@ function DrawingFrame({
       </div>
     )
   }
-  const isPdf = pdfData
-    ? isPdfContent(pdfData, resolvedType, name)
-    : resolvedType === 'application/pdf' ||
-      contentType === 'application/pdf' ||
-      name.toLowerCase().endsWith('.pdf')
+  const isPdf =
+    mediaKind === 'pdf' ||
+    (mediaKind === null &&
+      (resolvedType === 'application/pdf' ||
+        contentType === 'application/pdf' ||
+        name.toLowerCase().endsWith('.pdf')))
   if (isPdf) {
     if (!pdfData) return <div className={cn(shell, 'animate-pulse bg-cream-200 dark:bg-white/10')} />
     return (

@@ -34,10 +34,11 @@ async function blobFromFileResponse(data: Blob) {
 export const filesApi: FilesService = {
   async open(fileId: string) {
     const cached = openCache.get(fileId)
-    if (cached) return cached
+    if (cached) return cached.then((blob) => blob.slice())
     const pending = api
       .get<Blob>(`/files/${fileId}`, { responseType: 'blob' })
       .then((response) => blobFromFileResponse(response.data))
+      .then((blob) => blob.slice())
       .catch((error: unknown) => {
         openCache.delete(fileId)
         throw error

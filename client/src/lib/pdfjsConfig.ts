@@ -3,14 +3,18 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker
 
-const PDFJS_VERSION = '4.10.38'
-const CDN_BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/`
+function pdfAssetRoot() {
+  const base = import.meta.env.BASE_URL || '/'
+  return `${base}pdfjs/`
+}
 
 export function pdfDocumentOptions(data: ArrayBuffer) {
+  const root = pdfAssetRoot()
+  const bytes = new Uint8Array(data.slice(0))
   return {
-    data: new Uint8Array(data),
-    standardFontDataUrl: `${CDN_BASE}standard_fonts/`,
-    cMapUrl: `${CDN_BASE}cmaps/`,
+    data: bytes,
+    standardFontDataUrl: `${root}standard_fonts/`,
+    cMapUrl: `${root}cmaps/`,
     cMapPacked: true,
   } as const
 }

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { pdfDocumentOptions, pdfjs } from '../../lib/pdfjsConfig'
+import { cloneArrayBuffer } from '../../lib/pdfSniff'
 import { cn } from '../../lib/cn'
 
 type PdfScrollViewerProps = {
@@ -9,28 +10,68 @@ type PdfScrollViewerProps = {
   name: string
 }
 
+function PdfIframeFallback({
+  data,
+  name,
+  className,
+}: {
+  data: ArrayBuffer
+  name: string
+  className?: string
+}) {
+  const url = useMemo(() => {
+    const blob = new Blob([data.slice(0)], { type: 'application/pdf' })
+    return URL.createObjectURL(blob)
+  }, [data])
+
+  useEffect(() => () => URL.revokeObjectURL(url), [url])
+
+  return (
+    <iframe
+      title={name}
+      src={url}
+      className={cn(className, 'size-full min-h-[24rem] border-0 bg-white')}
+    />
+  )
+}
+
 export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewerProps) {
   const shellRef = useRef<HTMLDivElement>(null)
   const pagesHostRef = useRef<HTMLDivElement>(null)
   const pdfRef = useRef<pdfjs.PDFDocumentProxy | null>(null)
+  const fileBytesRef = useRef(cloneArrayBuffer(data))
+
   const [pageCount, setPageCount] = useState(0)
   const [layoutKey, setLayoutKey] = useState(0)
   const [docEpoch, setDocEpoch] = useState(0)
-  const [failed, setFailed] = useState(false)
+  const [useIframeFallback, setUseIframeFallback] = useState(false)
   const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fileBytesRef.current = cloneArrayBuffer(data)
+    setUseIframeFallback(false)
+  }, [data])
 
   useEffect(() => {
     const shell = shellRef.current
     if (!shell) return
-    const observer = new ResizeObserver(() => setLayoutKey((current) => current + 1))
+    let frame = 0
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => setLayoutKey((current) => current + 1))
+    })
     observer.observe(shell)
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
   }, [])
 
   useEffect(() => {
+    if (useIframeFallback) return
+
     let cancelled = false
     setLoading(true)
-    setFailed(false)
     setPageCount(0)
 
     void (async () => {
@@ -39,7 +80,7 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
         pdfRef.current = null
         if (previous) void previous.destroy()
 
-        const task = pdfjs.getDocument(pdfDocumentOptions(data))
+        const task = pdfjs.getDocument(pdfDocumentOptions(fileBytesRef.current))
         const pdf = await task.promise
         if (cancelled) {
           void pdf.destroy()
@@ -50,7 +91,7 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
         setDocEpoch((current) => current + 1)
       } catch {
         if (!cancelled) {
-          setFailed(true)
+          setUseIframeFallback(true)
           setLoading(false)
         }
       }
@@ -62,13 +103,14 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
       pdfRef.current = null
       if (previous) void previous.destroy()
     }
-  }, [data])
+  }, [data, useIframeFallback])
 
   useEffect(() => {
+    if (useIframeFallback) return
     const pdf = pdfRef.current
     const pagesHost = pagesHostRef.current
     const shell = shellRef.current
-    if (!pdf || !pagesHost || !shell || failed) return
+    if (!pdf || !pagesHost || !shell) return
 
     let cancelled = false
     setLoading(true)
@@ -110,7 +152,7 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
         if (!cancelled) setLoading(false)
       } catch {
         if (!cancelled) {
-          setFailed(true)
+          setUseIframeFallback(true)
           setLoading(false)
         }
       }
@@ -120,13 +162,15 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
       cancelled = true
       pagesHost.replaceChildren()
     }
-  }, [docEpoch, zoom, layoutKey, failed, name])
+  }, [docEpoch, zoom, layoutKey, name, useIframeFallback])
 
-  if (failed) {
+  if (useIframeFallback) {
     return (
-      <div className={cn(className, 'flex items-center justify-center')}>
-        <p className="text-sm text-muted">This PDF could not be previewed.</p>
-      </div>
+      <PdfIframeFallback
+        data={fileBytesRef.current}
+        name={name}
+        className={className}
+      />
     )
   }
 
@@ -134,11 +178,6 @@ export function PdfScrollViewer({ data, zoom, className, name }: PdfScrollViewer
     <div ref={shellRef} className={cn(className, 'relative')}>
       {loading ? (
         <div className="absolute inset-0 z-10 animate-pulse rounded-xl bg-cream-200 dark:bg-white/10" />
-      ) : null}
-      {pageCount > 1 ? (
-        <p className="sticky top-0 z-[1] mb-2 rounded-md bg-cream-100/95 px-2 py-1 text-center text-xs text-muted backdrop-blur-sm dark:bg-[#141c18]/95">
-          Scroll for all {pageCount} pages
-        </p>
       ) : null}
       <div ref={pagesHostRef} data-pdf-pages className="space-y-0" />
     </div>

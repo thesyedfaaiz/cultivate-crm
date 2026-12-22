@@ -9,6 +9,7 @@ build/
 .DS_Store
 coverage/
 .vite/
+client/public/pdfjs/
 uploads/
 *.tsbuildinfo
 .idea/
