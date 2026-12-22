@@ -16,14 +16,17 @@ type PdfScrollViewerProps = {
 function PdfIframeFallback({
   data,
   name,
+  zoom,
   className,
 }: {
   data: ArrayBuffer
   name: string
+  zoom: number | 'fit'
   className?: string
 }) {
   const urlRef = useRef<string | null>(null)
   const [, setUrlReady] = useState(0)
+  const zoomFactor = zoom === 'fit' ? 1 : zoom
 
   useEffect(() => {
     const blob = new Blob([data.slice(0)], { type: 'application/pdf' })
@@ -43,12 +46,29 @@ function PdfIframeFallback({
     )
   }
 
+  const iframeHeight = zoom === 'fit' ? 'min(100%, 72vh)' : `${zoomFactor * 72}vh`
+
   return (
-    <iframe
-      title={name}
-      src={`${src}#toolbar=0&navpanes=0`}
-      className={cn(className, 'min-h-0 w-full flex-1 border-0 bg-white')}
-    />
+    <div className={cn(className, 'min-h-0 w-full flex-1 overflow-auto px-1 py-1')}>
+      <div
+        className="mx-auto origin-top"
+        style={
+          zoom === 'fit'
+            ? { width: '100%' }
+            : {
+                width: `${zoomFactor * 100}%`,
+                minWidth: '100%',
+              }
+        }
+      >
+        <iframe
+          title={name}
+          src={`${src}#toolbar=0&navpanes=0&view=FitH`}
+          className="block w-full border-0 bg-white"
+          style={{ height: iframeHeight, minHeight: '24rem' }}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -227,6 +247,7 @@ export function PdfScrollViewer({
         <PdfIframeFallback
           data={fileBytesRef.current}
           name={name}
+          zoom={zoom}
           className="min-h-0 flex-1"
         />
       </div>
