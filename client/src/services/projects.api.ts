@@ -1,13 +1,14 @@
 import { postFile } from '../lib/upload'
 import type { ProjectRecord } from '../types/project'
 import type { Page } from './pagination'
-import { del, get, patch, post, query } from './http'
+import { del, get, patch, post, put, query } from './http'
 import type {
   ProjectListParams,
   ProjectPayload,
   ProjectsService,
   StageCreatePayload,
   StagePatch,
+  ReorderStagesPayload,
 } from './projects.types'
 
 export const projectsApi: ProjectsService = {
@@ -28,6 +29,12 @@ export const projectsApi: ProjectsService = {
   },
   deleteStage(projectId: string, serviceId: string, stageId: string) {
     return del<ProjectRecord>(`/projects/${projectId}/services/${serviceId}/stages/${stageId}`)
+  },
+  reorderStages(projectId: string, serviceId: string, payload: ReorderStagesPayload) {
+    return put<ProjectRecord>(
+      `/projects/${projectId}/services/${serviceId}/stages/reorder`,
+      payload,
+    )
   },
   updateServiceActualCost(projectId: string, serviceId: string, actualCost: number) {
     return patch<ProjectRecord>(`/projects/${projectId}/services/${serviceId}/actual-cost`, {

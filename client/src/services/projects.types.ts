@@ -17,7 +17,12 @@ export type StagePatch = Partial<{
   notes: string
   assignedUserIds: string[]
   notifyMediaFileIds: string[]
+  afterStageId: 'start' | 'end' | string
 }>
+
+export type ReorderStagesPayload = {
+  stageIds: string[]
+}
 
 export type StageCreatePayload = {
   name: string
@@ -37,6 +42,11 @@ export interface ProjectsService {
   addStage(projectId: string, serviceId: string, payload: StageCreatePayload): Promise<ProjectRecord>
   updateStage(projectId: string, serviceId: string, stageId: string, patch: StagePatch): Promise<ProjectRecord>
   deleteStage(projectId: string, serviceId: string, stageId: string): Promise<ProjectRecord>
+  reorderStages(
+    projectId: string,
+    serviceId: string,
+    payload: ReorderStagesPayload,
+  ): Promise<ProjectRecord>
   updateServiceActualCost(projectId: string, serviceId: string, actualCost: number): Promise<ProjectRecord>
   addStagePhoto(projectId: string, serviceId: string, stageId: string, file: File): Promise<ProjectRecord>
   removeStagePhoto(projectId: string, serviceId: string, stageId: string, photoId: string): Promise<ProjectRecord>

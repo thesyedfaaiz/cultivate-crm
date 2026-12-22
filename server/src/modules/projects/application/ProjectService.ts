@@ -20,6 +20,13 @@ import {
 } from '../domain/serviceProgress.js';
 import { applyTimelineSlip } from '../domain/timelineSlip.js';
 import {
+  applyStageSortSequence,
+  sequenceAfterReposition,
+  sequenceFromExplicitOrder,
+  sortedStageIds,
+  type StageInsertAfter,
+} from '../domain/stageSequence.js';
+import {
   assertDesignOnContract,
   assertDesignServicePresent,
   partitionDesignLines,
@@ -99,6 +106,8 @@ export const updateProjectSchema = z.object({
     .optional(),
 });
 
+const stageInsertAfterSchema = z.union([z.literal('start'), z.literal('end'), objectIdString]);
+
 export const updateStageSchema = z.object({
   name: z.string().min(1).max(120).optional(),
   weight: z.number().int().min(1).max(100).optional(),
@@ -108,6 +117,12 @@ export const updateStageSchema = z.object({
   notes: z.string().max(2000).optional(),
   /** Optional stage photo/video fileIds to include on the stage-done client email. */
   notifyMediaFileIds: z.array(objectIdString).max(20).optional(),
+  /** Move this stage in the execution sequence (weights unchanged). */
+  afterStageId: stageInsertAfterSchema.optional(),
+});
+
+export const reorderStagesSchema = z.object({
+  stageIds: z.array(objectIdString).min(1).max(30),
 });
 
 export const addStageSchema = z.object({
@@ -118,25 +133,8 @@ export const addStageSchema = z.object({
   assignedUserIds: z.array(objectIdString).optional(),
   notes: z.string().max(2000).optional(),
   /** Omit or undefined = end. `start` = first; otherwise insert after this stage id. */
-  afterStageId: z.union([z.literal('start'), objectIdString]).optional(),
+  afterStageId: stageInsertAfterSchema.optional(),
 });
-
-function sortedStageIds(stages: Array<{ _id?: Types.ObjectId; sortOrder?: number | null }>): string[] {
-  return [...stages]
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-    .map((stage) => String(stage._id));
-}
-
-function applyStageSortSequence(
-  stages: Array<{ _id?: Types.ObjectId; sortOrder?: number | null }>,
-  sequence: string[],
-) {
-  const byId = new Map(stages.map((stage) => [String(stage._id), stage]));
-  sequence.forEach((id, index) => {
-    const stage = byId.get(id);
-    if (stage) stage.sortOrder = index;
-  });
-}
 
 export const updateServiceActualCostSchema = z.object({
   actualCost: z.number().min(0).finite(),
@@ -843,9 +841,32 @@ export class ProjectService {
   }) {
     if (service.actualCost != null) {
       throw AppError.badRequest(
-        `Actual cost is already recorded on "${service.name ?? 'this service'}". Stage add/remove/rename/reweight is blocked.`,
+        `Actual cost is already recorded on "${service.name ?? 'this service'}". Stage add/remove/rename/reweight/reorder is blocked.`,
       );
     }
+  }
+
+  private sequenceErrorMessage(error: unknown) {
+    return error instanceof Error ? error.message : 'Invalid stage sequence.';
+  }
+
+  private repositionStageSequence(
+    service: { stages: Array<{ _id?: Types.ObjectId; sortOrder?: number | null }> },
+    stageId: string,
+    afterStageId: StageInsertAfter,
+  ) {
+    const existingIds = sortedStageIds([...service.stages]);
+    let sequence: string[];
+    try {
+      sequence = sequenceAfterReposition(existingIds, stageId, afterStageId);
+    } catch (error) {
+      throw AppError.badRequest(this.sequenceErrorMessage(error));
+    }
+    applyStageSortSequence([...service.stages], sequence);
+  }
+
+  private compactStageSortOrder(stages: Array<{ _id?: Types.ObjectId; sortOrder?: number | null }>) {
+    applyStageSortSequence(stages, sortedStageIds(stages));
   }
 
   private validateServiceStageWeights(
@@ -996,6 +1017,23 @@ export class ProjectService {
       stage.assignedUserIds = input.assignedUserIds.map((id) => toObjectId(id, 'userId')) as never;
     }
     if (input.notes !== undefined) stage.notes = input.notes;
+    if (input.afterStageId !== undefined) {
+      this.assertServiceStagesMutable(service);
+      const before = sortedStageIds([...service.stages]).join(',');
+      this.repositionStageSequence(service, String(stage._id), input.afterStageId);
+      const after = sortedStageIds([...service.stages]).join(',');
+      if (before !== after) {
+        await this.auditService.record({
+          organizationId: actor.organizationId,
+          actorUserId: actor.userId,
+          action: 'stages.manage',
+          resourceType: 'project',
+          resourceId: String(project._id),
+          summary: `Reordered stage "${stage.name}" on "${service.name}" of ${project.projectNumber}`,
+          metadata: { serviceId: String(service._id), stageId: String(stage._id) },
+        });
+      }
+    }
     if (input.status !== undefined) {
       stage.status = input.status;
       stage.completedAt = input.status === 'done' ? new Date() : undefined;
@@ -1084,7 +1122,7 @@ export class ProjectService {
     const dueDate = input.dueDate !== undefined ? parseDate(input.dueDate) : undefined;
     const existingIds = sortedStageIds([...service.stages]);
     let insertAt = existingIds.length;
-    if (stageCount > 0 && input.afterStageId !== undefined) {
+    if (stageCount > 0 && input.afterStageId !== undefined && input.afterStageId !== 'end') {
       if (input.afterStageId === 'start') {
         insertAt = 0;
       } else {
@@ -1148,6 +1186,50 @@ export class ProjectService {
     return this.getById(actor, String(project._id));
   }
 
+  async reorderStages(
+    actor: TenantContext,
+    projectId: string,
+    serviceId: string,
+    raw: unknown,
+  ) {
+    this.permissionResolver.requirePermission(actor, 'stages.manage');
+    const input = reorderStagesSchema.parse(raw);
+    const project = await this.loadProjectDoc(actor, projectId);
+    this.assertProjectAccess(actor, 'stages.manage', project);
+    this.assertProjectStagesMutable(project);
+
+    const service = project.services.id(toObjectId(serviceId, 'serviceId'));
+    if (!service) throw AppError.notFound('Service not found');
+    this.assertServiceStagesMutable(service);
+
+    const existingIds = sortedStageIds([...service.stages]);
+    let sequence: string[];
+    try {
+      sequence = sequenceFromExplicitOrder(existingIds, input.stageIds);
+    } catch (error) {
+      throw AppError.badRequest(this.sequenceErrorMessage(error));
+    }
+
+    if (sequence.join(',') === existingIds.join(',')) {
+      return this.getById(actor, String(project._id));
+    }
+
+    applyStageSortSequence([...service.stages], sequence);
+    await project.save();
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId: actor.userId,
+      action: 'stages.manage',
+      resourceType: 'project',
+      resourceId: String(project._id),
+      summary: `Reordered stages on "${service.name}" of ${project.projectNumber}`,
+      metadata: { serviceId: String(service._id), stageIds: sequence },
+    });
+
+    return this.getById(actor, String(project._id));
+  }
+
   async deleteStage(actor: TenantContext, projectId: string, serviceId: string, stageId: string) {
     this.permissionResolver.requirePermission(actor, 'stages.manage');
     const project = await this.loadProjectDoc(actor, projectId);
@@ -1165,6 +1247,7 @@ export class ProjectService {
     const removedWeight = stage.weight;
     // Drop media refs with the stage; StoredFile cleanup is best-effort via discard if needed later.
     stage.deleteOne();
+    this.compactStageSortOrder([...service.stages]);
     this.redistributeWeights(service.stages);
     this.validateServiceStageWeights(service);
     this.refreshProgress(project);

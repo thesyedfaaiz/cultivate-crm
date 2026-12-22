@@ -90,6 +90,19 @@ export function createProjectRoutes(container: AppContainer) {
     }),
   );
 
+  router.put(
+    '/:projectId/services/:serviceId/stages/reorder',
+    asyncHandler(async (req: AuthenticatedRequest, res) => {
+      const project = await container.projectService.reorderStages(
+        req.tenant!,
+        paramId(req, 'projectId'),
+        paramId(req, 'serviceId'),
+        req.body,
+      );
+      return ok(res, project);
+    }),
+  );
+
   router.patch(
     '/:projectId/services/:serviceId/stages/:stageId',
     asyncHandler(async (req: AuthenticatedRequest, res) => {

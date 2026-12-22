@@ -73,6 +73,15 @@ import { createdAtColumn } from '../../lib/createdAtColumn'
 import { isDesignOnlyProject } from '../../lib/designAccess'
 import { formatDate } from '../../lib/formatDate'
 import { formatWorkLabel } from '../../lib/workCatalog'
+import {
+  afterStageIdFromInsert,
+  findSingleDragMove,
+  reorderNeedsConfirmation,
+  sortedProjectStages,
+  stageInsertAfterValue,
+  type StageInsertAfter,
+} from '../../lib/stageReorder'
+import { ProjectStageSequenceSelect } from '../../components/projects/ProjectStageSequenceSelect'
 import { accessService, clientsService, paymentsService, projectsService, quotesService } from '../../services'
 import { useDrawingTabCount } from '../../hooks/useDrawingTabCount'
 import { tabCountFromPagedList, tabCountStatic } from '../../lib/tabCount'
@@ -301,7 +310,14 @@ export function ProjectDetailPage() {
     dueDate: '',
     notes: '',
     assignedUserIds: [] as string[],
+    insertAfter: 'end' as StageInsertAfter,
   })
+  const stageInsertAfterInitial = useRef<StageInsertAfter>('end')
+  const [stageReorderConfirm, setStageReorderConfirm] = useState<{
+    serviceId: string
+    stageIds: string[]
+    previousIds: string[]
+  } | null>(null)
   const [addStageForServiceId, setAddStageForServiceId] = useState<string | null>(null)
   const [addStageForm, setAddStageForm] = useState({
     name: '',
@@ -584,6 +600,11 @@ export function ProjectDetailPage() {
   function openStage(serviceId: string, stage: ProjectServiceStage) {
     setStageMenu(null)
     setStageTarget({ serviceId, stageId: stage._id })
+    const service = project?.services.find((item) => item._id === serviceId)
+    const insertAfter = service
+      ? stageInsertAfterValue(service.stages, stage._id)
+      : ('end' as StageInsertAfter)
+    stageInsertAfterInitial.current = insertAfter
     setStageDraft({
       name: stage.name,
       weight: String(stage.weight),
@@ -591,6 +612,7 @@ export function ProjectDetailPage() {
       dueDate: stage.dueDate ? stage.dueDate.slice(0, 10) : '',
       notes: stage.notes ?? '',
       assignedUserIds: (stage.assignedUserIds ?? []).map((user) => userIdOf(user)).filter(Boolean),
+      insertAfter,
     })
     setModalError('')
   }
@@ -632,6 +654,8 @@ export function ProjectDetailPage() {
         return
       }
     }
+    const positionChanged =
+      canStructure && stageDraft.insertAfter !== stageInsertAfterInitial.current
     setModalError('')
     setSaving(true)
     try {
@@ -642,6 +666,9 @@ export function ProjectDetailPage() {
           dueDate: stageDraft.dueDate || null,
           notes: stageDraft.notes,
           ...(canPickPeople ? { assignedUserIds: stageDraft.assignedUserIds } : {}),
+          ...(positionChanged
+            ? { afterStageId: afterStageIdFromInsert(stageDraft.insertAfter) }
+            : {}),
         }),
       )
       setStageTarget(null)
@@ -903,6 +930,71 @@ export function ProjectDetailPage() {
     if (actualCostDrafts[service._id] !== undefined) return actualCostDrafts[service._id]
     if (serviceHasActualCost(service)) return String(service.actualCost)
     return ''
+  }
+
+  function applyLocalStageOrder(serviceId: string, stageIds: string[]) {
+    setProject((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        services: prev.services.map((service) => {
+          if (service._id !== serviceId) return service
+          const byId = new Map(service.stages.map((stage) => [stage._id, stage]))
+          const stages = stageIds
+            .map((id, sortOrder) => {
+              const stage = byId.get(id)
+              return stage ? { ...stage, sortOrder } : null
+            })
+            .filter(Boolean) as ProjectServiceStage[]
+          return stages.length === service.stages.length ? { ...service, stages } : service
+        }),
+      }
+    })
+  }
+
+  async function commitStageReorder(
+    serviceId: string,
+    stageIds: string[],
+    previousIds?: string[],
+  ) {
+    setSaving(true)
+    setError('')
+    try {
+      setProject(await projectsService.reorderStages(projectId, serviceId, { stageIds }))
+      setStageReorderConfirm(null)
+    } catch (err) {
+      setError(getErrorMessage(err))
+      if (previousIds) applyLocalStageOrder(serviceId, previousIds)
+      setStageReorderConfirm(null)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function requestStageReorder(service: ProjectServiceItem, ordered: ProjectServiceStage[]) {
+    if (!canStages || !stageEditable || serviceHasActualCost(service)) return
+    const before = sortedProjectStages(service.stages)
+    const beforeIds = before.map((stage) => stage._id)
+    const afterIds = ordered.map((stage) => stage._id)
+    if (beforeIds.join(',') === afterIds.join(',')) return
+    applyLocalStageOrder(service._id, afterIds)
+    const move = findSingleDragMove(beforeIds, afterIds)
+    if (move && reorderNeedsConfirmation(before, move.from, move.to)) {
+      setStageReorderConfirm({
+        serviceId: service._id,
+        stageIds: afterIds,
+        previousIds: beforeIds,
+      })
+      return
+    }
+    void commitStageReorder(service._id, afterIds, beforeIds)
+  }
+
+  function cancelStageReorder() {
+    if (stageReorderConfirm) {
+      applyLocalStageOrder(stageReorderConfirm.serviceId, stageReorderConfirm.previousIds)
+    }
+    setStageReorderConfirm(null)
   }
 
   async function saveServiceActualCost(service: ProjectServiceItem) {
@@ -1885,17 +1977,24 @@ export function ProjectDetailPage() {
                           {rows.reduce((sum, stage) => sum + (stage.weight || 0), 0)}.
                         </p>
                       )}
-                      {stageEditable && !hasActual ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          icon={<Plus className="size-3.5" />}
-                          onClick={() => openAddStage(service)}
-                        >
-                          Add stage
-                        </Button>
-                      ) : null}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {stageEditable && !hasActual && rows.length > 1 ? (
+                          <p className="max-w-md text-xs text-muted">
+                            Drag the handle to reorder execution sequence. Status changes stay on the board view.
+                          </p>
+                        ) : null}
+                        {stageEditable && !hasActual ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            icon={<Plus className="size-3.5" />}
+                            onClick={() => openAddStage(service)}
+                          >
+                            Add stage
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                     <DataTable
                       columns={stageColumns(service)}
@@ -1903,6 +2002,9 @@ export function ProjectDetailPage() {
                       getRowId={(stage) => stage._id}
                       onRowClick={(stage) => openStage(service._id, stage)}
                       emptyMessage="This service has no stages."
+                      reorderable={stageEditable && !hasActual && rows.length > 1}
+                      reorderDisabled={saving}
+                      onReorderRows={(ordered) => requestStageReorder(service, ordered)}
                     />
                   </div>
                 ) : null}
@@ -2034,6 +2136,27 @@ export function ProjectDetailPage() {
             </div>
               )
             })()}
+            {selectedService &&
+            stageEditable &&
+            !serviceHasActualCost(selectedService) &&
+            selectedService.stages.length > 1 ? (
+              <Field
+                label="Position in sequence"
+                htmlFor="stage-detail-sequence"
+                hint="Execution order for the phase stepper and delay tracking. Weights stay the same."
+              >
+                <ProjectStageSequenceSelect
+                  id="stage-detail-sequence"
+                  stages={selectedService.stages}
+                  excludeStageId={selectedStage?._id}
+                  value={stageDraft.insertAfter}
+                  disabled={!stageEditable}
+                  onChange={(insertAfter) =>
+                    setStageDraft((current) => ({ ...current, insertAfter }))
+                  }
+                />
+              </Field>
+            ) : null}
             <Field label="Notes" htmlFor="stage-detail-notes">
               <Textarea
                 leadingIcon={<FileText className="size-4" />}
@@ -2348,26 +2471,18 @@ export function ProjectDetailPage() {
           </div>
           {addStageExistingStages.length > 0 ? (
             <Field
-              label="Insert after"
+              label="Position in sequence"
               htmlFor="add-stage-insert-after"
               hint="Later stages move down one slot. Default is the end of the list."
             >
-              <Select
-                leadingIcon={<ListOrdered className="size-4" />}
+              <ProjectStageSequenceSelect
                 id="add-stage-insert-after"
+                stages={addStageExistingStages}
                 value={addStageForm.insertAfter}
-                onChange={(event) =>
-                  setAddStageForm((current) => ({ ...current, insertAfter: event.target.value }))
+                onChange={(insertAfter) =>
+                  setAddStageForm((current) => ({ ...current, insertAfter }))
                 }
-              >
-                <option value="start">At the beginning</option>
-                {addStageExistingStages.map((stage, index) => (
-                  <option key={stage._id} value={stage._id}>
-                    After {index + 1}. {stage.name}
-                  </option>
-                ))}
-                <option value="end">At the end</option>
-              </Select>
+              />
             </Field>
           ) : null}
           <Field label="Notes" htmlFor="add-stage-notes">
@@ -2405,6 +2520,29 @@ export function ProjectDetailPage() {
           </p>
         </form>
       </Drawer>
+
+      <ConfirmDialog
+        open={Boolean(stageReorderConfirm)}
+        onClose={() => !saving && cancelStageReorder()}
+        onConfirm={() => {
+          if (!stageReorderConfirm) return
+          void commitStageReorder(
+            stageReorderConfirm.serviceId,
+            stageReorderConfirm.stageIds,
+            stageReorderConfirm.previousIds,
+          )
+        }}
+        icon={<ListOrdered className="size-5" />}
+        title="Change stage order?"
+        description="This move affects stages that already have progress or places upcoming work before completed steps."
+        confirmLabel="Reorder stages"
+        busyLabel="Saving…"
+        busy={saving}
+      >
+        <p className="text-sm text-muted">
+          Due dates stay on each stage until you change them. Kanban status is unchanged.
+        </p>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={Boolean(deleteStageTarget)}

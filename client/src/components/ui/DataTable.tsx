@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { Fragment, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { ChevronRight, GripVertical } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { EmptyState } from './EmptyState'
 import { Skeleton } from './Skeleton'
@@ -52,6 +52,10 @@ export function DataTable<T>({
   onExpandedChange,
   /** When true, clicking the row toggles the detail panel. The chevron always toggles. */
   expandOnRowClick = false,
+  /** Drag handle column; calls `onReorderRows` with the new row order. Kanban status drag stays separate. */
+  reorderable = false,
+  onReorderRows,
+  reorderDisabled = false,
 }: {
   columns: Array<DataTableColumn<T>>
   data: T[]
@@ -77,10 +81,43 @@ export function DataTable<T>({
   expandedId?: string | null
   onExpandedChange?: (id: string | null, row: T | null) => void
   expandOnRowClick?: boolean
+  reorderable?: boolean
+  onReorderRows?: (ordered: T[]) => void
+  reorderDisabled?: boolean
 }) {
   const expandable = Boolean(renderExpanded)
+  const dragIndex = useRef<number | null>(null)
+  const [dragOver, setDragOver] = useState<number | null>(null)
   const allSelected = Boolean(data.length && selectedIds && selectedIds.length === data.length)
-  const colSpan = columns.length + (selectable ? 1 : 0) + (expandable ? 1 : 0)
+  const colSpan =
+    columns.length + (selectable ? 1 : 0) + (expandable ? 1 : 0) + (reorderable ? 1 : 0)
+  const canReorder = reorderable && Boolean(onReorderRows) && !reorderDisabled
+
+  function moveRows(from: number, to: number) {
+    if (!onReorderRows || from === to || from < 0 || to < 0 || from >= data.length || to >= data.length) {
+      return
+    }
+    const next = [...data]
+    const [row] = next.splice(from, 1)
+    next.splice(to, 0, row!)
+    onReorderRows(next)
+  }
+
+  function onRowDragStart(index: number, event: DragEvent) {
+    if (!canReorder) return
+    dragIndex.current = index
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(index))
+  }
+
+  function onRowDrop(index: number) {
+    if (!canReorder) return
+    const from = dragIndex.current
+    dragIndex.current = null
+    setDragOver(null)
+    if (from == null) return
+    moveRows(from, index)
+  }
 
   function toggleExpanded(id: string, row: T) {
     const next = expandedId === id ? null : id
@@ -151,6 +188,9 @@ export function DataTable<T>({
                     aria-label="Expand"
                   />
                 ) : null}
+                {reorderable ? (
+                  <th className={cn('w-10', cellPad, fit && !selectable && !expandable && edgeStart)} aria-label="Reorder" />
+                ) : null}
                 {columns.map((column, index) => (
                   <th
                     key={column.id}
@@ -179,6 +219,11 @@ export function DataTable<T>({
                       </td>
                     ) : null}
                     {expandable ? (
+                      <td className={cellPad}>
+                        <Skeleton className="size-4 rounded" />
+                      </td>
+                    ) : null}
+                    {reorderable ? (
                       <td className={cellPad}>
                         <Skeleton className="size-4 rounded" />
                       </td>
@@ -222,7 +267,30 @@ export function DataTable<T>({
                           interactive && 'cursor-pointer hover:bg-forest-500/8',
                           selected && 'bg-gold-500/15 dark:bg-gold-500/20',
                           isExpanded && 'bg-forest-500/8',
+                          canReorder && dragOver === rowIndex && 'ring-1 ring-inset ring-brand/50',
                         )}
+                        onDragOver={
+                          canReorder
+                            ? (event) => {
+                                event.preventDefault()
+                                setDragOver(rowIndex)
+                              }
+                            : undefined
+                        }
+                        onDragLeave={
+                          canReorder
+                            ? () => setDragOver((current) => (current === rowIndex ? null : current))
+                            : undefined
+                        }
+                        onDrop={
+                          canReorder
+                            ? (event) => {
+                                event.preventDefault()
+                                event.stopPropagation()
+                                onRowDrop(rowIndex)
+                              }
+                            : undefined
+                        }
                         onClick={
                           onRowClick
                             ? () => onRowClick(row)
@@ -241,6 +309,33 @@ export function DataTable<T>({
                               checked={Boolean(selected)}
                               onChange={(checked) => onToggleRow?.(id, checked)}
                             />
+                          </td>
+                        ) : null}
+                        {reorderable ? (
+                          <td
+                            className={cn(cellPad, 'w-10')}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              className={cn(
+                                'inline-flex items-center justify-center rounded-lg text-muted',
+                                canReorder
+                                  ? 'cursor-grab touch-none hover:bg-forest-500/10 hover:text-ink active:cursor-grabbing'
+                                  : 'cursor-not-allowed opacity-40',
+                                compact ? 'size-6' : 'size-7',
+                              )}
+                              aria-label="Reorder stage"
+                              disabled={!canReorder}
+                              draggable={canReorder}
+                              onDragStart={(event) => onRowDragStart(rowIndex, event)}
+                              onDragEnd={() => {
+                                dragIndex.current = null
+                                setDragOver(null)
+                              }}
+                            >
+                              <GripVertical className={compact ? 'size-3.5' : 'size-4'} />
+                            </button>
                           </td>
                         ) : null}
                         {expandable ? (
