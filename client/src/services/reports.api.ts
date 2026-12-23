@@ -1,4 +1,4 @@
-import type { LocationScorecardsQuery, LocationScorecardsResponse } from '../types/reports'
+import type { LocationScorecardsResponse } from '../types/reports'
 import { get, query } from './http'
 import type { ReportsService } from './reports.types'
 
