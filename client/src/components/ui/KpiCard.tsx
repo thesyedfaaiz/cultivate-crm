@@ -41,12 +41,6 @@ export function KpiCard({
 
 export function KpiGrid({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn(
-        'grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4',
-        className,
-      )}
-      {...props}
-    />
+    <div className={cn('grid grid-cols-1 gap-3', className)} {...props} />
   )
 }

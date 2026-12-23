@@ -75,6 +75,16 @@ const DEFAULT_TEMPLATES: Array<{
     body: 'Hi {clientName}, a payment of {amount} for {project} is {status}. The due date is {date}.',
   },
   {
+    key: 'warranty-renewal',
+    name: 'Warranty renewal',
+    when: 'A project warranty is ending or has ended',
+    audience: 'client',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: 'Hi {clientName}, the warranty for {project} is {status}. The coverage end date is {date}. Reply if you would like to renew or schedule service.',
+  },
+  {
     key: 'client-birthday',
     name: 'Client birthday',
     when: 'A client birthday is today (organization timezone)',
@@ -113,6 +123,16 @@ const DEFAULT_TEMPLATES: Array<{
     email: true,
     enabled: true,
     body: 'Payment of {amount} for {project} ({clientName}) is {status}. Due {date}.',
+  },
+  {
+    key: 'staff-warranty-renewal',
+    name: 'Warranty renewal',
+    when: 'A completed project warranty is ending or has ended',
+    audience: 'staff',
+    sms: false,
+    email: true,
+    enabled: true,
+    body: 'Warranty for {project} ({clientName}) is {status}. End date {date}. Follow up on renewal or maintenance.',
   },
   {
     key: 'staff-project-risk-schedule',

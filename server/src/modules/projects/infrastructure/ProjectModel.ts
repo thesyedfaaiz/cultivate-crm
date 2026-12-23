@@ -89,6 +89,15 @@ const recurringBillingSchema = new Schema(
   { _id: false },
 );
 
+const warrantySchema = new Schema(
+  {
+    startDate: { type: Date },
+    endDate: { type: Date },
+    terms: { type: String, trim: true, maxlength: 2000 },
+  },
+  { _id: false },
+);
+
 const projectSchema = new Schema(
   {
     organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
@@ -124,6 +133,7 @@ const projectSchema = new Schema(
     notes: { type: String, trim: true, maxlength: 4000 },
     journalNotes: { type: [projectJournalNoteSchema], default: [] },
     recurringBilling: { type: recurringBillingSchema, default: () => ({ enabled: false }) },
+    warranty: { type: warrantySchema },
     progressPercent: { type: Number, default: 0, min: 0, max: 100 },
     services: { type: [projectServiceSchema], default: [] },
     punchList: { type: [punchItemSchema], default: [] },

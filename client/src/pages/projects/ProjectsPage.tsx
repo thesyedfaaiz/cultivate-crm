@@ -1,6 +1,6 @@
+import { CheckCircle2, CircleCheckBig, FolderKanban, MapPin, PauseCircle, X } from 'lucide-react'
 import { useMemo } from 'react'
-import { CheckCircle2, CircleCheckBig, FolderKanban, PauseCircle } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Alert,
   Badge,
@@ -43,13 +43,25 @@ function statusVariant(status: ProjectRecord['status']) {
 
 export function ProjectsPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const locationFilter = searchParams.get('locationId') ?? ''
+  const locations = useAuthStore((state) => state.locations)
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const canView = hasPermission('projects.view')
   const canViewCosts = hasPermission('costs.view') || hasPermission('costs.manage')
   const designOnly = isDesignOnlyProject(hasPermission)
+  const listFilters = useMemo(
+    () => ({ locationId: locationFilter || undefined }),
+    [locationFilter],
+  )
+  const branchLabel = useMemo(
+    () => locations.find((row) => row.id === locationFilter)?.name,
+    [locationFilter, locations],
+  )
   const projects = usePagedList<ProjectRecord>({
     enabled: canView,
-    load: (paging) => projectsService.list(paging),
+    filters: listFilters,
+    load: (paging) => projectsService.list({ ...paging, ...listFilters }),
   })
 
   const kpis = useMemo(() => {
@@ -166,6 +178,22 @@ export function ProjectsPage() {
       />
 
       <PageKpis loading={projects.initialLoading} items={kpis} />
+
+      {locationFilter && branchLabel ? (
+        <Alert variant="info">
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <MapPin className="size-4 shrink-0" aria-hidden />
+            Showing projects for <strong>{branchLabel}</strong>.
+            <Link
+              to="/app/projects"
+              className="inline-flex items-center gap-1 font-semibold text-forest-700 hover:underline dark:text-forest-300"
+            >
+              <X className="size-3.5" aria-hidden />
+              Clear branch filter
+            </Link>
+          </span>
+        </Alert>
+      ) : null}
 
       {projects.error ? <Alert variant="error">{projects.error}</Alert> : null}
 

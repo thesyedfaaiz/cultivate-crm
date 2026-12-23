@@ -53,6 +53,12 @@ const envSchema = z.object({
   PAYMENT_REMINDER_COOLDOWN_DAYS: z.coerce.number().int().positive().default(7),
   /** When contract has no endDate, due = startDate + these days. */
   PAYMENT_REMINDER_DAYS_AFTER_START: z.coerce.number().int().positive().default(30),
+  /** 0 disables the warranty renewal worker. Default: every 12 hours. */
+  WARRANTY_REMINDER_INTERVAL_MS: z.coerce.number().int().min(0).default(12 * 60 * 60 * 1000),
+  /** Remind when warranty end date is on or before today + this many days. */
+  WARRANTY_REMINDER_DAYS_AHEAD: z.coerce.number().int().min(0).default(30),
+  /** Do not re-remind the same project within this many days. */
+  WARRANTY_REMINDER_COOLDOWN_DAYS: z.coerce.number().int().positive().default(30),
   /** GoHighLevel Private Integration token (pit-…). Empty = SMS stays log-only. */
   GHL_API_KEY: z
     .string()

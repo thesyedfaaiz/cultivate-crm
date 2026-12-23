@@ -5,6 +5,7 @@ export interface ProjectListParams extends PageParams {
   clientId?: string
   contractId?: string
   workType?: string
+  locationId?: string
 }
 
 export type ProjectPayload = Record<string, unknown>

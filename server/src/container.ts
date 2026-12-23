@@ -29,8 +29,10 @@ import { DrawingService } from './modules/drawings/application/DrawingService.js
 import { FileService } from './modules/files/application/FileService.js';
 import { CommunicationService } from './modules/communications/application/CommunicationService.js';
 import { createPaymentReminderWorker } from './modules/payments/application/PaymentReminderWorker.js';
+import { createWarrantyRenewalWorker } from './modules/projects/application/WarrantyRenewalWorker.js';
 import { createProjectRiskAlertWorker } from './modules/projects/application/ProjectRiskAlertWorker.js';
 import { createClientBirthdayWorker } from './modules/clients/application/ClientBirthdayWorker.js';
+import { LocationScorecardService } from './modules/reports/application/LocationScorecardService.js';
 
 const emailNotifications =
   env.SMTP_USER && env.SMTP_PASS ? new SmtpNotificationAdapter() : new ConsoleNotificationAdapter();
@@ -68,6 +70,7 @@ const communicationService = new CommunicationService(
 const paymentService = new PaymentService(permissionResolver, auditService, communicationService);
 const vendorPaymentService = new VendorPaymentService(permissionResolver, auditService);
 const financeService = new FinanceService(permissionResolver);
+const locationScorecardService = new LocationScorecardService(permissionResolver);
 const quoteService = new QuoteService(
   permissionResolver,
   auditService,
@@ -97,6 +100,7 @@ const drawingService = new DrawingService(
   communicationService,
 );
 const paymentReminderWorker = createPaymentReminderWorker(communicationService);
+const warrantyRenewalWorker = createWarrantyRenewalWorker(communicationService);
 const projectRiskAlertWorker = createProjectRiskAlertWorker(communicationService);
 const clientBirthdayWorker = createClientBirthdayWorker(communicationService);
 
@@ -123,6 +127,7 @@ export const container = {
   paymentService,
   vendorPaymentService,
   financeService,
+  locationScorecardService,
   catalogService,
   languageModel,
   suggestServiceRecipe,
@@ -135,6 +140,7 @@ export const container = {
   fileService,
   communicationService,
   paymentReminderWorker,
+  warrantyRenewalWorker,
   projectRiskAlertWorker,
   clientBirthdayWorker,
 };

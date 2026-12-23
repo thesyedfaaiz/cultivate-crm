@@ -6,6 +6,7 @@ import {
   ChartColumn,
   CheckCircle2,
   Clock3,
+  DollarSign,
   FolderKanban,
   HardHat,
   Layers,
@@ -13,8 +14,11 @@ import {
   Map,
   MapPin,
   PieChart,
+  RefreshCw,
   TriangleAlert,
+  TrendingUp,
   Users,
+  Wallet,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -52,7 +56,11 @@ import {
   contractsService,
   projectsService,
   quotesService,
+  reportsService,
 } from '../services'
+import { LocationScorecardsSection } from './dashboard/LocationScorecardsSection'
+import { locationSummaryKpiItems } from './dashboard/locationSummaryKpis'
+import type { LocationScorecardsResponse } from '../types/reports'
 import {
   HEALTH_META,
   buildPortfolio,
@@ -77,8 +85,9 @@ import { money, type ContractRecord } from '../types/contract'
 import type { ProjectRecord } from '../types/project'
 import { WORK_CATALOG } from '../lib/workCatalog'
 import type { QuoteRecord } from '../types/quote'
+import { filterRecordsByLocation } from '../lib/commandCenterLocation'
 
-type ViewMode = 'grid' | 'analytical'
+type ViewMode = 'grid' | 'analytical' | 'locations'
 
 function selectedCardTitle(item: PortfolioItem) {
   if (item.quoteOnly) return item.name
@@ -130,6 +139,7 @@ export function DashboardPage() {
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const organization = useAuthStore((state) => state.organization)
+  const locations = useAuthStore((state) => state.locations)
   const hasPermission = useAuthStore((state) => state.hasPermission)
 
   const canViewClients = hasPermission('clients.view')
@@ -138,6 +148,8 @@ export function DashboardPage() {
   const canViewProjects = hasPermission('projects.view')
   const canAnalytical = hasPermission('dashboard.analytical')
   const canPipeline = hasPermission('financials.view')
+  const canViewFinance = hasPermission('payments.view')
+  const canOpenProjects = hasPermission('projects.view')
   const openQuotesOnly =
     canAnalytical && canViewQuotes && !canPipeline && !canViewContracts && !canViewProjects
 
@@ -152,6 +164,64 @@ export function DashboardPage() {
   const [contracts, setContracts] = useState<ContractRecord[]>([])
   const [quotes, setQuotes] = useState<QuoteRecord[]>([])
   const [projects, setProjects] = useState<ProjectRecord[]>([])
+  const [scorecards, setScorecards] = useState<LocationScorecardsResponse | null>(null)
+  const [scorecardsLoading, setScorecardsLoading] = useState(false)
+  const [branchFilter, setBranchFilter] = useState('')
+  const [scorecardFrom, setScorecardFrom] = useState('')
+  const [scorecardTo, setScorecardTo] = useState('')
+
+  const scorecardParams = useMemo(
+    () => ({
+      locationId: branchFilter || undefined,
+      from: scorecardFrom || undefined,
+      to: scorecardTo || undefined,
+    }),
+    [branchFilter, scorecardFrom, scorecardTo],
+  )
+
+  const locationTotalsLabel = branchFilter ? 'Branch total' : 'Company total'
+
+  const locationKpis = useMemo(
+    () =>
+      locationSummaryKpiItems(
+        scorecards,
+        {
+          active: <FolderKanban className="size-5" />,
+          onTrack: <CheckCircle2 className="size-5" />,
+          attention: <AlertTriangle className="size-5" />,
+          atRisk: <TriangleAlert className="size-5" />,
+          outstanding: <Wallet className="size-5" />,
+          openRevenue: <DollarSign className="size-5" />,
+          expectedProfit: <TrendingUp className="size-5" />,
+          mrr: <RefreshCw className="size-5" />,
+        },
+        { showFinancials: canPipeline, totalsLabel: locationTotalsLabel },
+      ),
+    [scorecards, canPipeline, locationTotalsLabel],
+  )
+
+  useEffect(() => {
+    if (!canAnalytical) {
+      setScorecards(null)
+      return
+    }
+    let cancelled = false
+    setScorecardsLoading(true)
+    void reportsService
+      .locationScorecards(scorecardParams)
+      .then((payload) => {
+        if (!cancelled) setScorecards(payload)
+      })
+      .catch(() => {
+        if (!cancelled) setScorecards(null)
+      })
+      .finally(() => {
+        if (!cancelled) setScorecardsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [canAnalytical, reloadKey, scorecardParams])
 
   useEffect(() => {
     async function load() {
@@ -198,9 +268,24 @@ export function DashboardPage() {
     void load()
   }, [canViewClients, canViewContracts, canViewQuotes, canViewProjects, reloadKey])
 
+  const branchScoped = useMemo(
+    () =>
+      filterRecordsByLocation({
+        clients,
+        contracts,
+        quotes,
+        projects,
+        locationId: branchFilter,
+      }),
+    [branchFilter, clients, contracts, projects, quotes],
+  )
   const scoped = useMemo(
-    () => recordsForWorkCategory({ clients, contracts, quotes, projects, category: workCategory }),
-    [clients, contracts, quotes, projects, workCategory],
+    () =>
+      recordsForWorkCategory({
+        ...branchScoped,
+        category: workCategory,
+      }),
+    [branchScoped, workCategory],
   )
   const analyticalRecords = useMemo(() => {
     if (!openQuotesOnly) return scoped
@@ -239,6 +324,44 @@ export function DashboardPage() {
         workType: workCategory,
       }),
     [analyticalRecords, workCategory],
+  )
+
+  const portfolioKpis = useMemo(
+    () => [
+      {
+        id: 'clients',
+        label: 'Clients',
+        value: stats.total,
+        hint: workCategory === 'all' ? 'Clients in portfolio' : `${workLabel} clients`,
+        icon: <Users className="size-5" />,
+        tone: 'forest' as const,
+      },
+      {
+        id: 'on-track',
+        label: 'On Track',
+        value: stats.onTrack,
+        hint: `${stats.onTrackPct}% of total`,
+        icon: <CheckCircle2 className="size-5" />,
+        tone: 'success' as const,
+      },
+      {
+        id: 'attention',
+        label: 'Attention',
+        value: stats.attention,
+        hint: `${stats.attentionPct}% of total`,
+        icon: <AlertTriangle className="size-5" />,
+        tone: 'orange' as const,
+      },
+      {
+        id: 'at-risk',
+        label: 'At Risk',
+        value: stats.atRisk,
+        hint: `${stats.atRiskPct}% of total`,
+        icon: <TriangleAlert className="size-5" />,
+        tone: 'danger' as const,
+      },
+    ],
+    [stats, workCategory, workLabel],
   )
 
   useEffect(() => {
@@ -325,12 +448,13 @@ export function DashboardPage() {
         onRefresh={() => setReloadKey((value) => value + 1)}
         refreshing={loading}
         actions={
-          <>
+          <div className="!flex-none flex w-max max-w-none flex-nowrap items-center justify-end gap-2 overflow-x-auto pb-0.5">
             <Select
-              id="work-type"
+              id="command-work-type"
               aria-label="Work type"
               leadingIcon={<HardHat className="size-4" />}
-              className="w-64"
+              size="sm"
+              className="w-[11rem] shrink-0"
               value={workCategory}
               onChange={(event) => {
                 const next = event.target.value
@@ -344,58 +468,50 @@ export function DashboardPage() {
                 </option>
               ))}
             </Select>
-            {canAnalytical ? (
-              <SegmentedControl
-                value={view}
-                onChange={(id) => setView(id as ViewMode)}
-                items={[
-                  { id: 'grid', label: 'Grid' },
-                  { id: 'analytical', label: 'Analytical' },
-                ]}
-              />
+            {locations.length > 0 ? (
+              <Select
+                id="command-branch"
+                aria-label="Branch"
+                leadingIcon={<MapPin className="size-4" />}
+                size="sm"
+                className="w-[10.25rem] shrink-0"
+                value={branchFilter}
+                onChange={(event) => setBranchFilter(event.target.value)}
+              >
+                <option value="">All branches</option>
+                {locations.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </Select>
             ) : null}
-          </>
+            {canAnalytical ? (
+              <div className="shrink-0">
+                <SegmentedControl
+                  value={view}
+                  onChange={(id) => setView(id as ViewMode)}
+                  items={[
+                    { id: 'grid', label: 'Grid' },
+                    { id: 'analytical', label: 'Analytical' },
+                    { id: 'locations', label: 'Location summary' },
+                  ]}
+                />
+              </div>
+            ) : null}
+          </div>
         }
       />
 
       {error ? <AlertBanner message={error} /> : null}
 
       <PageKpis
-        loading={!ready}
-        items={[
-          {
-            id: 'clients',
-            label: 'Clients',
-            value: stats.total,
-            hint: workCategory === 'all' ? 'Clients in portfolio' : `${workLabel} clients`,
-            icon: <Users className="size-5" />,
-            tone: 'forest',
-          },
-          {
-            id: 'on-track',
-            label: 'On Track',
-            value: stats.onTrack,
-            hint: `${stats.onTrackPct}% of total`,
-            icon: <CheckCircle2 className="size-5" />,
-            tone: 'success',
-          },
-          {
-            id: 'attention',
-            label: 'Attention',
-            value: stats.attention,
-            hint: `${stats.attentionPct}% of total`,
-            icon: <AlertTriangle className="size-5" />,
-            tone: 'orange',
-          },
-          {
-            id: 'at-risk',
-            label: 'At Risk',
-            value: stats.atRisk,
-            hint: `${stats.atRiskPct}% of total`,
-            icon: <TriangleAlert className="size-5" />,
-            tone: 'danger',
-          },
-        ]}
+        loading={view === 'locations' ? scorecardsLoading : !ready}
+        items={view === 'locations' ? locationKpis : portfolioKpis}
+        perRow={view === 'locations' ? 4 : undefined}
+        skeletonCount={
+          view === 'locations' ? (canPipeline ? 8 : 4) : undefined
+        }
       />
 
       {!ready ? (
@@ -412,7 +528,7 @@ export function DashboardPage() {
           onOpenClient={(id) => navigate(`/app/clients/${id}`)}
           onOpenProject={(id) => navigate(`/app/projects/${id}`)}
         />
-      ) : (
+      ) : view === 'analytical' ? (
         <AnalyticalView
           stats={stats}
           items={portfolio}
@@ -423,6 +539,23 @@ export function DashboardPage() {
           showProjectsLink={canViewProjects}
           columns={recentColumns}
           onRowClick={(item) => navigate(`/app/clients/${item.id}`)}
+        />
+      ) : (
+        <LocationScorecardsSection
+          data={scorecards}
+          loading={scorecardsLoading}
+          showFinancials={canPipeline}
+          totalsLabel={locationTotalsLabel}
+          title="Location summary"
+          exportable
+          periodFrom={scorecardFrom || undefined}
+          periodTo={scorecardTo || undefined}
+          cashFrom={scorecardFrom}
+          cashTo={scorecardTo}
+          onCashFrom={setScorecardFrom}
+          onCashTo={setScorecardTo}
+          canOpenFinance={canViewFinance}
+          canOpenProjects={canOpenProjects}
         />
           )}
         </div>

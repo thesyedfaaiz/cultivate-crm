@@ -19,6 +19,7 @@ import { createDrawingRoutes } from './modules/drawings/interface/drawingRoutes.
 import { createFileRoutes } from './modules/files/interface/fileRoutes.js';
 import { createPublicFileRoutes } from './modules/files/interface/publicFileRoutes.js';
 import { createCommunicationRoutes } from './modules/communications/interface/communicationRoutes.js';
+import { createReportRoutes } from './modules/reports/interface/reportRoutes.js';
 import { errorHandler, notFoundHandler } from './shared/http/errorHandler.js';
 
 export function createApp() {
@@ -60,6 +61,7 @@ export function createApp() {
   app.use('/api/public', createPublicFileRoutes(container));
   app.use('/api/files', createFileRoutes(container));
   app.use('/api/communications', createCommunicationRoutes(container));
+  app.use('/api/reports', createReportRoutes(container));
 
   app.use(
     '/uploads',

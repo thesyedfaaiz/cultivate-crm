@@ -5,6 +5,7 @@ import { Alert, ProgressDonut, Skeleton } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { money, type projectCostSummary } from '../../types/project'
 import type { PaymentSummary } from '../../types/payment'
+import type { RecurringBilling } from '../../types/project'
 
 type CostSummary = ReturnType<typeof projectCostSummary>
 
@@ -128,6 +129,7 @@ export function ProjectSummary({
   payments,
   paymentsLoading,
   recurring,
+  recurringBilling,
   closeout,
   onOpenPayments,
 }: {
@@ -149,6 +151,7 @@ export function ProjectSummary({
   payments?: PaymentSummary
   paymentsLoading: boolean
   recurring: boolean
+  recurringBilling?: RecurringBilling | null
   closeout: string
   onOpenPayments: (side: 'client' | 'partner') => void
 }) {
@@ -342,7 +345,18 @@ export function ProjectSummary({
 
       {recurring && !designOnly ? (
         <Alert variant="info" persistent>
-          Recurring maintenance does not track service stages. Billing alerts come later.
+          {typeof recurringBilling?.amount === 'number' && recurringBilling.amount > 0 ? (
+            <>
+              Recurring maintenance: {money(recurringBilling.amount)}/month
+              {recurringBilling.months ? ` for ${recurringBilling.months} months` : ''}. Service
+              stages are not tracked. MRR rolls into location scorecards on the dashboard.
+            </>
+          ) : (
+            <>
+              Recurring maintenance does not track service stages. Set a monthly amount on the
+              project to include it in dashboard MRR.
+            </>
+          )}
         </Alert>
       ) : null}
 

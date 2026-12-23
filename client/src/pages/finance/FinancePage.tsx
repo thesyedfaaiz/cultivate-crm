@@ -10,7 +10,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Alert,
   Badge,
@@ -120,10 +120,11 @@ function kindIcon(kind: FinanceLedgerKind) {
 
 export function FinancePage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const locations = useAuthStore((state) => state.locations)
-  const [from, setFrom] = useState(monthStartIso)
-  const [to, setTo] = useState(todayIso)
-  const [locationId, setLocationId] = useState('')
+  const [from, setFrom] = useState(() => searchParams.get('from') || monthStartIso())
+  const [to, setTo] = useState(() => searchParams.get('to') || todayIso())
+  const [locationId, setLocationId] = useState(() => searchParams.get('locationId') ?? '')
   const [clientId, setClientId] = useState('')
   const [projectId, setProjectId] = useState('')
   const [clients, setClients] = useState<ClientRecord[]>([])

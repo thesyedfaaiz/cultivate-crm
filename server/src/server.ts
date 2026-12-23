@@ -49,6 +49,7 @@ async function bootstrap() {
   app.listen(env.PORT, () => {
     console.log(`Cultivate CRM API listening on http://localhost:${env.PORT}`);
     container.paymentReminderWorker.start();
+    container.warrantyRenewalWorker.start();
     container.projectRiskAlertWorker.start();
     container.clientBirthdayWorker.start();
   });

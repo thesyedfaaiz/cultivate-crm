@@ -92,6 +92,8 @@ import type { PaymentRecord } from '../../types/payment'
 import type { QuoteRecord } from '../../types/quote'
 import { ProjectPaymentsTab, type PaymentQuery, type PaymentSide } from './ProjectPaymentsTab'
 import { ProjectSummary } from './ProjectSummary'
+import { ProjectWarrantyCard } from './ProjectWarrantyCard'
+import { ProjectRecurringBillingCard } from './ProjectRecurringBillingCard'
 import { ProjectStageBoard } from './ProjectStageBoard'
 import { DrawingsPage } from '../drawings/DrawingsPage'
 import { ProjectJournalNotesEditor } from '../../components/projects/ProjectJournalNotesEditor'
@@ -1803,6 +1805,7 @@ export function ProjectDetailPage() {
             payments={payments.result.summary}
             paymentsLoading={payments.initialLoading}
             recurring={Boolean(project.recurringBilling?.enabled)}
+            recurringBilling={project.recurringBilling}
             closeout={
               project.status === 'done'
                 ? ''
@@ -1814,6 +1817,25 @@ export function ProjectDetailPage() {
             }}
           />
         </SectionCard>
+
+        {!designOnly && project.recurringBilling?.enabled ? (
+          <ProjectRecurringBillingCard
+            projectId={projectId}
+            projectStatus={project.status}
+            recurringBilling={project.recurringBilling}
+            canManage={canManage}
+            onSaved={(saved) => setProject(saved)}
+          />
+        ) : null}
+        {!designOnly && !project.recurringBilling?.enabled ? (
+          <ProjectWarrantyCard
+            projectId={projectId}
+            projectStatus={project.status}
+            warranty={project.warranty}
+            canManage={canManage}
+            onSaved={(saved) => setProject(saved)}
+          />
+        ) : null}
       </div>
       ) : null}
 

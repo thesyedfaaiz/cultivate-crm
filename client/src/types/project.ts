@@ -73,6 +73,12 @@ export interface RecurringBilling {
   scope?: string
 }
 
+export interface ProjectWarranty {
+  startDate?: string
+  endDate?: string
+  terms?: string
+}
+
 export interface ProjectJournalNote {
   _id?: string
   body: string
@@ -98,6 +104,7 @@ export interface ProjectRecord {
   notes?: string
   journalNotes?: ProjectJournalNote[]
   recurringBilling?: RecurringBilling
+  warranty?: ProjectWarranty
   /** Derived from service progress. Stored so lists and the project agree. */
   progressPercent: number
   services: ProjectServiceItem[]

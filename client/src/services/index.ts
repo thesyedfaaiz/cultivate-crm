@@ -11,6 +11,7 @@ export { projectsService } from './projects'
 export { drawingsService } from './drawings'
 export { quotesService } from './quotes'
 export { communicationsService } from './communications'
+export { reportsService } from './reports'
 
 export type { AccessService, ApprovalLimitPayload, InvitePayload, RolePayload } from './access.types'
 export type { CatalogService, ServicePayload } from './catalog.types'
@@ -33,3 +34,5 @@ export type {
   StagePatch,
 } from './projects.types'
 export type { QuoteListParams, QuotePayload, QuotesService } from './quotes.types'
+export type { ReportsService } from './reports.types'
+export type { LocationScorecardsResponse, LocationScorecardRow } from '../types/reports'

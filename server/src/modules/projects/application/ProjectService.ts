@@ -75,6 +75,13 @@ export const createFromContractSchema = z.object({
       scope: z.string().max(2000).optional(),
     })
     .optional(),
+  warranty: z
+    .object({
+      startDate: z.string().optional(),
+      endDate: z.string().optional(),
+      terms: z.string().max(2000).optional(),
+    })
+    .optional(),
 });
 
 export const updateProjectSchema = z.object({
@@ -102,6 +109,13 @@ export const updateProjectSchema = z.object({
       months: z.number().int().min(1).max(120).nullable().optional(),
       amount: z.number().min(0).nullable().optional(),
       scope: z.string().max(2000).nullable().optional(),
+    })
+    .optional(),
+  warranty: z
+    .object({
+      startDate: z.string().nullable().optional(),
+      endDate: z.string().nullable().optional(),
+      terms: z.string().max(2000).nullable().optional(),
     })
     .optional(),
 });
@@ -308,6 +322,29 @@ export class ProjectService {
     });
     if (!project) throw AppError.notFound('Project not found');
     return project;
+  }
+
+  private applyWarrantyPatch(
+    project: InstanceType<typeof ProjectModel>,
+    patch: z.infer<typeof updateProjectSchema>['warranty'],
+  ) {
+    if (patch === undefined) return;
+    const current = project.warranty;
+    const next = {
+      startDate:
+        patch.startDate !== undefined ? parseDate(patch.startDate) : current?.startDate,
+      endDate: patch.endDate !== undefined ? parseDate(patch.endDate) : current?.endDate,
+      terms:
+        patch.terms === null || patch.terms === undefined
+          ? current?.terms
+          : patch.terms.trim() || undefined,
+    };
+    if (!next.startDate && !next.endDate && !next.terms) {
+      project.warranty = undefined;
+    } else {
+      project.warranty = next as never;
+    }
+    project.markModified('warranty');
   }
 
   /** Apply schedule slip for active one-time projects; persist when dates move. */
@@ -595,6 +632,13 @@ export class ProjectService {
         amount: input.recurringBilling?.amount,
         scope: input.recurringBilling?.scope,
       },
+      warranty: input.warranty
+        ? {
+            startDate: parseDate(input.warranty.startDate),
+            endDate: parseDate(input.warranty.endDate),
+            terms: input.warranty.terms?.trim() || undefined,
+          }
+        : undefined,
       progressPercent: recurringEnabled ? 0 : progressFromServices(services),
       services: recurringEnabled ? [] : services,
       punchList: [],
@@ -643,14 +687,33 @@ export class ProjectService {
     const input = updateProjectSchema.parse(raw);
     const designerOnly =
       input.designerUserIds !== undefined && Object.keys(input).every((key) => key === 'designerUserIds');
+    const warrantyOnly =
+      input.warranty !== undefined &&
+      Object.keys(input).every((key) => {
+        if (key === 'warranty') return true;
+        return input[key as keyof typeof input] === undefined;
+      });
     if (!designerOnly) {
       this.permissionResolver.requirePermission(actor, 'projects.manage');
     }
     const project = await this.loadProjectDoc(actor, projectId);
     this.assertProjectAccess(actor, designerOnly ? 'projects.assign' : 'projects.manage', project);
 
-    if (project.status === 'done') {
+    if (project.status === 'done' && !warrantyOnly) {
       throw AppError.badRequest('Completed projects cannot be edited');
+    }
+    if (project.status === 'done' && warrantyOnly) {
+      this.applyWarrantyPatch(project, input.warranty);
+      await project.save();
+      await this.auditService.record({
+        organizationId: actor.organizationId,
+        actorUserId: actor.userId,
+        action: 'projects.update',
+        resourceType: 'project',
+        resourceId: String(project._id),
+        summary: `Updated warranty on project ${project.projectNumber}`,
+      });
+      return this.getById(actor, String(project._id));
     }
 
     if (input.title !== undefined) project.title = input.title;
@@ -710,6 +773,9 @@ export class ProjectService {
             ? undefined
             : (input.recurringBilling.scope ?? project.recurringBilling?.scope),
       } as never;
+    }
+    if (input.warranty !== undefined) {
+      this.applyWarrantyPatch(project, input.warranty);
     }
 
     await project.save();
