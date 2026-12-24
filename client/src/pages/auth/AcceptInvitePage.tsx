@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowRight, Lock, Phone, User } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Lock, Phone, User } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert, Button, Field, Input, Row, Stack } from '../../components/ui'
 import { AuthFooterLink, AuthLayout } from '../../layouts/AuthLayout'
@@ -22,6 +22,7 @@ export function AcceptInvitePage() {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -77,7 +78,7 @@ export function AcceptInvitePage() {
           <Field label="Password" htmlFor="password" requiredMark>
             <Input
               id="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               required
               minLength={8}
               value={form.password}
@@ -85,6 +86,16 @@ export function AcceptInvitePage() {
                 setForm((current) => ({ ...current, password: event.target.value }))
               }
               leadingIcon={<Lock className="size-4" />}
+              trailingIcon={
+                <button
+                  type="button"
+                  className="text-muted hover:text-ink"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              }
             />
           </Field>
           <Field label="Phone" htmlFor="phone">
