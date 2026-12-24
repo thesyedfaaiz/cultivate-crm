@@ -10,7 +10,7 @@ The portal dashboard and project overview follow the approved client layouts: fo
 
 | Area | Client-visible fields | Staff-only fields |
 | --- | --- | --- |
-| Projects | Title, number, status, progress, target date, schedule status, next milestone, warranty | Budget, service costs, assignees, journal and internal notes, punch list |
+| Projects | Title, number, progress, target date, next milestone, warranty | Schedule status and slip, budget, service costs, assignees, journal and internal notes, punch list |
 | Timeline | Service and stage names, status, due dates | Stage notes, assignees, task details |
 | Contracts | Original/current sell value, approved change orders, attached files | Pending/rejected changes, approval workflow, internal notes |
 | Payments | Contract value, received client payments, outstanding | Partner/vendor payments, costs, margins, payment notes |

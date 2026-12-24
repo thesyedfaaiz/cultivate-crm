@@ -1,6 +1,6 @@
 import type { ProjectDocument } from '../../projects/infrastructure/ProjectModel.js';
 
-export type PortalProject = Pick<ProjectDocument, '_id' | 'title' | 'projectNumber' | 'status' | 'workType' | 'progressPercent' | 'scheduleStatus' | 'scheduleSlipDays' | 'targetCompletionDate' | 'startDate' | 'completedAt' | 'contractId' | 'services' | 'recurringBilling' | 'warranty'>;
+export type PortalProject = Pick<ProjectDocument, '_id' | 'title' | 'projectNumber' | 'status' | 'workType' | 'progressPercent' | 'targetCompletionDate' | 'startDate' | 'completedAt' | 'contractId' | 'services' | 'recurringBilling' | 'warranty'>;
 
 export function portalTimeline(project: PortalProject) {
   if (project.recurringBilling?.enabled) return [];

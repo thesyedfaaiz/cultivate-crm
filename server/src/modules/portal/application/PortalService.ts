@@ -36,12 +36,12 @@ export class PortalService {
   private projectCard(project: PortalProject) {
     const nextMilestone = nextPortalMilestone(project);
     const currentStage = portalTimeline(project).flatMap((service) => service.stages).find((stage) => stage.status === 'in_progress' || stage.status === 'review');
-    return { id: id(project._id), title: project.title, number: project.projectNumber, status: project.status, workType: project.workType, progressPercent: project.progressPercent ?? 0, scheduleStatus: project.scheduleStatus ?? 'on_track', scheduleSlipDays: project.scheduleSlipDays ?? 0, targetCompletionDate: project.targetCompletionDate ?? null, currentPhase: currentStage?.name ?? nextMilestone?.name ?? (project.status === 'done' ? 'Completed' : 'Not started'), nextMilestone };
+    return { id: id(project._id), title: project.title, number: project.projectNumber, status: project.status, workType: project.workType, progressPercent: project.progressPercent ?? 0, targetCompletionDate: project.targetCompletionDate ?? null, currentPhase: currentStage?.name ?? nextMilestone?.name ?? (project.status === 'done' ? 'Completed' : 'Not started'), nextMilestone };
   }
 
   async projects(actor: TenantContext) {
     const { clientId } = await this.actor(actor);
-    const rows = await ProjectModel.find({ organizationId: actor.organizationId, clientId, deletedAt: null }).select('title projectNumber contractId status workType progressPercent scheduleStatus scheduleSlipDays targetCompletionDate services.name services.sortOrder services.stages.name services.stages.status services.stages.dueDate services.stages.sortOrder recurringBilling.enabled').sort({ status: 1, createdAt: -1 }).lean();
+    const rows = await ProjectModel.find({ organizationId: actor.organizationId, clientId, deletedAt: null }).select('title projectNumber contractId status workType progressPercent targetCompletionDate services.name services.sortOrder services.stages.name services.stages.status services.stages.dueDate services.stages.sortOrder recurringBilling.enabled').sort({ status: 1, createdAt: -1 }).lean();
     const contracts = await ContractModel.find({ organizationId: actor.organizationId, clientId, deletedAt: null, _id: { $in: rows.map((row) => row.contractId).filter(Boolean) } }).select('contractNumber currentValue').lean();
     const byId = new Map(contracts.map((contract) => [id(contract._id), contract]));
     return rows.map((row) => { const contract = byId.get(id(row.contractId)); return { ...this.projectCard(row as PortalProject), contractNumber: contract?.contractNumber ?? null, contractValue: contract?.currentValue ?? null }; });

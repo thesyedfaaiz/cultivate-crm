@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AlertTriangle, ArrowLeft, CheckCircle2, Clock3 } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Clock3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card, SectionCard } from '../../components/ui'
 import { ProgressBar, ProgressDonut } from '../../components/ui/charts'
@@ -38,9 +38,8 @@ export function PortalPaymentDonut({ paid, due }: { paid: number; due: number })
 }
 
 export function PortalStatus({ status }: { status: string }) {
-  const isGood = status === 'on_track' || status === 'done' || status === 'paid'
-  const isWarning = status === 'at_risk' || status === 'delayed' || status === 'due'
-  const Icon = isGood ? CheckCircle2 : isWarning ? AlertTriangle : Clock3
-  const label = status === 'on_track' ? 'On track' : status === 'at_risk' ? 'Attention' : status === 'delayed' ? 'Delayed' : status === 'done' ? 'Done' : status === 'in_progress' ? 'In progress' : status === 'not_started' ? 'Upcoming' : status.replaceAll('_', ' ')
-  return <span className={cn('inline-flex w-max items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize whitespace-nowrap', isGood ? 'bg-green-50 text-green-800 dark:bg-green-800/25 dark:text-green-200' : isWarning ? 'bg-amber-50 text-amber-800 dark:bg-amber-800/25 dark:text-amber-200' : 'bg-blue-50 text-blue-700 dark:bg-blue-800/25 dark:text-blue-200')}><Icon className="size-4" />{label}</span>
+  const isGood = status === 'done' || status === 'paid'
+  const Icon = isGood ? CheckCircle2 : Clock3
+  const label = status === 'done' ? 'Done' : status === 'in_progress' ? 'In progress' : status === 'not_started' ? 'Upcoming' : status.replaceAll('_', ' ')
+  return <span className={cn('inline-flex w-max items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize whitespace-nowrap', isGood ? 'bg-green-50 text-green-800 dark:bg-green-800/25 dark:text-green-200' : 'bg-blue-50 text-blue-700 dark:bg-blue-800/25 dark:text-blue-200')}><Icon className="size-4" />{label}</span>
 }
