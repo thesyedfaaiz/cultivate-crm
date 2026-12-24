@@ -21,6 +21,8 @@ import { createPublicFileRoutes } from './modules/files/interface/publicFileRout
 import { createCommunicationRoutes } from './modules/communications/interface/communicationRoutes.js';
 import { createReportRoutes } from './modules/reports/interface/reportRoutes.js';
 import { errorHandler, notFoundHandler } from './shared/http/errorHandler.js';
+import { createPortalRoutes } from './modules/portal/interface/portalRoutes.js';
+import { createAuthMiddleware, requireTenant, requireStaff } from './shared/http/authMiddleware.js';
 
 export function createApp() {
   const app = express();
@@ -49,6 +51,9 @@ export function createApp() {
   });
 
   app.use('/api/auth', createAuthRoutes(container));
+  app.use('/api/portal', createPortalRoutes(container));
+  app.use('/api/public', createPublicFileRoutes(container));
+  app.use('/api', createAuthMiddleware(container.permissionResolver), requireTenant, requireStaff);
   app.use('/api/organization', createOrganizationRoutes(container));
   app.use('/api/access', createAccessRoutes(container));
   app.use('/api/clients', createClientRoutes(container));
@@ -58,14 +63,14 @@ export function createApp() {
   app.use('/api/projects', createProjectRoutes(container));
   app.use('/api/drawings', createDrawingRoutes(container));
   app.use('/api/payments', createPaymentRoutes(container));
-  app.use('/api/public', createPublicFileRoutes(container));
   app.use('/api/files', createFileRoutes(container));
   app.use('/api/communications', createCommunicationRoutes(container));
   app.use('/api/reports', createReportRoutes(container));
 
   app.use(
     '/uploads',
-    (_req, res, next) => {
+    (req, res, next) => {
+      if (!/^\/[a-f0-9]{24}\/brand\/[^/]+$/.test(req.path)) return res.sendStatus(404);
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       next();

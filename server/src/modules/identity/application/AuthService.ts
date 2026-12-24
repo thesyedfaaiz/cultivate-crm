@@ -5,7 +5,9 @@ import { UserModel } from '../infrastructure/UserModel.js';
 import { RefreshSessionModel } from '../infrastructure/RefreshSessionModel.js';
 import { MembershipModel } from '../../access/infrastructure/MembershipModel.js';
 import { InviteModel } from '../../access/infrastructure/InviteModel.js';
+import { RoleModel } from '../../access/infrastructure/RoleModel.js';
 import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
+import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
 import { LocationModel } from '../../organization/infrastructure/LocationModel.js';
 import { OrganizationBootstrapService } from '../../organization/application/OrganizationBootstrapService.js';
 import { PermissionResolver } from '../../access/application/PermissionResolver.js';
@@ -97,10 +99,11 @@ export class AuthService {
     private readonly notifications: NotificationPort,
   ) {}
 
-  private async issueSession(userId: string, meta?: { ipAddress?: string; userAgent?: string }) {
+  private async issueSession(userId: string, meta?: { ipAddress?: string; userAgent?: string }, organizationId?: string) {
     const tokens = createAuthTokens(userId);
     await RefreshSessionModel.create({
       userId: new Types.ObjectId(userId),
+      organizationId: organizationId ? new Types.ObjectId(organizationId) : undefined,
       sessionId: tokens.sessionId,
       tokenHash: hashToken(tokens.refreshToken),
       expiresAt: refreshExpiryDate(),
@@ -123,7 +126,7 @@ export class AuthService {
       .populate('organizationId', 'name slug currency timezone status')
       .lean();
 
-    const activeMemberships = memberships.filter((item) => item.status === 'active');
+    const activeMemberships = memberships.filter((item) => item.status === 'active' && item.organizationId && (item.organizationId as unknown as { status?: string }).status === 'active');
     if (!activeMemberships.length) {
       throw AppError.forbidden('No active organization membership');
     }
@@ -141,13 +144,13 @@ export class AuthService {
     );
 
     const tenant = await this.permissionResolver.buildTenantContext(userId, organizationId);
-    const locations = await LocationModel.find({
+    const locations = tenant.memberKind === 'staff' ? await LocationModel.find({
       organizationId,
       deletedAt: null,
       isActive: true,
     })
       .sort({ isPrimary: -1, name: 1 })
-      .lean();
+      .lean() : [];
 
     const organization = await OrganizationModel.findById(organizationId).lean();
 
@@ -173,6 +176,8 @@ export class AuthService {
         : null,
       membership: {
         id: tenant.membershipId,
+        memberKind: tenant.memberKind,
+        clientId: tenant.clientId,
         isOwner: tenant.isOwner,
         roleIds: tenant.roleIds,
         locationIds: tenant.locationIds,
@@ -198,6 +203,7 @@ export class AuthService {
           organizationName: org.name,
           organizationSlug: org.slug,
           isOwner: item.isOwner,
+          memberKind: item.memberKind === 'client' ? 'client' : 'staff',
         };
       }),
     };
@@ -238,7 +244,7 @@ export class AuthService {
       createdByUserId: String(user._id),
     });
 
-    const tokens = await this.issueSession(String(user._id), meta);
+    const tokens = await this.issueSession(String(user._id), meta, String(bootstrapped.organization._id));
 
     await this.auditService.record({
       organizationId: String(bootstrapped.organization._id),
@@ -277,13 +283,13 @@ export class AuthService {
     user.lastLoginAt = new Date();
     await user.save();
 
-    const tokens = await this.issueSession(String(user._id), meta);
     const session = await this.serializeSession(String(user._id), input.organizationId);
+    const tokens = await this.issueSession(String(user._id), meta, session.organization?.id);
 
     await this.auditService.record({
       organizationId: session.organization?.id,
       actorUserId: String(user._id),
-      action: 'auth.login',
+      action: session.membership.memberKind === 'client' ? 'portal.login' : 'auth.login',
       resourceType: 'user',
       resourceId: String(user._id),
       summary: 'User signed in',
@@ -312,8 +318,8 @@ export class AuthService {
     session.revokedAt = new Date();
     await session.save();
 
-    const tokens = await this.issueSession(payload.sub, meta);
-    const serialized = await this.serializeSession(payload.sub);
+    const serialized = await this.serializeSession(payload.sub, session.organizationId ? String(session.organizationId) : undefined);
+    const tokens = await this.issueSession(payload.sub, meta, serialized.organization?.id);
     return { ...serialized, tokens };
   }
 
@@ -336,7 +342,7 @@ export class AuthService {
     return this.serializeSession(userId, organizationId);
   }
 
-  async switchOrganization(userId: string, organizationId: string) {
+  async switchOrganization(userId: string, organizationId: string, sessionId?: string) {
     const membership = await MembershipModel.findOne({
       userId,
       organizationId,
@@ -345,7 +351,9 @@ export class AuthService {
     if (!membership) {
       throw AppError.forbidden('No active membership for this organization');
     }
-    return this.serializeSession(userId, organizationId);
+    const serialized = await this.serializeSession(userId, organizationId);
+    if (sessionId) await RefreshSessionModel.updateOne({ userId, sessionId, revokedAt: null }, { $set: { organizationId: new Types.ObjectId(organizationId) } });
+    return serialized;
   }
 
   async forgotPassword(raw: unknown) {
@@ -425,16 +433,25 @@ export class AuthService {
     if (!invite) {
       throw AppError.badRequest('Invite is invalid or expired');
     }
+    if (!(await OrganizationModel.exists({ _id: invite.organizationId, status: 'active' }))) throw AppError.badRequest('Organization is unavailable');
+    const roles = await RoleModel.find({ _id: { $in: invite.roleIds }, organizationId: invite.organizationId, deletedAt: null }).select('systemKey').lean();
+    if (roles.length !== invite.roleIds.length || (invite.memberKind === 'client' ? roles.length !== 1 || roles[0]?.systemKey !== 'client' : roles.some((role) => role.systemKey === 'client'))) throw AppError.badRequest('Invite roles are no longer valid');
+    if (invite.memberKind === 'staff' && invite.locationIds.length && await LocationModel.countDocuments({ _id: { $in: invite.locationIds }, organizationId: invite.organizationId, deletedAt: null }) !== invite.locationIds.length) throw AppError.badRequest('Invite locations are no longer valid');
 
     let user = await UserModel.findOne({ email: invite.email });
+    if (invite.memberKind === 'client') {
+      if (!invite.clientId) throw AppError.badRequest('Client invite is invalid');
+      const client = await ClientModel.findOne({ _id: invite.clientId, organizationId: invite.organizationId, deletedAt: null }).select('email').lean();
+      if (!client || client.email?.toLowerCase() !== invite.email) throw AppError.badRequest('Client invite is no longer valid');
+    }
     if (user) {
+      if (user.status !== 'active') throw AppError.forbidden('This account is disabled');
       const existingMembership = await MembershipModel.findOne({
         organizationId: invite.organizationId,
         userId: user._id,
       });
-      if (existingMembership) {
-        throw AppError.conflict('You already belong to this organization');
-      }
+      if (existingMembership && (existingMembership.memberKind !== 'client' || invite.memberKind !== 'client' || String(existingMembership.clientId) !== String(invite.clientId))) throw AppError.conflict('You already belong to this organization');
+      if (!(await verifyPassword(input.password, user.passwordHash))) throw AppError.unauthorized('Use your existing account password');
     } else {
       user = await UserModel.create({
         email: invite.email,
@@ -447,25 +464,27 @@ export class AuthService {
       });
     }
 
-    await MembershipModel.create({
+    await MembershipModel.findOneAndUpdate({ organizationId: invite.organizationId, userId: user._id }, { $set: {
       organizationId: invite.organizationId,
       userId: user._id,
       status: 'active',
+      memberKind: invite.memberKind,
+      clientId: invite.memberKind === 'client' ? invite.clientId : undefined,
       roleIds: invite.roleIds,
-      locationIds: invite.locationIds,
+      locationIds: invite.memberKind === 'client' ? [] : invite.locationIds,
       isOwner: false,
       invitedByUserId: invite.invitedByUserId,
       invitedAt: invite.createdAt,
       joinedAt: new Date(),
-    });
+    }, $unset: { disabledAt: 1, disabledReason: 1 } }, { upsert: true, new: true, runValidators: true });
 
     invite.status = 'accepted';
     invite.acceptedAt = new Date();
     invite.acceptedUserId = user._id;
     await invite.save();
 
-    const tokens = await this.issueSession(String(user._id), meta);
     const session = await this.serializeSession(String(user._id), String(invite.organizationId));
+    const tokens = await this.issueSession(String(user._id), meta, session.organization?.id);
 
     await this.auditService.record({
       organizationId: String(invite.organizationId),

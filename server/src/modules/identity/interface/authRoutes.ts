@@ -121,7 +121,7 @@ export function createAuthRoutes(container: AppContainer) {
     auth,
     asyncHandler(async (req: AuthenticatedRequest, res) => {
       const organizationId = req.body?.organizationId as string;
-      const session = await container.authService.switchOrganization(req.userId!, organizationId);
+      const session = await container.authService.switchOrganization(req.userId!, organizationId, req.sessionId);
       return ok(res, session);
     }),
   );

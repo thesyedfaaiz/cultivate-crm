@@ -43,6 +43,7 @@ import type { PaymentPage } from '../../services/payments.types'
 import type { ClientDocumentRecord } from '../../types/document'
 import type { PaymentRecord } from '../../types/payment'
 import { ClientDocumentsTab } from './ClientDocumentsTab'
+import { ClientPortalAccessPanel } from './ClientPortalAccessPanel'
 import { ClientPaymentsTab } from './ClientPaymentsTab'
 import { useAuthStore } from '../../store/authStore'
 import {
@@ -117,6 +118,7 @@ export function ClientDetailPage() {
   const hasPermission = useAuthStore((state) => state.hasPermission)
   const locations = useAuthStore((state) => state.locations)
   const canUpdate = hasPermission('clients.update')
+  const canManagePortal = hasPermission('clients.portal_invite')
   const canViewPayments = hasPermission('payments.view')
   const canRecordPayments = hasPermission('payments.record')
   const canCreateQuote = hasPermission('quotes.create')
@@ -421,6 +423,7 @@ export function ClientDetailPage() {
               </div>
             </dl>
           </SectionCard>
+          {canManagePortal ? <ClientPortalAccessPanel clientId={client._id} /> : null}
 
           <SectionCard icon={<FileText />} title="Notes">
             <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted">

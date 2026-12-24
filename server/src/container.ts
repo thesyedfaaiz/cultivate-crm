@@ -33,6 +33,8 @@ import { createWarrantyRenewalWorker } from './modules/projects/application/Warr
 import { createProjectRiskAlertWorker } from './modules/projects/application/ProjectRiskAlertWorker.js';
 import { createClientBirthdayWorker } from './modules/clients/application/ClientBirthdayWorker.js';
 import { LocationScorecardService } from './modules/reports/application/LocationScorecardService.js';
+import { PortalService } from './modules/portal/application/PortalService.js';
+import { ClientPortalInviteService } from './modules/portal/application/ClientPortalInviteService.js';
 
 const emailNotifications =
   env.SMTP_USER && env.SMTP_PASS ? new SmtpNotificationAdapter() : new ConsoleNotificationAdapter();
@@ -44,6 +46,8 @@ const notifications =
 const storage = new LocalStorageAdapter();
 const auditService = new AuditService();
 const permissionResolver = new PermissionResolver();
+const portalService = new PortalService(permissionResolver);
+const clientPortalInviteService = new ClientPortalInviteService(permissionResolver, auditService, notifications);
 const bootstrapService = new OrganizationBootstrapService();
 const authService = new AuthService(
   bootstrapService,
@@ -119,6 +123,8 @@ export const container = {
   storage,
   auditService,
   permissionResolver,
+  portalService,
+  clientPortalInviteService,
   authService,
   accessService,
   organizationService,

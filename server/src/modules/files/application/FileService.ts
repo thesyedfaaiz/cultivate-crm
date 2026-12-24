@@ -129,6 +129,26 @@ export class FileService {
     return { file, buffer };
   }
 
+  async openForPortal(actor: TenantContext, fileId: string) {
+    const clientId = this.permissionResolver.requirePortalActor(actor);
+    if (!Types.ObjectId.isValid(fileId)) throw AppError.notFound('File not found');
+    const file = await FileModel.findOne({ _id: fileId, organizationId: actor.organizationId, deletedAt: null, purpose: { $in: ['stage_photo', 'client_document', 'contract_file'] } }).lean();
+    if (!file) throw AppError.notFound('File not found');
+    const base = { organizationId: actor.organizationId, clientId, deletedAt: null };
+    let allowed = false;
+    if (file.purpose === 'stage_photo') {
+      allowed = Boolean(await ProjectModel.exists({ ...base, 'services.stages.photos.fileId': file._id }));
+    } else if (file.purpose === 'client_document') {
+      allowed = Boolean(await ClientDocumentModel.exists({ ...base, fileId: file._id }));
+    } else if (file.purpose === 'contract_file') {
+      allowed = Boolean(await ContractModel.exists({ ...base, 'files.fileId': file._id }));
+    }
+    if (!allowed) throw AppError.notFound('File not found');
+    const buffer = await this.storage.read(file.key);
+    if (!buffer) throw AppError.notFound('File not found');
+    return { file, buffer };
+  }
+
   private async assertParentAccess(actor: TenantContext, purpose: FilePurpose, fileId: string) {
     if (purpose === 'stage_photo') {
       const project = await ProjectModel.findOne({

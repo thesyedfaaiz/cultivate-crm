@@ -50,6 +50,11 @@ export function createClientRoutes(container: AppContainer) {
     }),
   );
 
+  router.get('/:clientId/portal-access', asyncHandler(async (req: AuthenticatedRequest, res) => ok(res, await container.clientPortalInviteService.status(req.tenant!, paramId(req, 'clientId')))));
+  router.post('/:clientId/portal-invites', asyncHandler(async (req: AuthenticatedRequest, res) => created(res, await container.clientPortalInviteService.invite(req.tenant!, paramId(req, 'clientId')))));
+  router.delete('/:clientId/portal-invites/:inviteId', asyncHandler(async (req: AuthenticatedRequest, res) => ok(res, await container.clientPortalInviteService.revoke(req.tenant!, paramId(req, 'clientId'), paramId(req, 'inviteId')))));
+  router.post('/:clientId/portal-memberships/:membershipId/disable', asyncHandler(async (req: AuthenticatedRequest, res) => ok(res, await container.clientPortalInviteService.disable(req.tenant!, paramId(req, 'clientId'), paramId(req, 'membershipId')))));
+
   router.post(
     '/',
     asyncHandler(async (req: AuthenticatedRequest, res) => {

@@ -36,6 +36,7 @@ import { Avatar, ConfirmDialog, IconButton, Select, outlineIconButtonClass } fro
 import { cn } from '../lib/cn'
 import { designHomeKind } from '../lib/designAccess'
 import { useAuthStore } from '../store/authStore'
+import { getErrorMessage } from '../lib/api'
 
 const SIDEBAR_COLLAPSED_KEY = 'cultivate-sidebar-collapsed'
 
@@ -77,6 +78,7 @@ export function AppLayout() {
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [switchError, setSwitchError] = useState('')
   const profileMenuRef = useRef<HTMLDivElement>(null)
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -282,15 +284,16 @@ export function AppLayout() {
                       <Select
                         className="w-full"
                         value={organization?.id}
-                        onChange={(event) => void switchOrganization(event.target.value)}
+                        onChange={(event) => void switchOrganization(event.target.value).then(() => { setSwitchError(''); navigate(useAuthStore.getState().membership?.memberKind === 'client' ? '/portal' : '/app') }).catch((error) => setSwitchError(getErrorMessage(error)))}
                         aria-label="Switch organization"
                       >
                         {memberships.map((item) => (
                           <option key={item.organizationId} value={item.organizationId}>
-                            {item.organizationName}
+                            {item.organizationName} · {item.memberKind === 'client' ? 'Portal' : 'Staff'}
                           </option>
                         ))}
                       </Select>
+                      {switchError ? <p role="alert" className="mt-2 text-xs text-danger">{switchError}</p> : null}
                     </div>
                   ) : null}
                   <div className="mt-3 space-y-1.5 rounded-2xl border border-line/60 bg-cream-100/90 px-3 py-2.5 text-xs dark:border-white/8 dark:bg-white/5">

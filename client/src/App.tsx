@@ -1,11 +1,15 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { GuestRoute } from './components/GuestRoute'
-import { ProtectedRoute } from './components/ProtectedRoute'
+import { ProtectedRoute, StaffRoute, PortalRoute } from './components/ProtectedRoute'
 import { RequireAccess } from './components/RequireAccess'
 import { ThemeProvider } from './components/theme/ThemeProvider'
 import { LoadingState } from './components/ui'
 import { AppLayout } from './layouts/AppLayout'
+import { PortalLayout } from './layouts/PortalLayout'
+import { PortalHomePage } from './pages/portal/PortalHomePage'
+import { PortalProjectPage } from './pages/portal/PortalProjectPage'
+import { PortalLibraryPage } from './pages/portal/PortalLibraryPage'
 import { AcceptInvitePage } from './pages/auth/AcceptInvitePage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
@@ -64,10 +68,22 @@ export default function App() {
             <Route path="/signup" element={<Navigate to="/login" replace />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/accept-invite" element={<AcceptInvitePage />} />
           </Route>
 
+          <Route path="/accept-invite" element={<AcceptInvitePage />} />
+
           <Route element={<ProtectedRoute />}>
+            <Route element={<PortalRoute />}>
+              <Route path="/portal" element={<PortalLayout />}>
+                <Route index element={<PortalHomePage />} />
+                <Route path="projects" element={<PortalHomePage projectsOnly />} />
+                <Route path="documents" element={<PortalLibraryPage kind="documents" />} />
+                <Route path="drawings" element={<Navigate to="/portal" replace />} />
+                <Route path="payments" element={<PortalLibraryPage kind="payments" />} />
+                <Route path="projects/:projectId/*" element={<PortalProjectPage />} />
+              </Route>
+            </Route>
+            <Route element={<StaffRoute />}>
             <Route path="/app" element={<AppLayout />}>
               <Route
                 index
@@ -319,12 +335,18 @@ export default function App() {
                 }
               />
             </Route>
+            </Route>
           </Route>
 
-          <Route path="/" element={<Navigate to="/app" replace />} />
-          <Route path="*" element={<Navigate to="/app" replace />} />
+          <Route path="/" element={<HomeRedirect />} />
+          <Route path="*" element={<HomeRedirect />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
   )
+}
+
+function HomeRedirect() {
+  const memberKind = useAuthStore((state) => state.membership?.memberKind)
+  return <Navigate to={memberKind === 'client' ? '/portal' : '/app'} replace />
 }

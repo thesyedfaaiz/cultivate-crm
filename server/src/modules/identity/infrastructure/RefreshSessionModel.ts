@@ -3,6 +3,7 @@ import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 const refreshSessionSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    organizationId: { type: Schema.Types.ObjectId, ref: 'Organization' },
     sessionId: { type: String, required: true, unique: true },
     tokenHash: { type: String, required: true },
     expiresAt: { type: Date, required: true },

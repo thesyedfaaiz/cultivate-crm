@@ -17,7 +17,8 @@
     "migrate:sync-drawing-links:prod": "tsx src/scripts/runSyncDrawingLinks.ts .env.prod",
     "migrate:project-journal-notes": "tsx src/scripts/runMigrateProjectJournalNotes.ts",
     "migrate:project-journal-notes:prod": "tsx src/scripts/runMigrateProjectJournalNotes.ts .env.prod",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:portal": "npm run build && node test/portalTimeline.test.mjs"
   },
   "engines": {
     "node": ">=20"

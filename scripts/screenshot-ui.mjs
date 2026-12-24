@@ -17,7 +17,6 @@ const pages = [
   ['projects', '/app/projects'],
   ['project-detail', '/app/projects/prj-3041'],
   ['messages', '/app/messages'],
-  ['customer-portal', '/app/portal'],
   ['services', '/app/services'],
   ['service-new', '/app/services/new'],
   ['service-paver', '/app/services/svc-paver-patio'],
@@ -181,14 +180,38 @@ async function capture(theme) {
     await closeOverlay(page)
   })
 
-  await safe('portal-tabs', async () => {
-    await page.goto(base + '/app/portal', { waitUntil: 'domcontentloaded' })
-    await settle(page)
-    await openButton(page, 'Quotes')
-    await shot(page, dir, 'portal-quotes')
-    await openButton(page, 'Payments')
-    await shot(page, dir, 'portal-payments')
-  })
+  // Portal captures require an actual invited client account, separate from staff fixtures.
+  if (process.env.PORTAL_SCREENSHOT_EMAIL && process.env.PORTAL_SCREENSHOT_PASSWORD) {
+    await safe('portal', async () => {
+      const portalContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme })
+      try {
+        await portalContext.addInitScript((value) => localStorage.setItem('cultivate-theme', value), theme)
+        const portalPage = await portalContext.newPage()
+        await portalPage.goto(base + '/login', { waitUntil: 'domcontentloaded' })
+        await portalPage.getByPlaceholder('Email').fill(process.env.PORTAL_SCREENSHOT_EMAIL)
+        await portalPage.getByPlaceholder('Password').fill(process.env.PORTAL_SCREENSHOT_PASSWORD)
+        await openButton(portalPage, 'Log In')
+        await portalPage.waitForURL('**/portal')
+        await settle(portalPage)
+        await shot(portalPage, dir, 'customer-portal')
+        const projectHref = await portalPage.locator('a[href^="/portal/projects/"]').first().getAttribute('href')
+        const projectId = projectHref?.match(/^\/portal\/projects\/([^/]+)/)?.[1]
+        if (projectId) {
+          const projectBase = `/portal/projects/${projectId}`
+          await portalPage.goto(base + projectBase, { waitUntil: 'domcontentloaded' })
+          await settle(portalPage)
+          await shot(portalPage, dir, 'portal-project')
+          for (const section of ['progress', 'photos', 'documents', 'contract', 'payments']) {
+            await portalPage.goto(base + `${projectBase}/${section}`, { waitUntil: 'domcontentloaded' })
+            await settle(portalPage)
+            await shot(portalPage, dir, `portal-${section}`)
+          }
+        }
+      } finally {
+        await portalContext.close()
+      }
+    })
+  }
 
   await safe('service-material-modal', async () => {
     await page.goto(base + '/app/services/svc-paver-patio', { waitUntil: 'domcontentloaded' })

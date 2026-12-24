@@ -6,6 +6,9 @@ import {
 } from '../domain/permissionRegistry.js';
 import { MembershipModel } from '../infrastructure/MembershipModel.js';
 import { RoleModel } from '../infrastructure/RoleModel.js';
+import { UserModel } from '../../identity/infrastructure/UserModel.js';
+import { ClientModel } from '../../clients/infrastructure/ClientModel.js';
+import { OrganizationModel } from '../../organization/infrastructure/OrganizationModel.js';
 import type { EffectivePermission, PermissionScope } from '../../../shared/domain/types.js';
 import { AppError } from '../../../shared/errors/AppError.js';
 
@@ -13,6 +16,8 @@ export interface TenantContext {
   userId: string;
   organizationId: string;
   membershipId: string;
+  memberKind: 'staff' | 'client';
+  clientId?: string;
   isOwner: boolean;
   roleIds: string[];
   locationIds: string[];
@@ -21,11 +26,15 @@ export interface TenantContext {
 
 export class PermissionResolver {
   async buildTenantContext(userId: string, organizationId: string): Promise<TenantContext> {
-    const membership = await MembershipModel.findOne({
-      userId,
-      organizationId,
-      status: 'active',
-    }).lean();
+    if (!Types.ObjectId.isValid(organizationId)) throw AppError.badRequest('Invalid organization');
+    if (!Types.ObjectId.isValid(userId)) throw AppError.unauthorized('Invalid session');
+    const [user, organization, membership] = await Promise.all([
+      UserModel.findOne({ _id: userId, status: 'active' }).select('_id').lean(),
+      OrganizationModel.exists({ _id: organizationId, status: 'active' }),
+      MembershipModel.findOne({ userId, organizationId, status: 'active' }).lean(),
+    ]);
+    if (!user) throw AppError.unauthorized('Account is disabled');
+    if (!organization) throw AppError.forbidden('Organization is unavailable');
 
     if (!membership) {
       throw AppError.forbidden('No active membership for this organization');
@@ -36,6 +45,17 @@ export class PermissionResolver {
       organizationId,
       deletedAt: null,
     }).lean();
+
+    const memberKind = membership.memberKind === 'client' ? 'client' : 'staff';
+    if (memberKind === 'client' && (!membership.clientId || membership.isOwner || membership.locationIds.length || roles.length !== 1 || !roles.some((role) => role.systemKey === 'client'))) {
+      throw AppError.forbidden('Client portal membership is invalid');
+    }
+    if (memberKind === 'staff' && roles.some((role) => role.systemKey === 'client')) {
+      throw AppError.forbidden('Staff membership cannot use the client role');
+    }
+    if (memberKind === 'client' && !(await ClientModel.exists({ _id: membership.clientId, organizationId, deletedAt: null }))) {
+      throw AppError.forbidden('Client account is unavailable');
+    }
 
     const permissions = new Map<string, EffectivePermission>();
 
@@ -62,6 +82,8 @@ export class PermissionResolver {
       userId,
       organizationId,
       membershipId: String(membership._id),
+      memberKind,
+      clientId: memberKind === 'client' ? String(membership.clientId) : undefined,
       isOwner: Boolean(membership.isOwner),
       roleIds: membership.roleIds.map(String),
       locationIds: (membership.locationIds ?? []).map(String),
@@ -77,6 +99,18 @@ export class PermissionResolver {
     if (!this.hasPermission(ctx, permissionKey)) {
       throw AppError.forbidden(`Missing permission: ${permissionKey}`);
     }
+  }
+
+  requirePortalActor(ctx: TenantContext): string {
+    if (ctx.memberKind !== 'client' || !ctx.clientId || !ctx.permissions.has('portal.access')) {
+      throw AppError.forbidden('Client portal access required');
+    }
+    return ctx.clientId;
+  }
+
+  assertClientOwnsResource(ctx: TenantContext, resourceClientId: string) {
+    const clientId = this.requirePortalActor(ctx);
+    if (clientId !== resourceClientId) throw AppError.forbidden('Outside your client account');
   }
 
   /**

@@ -30,6 +30,8 @@ export interface AuthOrganization {
 
 export interface AuthMembership {
   id: string
+  memberKind: 'staff' | 'client'
+  clientId?: string
   isOwner: boolean
   roleIds: string[]
   locationIds: string[]
@@ -50,6 +52,7 @@ export interface AuthOrgMembership {
   organizationName: string
   organizationSlug: string
   isOwner: boolean
+  memberKind: 'staff' | 'client'
 }
 
 export interface SessionPayload {

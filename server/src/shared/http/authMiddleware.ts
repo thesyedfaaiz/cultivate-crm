@@ -11,6 +11,9 @@ export function createAuthMiddleware(permissionResolver: PermissionResolver) {
     next: NextFunction,
   ) {
     try {
+      // Staff routers retain their own auth middleware; reuse the context set by
+      // the API boundary so one request does not repeat tenant DB lookups.
+      if (req.userId && req.organizationId && req.tenant) return next();
       const header = req.headers.authorization;
       const token = header?.startsWith('Bearer ') ? header.slice(7) : undefined;
       if (!token) {
@@ -41,6 +44,11 @@ export function requireTenant(req: AuthenticatedRequest, _res: Response, next: N
   if (!req.tenant || !req.organizationId) {
     return next(AppError.badRequest('x-organization-id header is required'));
   }
+  return next();
+}
+
+export function requireStaff(req: AuthenticatedRequest, _res: Response, next: NextFunction) {
+  if (req.tenant?.memberKind !== 'staff') return next(AppError.forbidden('Staff access required'));
   return next();
 }
 

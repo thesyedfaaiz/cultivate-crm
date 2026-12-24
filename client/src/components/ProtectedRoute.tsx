@@ -17,3 +17,13 @@ export function ProtectedRoute() {
 
   return <Outlet />
 }
+
+export function StaffRoute() {
+  const memberKind = useAuthStore((state) => state.membership?.memberKind)
+  return memberKind === 'client' ? <Navigate to="/portal" replace /> : <Outlet />
+}
+
+export function PortalRoute() {
+  const memberKind = useAuthStore((state) => state.membership?.memberKind)
+  return memberKind === 'client' ? <Outlet /> : <Navigate to="/app" replace />
+}

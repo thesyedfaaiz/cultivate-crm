@@ -104,18 +104,18 @@ export class AccessService {
   }
 
   listPermissions() {
-    // portal.access stays in the registry for a later client-login portal.
     return PERMISSION_REGISTRY.filter((item) => item.key !== 'portal.access');
   }
 
   async listRoles(organizationId: string) {
-    return RoleModel.find({ organizationId, deletedAt: null }).sort({ createdAt: -1 }).lean();
+    return RoleModel.find({ organizationId, deletedAt: null, systemKey: { $ne: 'client' } }).sort({ createdAt: -1 }).lean();
   }
 
   async createCustomRole(actor: TenantContext, raw: unknown) {
     this.permissionResolver.requirePermission(actor, 'roles.manage');
     const input = createRoleSchema.parse(raw);
     assertKnownPermissionKeys(input.permissions.map((item) => item.permissionKey));
+    if (input.permissions.some((item) => item.permissionKey === 'portal.access')) throw AppError.forbidden('Portal access is reserved for client memberships');
 
     if (!this.permissionResolver.canGrantPermissions(actor, input.permissions.map((p) => p.permissionKey))) {
       throw AppError.forbidden('You can only assign permissions you hold');
@@ -163,6 +163,7 @@ export class AccessService {
     }
 
     if (input.permissions) {
+      if (input.permissions.some((item) => item.permissionKey === 'portal.access')) throw AppError.forbidden('Portal access is reserved for client memberships');
       assertKnownPermissionKeys(input.permissions.map((item) => item.permissionKey));
       if (
         !this.permissionResolver.canGrantPermissions(
@@ -242,7 +243,7 @@ export class AccessService {
 
   async listMembers(actor: TenantContext, paging: PageQuery) {
     this.permissionResolver.requirePermission(actor, 'users.view');
-    const filter = { organizationId: actor.organizationId };
+    const filter = { organizationId: actor.organizationId, memberKind: { $ne: 'client' } } as const;
     const [page, owners, active] = await Promise.all([
       paginate(
         MembershipModel.find(filter)
@@ -273,6 +274,7 @@ export class AccessService {
     if (roles.length !== input.roleIds.length) {
       throw AppError.badRequest('One or more roles are invalid');
     }
+    if (roles.some((role) => role.systemKey === 'client')) throw AppError.forbidden('Use the client portal invite to invite clients');
     if (roles.some((role) => role.systemKey === 'owner') && !actor.isOwner) {
       throw AppError.forbidden('Only an owner can invite another owner');
     }
@@ -366,7 +368,7 @@ export class AccessService {
 
   async listInvites(actor: TenantContext, paging: PageQuery) {
     this.permissionResolver.requirePermission(actor, 'users.view');
-    const filter = { organizationId: actor.organizationId };
+    const filter = { organizationId: actor.organizationId, memberKind: { $ne: 'client' } } as const;
     const [page, pending] = await Promise.all([
       paginate(
         InviteModel.find(filter)
@@ -392,6 +394,7 @@ export class AccessService {
     if (!membership) {
       throw AppError.notFound('Membership not found');
     }
+    if (membership.memberKind === 'client') throw AppError.forbidden('Manage client access from the client record');
 
     if (
       input.status === 'disabled' &&
@@ -416,6 +419,7 @@ export class AccessService {
       if (roles.length !== input.roleIds.length) {
         throw AppError.badRequest('One or more roles are invalid');
       }
+      if (roles.some((role) => role.systemKey === 'client')) throw AppError.forbidden('Client role cannot be assigned to staff');
       if (roles.some((role) => role.systemKey === 'owner') && !actor.isOwner) {
         throw AppError.forbidden('Only an owner can assign the Owner role');
       }
@@ -637,6 +641,7 @@ export class AccessService {
     const filter: Record<string, unknown> = {
       organizationId: actor.organizationId,
       status: 'active',
+      memberKind: { $ne: 'client' },
     };
     const grant = actor.permissions.get('projects.assign') ?? actor.permissions.get('users.view');
     if (grant && grant.scope !== 'organization' && actor.locationIds.length > 0) {

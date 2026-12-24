@@ -44,6 +44,7 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   { key: 'clients.view', module: 'clients', description: 'View clients', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'clients.create', module: 'clients', description: 'Create clients', defaultScopes: ['organization', 'location'] },
   { key: 'clients.update', module: 'clients', description: 'Update clients', defaultScopes: ['organization', 'location', 'assigned'] },
+  { key: 'clients.portal_invite', module: 'clients', description: 'Manage client portal access', defaultScopes: ['organization', 'location'] },
   { key: 'leads.view', module: 'clients', description: 'View leads', defaultScopes: ['organization', 'location', 'own'] },
   { key: 'leads.manage', module: 'clients', description: 'Manage leads', defaultScopes: ['organization', 'location', 'own'] },
 
@@ -92,8 +93,7 @@ export const PERMISSION_REGISTRY: PermissionDefinition[] = [
   { key: 'reports.view', module: 'reports', description: 'View reports and dashboards', defaultScopes: ['organization', 'location'] },
   { key: 'dashboard.grid', module: 'reports', description: 'Command Center grid', defaultScopes: ['organization', 'location', 'assigned'] },
   { key: 'dashboard.analytical', module: 'reports', description: 'Command Center analytical view', defaultScopes: ['organization', 'location'] },
-  // Reserved for a later client-login portal. Not granted to staff roles in Phase 1.
-  { key: 'portal.access', module: 'portal', description: 'Access client portal (future)', defaultScopes: ['own'] },
+  { key: 'portal.access', module: 'portal', description: 'Access client portal', defaultScopes: ['own'] },
 ];
 
 const allKeys = PERMISSION_REGISTRY.map((p) => p.key);
@@ -173,6 +173,7 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
         [
           'clients.view',
           'clients.update',
+          'clients.portal_invite',
           'contracts.view',
           'projects.view',
           'projects.manage',
@@ -192,6 +193,13 @@ export const SYSTEM_ROLE_DEFINITIONS: SystemRoleDefinition[] = [
         'location',
       ),
     ],
+  },
+  {
+    key: 'client',
+    name: 'Client',
+    description: 'Read-only access to one client record through the portal.',
+    isLocked: true,
+    permissions: grants(['portal.access'], 'own'),
   },
   {
     key: 'site_supervisor',

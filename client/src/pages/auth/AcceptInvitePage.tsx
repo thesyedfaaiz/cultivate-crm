@@ -33,7 +33,7 @@ export function AcceptInvitePage() {
         { token, ...form, phone: storedPhone(form.phone) },
       )
       applySession(data.data)
-      navigate('/app')
+      navigate(data.data.membership.memberKind === 'client' ? '/portal' : '/app')
     } catch (err) {
       setError(getErrorMessage(err))
     } finally {
@@ -45,7 +45,7 @@ export function AcceptInvitePage() {
     <AuthLayout
       maxWidth="lg"
       title="Accept invite"
-      subtitle="Join the company you were invited to."
+      subtitle="Create your access to the company you were invited to. If you already have an account, enter its current password."
       footer={<AuthFooterLink prompt="Already joined?" to="/login" label="Sign in" />}
     >
       <form onSubmit={onSubmit}>

@@ -18,8 +18,12 @@ export function LoginPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    await login({ email, password })
-    navigate('/app')
+    try {
+      await login({ email, password })
+      navigate(useAuthStore.getState().membership?.memberKind === 'client' ? '/portal' : '/app')
+    } catch {
+      // The auth store presents the server error.
+    }
   }
 
   return (
